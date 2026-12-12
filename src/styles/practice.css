@@ -942,3 +942,60 @@ progress::-moz-progress-bar {
     font-size: 13px;
   }
 }
+.app-sidebar nav a[href='/app/finances'] {
+  margin-top: 13px;
+  position: relative;
+}
+.app-sidebar nav a[href='/app/finances']::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  right: 12px;
+  height: 1px;
+  background: var(--line);
+}
+.app-sidebar nav {
+  scrollbar-width: thin;
+  scrollbar-color: #dbe5f4 transparent;
+}
+@media (max-height: 870px) {
+  .app-sidebar nav {
+    padding-top: 16px;
+    gap: 2px;
+  }
+  .app-sidebar nav a {
+    padding: 9px 13px;
+  }
+  .sidebar-brand {
+    height: 63px;
+  }
+  .sandbox-tag {
+    margin: 8px 0 11px;
+    padding: 9px 12px;
+  }
+}
+@media (max-height: 725px) {
+  .app-sidebar nav a {
+    padding: 7px 12px;
+    font-size: 13.5px;
+  }
+  .app-sidebar nav {
+    padding: 12px 0;
+  }
+  .clinic-switch {
+    padding: 7px 9px;
+  }
+  .sidebar-brand {
+    height: 55px;
+  }
+  .sandbox-tag {
+    margin-top: 3px;
+  }
+  .account-line {
+    padding-top: 6px;
+  }
+  .app-sidebar {
+    padding-bottom: 6px;
+  }
+}

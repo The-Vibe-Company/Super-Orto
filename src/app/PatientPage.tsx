@@ -1,3 +1,5 @@
+import { Lab } from './Lab'
+import { PatientStockHistory } from './Inventory'
 import { CoveragePanel } from './Coverage'
 import { Finance } from './Finance'
 import { ReportButton } from './Reports'
@@ -378,6 +380,7 @@ export function PatientPage() {
           ['documents', 'Documents'],
           ['finances', 'Finances'],
           ['accords', 'Accords'],
+          ['laboratoire', 'Laboratoire'],
           ['taches', 'Tâches'],
           ['historique', 'Historique'],
         ].map(([key, title]) => (
@@ -457,6 +460,12 @@ export function PatientPage() {
         />
       )}
       {tab === 'rdv' && <PatientVisits patient={p} />}
+      {tab === 'laboratoire' && (
+        <>
+          <Lab key={p.id} patient={p} />
+          <PatientStockHistory id={p.id} />
+        </>
+      )}
       {tab === 'accords' && <CoveragePanel key={p.id} patient={p} />}
       {tab === 'finances' && <Finance key={p.id} patient={p} />}
       {tab === 'taches' && <PatientTasks id={p.id} archived={archived} />}

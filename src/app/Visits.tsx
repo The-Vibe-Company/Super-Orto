@@ -1,3 +1,4 @@
+import { VisitLab } from './Lab'
 import { VisitSession } from './SessionForm'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -428,6 +429,7 @@ export function VisitDetails({
             </span>
           )}
         </div>
+        {p && <VisitLab visit={v} onClose={onClose} />}
         <ErrorBox error={error} />
         {!p?.archivedAt && (
           <>

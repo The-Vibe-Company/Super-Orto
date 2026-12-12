@@ -1,3 +1,5 @@
+import { addSupply, writeOrder } from './operations.ts'
+import { labSchema, stockSchema } from '../../shared/operations.ts'
 import { coverageSchema } from '../../shared/coverage.ts'
 import { insertCoverage } from './coverage.ts'
 import { quoteSchema, splitAmount, type PaymentMethod } from '../../shared/finance.ts'
@@ -272,8 +274,63 @@ examplesRouter.post('/examples', async (req, res) => {
           chair: (i % settings.chairs) + 1,
           kind: categories[index % 6],
         })
-        await insertVisit(db, clinicId, slot, status)
+        const visit = await insertVisit(db, clinicId, slot, status)
+        if (dayOffset === 0 && [0, 1, 3, 7].includes(i)) {
+          await writeOrder(
+            db,
+            clinicId,
+            req.actor.id,
+            labSchema.parse({
+              patientId: people[index].id,
+              visitId: visit.id,
+              product:
+                i === 3 ? 'Série d’aligneurs' : i === 7 ? 'Modèle d’étude' : 'Gouttière de contention',
+              reference: 'LAB-01' + (15 + i),
+              supplier: i < 7 ? 'Studio Dentaire' : 'Atelier Montmartre',
+              due: date(i === 3 ? -1 : 0),
+              status: i === 0 ? 'delivered' : i === 3 ? 'ordered' : 'received',
+            }),
+          )
+        }
       }
+    }
+    await writeOrder(
+      db,
+      clinicId,
+      req.actor.id,
+      labSchema.parse({
+        patientId: people[8].id,
+        product: 'Gouttière de contention',
+        reference: 'LAB-0126',
+        supplier: 'Studio Dentaire',
+        due: date(8),
+        status: 'planned',
+      }),
+    )
+    await db.query('DELETE FROM supplies WHERE clinic_id=$1 AND is_example', [clinicId])
+    for (const [label, lot, location, minimum, qty, expiry, unit] of [
+      ['Boîtes de rangement', 'BR-150', 'Accueil', 12, 9, 0, 'unités'],
+      ['Gants taille M', 'GM-442', 'Réserve', 5, 18, 240, 'boîtes'],
+      ['Masques', 'M-024', 'Réserve', 4, 8, 19, 'boîtes'],
+      ['Miroirs de poche', 'MP-173', 'Salle 1', 10, 35, 0, 'unités'],
+    ] as const) {
+      await addSupply(
+        db,
+        clinicId,
+        req.actor.id,
+        stockSchema.parse({
+          label,
+          lot,
+          location,
+          minimum,
+          unit,
+          code: lot.split('-')[0],
+          supplier: 'Fournitures Démo',
+          expiry: expiry ? date(expiry) : '',
+        }),
+        qty,
+        true,
+      )
     }
     for (const [index, title, category, offset] of [
       [10, 'Confirmer le contrôle de contention', 'Rappel', -1],
@@ -305,6 +362,7 @@ examplesRouter.delete('/examples', async (req, res) => {
     await scheduleLock(db, req.ctx.clinicId)
     await reopenAfterDeletion(db, req.ctx)
     await db.query('DELETE FROM patients WHERE clinic_id=$1 AND is_example', [req.ctx.clinicId])
+    await db.query('DELETE FROM supplies WHERE clinic_id=$1 AND is_example', [req.ctx.clinicId])
     await audit(db, req.ctx, 'Exemples retirés')
   })
   res.json({ ok: true })

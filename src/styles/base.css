@@ -223,3 +223,13 @@ img {
     animation-iteration-count: 1 !important;
   }
 }
+/* Avoid blocking the next action on small screens when several saves happen in quick succession. */
+[data-sonner-toaster],
+[data-sonner-toast],
+[data-sonner-toast]::before,
+[data-sonner-toast]::after {
+  pointer-events: none !important;
+}
+[data-sonner-toast] button {
+  pointer-events: auto !important;
+}

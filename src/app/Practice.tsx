@@ -1,3 +1,6 @@
+import { Boxes, Truck } from 'lucide-react'
+import { Lab } from './Lab'
+import { Stock } from './Inventory'
 import { CoveragePanel } from './Coverage'
 import { Finance } from './Finance'
 import { useQuery } from '@tanstack/react-query'
@@ -64,6 +67,8 @@ const navigation = [
   { icon: ClipboardCheck, label: 'Tâches', to: '/app/taches' },
   { icon: Wallet, label: 'Finances', to: '/app/finances' },
   { icon: FileCheck2, label: 'Prise en charge', to: '/app/accords' },
+  { icon: Truck, label: 'Laboratoire', to: '/app/laboratoire' },
+  { icon: Boxes, label: 'Stock', to: '/app/stock' },
   { icon: Settings, label: 'Paramètres', to: '/app/parametres' },
 ]
 
@@ -295,6 +300,8 @@ function Shell() {
             <Route path="taches" element={<Tasks />} />
             <Route path="finances" element={<Finance />} />
             <Route path="accords" element={<CoveragePanel />} />
+            <Route path="laboratoire" element={<Lab />} />
+            <Route path="stock" element={<Stock />} />
             <Route path="patients" element={<Patients />} />
             <Route path="patients/:id" element={<PatientPage />} />
             <Route path="parametres" element={<Preferences />} />
