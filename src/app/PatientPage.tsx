@@ -1,0 +1,459 @@
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import {
+  Archive,
+  ArchiveRestore,
+  ArrowLeft,
+  Check,
+  ChevronRight,
+  Clock3,
+  ContactRound,
+  FilePenLine,
+  History,
+  Mail,
+  NotebookPen,
+  PencilLine,
+  Phone,
+  Plus,
+  Trash2,
+  TriangleAlert,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import { age, formatDay, today } from '../../shared/dates'
+import {
+  matchesPatient,
+  noteKinds,
+  patientName,
+  reference,
+  type Activity,
+  type Dossier,
+  type Note,
+  type Patient,
+} from '../../shared/models'
+import { Avatar, Confirm, Empty, ErrorBox, Modal, Working } from '../components/Controls'
+import { useAction, useResource, useWorkspace, useWrite } from './context'
+import { PatientForm } from './PatientForm'
+import { Stage } from './Patients'
+
+function NoteForm({ patient, onClose }: { patient: Patient; onClose: () => void }) {
+  const { clinic } = useWorkspace()
+  const write = useWrite()
+  const { busy, run, error } = useAction()
+  const kinds = clinic.role === 'assistant' ? ['Appel', 'Administratif'] : noteKinds
+  function save(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const data = Object.fromEntries(new FormData(e.currentTarget))
+    void run(async () => {
+      await write('/patients/' + patient.id + '/notes', 'POST', data)
+      toast.success('Note ajoutée au dossier')
+      onClose()
+    })
+  }
+  return (
+    <Modal
+      title="Nouvelle note"
+      icon={NotebookPen}
+      onClose={onClose}
+      footer={
+        <>
+          <button className="btn light" onClick={onClose}>
+            Annuler
+          </button>
+          <button type="submit" form="new-note" className="btn" disabled={busy}>
+            <Check size={17} />
+            Ajouter la note
+          </button>
+        </>
+      }
+    >
+      <form className="form-grid" id="new-note" onSubmit={save}>
+        <label className="field">
+          Catégorie
+          <select name="category">
+            {kinds.map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          Date
+          <input
+            type="date"
+            name="date"
+            required
+            min="1900-01-01"
+            max="2100-12-31"
+            defaultValue={today()}
+          />
+        </label>
+        <label className="field full">
+          Titre <input name="title" placeholder="Facultatif" maxLength={150} />
+        </label>
+        <label className="field full">
+          Note
+          <textarea
+            name="body"
+            placeholder="Consignez les points importants…"
+            data-focus
+            required
+            maxLength={8000}
+            rows={6}
+          />
+        </label>
+        <div className="full">
+          <ErrorBox error={error} />
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+export function Log({ items, links = false }: { items: Activity[]; links?: boolean }) {
+  const { patients } = useWorkspace()
+  return items.length ? (
+    <div className="log">
+      {items.map((a) => {
+        const p = links && patients.find((p) => p.id === a.patientId)
+        return (
+          <div key={a.id}>
+            <Clock3 size={16} />
+            <div>
+              <b>{a.action}</b>
+              {p && (
+                <>
+                  {' '}
+                  ·{' '}
+                  <Link className="link" to={'/app/patients/' + p.id}>
+                    {patientName(p)}
+                  </Link>
+                </>
+              )}
+              <small>
+                {a.actor || 'Compte supprimé'} · {formatDay(a.createdAt, "dd LLL yyyy 'à' HH:mm")}
+              </small>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  ) : (
+    <Empty icon={History} title="Aucune activité" />
+  )
+}
+
+function Data({ name, children }: { name: string; children?: ReactNode }) {
+  return children ? (
+    <div className="datum">
+      <dt>{name}</dt>
+      <dd>{children}</dd>
+    </div>
+  ) : null
+}
+function ContactInfo({ p }: { p: Patient }) {
+  const { patients } = useWorkspace()
+  const relative = patients.filter(
+    (item) =>
+      item.id !== p.id &&
+      !item.archivedAt &&
+      ((p.guardianPhone &&
+        p.guardianPhone.replace(/\D/g, '').length >= 6 &&
+        matchesPatient(item, p.guardianPhone)) ||
+        (p.guardianName &&
+          p.guardianName.toLowerCase() === item.guardianName.toLowerCase() &&
+          p.lastName === item.lastName)),
+  )
+  return (
+    <section className="panel pad info-card">
+      <h2>
+        <ContactRound size={18} />
+        Coordonnées
+      </h2>
+      <dl>
+        <Data name="Téléphone">
+          {p.phone && (
+            <a href={'tel:' + p.phone} className="inline-icon">
+              <Phone size={15} />
+              {p.phone}
+            </a>
+          )}
+        </Data>
+        <Data name="E-mail">
+          {p.email && (
+            <a className="inline-icon" href={'mailto:' + p.email}>
+              <Mail size={15} />
+              {p.email}
+            </a>
+          )}
+        </Data>
+        <Data name="Adresse">
+          {[p.address, [p.zip, p.city].filter(Boolean).join(' ')].filter(Boolean).join(', ')}
+        </Data>
+        {!(p.phone || p.email || p.address || p.zip || p.city) && (
+          <p className="hint">Aucune coordonnée renseignée.</p>
+        )}
+        <Data name={'Responsable' + (p.relationship ? ' · ' + p.relationship : '')}>
+          {p.guardianName}
+        </Data>
+        <Data name="Téléphone du contact">
+          {p.guardianPhone && (
+            <a className="inline-icon" href={'tel:' + p.guardianPhone}>
+              <Phone size={15} />
+              {p.guardianPhone}
+            </a>
+          )}
+        </Data>
+        <Data name="E-mail du contact">
+          {p.guardianEmail && <a href={'mailto:' + p.guardianEmail}>{p.guardianEmail}</a>}
+        </Data>
+        <Data name="Correspondant">{p.referrer}</Data>
+        <Data name="Informations administratives">{p.comment}</Data>
+      </dl>
+      {!!relative.length && (
+        <div className="related">
+          <b>Contact en commun</b>
+          {relative.map((item) => (
+            <Link className="link" key={item.id} to={'/app/patients/' + item.id}>
+              {patientName(item)}
+              <ChevronRight size={14} />
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
+function Notes({ notes, onAdd }: { notes: Note[]; onAdd?: () => void }) {
+  return (
+    <section className="panel pad">
+      <div className="section-title">
+        <h2>
+          <NotebookPen size={18} />
+          Notes de suivi
+        </h2>
+        {onAdd && (
+          <button className="btn light sm" onClick={onAdd}>
+            <Plus size={16} />
+            Nouvelle note
+          </button>
+        )}
+      </div>
+      {notes.length ? (
+        <div className="notes">
+          {notes.map((n) => (
+            <article key={n.id}>
+              <div className="note-meta">
+                <span className="badge">{n.category}</span> {formatDay(n.date, 'dd LLL yyyy')} ·{' '}
+                {n.author || 'Compte supprimé'}
+              </div>
+              {n.title && <h3>{n.title}</h3>}
+              <p>{n.body}</p>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p className="hint">Aucune note de suivi pour l’instant.</p>
+      )}
+    </section>
+  )
+}
+
+export function PatientPage() {
+  const { id } = useParams()
+  const path = '/patients/' + id
+  const { data, error, isPending } = useResource<Dossier>(path)
+  const { clinic } = useWorkspace()
+  const navigate = useNavigate()
+  const [dialog, setDialog] = useState('')
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('onglet') || 'dossier'
+  const write = useWrite()
+  if (isPending) return <Working />
+  if (error)
+    return (
+      <>
+        <Link className="back" to="/app/patients">
+          <ArrowLeft size={16} />
+          Patients
+        </Link>
+        <ErrorBox error={error} />
+      </>
+    )
+  const { patient: p, notes, activity } = data
+  const close = () => setDialog('')
+  const archived = !!p.archivedAt
+  async function archive() {
+    await write(path + '/archive', 'PATCH', { archived: !archived, version: p.version })
+    toast.success(archived ? 'Dossier restauré' : 'Dossier archivé')
+  }
+  async function remove() {
+    await write(path, 'DELETE', { version: p.version })
+    toast.success('Dossier supprimé')
+    navigate('/app/patients?vue=archives', { replace: true })
+  }
+  return (
+    <>
+      <Link className="back" to={'/app/patients' + (archived ? '?vue=archives' : '')}>
+        <ArrowLeft size={15} />
+        Patients
+      </Link>
+      <header className="page-title patient-header">
+        <div className="person">
+          <Avatar name={patientName(p)} size={62} color={p.number} />
+          <div>
+            <h1>{patientName(p)}</h1>
+            <p>
+              {reference(p.number)}
+              {p.birthDate && ' · ' + formatDay(p.birthDate) + ' · ' + age(p.birthDate)}
+              {p.isExample ? ' · Exemple' : ''}
+            </p>
+          </div>
+        </div>
+        <div className="button-row">
+          {archived ? (
+            <>
+              <button className="btn" onClick={() => setDialog('archive')}>
+                <ArchiveRestore size={16} />
+                Restaurer
+              </button>
+              {clinic.role === 'owner' && (
+                <button className="btn light" onClick={() => setDialog('delete')}>
+                  <Trash2 size={16} />
+                  Supprimer
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <button className="btn light" onClick={() => setDialog('edit')}>
+                <PencilLine size={16} />
+                Modifier
+              </button>
+              <button className="btn" onClick={() => setDialog('note')}>
+                <Plus size={17} />
+                Nouvelle note
+              </button>
+            </>
+          )}
+        </div>
+      </header>
+      {archived && (
+        <div className="warning-line detail-alert">
+          <Archive size={16} />
+          Dossier archivé le {formatDay(p.archivedAt!)}. Restaurez-le pour le modifier.
+        </div>
+      )}
+      {p.alert && (
+        <div className="warning-line detail-alert">
+          <TriangleAlert size={18} />
+          {p.alert}
+        </div>
+      )}
+      <div className="tab-row detail-tabs">
+        {[
+          ['dossier', 'Dossier'],
+          ['notes', 'Notes'],
+          ['historique', 'Historique'],
+        ].map(([key, title]) => (
+          <button
+            key={key}
+            aria-pressed={tab === key}
+            onClick={() => setParams({ onglet: key }, { replace: true })}
+          >
+            {title}
+          </button>
+        ))}
+      </div>
+      {tab === 'dossier' && (
+        <div className="patient-layout">
+          <div className="stack">
+            <section className="panel pad care-plan">
+              <div className="section-title">
+                <h2>Traitement</h2>
+                {!archived && (
+                  <button className="btn light sm" onClick={() => setDialog('treatment')}>
+                    <FilePenLine size={15} />
+                    Mettre à jour
+                  </button>
+                )}
+              </div>
+              <div className="care-stage">
+                <Stage stage={p.stage} />
+                <strong>{p.appliance}</strong>
+              </div>
+              {p.total > 0 && (
+                <div className="steps">
+                  <div>
+                    <b>
+                      {p.appliance === 'Aligneurs' ? 'Aligneur' : 'Étape'} {p.step} sur {p.total}
+                    </b>
+                    <span>{Math.round((p.step * 100) / p.total)} %</span>
+                  </div>
+                  <progress max={p.total} value={p.step} />
+                </div>
+              )}
+              <dl className="treatment-data">
+                <Data name="Début">{p.startDate && formatDay(p.startDate)}</Data>
+                <Data name="Fin prévue">{p.endDate && formatDay(p.endDate)}</Data>
+                <Data name="Contrôle à prévoir">{p.nextCheck && formatDay(p.nextCheck)}</Data>
+              </dl>
+              <Data name="Objectifs">{p.goals}</Data>
+              <Data name="Plan de traitement">{p.plan}</Data>
+            </section>
+            <Notes notes={notes.slice(0, 3)} />
+            {notes.length > 3 && (
+              <button className="link" onClick={() => setParams({ onglet: 'notes' })}>
+                Voir les {notes.length} notes
+              </button>
+            )}
+          </div>
+          <aside className="stack">
+            <ContactInfo p={p} />
+            {!archived && (
+              <button className="btn plain" onClick={() => setDialog('archive')}>
+                <Archive size={16} />
+                Archiver le dossier
+              </button>
+            )}
+          </aside>
+        </div>
+      )}
+      {tab === 'notes' && <Notes notes={notes} onAdd={archived ? undefined : () => setDialog('note')} />}
+      {tab === 'historique' && (
+        <section className="panel pad">
+          <h2>Historique du dossier</h2>
+          <Log items={activity} />
+        </section>
+      )}
+      {(dialog === 'edit' || dialog === 'treatment') && (
+        <PatientForm patient={p} initial={dialog === 'edit' ? 0 : 2} onClose={close} onSaved={close} />
+      )}
+      {dialog === 'note' && <NoteForm patient={p} onClose={close} />}
+      {dialog === 'archive' && (
+        <Confirm
+          title={archived ? 'Restaurer le dossier ?' : 'Archiver le dossier ?'}
+          label={archived ? 'Restaurer' : 'Archiver'}
+          onClose={close}
+          onConfirm={archive}
+        >
+          {patientName(p)}{' '}
+          {archived
+            ? 'réapparaîtra dans la liste des patients.'
+            : 'quittera la liste des patients en suivi. Son historique restera disponible dans les archives.'}
+        </Confirm>
+      )}
+      {dialog === 'delete' && (
+        <Confirm
+          title="Supprimer définitivement ?"
+          label="Supprimer le dossier"
+          onClose={close}
+          onConfirm={remove}
+          danger
+        >
+          Le dossier de {patientName(p)} et tout son historique seront effacés. Cette action est
+          irréversible.
+        </Confirm>
+      )}
+    </>
+  )
+}

@@ -1,0 +1,167 @@
+import { Router } from 'express'
+import { z } from 'zod'
+import type { PoolClient } from 'pg'
+import { pool, transaction } from '../db.ts'
+import { absent, audit, conflict, HttpError, requireOwner, requirePractitioner } from '../http.ts'
+import {
+  idSchema,
+  noteSchema,
+  profileSchema,
+  versionSchema,
+  type Profile,
+  type Patient,
+  type Role,
+} from '../../shared/models.ts'
+
+export const patientsRouter = Router({ mergeParams: true })
+const fields = `id,number,profile,version,is_example AS "isExample",archived_at AS "archivedAt",
+  created_at AS "createdAt",updated_at AS "updatedAt"`
+const hidden = ['alert', 'plan', 'goals'] as const
+function patient(row: Record<string, unknown> & { profile: Profile }, role: Role): Patient {
+  const { profile, ...data } = row
+  const result = { ...data, ...profile } as Patient
+  if (role === 'assistant') for (const key of hidden) result[key] = ''
+  return result
+}
+export async function activePatient(db: PoolClient, clinicId: string, id: string) {
+  const { rows } = await db.query(
+    'SELECT archived_at FROM patients WHERE clinic_id=$1 AND id=$2 FOR UPDATE',
+    [clinicId, id],
+  )
+  if (!rows[0]) throw absent()
+  if (rows[0].archived_at) throw new HttpError(409, 'Restaurez le dossier avant de le modifier.')
+}
+export async function insertPatient(
+  db: PoolClient,
+  clinicId: string,
+  profile: Profile,
+  example = false,
+): Promise<Patient> {
+  const { rows } = await db.query(
+    `WITH serial AS (UPDATE clinics SET next_number=next_number+1 WHERE id=$1 RETURNING next_number-1 AS n)
+    INSERT INTO patients(clinic_id,profile,number,is_example) SELECT $1,$2,n,$3 FROM serial RETURNING ${fields}`,
+    [clinicId, profile, example],
+  )
+  return patient(rows[0], 'owner')
+}
+patientsRouter.get('/patients', async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT id,number,version,is_example AS "isExample",archived_at AS "archivedAt",
+    created_at AS "createdAt",updated_at AS "updatedAt",
+    profile->>'firstName' AS "firstName",profile->>'lastName' AS "lastName",
+    profile->>'birthDate' AS "birthDate",profile->>'phone' AS phone,profile->>'email' AS email,
+    profile->>'guardianName' AS "guardianName",profile->>'guardianPhone' AS "guardianPhone",
+    profile->>'stage' AS stage,profile->>'city' AS city,profile->>'appliance' AS appliance,
+    profile->>'nextCheck' AS "nextCheck"
+    FROM patients WHERE clinic_id=$1 ORDER BY updated_at DESC,number DESC`,
+    [req.ctx.clinicId],
+  )
+  res.json(rows)
+})
+patientsRouter.post('/patients', async (req, res) => {
+  const data = profileSchema.parse(req.body)
+  if (req.ctx.role === 'assistant' && hidden.some((key) => data[key])) requirePractitioner(req)
+  const created = await transaction(async (db) => {
+    const p = await insertPatient(db, req.ctx.clinicId, data)
+    await audit(db, req.ctx, 'Dossier créé', p.id)
+    return p
+  })
+  res.status(201).json(created)
+})
+patientsRouter.get('/patients/:id', async (req, res) => {
+  const values = [req.ctx.clinicId, idSchema.parse(req.params.id)]
+  const { rows } = await pool.query(
+    'SELECT ' + fields + ' FROM patients WHERE clinic_id=$1 AND id=$2',
+    values,
+  )
+  if (!rows[0]) throw absent()
+  const [notes, activity] = await Promise.all([
+    pool.query(
+      `SELECT n.id,n.title,n.body,n.category,to_char(n.date,'YYYY-MM-DD') as date,u.name as author,n.created_at AS "createdAt"
+      FROM notes n LEFT JOIN "user" u ON u.id=n.author_id WHERE clinic_id=$1 AND patient_id=$2
+      AND ($3::boolean OR category IN ('Appel','Administratif')) ORDER BY n.date DESC,n.created_at DESC`,
+      [...values, req.ctx.role !== 'assistant'],
+    ),
+    pool.query(
+      `SELECT e.id,e.action,e.created_at AS "createdAt",u.name AS actor,e.patient_id AS "patientId"
+      FROM events e LEFT JOIN "user" u ON u.id=e.actor_id WHERE clinic_id=$1 AND patient_id=$2 ORDER BY e.id DESC LIMIT 100`,
+      values,
+    ),
+  ])
+  res.json({ patient: patient(rows[0], req.ctx.role), notes: notes.rows, activity: activity.rows })
+})
+patientsRouter.put('/patients/:id', async (req, res) => {
+  const id = idSchema.parse(req.params.id)
+  const { profile, version } = z
+    .object({ profile: profileSchema, version: versionSchema })
+    .parse(req.body)
+  const updated = await transaction(async (db) => {
+    const { rows } = await db.query(
+      'SELECT profile,archived_at,version FROM patients WHERE clinic_id=$1 AND id=$2 FOR UPDATE',
+      [req.ctx.clinicId, id],
+    )
+    const current = rows[0]
+    if (!current) throw absent()
+    if (current.version !== version || current.archived_at) throw conflict()
+    if (req.ctx.role === 'assistant') {
+      for (const key of hidden) profile[key] = current.profile[key]
+    }
+    const result = await db.query(
+      `UPDATE patients SET profile=$3,version=version+1,updated_at=now()
+      WHERE clinic_id=$1 AND id=$2 RETURNING ${fields}`,
+      [req.ctx.clinicId, id, profile],
+    )
+    await audit(
+      db,
+      req.ctx,
+      current.profile.stage !== profile.stage ? 'Étape de traitement modifiée' : 'Dossier mis à jour',
+      id,
+    )
+    return patient(result.rows[0], req.ctx.role)
+  })
+  res.json(updated)
+})
+patientsRouter.patch('/patients/:id/archive', async (req, res) => {
+  const id = idSchema.parse(req.params.id)
+  const { archived, version } = z
+    .object({ archived: z.boolean(), version: versionSchema })
+    .parse(req.body)
+  await transaction(async (db) => {
+    const result = await db.query(
+      `UPDATE patients SET archived_at=CASE WHEN $3 THEN now() ELSE NULL END,updated_at=now(),version=version+1
+      WHERE clinic_id=$1 AND id=$2 AND version=$4 AND (archived_at IS NULL)=$3`,
+      [req.ctx.clinicId, id, archived, version],
+    )
+    if (!result.rowCount) throw conflict()
+    await audit(db, req.ctx, archived ? 'Dossier archivé' : 'Dossier restauré', id)
+  })
+  res.json({ ok: true })
+})
+patientsRouter.delete('/patients/:id', async (req, res) => {
+  requireOwner(req)
+  const id = idSchema.parse(req.params.id)
+  const version = versionSchema.parse(req.body.version)
+  await transaction(async (db) => {
+    const result = await db.query(
+      'DELETE FROM patients WHERE clinic_id=$1 AND id=$2 AND version=$3 AND archived_at IS NOT NULL',
+      [req.ctx.clinicId, id, version],
+    )
+    if (!result.rowCount) throw conflict()
+    await audit(db, req.ctx, 'Dossier archivé supprimé')
+  })
+  res.json({ ok: true })
+})
+patientsRouter.post('/patients/:id/notes', async (req, res) => {
+  const id = idSchema.parse(req.params.id)
+  const data = noteSchema.parse(req.body)
+  if (!['Appel', 'Administratif'].includes(data.category)) requirePractitioner(req)
+  await transaction(async (db) => {
+    await activePatient(db, req.ctx.clinicId, id)
+    await db.query(
+      `INSERT INTO notes(clinic_id,patient_id,author_id,title,body,category,date) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+      [req.ctx.clinicId, id, req.actor.id, data.title, data.body, data.category, data.date],
+    )
+    await audit(db, req.ctx, 'Note ajoutée', id)
+  })
+  res.status(201).json({ ok: true })
+})

@@ -1,0 +1,409 @@
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
+import { NavLink, Navigate, Route, Routes, Link, useLocation, useNavigate } from 'react-router-dom'
+import {
+  ArrowRight,
+  Building2,
+  ChevronsUpDown,
+  CircleHelp,
+  Command,
+  FlaskConical,
+  LogOut,
+  Menu,
+  Search,
+  Settings,
+  UserPlus,
+  UsersRound,
+  X,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import {
+  matchesPatient,
+  patientName,
+  reference,
+  roles,
+  type Clinic,
+  type Identity,
+  type PatientSummary,
+} from '../../shared/models'
+import { formatDay } from '../../shared/dates'
+import { api, ApiError, queries, signOut } from '../lib/api'
+import { Brand } from '../components/Brand'
+import { Avatar, Empty, ErrorBox, Modal, Working } from '../components/Controls'
+import { WorkspaceContext, useWorkspace } from './context'
+import { PatientForm } from './PatientForm'
+import { Patients } from './Patients'
+import { PatientPage } from './PatientPage'
+import { Preferences } from './Preferences'
+import '../styles/practice.css'
+
+const navigation = [
+  { icon: UsersRound, label: 'Patients', to: '/app/patients' },
+  { icon: Settings, label: 'Paramètres', to: '/app/parametres' },
+]
+
+function QuickFind({ onClose }: { onClose: () => void }) {
+  const { patients, newPatient } = useWorkspace()
+  const [text, setText] = useState('')
+  const [index, setIndex] = useState(0)
+  const navigate = useNavigate()
+  const found = patients
+    .filter((p) => matchesPatient(p, text) && (!p.archivedAt || text.trim()))
+    .slice(0, 7)
+  const actions = [
+    { label: 'Nouveau patient', icon: UserPlus, go: newPatient },
+    ...navigation.map((n) => ({ ...n, go: () => navigate(n.to) })),
+  ].filter((a) => !text || a.label.toLowerCase().includes(text.toLowerCase()))
+  const choices = [
+    ...found.map((p) => ({
+      label: patientName(p),
+      icon: UsersRound,
+      go: () => navigate('/app/patients/' + p.id),
+    })),
+    ...actions,
+  ]
+  function go(i: number) {
+    if (choices[i]) {
+      onClose()
+      choices[i].go()
+    }
+  }
+  return (
+    <Modal title="Recherche rapide" onClose={onClose} icon={Search}>
+      <input
+        data-focus
+        placeholder="Nom, téléphone, dossier ou action…"
+        aria-label="Recherche rapide"
+        value={text}
+        onChange={(e) => {
+          setIndex(0)
+          setText(e.target.value)
+        }}
+        onKeyDown={(e) => {
+          if (!choices.length) return
+          if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
+            e.preventDefault()
+            const n = (index + (e.key === 'ArrowDown' ? 1 : -1) + choices.length) % choices.length
+            setIndex(n)
+            document.getElementById('choice-' + n)?.scrollIntoView({ block: 'nearest' })
+          }
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            go(index)
+          }
+        }}
+      />
+      <div className="quick-results">
+        {!choices.length && <p className="hint">Aucun résultat pour cette recherche.</p>}
+        {choices.map(({ label, icon: Icon }, i) => {
+          const p = found[i]
+          return (
+            <button
+              id={'choice-' + i}
+              key={i}
+              className={index === i ? 'on' : ''}
+              onClick={() => go(i)}
+              onPointerMove={() => setIndex(i)}
+            >
+              {p ? <Avatar name={label} color={p.number} size={33} /> : <Icon size={18} />}
+              <span>
+                {label}
+                {p && (
+                  <small>
+                    {reference(p.number)}
+                    {p.birthDate && ' · ' + formatDay(p.birthDate)}
+                    {p.archivedAt ? ' · Archivé' : ''}
+                  </small>
+                )}
+              </span>
+              {i === index && <ArrowRight size={16} />}
+            </button>
+          )
+        })}
+      </div>
+    </Modal>
+  )
+}
+
+function Shell() {
+  const { identity, clinic, openSearch } = useWorkspace()
+  const { user } = identity
+  const [mobile, setMobile] = useState(false),
+    [switcher, setSwitcher] = useState(false),
+    [help, setHelp] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
+  useEffect(() => {
+    document.title =
+      (navigation.find((i) => location.pathname.startsWith(i.to))?.label ?? 'Mon cabinet') +
+      ' · Super Orto'
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    setMobile(false)
+  }, [location.pathname])
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobile(false)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [])
+  return (
+    <div className={'practice' + (mobile ? ' mobile-nav' : '')}>
+      {mobile && (
+        <button
+          className="nav-veil"
+          aria-label="Masquer la navigation"
+          onClick={() => setMobile(false)}
+        />
+      )}
+      <aside className="app-sidebar">
+        <div className="sidebar-brand">
+          <Brand small />
+          <button
+            aria-label="Fermer le menu"
+            className="icon-btn app-mobile"
+            onClick={() => setMobile(false)}
+          >
+            <X size={20} />
+          </button>
+        </div>
+        <button className="clinic-switch" onClick={() => setSwitcher(true)}>
+          <span className="clinic-symbol">
+            <Building2 size={18} />
+          </span>
+          <span>
+            {clinic.name}
+            <small>{roles[clinic.role]}</small>
+          </span>
+          <ChevronsUpDown size={16} />
+        </button>
+        <nav aria-label="Cabinet">
+          {navigation.map(({ icon: Icon, label, to }) => (
+            <NavLink key={to} to={to} onClick={() => setMobile(false)}>
+              <Icon size={19} />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="sidebar-end">
+          <button className="sandbox-tag" onClick={() => setHelp(true)}>
+            <FlaskConical size={17} />
+            <span>
+              Version d’essai<small>Patients fictifs uniquement</small>
+            </span>
+          </button>
+          <div className="account-line">
+            <button onClick={() => navigate('/app/parametres')}>
+              <Avatar name={user.name} size={35} color={1} />
+              <span>
+                {user.name}
+                <small>{user.email}</small>
+              </span>
+            </button>
+            <button
+              className="icon-btn"
+              title="Se déconnecter"
+              aria-label="Se déconnecter"
+              onClick={() => signOut().catch((e) => toast.error(e.message))}
+            >
+              <LogOut size={18} />
+            </button>
+          </div>
+        </div>
+      </aside>
+      <div className="main-area">
+        <header className="tool-bar">
+          <button
+            aria-label="Ouvrir le menu"
+            className="icon-btn app-mobile"
+            onClick={() => setMobile(true)}
+          >
+            <Menu size={23} />
+          </button>
+          <button className="search-trigger" onClick={openSearch}>
+            <Search size={18} />
+            <span>Rechercher un patient…</span>
+            <kbd>
+              <Command size={12} /> K
+            </kbd>
+          </button>
+          <div className="tool-end">
+            <button className="icon-btn help-trigger" aria-label="Aide" onClick={() => setHelp(true)}>
+              <CircleHelp size={20} />
+            </button>
+            <button
+              className="account-trigger"
+              onClick={() => navigate('/app/parametres')}
+              aria-label="Mon compte"
+            >
+              <Avatar name={user.name} size={34} color={1} />
+            </button>
+          </div>
+        </header>
+        <main className="app-main">
+          <Routes>
+            <Route index element={<Navigate to="patients" replace />} />
+            <Route path="patients" element={<Patients />} />
+            <Route path="patients/:id" element={<PatientPage />} />
+            <Route path="parametres" element={<Preferences />} />
+            <Route path="*" element={<Navigate to="/app" replace />} />
+          </Routes>
+        </main>
+      </div>
+      {switcher && (
+        <Modal title="Mes cabinets" icon={Building2} onClose={() => setSwitcher(false)}>
+          <div className="quick-results">
+            {identity.clinics.map((c) => (
+              <button
+                key={c.id}
+                className={c.id === clinic.id ? 'on' : ''}
+                onClick={() => {
+                  if (c.id !== clinic.id) {
+                    sessionStorage.setItem('clinic', c.id)
+                    window.location.replace('/app')
+                  } else setSwitcher(false)
+                }}
+              >
+                <Building2 size={18} />
+                <span>
+                  {c.name}
+                  <small>{roles[c.role]}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+          <Link className="btn light" to="/app/parametres" onClick={() => setSwitcher(false)}>
+            <Settings size={16} />
+            Paramètres du cabinet
+          </Link>
+        </Modal>
+      )}
+      {help && (
+        <Modal title="Découvrir Super Orto" onClose={() => setHelp(false)} icon={CircleHelp}>
+          <div className="guide">
+            <p className="warning-line">
+              <FlaskConical size={18} />
+              Utilisez exclusivement des dossiers fictifs. L’hébergement de données de santé n’est pas
+              validé.
+            </p>
+            <p>
+              Créez un patient, puis ouvrez son dossier pour noter une séance ou mettre à jour le
+              traitement.
+            </p>
+            <p>
+              Avec <kbd>Ctrl</kbd> ou <kbd>⌘</kbd> + <kbd>K</kbd>, retrouvez un patient ou une action
+              depuis n’importe quel écran.
+            </p>
+            <p>
+              Utilisez <kbd>Échap</kbd> pour fermer une fenêtre.
+            </p>
+            <Link className="link" to="/">
+              Revoir la démo interactive →
+            </Link>
+          </div>
+        </Modal>
+      )}
+    </div>
+  )
+}
+function Cabinet({ identity, id }: { identity: Identity; id: string }) {
+  const url = '/clinics/' + id
+  const [search, setSearch] = useState(false),
+    [create, setCreate] = useState(false)
+  const navigate = useNavigate()
+  const clinic = useQuery({
+    queryKey: [url, ''],
+    queryFn: () => api<Clinic>(url),
+    refetchInterval: 60_000,
+  })
+  const patients = useQuery({
+    queryKey: [url, '/patients'],
+    queryFn: () => api<PatientSummary[]>(url + '/patients'),
+    refetchInterval: 60_000,
+  })
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        if (!document.querySelector('dialog[open]') || search) setSearch(!search)
+      }
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [search])
+  if (clinic.error || patients.error) return <Failure error={clinic.error || patients.error} />
+  if (!clinic.data || !patients.data) return <Working label="Ouverture du cabinet…" />
+  return (
+    <WorkspaceContext.Provider
+      value={{
+        identity,
+        clinic: clinic.data,
+        patients: patients.data,
+        url,
+        openSearch: () => setSearch(true),
+        newPatient: () => setCreate(true),
+        refresh: () => queries.invalidateQueries(),
+      }}
+    >
+      <Shell />
+      {search && <QuickFind onClose={() => setSearch(false)} />}
+      {create && (
+        <PatientForm
+          onClose={() => setCreate(false)}
+          onSaved={(p) => {
+            setCreate(false)
+            navigate('/app/patients/' + p.id)
+          }}
+        />
+      )}
+    </WorkspaceContext.Provider>
+  )
+}
+function Failure({ error }: { error: Error | null }) {
+  return (
+    <Empty
+      icon={Building2}
+      title="Cabinet indisponible"
+      action={
+        <button className="btn" onClick={() => window.location.reload()}>
+          Réessayer
+        </button>
+      }
+    >
+      <ErrorBox error={error} />
+    </Empty>
+  )
+}
+export default function Practice() {
+  const identity = useQuery({
+    queryKey: ['me'],
+    queryFn: () => api<Identity>('/me'),
+    refetchInterval: 60_000,
+  })
+  useEffect(() => {
+    const reset = () => {
+      queries.clear()
+      window.location.replace('/connexion')
+    }
+    const channel = new BroadcastChannel('super-orto-session')
+    channel.onmessage = reset
+    window.addEventListener('session-ended', reset)
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload()
+    }
+    window.addEventListener('pageshow', restore)
+    return () => {
+      channel.close()
+      window.removeEventListener('session-ended', reset)
+      window.removeEventListener('pageshow', restore)
+    }
+  }, [])
+  if (identity.error instanceof ApiError && identity.error.status === 401)
+    return <Navigate to="/connexion" replace />
+  if (identity.error) return <Failure error={identity.error} />
+  if (!identity.data) return <Working label="Connexion au cabinet…" />
+  const clinic =
+    identity.data.clinics.find((c) => c.id === sessionStorage.getItem('clinic')) ??
+    identity.data.clinics[0]
+  return <Cabinet key={clinic.id} id={clinic.id} identity={identity.data} />
+}

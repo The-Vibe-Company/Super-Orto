@@ -1,8 +1,15 @@
 import express from 'express'
 import compression from 'compression'
 import helmet from 'helmet'
+import { toNodeHandler } from 'better-auth/node'
+import { auth, prepareAuth } from './auth.ts'
+import { pool, migrate } from './db.ts'
+import { sameOrigin, loggedIn, inClinic, errors } from './http.ts'
+import { accountRouter, clinicRouter } from './routes/clinics.ts'
+import { patientsRouter } from './routes/patients.ts'
 import { resolve } from 'node:path'
 
+await migrate(prepareAuth)
 const app = express()
 app.disable('x-powered-by')
 app.set('trust proxy', 1)
@@ -25,9 +32,14 @@ app.use(
   }),
 )
 app.use(compression())
-app.get('/api/health', (_req, res) => {
+app.use('/api', sameOrigin)
+app.get('/api/health', async (_req, res) => {
+  await pool.query('SELECT 1')
   res.json({ ok: true })
 })
+app.all('/api/auth/*splat', toNodeHandler(auth))
+app.use('/api', loggedIn, express.json({ limit: '2mb' }), accountRouter)
+app.use('/api/clinics/:clinicId', inClinic, clinicRouter, patientsRouter)
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Cette page est introuvable.' })
 })
@@ -36,6 +48,7 @@ app.use(express.static('dist', { index: false, maxAge: '1h' }))
 app.get('/{*path}', (_req, res) => {
   res.set('Cache-Control', 'no-cache').sendFile(resolve('dist/index.html'))
 })
+app.use(errors)
 const port = Number(process.env.PORT ?? 3109)
 const server = app.listen(port, '0.0.0.0', () => console.log('Super Orto · port', port))
-process.on('SIGTERM', () => server.close())
+process.on('SIGTERM', () => server.close(() => void pool.end()))

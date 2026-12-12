@@ -1,18 +1,41 @@
-import { StrictMode } from 'react'
+import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { Toaster } from 'sonner'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/manrope'
 import '@fontsource/instrument-serif/latin-400-italic.css'
 import './styles/base.css'
 import { Landing } from './pages/Landing'
+import { queries } from './lib/api'
+
+const AuthPage = lazy(() => import('./pages/AuthPage'))
+const Practice = lazy(() => import('./app/Practice'))
+const routes = {
+  '/inscription': 'signup',
+  '/connexion': 'login',
+  '/mot-de-passe-oublie': 'forgot',
+  '/reinitialisation': 'reset',
+  '/verification': 'verified',
+} as const
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
-      <Routes>
-        <Route path="*" element={<Landing />} />
-      </Routes>
-    </BrowserRouter>
+    <QueryClientProvider client={queries}>
+      <BrowserRouter>
+        <Suspense fallback={<div className="working">Chargement…</div>}>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            {Object.entries(routes).map(([path, mode]) => (
+              <Route key={path} path={path} element={<AuthPage key={mode} mode={mode} />} />
+            ))}
+            <Route path="/app/*" element={<Practice />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+      <Toaster position="bottom-right" richColors closeButton />
+    </QueryClientProvider>
   </StrictMode>,
 )

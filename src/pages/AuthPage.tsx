@@ -1,0 +1,252 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle, MailCheck } from 'lucide-react'
+import { Brand } from '../components/Brand'
+import { api, queries } from '../lib/api'
+import { ErrorBox, PasswordInput } from '../components/Controls'
+import '../styles/auth.css'
+
+const screens = {
+  signup: ['Créer un compte', 'Un espace pour essayer la gestion de votre cabinet.', 'Créer mon compte'],
+  login: ['Bon retour', 'Connectez-vous pour retrouver votre cabinet.', 'Se connecter'],
+  forgot: [
+    'Mot de passe oublié ?',
+    'Saisissez votre adresse pour recevoir un lien de réinitialisation.',
+    'Envoyer le lien',
+  ],
+  reset: [
+    'Nouveau mot de passe',
+    'Choisissez un nouveau mot de passe pour votre compte.',
+    'Enregistrer',
+  ],
+  verified: ['Adresse confirmée', 'Votre adresse e-mail a bien été confirmée.', 'Accéder au cabinet'],
+} as const
+type Mode = keyof typeof screens
+
+export default function AuthPage({ mode }: { mode: Mode }) {
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState(false)
+  const signup = mode === 'signup',
+    login = mode === 'login',
+    reset = mode === 'reset',
+    verified = mode === 'verified'
+  const invalid = !!params.get('error') || (reset && !params.get('token'))
+  const [title, subtitle, button] = screens[mode]
+  const invite = params.get('invitation')
+  const suffix = invite ? '?invitation=' + encodeURIComponent(invite) : ''
+  useEffect(() => {
+    document.title = title + ' · Super Orto'
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [title])
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    const values = new FormData(event.currentTarget)
+    const email = String(values.get('email') ?? '')
+      .trim()
+      .toLowerCase()
+    const password = String(values.get('password') ?? '')
+    const name = String(values.get('name') ?? '').trim()
+    if (signup && !name) {
+      setError('Indiquez votre nom.')
+      return
+    }
+    if (reset && password !== values.get('confirm')) {
+      setError('Les deux mots de passe sont différents.')
+      return
+    }
+    setBusy(true)
+    setError('')
+    try {
+      if (signup || login) {
+        await api(signup ? '/auth/sign-up/email' : '/auth/sign-in/email', 'POST', {
+          ...(signup ? { name, callbackURL: window.location.origin + '/verification' + suffix } : {}),
+          email,
+          password,
+        })
+        queries.clear()
+        sessionStorage.removeItem('clinic')
+        navigate(invite ? '/invitation/' + encodeURIComponent(invite) : '/app', { replace: true })
+      } else if (reset) {
+        await api('/auth/reset-password', 'POST', { token: params.get('token'), newPassword: password })
+        setDone(true)
+      } else {
+        await api('/auth/request-password-reset', 'POST', {
+          email,
+          redirectTo: window.location.origin + '/reinitialisation',
+        })
+        setDone(true)
+      }
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <main className="auth-page">
+      <div className="auth-left">
+        <Brand />
+        <section className="auth-section">
+          {done || verified || invalid ? (
+            <div className="auth-success">
+              <div className="empty-icon">
+                {reset || verified ? <CheckCircle2 size={26} /> : <MailCheck size={26} />}
+              </div>
+              <h1>
+                {invalid
+                  ? 'Lien expiré'
+                  : verified
+                    ? title
+                    : reset
+                      ? 'Mot de passe modifié'
+                      : 'Consultez vos e-mails'}
+              </h1>
+              <p>
+                {invalid
+                  ? 'Ce lien est invalide ou a expiré. Vous pouvez en demander un nouveau.'
+                  : verified
+                    ? subtitle
+                    : reset
+                      ? 'Utilisez votre nouveau mot de passe pour vous reconnecter.'
+                      : 'Si un compte correspond à cette adresse, vous recevrez un lien valable 30 minutes. Pensez à vérifier vos courriers indésirables.'}
+              </p>
+              <Link
+                className="pill"
+                to={
+                  invalid && reset
+                    ? '/mot-de-passe-oublie'
+                    : verified && !invalid
+                      ? invite
+                        ? '/invitation/' + encodeURIComponent(invite)
+                        : '/app'
+                      : '/connexion'
+                }
+              >
+                {invalid && reset
+                  ? 'Demander un lien'
+                  : verified && !invalid
+                    ? button
+                    : 'Retour à la connexion'}
+                <ArrowRight size={18} />
+              </Link>
+            </div>
+          ) : (
+            <>
+              <h1>
+                {title}
+                <span>{login ? ' !' : signup ? '.' : ''}</span>
+              </h1>
+              <p>{subtitle}</p>
+              <form onSubmit={submit}>
+                {signup && (
+                  <label className="field">
+                    Nom complet
+                    <input
+                      autoComplete="name"
+                      name="name"
+                      required
+                      maxLength={90}
+                      placeholder="Camille Martin"
+                    />
+                  </label>
+                )}
+                {!reset && (
+                  <label className="field">
+                    Adresse e-mail
+                    <input
+                      type="email"
+                      name="email"
+                      required
+                      autoComplete="email"
+                      maxLength={254}
+                      placeholder="vous@cabinet.fr"
+                    />
+                  </label>
+                )}
+                {(signup || login || reset) && (
+                  <div className="field">
+                    <span>
+                      <label htmlFor="password">{reset ? 'Nouveau mot de passe' : 'Mot de passe'}</label>
+                      {login && (
+                        <Link className="link" to="/mot-de-passe-oublie">
+                          Mot de passe oublié ?
+                        </Link>
+                      )}
+                    </span>
+                    <PasswordInput
+                      id="password"
+                      name="password"
+                      required
+                      autoComplete={login ? 'current-password' : 'new-password'}
+                      minLength={login ? 1 : 10}
+                      maxLength={128}
+                      placeholder={login ? 'Votre mot de passe' : '10 caractères minimum'}
+                    />
+                  </div>
+                )}
+                {reset && (
+                  <div className="field">
+                    <label htmlFor="confirm">Confirmer le mot de passe</label>
+                    <PasswordInput
+                      id="confirm"
+                      required
+                      name="confirm"
+                      minLength={10}
+                      maxLength={128}
+                      autoComplete="new-password"
+                    />
+                  </div>
+                )}
+                {signup && (
+                  <label className="check-line">
+                    <input type="checkbox" required />
+                    <span>
+                      J’utiliserai uniquement des <strong>patients fictifs</strong> dans cet espace
+                      d’essai.
+                    </span>
+                  </label>
+                )}
+                <ErrorBox error={error} />
+                <button type="submit" className="pill" disabled={busy}>
+                  {button}
+                  {busy ? <LoaderCircle className="spin" size={18} /> : <ArrowRight size={18} />}
+                </button>
+              </form>
+              <div className="switch-mode">
+                {signup || login ? (
+                  <>
+                    {signup ? 'Déjà un compte ?' : 'Pas encore de compte ?'}{' '}
+                    <Link className="link" to={(signup ? '/connexion' : '/inscription') + suffix}>
+                      {signup ? 'Se connecter' : 'Créer un compte'}
+                    </Link>
+                  </>
+                ) : (
+                  <Link className="link" to="/connexion">
+                    Retour à la connexion
+                  </Link>
+                )}
+              </div>
+            </>
+          )}
+        </section>
+        <Link to="/" className="auth-back">
+          <ArrowLeft size={16} /> Retour à l’accueil
+        </Link>
+      </div>
+      <aside className="auth-art" aria-hidden="true">
+        <img src="/cabinet.webp" alt="" />
+        <div>
+          <h2>
+            De la première visite
+            <br />
+            <em>au dernier sourire.</em>
+          </h2>
+        </div>
+      </aside>
+    </main>
+  )
+}

@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
-  ArrowDown,
+  Play,
   ArrowRight,
   ArrowUpRight,
   CalendarCheck2,
@@ -54,6 +55,9 @@ const questions = [
   ],
 ]
 export function Landing() {
+  useEffect(() => {
+    document.title = 'Super Orto • Logiciel pour cabinets d’orthodontie'
+  }, [])
   const [menu, setMenu] = useState(false)
   const [feature, setFeature] = useState(0)
   return (
@@ -75,11 +79,17 @@ export function Landing() {
             <a href="#fonctionnalites">Fonctionnalités</a>
             <a href="#apercu">Démo interactive</a>
             <a href="#faq">FAQ</a>
+            <Link to="/inscription" className="mobile-signup">
+              Créer un compte
+            </Link>
           </nav>
           <div className="land-nav-actions">
-            <a className="pill dark" href="#apercu">
-              Essayer Super Orto <ArrowUpRight size={17} />
-            </a>
+            <Link className="nav-login" to="/connexion">
+              Se connecter
+            </Link>
+            <Link className="pill dark" to="/inscription">
+              Créer un compte <ArrowUpRight size={17} />
+            </Link>
             <button
               className="menu-toggle icon-btn"
               aria-expanded={menu}
@@ -105,11 +115,11 @@ export function Landing() {
               l’orthodontie.
             </p>
             <div className="hero-actions">
-              <a href="#apercu" className="pill">
-                Explorer la démo <ArrowRight size={19} />
-              </a>
-              <a href="#fonctionnalites" className="pill light">
-                Découvrir <ArrowDown size={18} />
+              <Link to="/inscription" className="pill">
+                Créer mon espace <ArrowRight size={19} />
+              </Link>
+              <a href="#apercu" className="pill light">
+                <Play size={16} fill="currentColor" /> Voir la démo
               </a>
             </div>
           </div>
