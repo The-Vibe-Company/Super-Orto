@@ -1,3 +1,4 @@
+import { insertChartEntry } from './clinical.ts'
 import { Router } from 'express'
 import { profileSchema, type Patient } from '../../shared/models.ts'
 import { taskSchema, visitSchema, type VisitStatus, type Slot } from '../../shared/planning.ts'
@@ -96,6 +97,20 @@ examplesRouter.post('/examples', async (req, res) => {
         true,
       )
       people.push(p)
+      if (stage === 'active') {
+        await insertChartEntry(db, clinicId, p.id, req.actor.id, {
+          version: 0,
+          teeth: [14, 13, 23, 24],
+          marking: appliance === 'Aligneurs' ? 'attachment' : 'bracket',
+          detail: 'Exemple de repérage.',
+        })
+        await insertChartEntry(db, clinicId, p.id, req.actor.id, {
+          version: 1,
+          teeth: [36, 46],
+          marking: 'note',
+          detail: 'Repère de démonstration.',
+        })
+      }
       await audit(db, req.ctx, 'Dossier de démonstration créé', p.id)
       await db.query(
         'INSERT INTO notes(clinic_id,patient_id,author_id,title,body,category,date) VALUES ($1,$2,$3,$4,$5,$6,$7)',

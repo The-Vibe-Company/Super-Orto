@@ -1,3 +1,4 @@
+import { VisitSession } from './SessionForm'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -350,6 +351,8 @@ export function VisitDetails({
   const [draft, setDraft] = useState<EventDraft>()
   const [cancel, setCancel] = useState(false)
   const [weeks, setWeeks] = useState(6)
+  const [session, setSession] = useState(false)
+  const [next, setNext] = useState('')
   const day = today()
   const past = v.day < day
   const active = !isSkipped(v) && v.status !== 'done'
@@ -359,6 +362,7 @@ export function VisitDetails({
     toast.success('Planning mis à jour · ' + states[status])
     if (status !== 'done') onClose()
   }
+  if (session) return <VisitSession visit={v} onClose={() => setSession(false)} onSaved={setNext} />
   if (draft) return <VisitForm draft={draft} onClose={onClose} onSaved={onSaved} />
   function action(status: VisitStatus, label: string) {
     return (
@@ -443,6 +447,12 @@ export function VisitDetails({
                   ['scheduled', 'confirmed'].includes(v.status) &&
                   action('waiting', 'Signaler l’arrivée')}
                 {v.status === 'waiting' && v.day === day && action('seated', 'Installer au fauteuil')}
+                {v.status === 'seated' && clinic.role !== 'assistant' && (
+                  <button className="btn light" onClick={() => setSession(true)}>
+                    <FileText size={16} />
+                    Fiche de séance
+                  </button>
+                )}
                 {(v.status === 'seated' || past) && action('done', 'Terminer la séance')}
                 {!past && v.status === 'seated' && (
                   <button
@@ -468,12 +478,16 @@ export function VisitDetails({
             {v.status === 'done' && p && (
               <div className="visit-follow">
                 <h4>Prochain contrôle</h4>
+                {next && <p className="hint">À partir du {formatDay(next)} selon la fiche de séance.</p>}
                 <div className="button-row">
                   {[4, 6, 8, 12, 24].map((n) => (
                     <button
-                      className={'btn sm' + (n === weeks ? '' : ' light')}
+                      className={'btn sm' + (!next && n === weeks ? '' : ' light')}
                       key={n}
-                      onClick={() => setWeeks(n)}
+                      onClick={() => {
+                        setNext('')
+                        setWeeks(n)
+                      }}
                     >
                       {n} sem.
                     </button>
@@ -485,7 +499,7 @@ export function VisitDetails({
                     setDraft({
                       patientId: v.patientId,
                       kind: 'Contrôle',
-                      day: at(v.day).plus({ weeks }).toISODate()!,
+                      day: next || at(v.day).plus({ weeks }).toISODate()!,
                       chair: v.chair,
                       practitionerId: v.practitionerId,
                     })

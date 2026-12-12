@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   Check,
   ChevronRight,
+  ClipboardPenLine,
   Clock3,
   ContactRound,
   FilePenLine,
@@ -36,6 +37,10 @@ import { PatientForm } from './PatientForm'
 import { Stage } from './Patients'
 import { PatientVisits } from './Visits'
 import { PatientTasks } from './Tasks'
+import { DentalChart } from './DentalChart'
+import { SessionForm } from './SessionForm'
+import { TemplatePicker } from './NoteTemplates'
+import '../styles/clinical.css'
 
 function NoteForm({ patient, onClose }: { patient: Patient; onClose: () => void }) {
   const { clinic } = useWorkspace()
@@ -69,6 +74,7 @@ function NoteForm({ patient, onClose }: { patient: Patient; onClose: () => void 
       }
     >
       <form className="form-grid" id="new-note" onSubmit={save}>
+        <TemplatePicker />
         <label className="field">
           Catégorie
           <select name="category">
@@ -333,6 +339,12 @@ export function PatientPage() {
                 <PencilLine size={16} />
                 Modifier
               </button>
+              {clinic.role !== 'assistant' && (
+                <button className="btn light" onClick={() => setDialog('session')}>
+                  <ClipboardPenLine size={16} />
+                  Fiche de séance
+                </button>
+              )}
               <button className="btn" onClick={() => setDialog('note')}>
                 <Plus size={17} />
                 Nouvelle note
@@ -357,6 +369,7 @@ export function PatientPage() {
         {[
           ['dossier', 'Dossier'],
           ['notes', 'Notes'],
+          ...(clinic.role !== 'assistant' ? [['schema', 'Schéma dentaire']] : []),
           ['rdv', 'Rendez-vous'],
           ['taches', 'Tâches'],
           ['historique', 'Historique'],
@@ -395,7 +408,7 @@ export function PatientPage() {
                     </b>
                     <span>{Math.round((p.step * 100) / p.total)} %</span>
                   </div>
-                  <progress max={p.total} value={p.step} />
+                  <progress aria-label="Progression du traitement" max={p.total} value={p.step} />
                 </div>
               )}
               <dl className="treatment-data">
@@ -425,6 +438,9 @@ export function PatientPage() {
           </aside>
         </div>
       )}
+      {tab === 'schema' && clinic.role !== 'assistant' && (
+        <DentalChart key={p.id} patientId={p.id} archived={archived} />
+      )}
       {tab === 'rdv' && <PatientVisits patient={p} />}
       {tab === 'taches' && <PatientTasks id={p.id} archived={archived} />}
       {tab === 'notes' && <Notes notes={notes} onAdd={archived ? undefined : () => setDialog('note')} />}
@@ -437,6 +453,7 @@ export function PatientPage() {
       {(dialog === 'edit' || dialog === 'treatment') && (
         <PatientForm patient={p} initial={dialog === 'edit' ? 0 : 2} onClose={close} onSaved={close} />
       )}
+      {dialog === 'session' && <SessionForm patient={p} onClose={close} />}
       {dialog === 'note' && <NoteForm patient={p} onClose={close} />}
       {dialog === 'archive' && (
         <Confirm

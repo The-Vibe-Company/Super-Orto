@@ -1,0 +1,359 @@
+.session-person,
+.session-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.session-person > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.session-person b {
+  font-size: 17px;
+}
+.session-steps {
+  border-radius: 13px;
+  padding: 12px 16px;
+  background: #eff5ff;
+}
+.session-steps .icon-btn {
+  color: #1654cc;
+  background: white;
+}
+.session-steps b {
+  font-size: 14px;
+}
+.session-steps progress {
+  max-width: 45%;
+  margin: 0;
+  flex: 1;
+  background: #dfebff;
+}
+.session-steps progress::-webkit-progress-bar {
+  background: #dfebff;
+}
+#session-form .btn.sm {
+  padding-inline: 8px;
+  min-height: 38px;
+}
+#session-form .button-row {
+  gap: 6px;
+}
+#session-form .full:empty {
+  display: none;
+}
+.chart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(340px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.dental-field {
+  padding: 10px 0;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at center, #fff 23%, #f7faff 80%);
+  border: 1px solid #e6eefb;
+}
+.dental-arch {
+  position: relative;
+  max-width: 580px;
+  width: 100%;
+  margin: auto;
+  aspect-ratio: 660/696;
+  container-type: inline-size;
+}
+.arch-guide {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+.tooth {
+  display: block;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 7.57575%;
+  aspect-ratio: 1;
+  border-radius: 28%;
+  z-index: 1;
+  isolation: isolate;
+}
+.tooth svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px #1e467112);
+}
+.tooth span,
+.dental-side {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: clamp(10px, 2.4cqw, 14px);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #56708d;
+  padding: 0.53cqw;
+  border-radius: 5px;
+}
+.tooth.annotated span {
+  color: var(--tooth-color);
+  font-weight: 750;
+}
+.tooth:hover span,
+.tooth[aria-pressed='true'] span {
+  background: var(--blue);
+  color: white;
+}
+.tooth:hover svg path:first-child {
+  stroke: var(--blue);
+  stroke-width: 2.4;
+}
+.tooth:focus-visible {
+  outline-offset: 0;
+}
+.dental-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  transform: translate(-50%, -50%);
+  gap: 0.6cqw;
+}
+.dental-center b {
+  color: #175cea;
+  font: 740 6cqw/1 var(--display);
+  letter-spacing: -0.055em;
+}
+.dental-center b span {
+  font-size: 3.4cqw;
+  color: #6b819e;
+}
+.dental-center p {
+  font-size: clamp(12px, 2.7cqw, 15px);
+  color: var(--body);
+  font-weight: 560;
+}
+.dental-center button {
+  margin-top: 7px;
+  border-radius: 9px;
+  color: #1a57c9;
+  background: #ecf4ff;
+  padding: 1.6cqw;
+  font-weight: 610;
+  font-size: clamp(11px, 2.4cqw, 14px);
+}
+.dental-side {
+  top: 50%;
+  left: 25%;
+  color: #6380a0;
+  font-size: clamp(10px, 2.3cqw, 13px);
+}
+.dental-side.right-side {
+  left: 75%;
+}
+.dental-caption {
+  text-align: center;
+  margin-top: 13px;
+  font-size: 12px;
+}
+.chart-layout .section-title {
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.chosen-teeth,
+.selection-tools,
+.mark-options button,
+.chosen-teeth button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.chosen-teeth,
+.selection-tools {
+  flex-wrap: wrap;
+}
+.chosen-teeth button {
+  font-weight: 640;
+  font-size: 13px;
+  border-radius: 8px;
+  padding: 6px 9px;
+  background: #e8f1ff;
+  color: #1158d9;
+}
+.selection-tools {
+  gap: 7px 17px;
+  margin: 12px 0;
+}
+.selection-tools button {
+  font-size: 13px;
+}
+.current-mark {
+  background: #f6f9ff;
+  color: var(--body);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.current-mark p {
+  margin-top: 6px;
+  font-weight: 450;
+}
+.mark-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 17px 0;
+}
+.mark-options button {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  text-align: left;
+}
+.mark-options button:last-child {
+  grid-column: span 2;
+}
+.mark-options i {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  border: 1.4px solid;
+  flex-shrink: 0;
+}
+.mark-options button[aria-pressed='true'],
+.mark-options button:hover {
+  border-color: #86b0fc;
+  color: #114ebb;
+  background: #eff6ff;
+}
+.chart-layout textarea {
+  min-height: 76px;
+}
+.mark-submit {
+  width: 100%;
+  margin: 15px 0 11px;
+}
+.tooth-list button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 640;
+  padding: 9px 0;
+}
+.tooth-list button > span {
+  min-width: 0;
+  flex: 1;
+}
+.tooth-list b {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 11px;
+}
+.tooth-list button:hover span {
+  color: var(--blue);
+}
+.tooth-list small,
+.chart-entry small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 470;
+}
+.chart-entry {
+  font-size: 14px;
+  padding-block: 12px;
+  line-height: 1.5;
+}
+.chart-entry p {
+  white-space: pre-wrap;
+}
+.chart-entry + .chart-entry,
+.template-preview {
+  border-top: 1px solid var(--line);
+}
+.template-preview {
+  margin-top: 16px;
+  padding-top: 16px;
+  font-size: 15px;
+}
+.template-preview summary {
+  cursor: pointer;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+.template-preview .badge {
+  margin-left: 10px;
+}
+.template-preview p {
+  margin: 14px 0;
+  color: var(--body);
+  white-space: pre-wrap;
+}
+@media (min-width: 1210px) {
+  .chart-layout > section {
+    position: sticky;
+    top: 90px;
+  }
+}
+@media (max-width: 1030px) {
+  .chart-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(293px, 0.9fr);
+    gap: 12px;
+  }
+  .chart-layout .panel.pad {
+    padding: 17px;
+  }
+}
+@media (max-width: 800px) {
+  .chart-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dental-arch {
+    max-width: 465px;
+  }
+}
+@media (max-width: 540px) {
+  .dental-field {
+    margin: 0 -12px;
+  }
+  .dental-arch {
+    padding-block: 3px;
+  }
+  .chart-layout .section-title {
+    gap: 14px;
+  }
+  .dental-center button {
+    font-size: 11px;
+  }
+  .tooth span {
+    font-size: 10px;
+  }
+  .session-steps progress {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .session-steps .button-row {
+    margin: auto;
+  }
+}

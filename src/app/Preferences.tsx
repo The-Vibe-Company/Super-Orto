@@ -1,3 +1,4 @@
+import { TemplateLibrary } from './NoteTemplates'
 import { Team } from './Team'
 import '../styles/team.css'
 import { useSearchParams } from 'react-router-dom'
@@ -377,6 +378,7 @@ export function Preferences() {
     ['compte', 'Compte'],
     ['cabinet', 'Cabinet'],
     ['equipe', 'Équipe'],
+    ...(clinic.role !== 'assistant' ? [['modeles', 'Modèles']] : []),
     ...(clinic.role === 'owner' ? [['journal', 'Journal']] : []),
   ]
   const tab = tabs.find(([key]) => key === params.get('onglet'))?.[1] ?? 'Compte'
@@ -407,6 +409,7 @@ export function Preferences() {
       {tab === 'Compte' && <MyAccount />}
       {tab === 'Cabinet' && <ClinicSettings />}
       {tab === 'Équipe' && <Team />}
+      {tab === 'Modèles' && <TemplateLibrary />}
       {tab === 'Journal' && (
         <section className="panel pad">
           <h2>Dernières actions du cabinet</h2>
