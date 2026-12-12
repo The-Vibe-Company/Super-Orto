@@ -1,3 +1,4 @@
+import { offersRouter, bookingRouter } from './routes/offers.ts'
 import { familyRouter, familyPublic } from './routes/family.ts'
 import express from 'express'
 import compression from 'compression'
@@ -49,7 +50,7 @@ app.get('/api/health', async (_req, res) => {
   res.json({ ok: true })
 })
 app.all('/api/auth/*splat', toNodeHandler(auth))
-app.use('/api/family', familyPublic)
+app.use('/api/family', familyPublic, bookingRouter)
 app.use('/api', loggedIn, express.json({ limit: '2mb' }), accountRouter, invitationsRouter)
 app.use(
   '/api/clinics/:clinicId',
@@ -64,6 +65,7 @@ app.use(
   operationsRouter,
   routineRouter,
   familyRouter,
+  offersRouter,
   patientsRouter,
   planningRouter,
   examplesRouter,

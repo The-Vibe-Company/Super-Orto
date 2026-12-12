@@ -300,6 +300,26 @@ examplesRouter.post('/examples', async (req, res) => {
         }
       }
     }
+    const spareDay = [8, 9, 10].find(
+      (offset) =>
+        !skip.has(date(offset)) && settings.workdays.includes(now().plus({ days: offset }).weekday),
+    )
+    if (spareDay && settings.open <= 16 && settings.close >= 17) {
+      await insertVisit(
+        db,
+        clinicId,
+        visitSchema.parse({
+          patientId: people[8].id,
+          minute: 960,
+          length: 40,
+          chair: 1,
+          kind: 'Contrôle',
+          day: date(spareDay),
+          practitionerId: req.actor.id,
+        }),
+        'cancelled',
+      )
+    }
     // Distribution of arrival times in the fictitious history only.
     await db.query(
       `WITH history AS (
@@ -366,6 +386,10 @@ examplesRouter.post('/examples', async (req, res) => {
           category,
           dueOn: date(offset),
           urgent: offset < 0,
+          availability:
+            category === 'Liste d’attente'
+              ? { kind: 'Contrôle', length: 20, earliest: 960, latest: 1140, days: [1, 2, 3, 4, 5] }
+              : null,
           assigneeId: offset === 0 ? req.actor.id : null,
         }),
       )

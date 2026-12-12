@@ -1,4 +1,6 @@
-import { createHash, randomBytes } from 'node:crypto'
+import { digest, unavailable, grant, familyLog, type Grant } from './familyGrant.ts'
+import { publicChoices } from './offers.ts'
+import { randomBytes } from 'node:crypto'
 import { Router, json } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import type { PoolClient } from 'pg'
@@ -34,42 +36,11 @@ familyPublic.use(
   }),
   json({ limit: '5kb' }),
 )
-const digest = (key: string) => createHash('sha256').update(key).digest('hex')
-const unavailable = () =>
-  new HttpError(410, 'Ce lien est expiré ou a été désactivé. Demandez un nouveau lien au cabinet.')
 const outdated = () =>
   new HttpError(409, 'Ce rendez-vous ou cette demande a changé. Actualisez votre espace.')
 const requestFields = `r.id,r.visit_id AS "visitId",to_char(r.day,'YYYY-MM-DD') AS day,r.minute,r.kind,r.preference,
   coalesce(to_char(r.preferred_day,'YYYY-MM-DD'),'') AS "preferredDay",r.state,r.created_at AS "createdAt",r.answered_at AS "answeredAt"`
 const visitFields = `v.id,to_char(v.day,'YYYY-MM-DD') AS day,v.minute,v.length,v.status,v.version`
-type Grant = { id: string; clinicId: string; expiresAt: string; name: string; settings: unknown }
-export async function grant(db: PoolClient, key: string, lock = true): Promise<Grant> {
-  if (lock) {
-    const first = await db.query(
-      'SELECT clinic_id FROM family_links WHERE digest=$1 AND revoked_at IS NULL AND expires_at>now()',
-      [digest(key)],
-    )
-    if (!first.rowCount) throw unavailable()
-    await scheduleLock(db, first.rows[0].clinic_id)
-  }
-  const {
-    rows: [result],
-  } = await db.query<Grant>(
-    `SELECT l.id,l.clinic_id AS "clinicId",l.expires_at AS "expiresAt",c.name,c.settings
-    FROM family_links l JOIN clinics c ON c.id=l.clinic_id
-    WHERE l.digest=$1 AND l.revoked_at IS NULL AND l.expires_at>clock_timestamp()`,
-    [digest(key)],
-  )
-  if (!result) throw unavailable()
-  return result
-}
-export async function familyLog(db: PoolClient, clinicId: string, patientId: string, action: string) {
-  await db.query('INSERT INTO events(clinic_id,patient_id,action) VALUES($1,$2,$3)', [
-    clinicId,
-    patientId,
-    'Famille · ' + action,
-  ])
-}
 async function familyVisit(
   db: PoolClient,
   l: Grant,
@@ -241,7 +212,13 @@ familyPublic.post('/view', async (req, res) => {
         .map(({ ref: _ref, ...v }) => v),
       requests: requests.rows.filter((r) => r.ref === ref).map(({ ref: _ref, ...r }) => r),
     }))
-    return { clinic: { name: l.name, phone, address }, expiresAt: l.expiresAt, patients } as FamilyView
+    const offers = await publicChoices(db, l)
+    return {
+      clinic: { name: l.name, phone, address },
+      expiresAt: l.expiresAt,
+      patients,
+      offers,
+    } as FamilyView
   })
   res.json(data)
 })

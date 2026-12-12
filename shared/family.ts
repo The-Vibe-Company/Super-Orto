@@ -1,3 +1,4 @@
+import type { PublicOffer } from './offers.ts'
 import { z } from 'zod'
 import { idSchema, optionalDate, versionSchema } from './models.ts'
 import { at, today } from './dates.ts'
@@ -101,6 +102,7 @@ export type FamilyLink = {
 export type FamilyDesk = { requests: FamilyRequest[]; links: FamilyLink[] }
 export type CreatedLink = FamilyLink & { key: string }
 export type FamilyView = {
+  offers: PublicOffer[]
   clinic: { name: string; phone: string; address: string }
   expiresAt: string
   patients: { ref: string; alias: string; visits: FamilyAppointment[]; requests: RequestInfo[] }[]

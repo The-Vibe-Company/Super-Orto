@@ -1,0 +1,183 @@
+.availability {
+  padding: 15px;
+  border-radius: 15px;
+  background: #f5f8fc;
+}
+.possible-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+.possible-days button,
+.offer-slots button {
+  padding: 10px 6px;
+  border-radius: 9px;
+  background: white;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  letter-spacing: -0.02em;
+  color: var(--body);
+  font-weight: 550;
+}
+.possible-days button[aria-pressed='true'],
+.offer-slots button[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: #95b9fb;
+  color: #114ec5;
+  font-weight: 650;
+}
+.possible-days button:hover,
+.offer-slots button:hover {
+  border-color: var(--blue);
+}
+.waiting-choices {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 7px 0;
+}
+.waiting-choices .link,
+.waiting-choices .free-slot {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+  border-radius: 9px;
+  padding: 8px 11px;
+  background: var(--tint);
+  font-size: 13px;
+  font-weight: 615;
+  letter-spacing: -0.01em;
+}
+.waiting-choices .free-slot {
+  background: #e2f8f2;
+  color: #01634e;
+}
+.waiting-choices p {
+  flex-basis: 100%;
+}
+.offer-slots-title {
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+.offer-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.offer-slots button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 14px;
+  text-align: left;
+}
+.offer-slots button small {
+  display: block;
+  color: var(--green);
+  font-size: 12px;
+  margin-top: 4px;
+}
+.custom-offer summary {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blue);
+  cursor: pointer;
+}
+.custom-offer > div {
+  display: grid;
+  grid-template-columns: minmax(160px, 1.3fr) repeat(2, minmax(0, 1fr)) auto;
+  gap: 12px;
+  align-items: end;
+  margin-top: 14px;
+}
+.chosen-offers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chosen-offers button {
+  font-size: 12px;
+  background: #e1f7f1;
+  color: #07634e;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-weight: 580;
+}
+.offer-list {
+  padding: 18px 22px;
+}
+.offer-list .section-title {
+  margin-bottom: 13px;
+}
+.offer-record {
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.offer-record .case-head > a:hover,
+.offer-dates a:hover {
+  color: var(--blue);
+}
+.offer-record > .hint {
+  margin-top: 5px;
+}
+.offer-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 13px 0;
+}
+.offer-dates a {
+  gap: 6px;
+  border-radius: 7px;
+  color: var(--body);
+  background: var(--faint);
+  padding: 9px 11px;
+  font-size: 13px;
+}
+.offer-record small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.cancellation-match {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  color: #075d49;
+  margin-bottom: 15px;
+  background: #e0f6ee;
+  border: 1px solid #bceadd;
+  border-radius: 14px;
+}
+.cancellation-match svg:last-child {
+  margin-left: auto;
+}
+@media (max-width: 630px) {
+  .custom-offer > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .custom-offer label:first-child,
+  .custom-offer button {
+    grid-column: span 2;
+  }
+  .offer-slots {
+    grid-template-columns: 1fr;
+  }
+  .possible-days {
+    gap: 4px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .offer-list {
+    padding: 16px;
+  }
+  .waiting-choices .link,
+  .waiting-choices .free-slot {
+    line-height: 1.35;
+  }
+}

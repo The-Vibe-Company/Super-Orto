@@ -1,3 +1,5 @@
+import type { PublicOffer } from '../../shared/offers'
+import { Confirm } from '../components/Controls'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -182,6 +184,64 @@ function NextVisit({
     </article>
   )
 }
+function FamilyOptions({
+  offer,
+  respond,
+}: {
+  offer: PublicOffer
+  respond: (index: number | null) => Promise<void>
+}) {
+  const [picked, pick] = useState<number | null>()
+  const choice = offer.choices.find((c) => c.index === picked)
+  return (
+    <section className="family-options">
+      <h3>
+        <CalendarPlus size={19} />
+        Un nouveau rendez-vous
+      </h3>
+      {offer.choices.length ? (
+        <p>
+          Choisissez un horaire avant le {formatDay(offer.expiresAt, "d LLLL 'à' HH:mm")}. La
+          disponibilité sera vérifiée à la confirmation.
+        </p>
+      ) : (
+        <p>Les horaires proposés ne sont plus disponibles. Vous pouvez demander à être rappelé.</p>
+      )}
+      {offer.choices.map((c) => (
+        <button key={c.index} className="option-time" onClick={() => pick(c.index)}>
+          <span>
+            {capitalize(formatDay(c.day, 'cccc d LLLL'))}
+            <small>
+              {timeText(c.minute)} – {timeText(c.minute + c.length)} · {c.length} min
+            </small>
+          </span>
+          <ChevronRight size={17} />
+        </button>
+      ))}
+      <button className="family-text-action" onClick={() => pick(null)}>
+        Décliner la proposition
+      </button>
+      {picked !== undefined && (
+        <Confirm
+          title={picked === null ? 'Décliner ces horaires ?' : 'Réserver cet horaire ?'}
+          label={picked === null ? 'Décliner' : 'Confirmer la réservation'}
+          onClose={() => pick(undefined)}
+          onConfirm={() => respond(picked)}
+        >
+          {picked === null
+            ? 'Aucun rendez-vous ne sera ajouté.'
+            : choice
+              ? 'Le ' +
+                formatDay(choice.day) +
+                ' à ' +
+                timeText(choice.minute) +
+                '. Le rendez-vous sera immédiatement confirmé dans l’agenda du cabinet.'
+              : 'Cet horaire vient de changer. Fermez la fenêtre pour revoir les possibilités.'}
+        </Confirm>
+      )}
+    </section>
+  )
+}
 function FamilyAgenda({ secret, leave }: { secret: string; leave: () => void }) {
   // The key stays in the component. It is never a URL parameter, a cache key or a persistent browser value.
   const [viewId] = useState(() => crypto.randomUUID())
@@ -271,6 +331,21 @@ function FamilyAgenda({ secret, leave }: { secret: string; leave: () => void }) 
               )}
             </div>
             <div className="family-appointments">
+              {data.offers
+                .filter((o) => o.ref === person.ref)
+                .map((o) => (
+                  <FamilyOptions
+                    offer={o}
+                    key={o.id}
+                    respond={(index) =>
+                      send(
+                        'choose',
+                        { id: o.id, index },
+                        index === null ? 'Proposition déclinée' : 'Rendez-vous réservé',
+                      )
+                    }
+                  />
+                ))}
               {person.visits.length ? (
                 person.visits.map((v) => (
                   <NextVisit

@@ -1,3 +1,7 @@
+import { AvailabilityFields, availabilityLabel, OfferModal } from './Offers'
+import { standardAvailability, findOptions, openings } from '../../shared/offers'
+import { timeText, type Slot } from '../../shared/planning'
+import { Send, CalendarCheck2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
@@ -42,6 +46,16 @@ export function TaskForm({ draft, onClose }: { draft: TaskDraft; onClose: () => 
   const write = useWrite()
   const [patientId, choose] = useState<string | null>(draft.patientId || task?.patientId || null)
   const [remove, setRemove] = useState(false)
+  const [type, setType] = useState<string>(task?.category ?? draft.category ?? 'À faire')
+  const [availability, setAvailability] = useState(
+    () =>
+      task?.availability || {
+        ...standardAvailability,
+        days: clinic.settings.workdays,
+        earliest: clinic.settings.open * 60,
+        latest: clinic.settings.close * 60,
+      },
+  )
   function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const { title, category, detail, assigneeId, dueOn, urgent } = Object.fromEntries(
@@ -55,6 +69,7 @@ export function TaskForm({ draft, onClose }: { draft: TaskDraft; onClose: () => 
       dueOn,
       urgent: !!urgent,
       patientId,
+      availability: category === 'Liste d’attente' ? availability : null,
     }
     void run(async () => {
       if (task) await write('/tasks/' + task.id, 'PUT', { version: task.version, task: data })
@@ -66,6 +81,7 @@ export function TaskForm({ draft, onClose }: { draft: TaskDraft; onClose: () => 
   return (
     <Modal
       title={task ? 'Modifier la tâche' : 'Nouvelle tâche'}
+      wide={type === 'Liste d’attente'}
       icon={ListPlus}
       onClose={onClose}
       footer={
@@ -95,7 +111,11 @@ export function TaskForm({ draft, onClose }: { draft: TaskDraft; onClose: () => 
           Intitulé
           <input
             name="title"
-            defaultValue={task?.title || draft.title}
+            defaultValue={
+              task?.title ||
+              draft.title ||
+              (draft.category === 'Liste d’attente' ? 'Proposer un rendez-vous' : '')
+            }
             placeholder="Ex. Rappeler la famille…"
             data-focus
             required
@@ -104,7 +124,7 @@ export function TaskForm({ draft, onClose }: { draft: TaskDraft; onClose: () => 
         </label>
         <label className="field">
           Catégorie
-          <select name="category" defaultValue={task?.category ?? draft.category}>
+          <select name="category" value={type} onChange={(e) => setType(e.target.value)}>
             {taskCategories.map((c) => (
               <option key={c}>{c}</option>
             ))}
@@ -132,7 +152,16 @@ export function TaskForm({ draft, onClose }: { draft: TaskDraft; onClose: () => 
             ))}
           </select>
         </label>
-        <PatientPicker value={patientId} choose={choose} optional />
+        <PatientPicker value={patientId} choose={choose} optional={type !== 'Liste d’attente'} />
+        {type === 'Liste d’attente' && (
+          <>
+            <AvailabilityFields value={availability} onChange={setAvailability} />
+            <p className="hint full">
+              Les annulations compatibles seront repérées dans l’agenda. Modifier cette tâche retire ses
+              propositions en attente.
+            </p>
+          </>
+        )}
         <label className="field full">
           Précisions
           <textarea name="detail" defaultValue={task?.detail} maxLength={2000} />
@@ -167,7 +196,17 @@ export function TaskForm({ draft, onClose }: { draft: TaskDraft; onClose: () => 
 export function TaskRow({ task: t, compact = false }: { task: Task; compact?: boolean }) {
   const { clinic, patients } = useWorkspace()
   const [edit, setEdit] = useState(false)
-  const [book, setBook] = useState(false)
+  const [book, setBook] = useState<EventDraft>()
+  const [proposal, offer] = useState<Slot | null>()
+  const { visits } = useVisits()
+  const waiting = t.category === 'Liste d’attente' && !t.doneAt && t.patientId && !compact
+  const suggestions = waiting ? openings(t, visits, clinic.settings) : []
+  const next = () =>
+    suggestions[0]?.slot ||
+    (t.availability && t.patientId
+      ? findOptions(t.patientId, t.availability, visits, clinic.settings)[0]
+      : undefined) || { patientId: t.patientId }
+
   const [busy, setBusy] = useState(false)
   const write = useWrite()
   const patient = patients.find((p) => p.id === t.patientId),
@@ -215,6 +254,25 @@ export function TaskRow({ task: t, compact = false }: { task: Task; compact?: bo
           )}
         </div>
         {t.detail && !compact && <p>{t.detail}</p>}
+        {waiting && patient && !patient.archivedAt && (
+          <div className="waiting-choices">
+            {t.availability && <p>{availabilityLabel(t.availability)}</p>}
+            {suggestions.slice(0, 3).map(({ source, slot }) => (
+              <button type="button" className="free-slot" key={source} onClick={() => setBook(slot)}>
+                <CalendarCheck2 size={15} />
+                Place libre · {dateLabel(slot.day)} à {timeText(slot.minute)}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="link inline-icon"
+              onClick={() => offer(suggestions[0]?.slot || null)}
+            >
+              <Send size={14} />
+              Proposer à la famille
+            </button>
+          </div>
+        )}
       </div>
       {patient &&
         !patient.archivedAt &&
@@ -224,7 +282,7 @@ export function TaskRow({ task: t, compact = false }: { task: Task; compact?: bo
           <button
             aria-label="Planifier un rendez-vous"
             className="icon-btn"
-            onClick={() => setBook(true)}
+            onClick={() => setBook(next())}
           >
             <CalendarPlus size={18} />
           </button>
@@ -232,12 +290,20 @@ export function TaskRow({ task: t, compact = false }: { task: Task; compact?: bo
       <button className="icon-btn" aria-label="Modifier la tâche" onClick={() => setEdit(true)}>
         {compact ? <ChevronRight size={17} /> : <Pencil size={16} />}
       </button>
+      {proposal !== undefined && patient && (
+        <OfferModal
+          patient={patient}
+          task={t}
+          initial={proposal || undefined}
+          onClose={() => offer(undefined)}
+        />
+      )}
       {edit && <TaskForm draft={{ task: t }} onClose={() => setEdit(false)} />}
       {book && (
         <VisitForm
-          draft={{ patientId: t.patientId }}
-          onClose={() => setBook(false)}
-          onSaved={() => void toggle()}
+          draft={book}
+          task={{ id: t.id, version: t.version }}
+          onClose={() => setBook(undefined)}
         />
       )}
     </div>

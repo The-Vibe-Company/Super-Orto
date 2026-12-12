@@ -1,3 +1,4 @@
+import type { TaskRef } from '../../shared/offers'
 import { MessagesSquare } from 'lucide-react'
 import { VisitLab } from './Lab'
 import { VisitSession } from './SessionForm'
@@ -48,11 +49,12 @@ import { useVisits } from './usePlanning'
 
 type VisitFormProps = {
   requestId?: string
+  task?: TaskRef
   draft: EventDraft
   onClose: () => void
   onSaved?: (visit: Visit) => void
 }
-export function VisitForm({ draft, onClose, onSaved, requestId }: VisitFormProps) {
+export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFormProps) {
   const { clinic } = useWorkspace()
   const { settings } = clinic
   const { visits } = useVisits()
@@ -106,7 +108,7 @@ export function VisitForm({ draft, onClose, onSaved, requestId }: VisitFormProps
       const slot = block ? { ...values, patientId: null } : values
       const first = edit
         ? await write<Visit>('/visits/' + edit.id, 'PUT', { slot, version: edit.version, requestId })
-        : (await write<Visit[]>('/visits', 'POST', { slot, count, interval }))[0]
+        : (await write<Visit[]>('/visits', 'POST', { slot, count, interval, task }))[0]
       toast.success(
         edit
           ? 'Planning mis à jour'
@@ -149,7 +151,7 @@ export function VisitForm({ draft, onClose, onSaved, requestId }: VisitFormProps
           <PatientPicker
             value={values.patientId}
             choose={(patientId) => update({ patientId })}
-            disabled={!!edit}
+            disabled={!!edit || !!task}
           />
         )}
         <label className="field">
@@ -162,6 +164,7 @@ export function VisitForm({ draft, onClose, onSaved, requestId }: VisitFormProps
             }}
           >
             {kinds
+              .filter((k) => !task || k !== 'Indisponibilité')
               .filter((k) => !edit || (k === 'Indisponibilité') === !edit.patientId)
               .map((k) => (
                 <option key={k}>{k}</option>
@@ -231,7 +234,8 @@ export function VisitForm({ draft, onClose, onSaved, requestId }: VisitFormProps
             ))}
           </select>
         </label>
-        {!edit && (
+        {task && <p className="hint full">Cette réservation terminera la tâche associée.</p>}
+        {!edit && !task && (
           <div className={count > 1 ? 'split-fields' : ''}>
             <label className="field">
               Répétition

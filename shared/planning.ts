@@ -62,6 +62,25 @@ export const taskCategories = [
   'Commande',
   'Courrier',
 ] as const
+export const availabilitySchema = z
+  .object({
+    kind: z.enum(kinds).refine((k) => k !== 'Indisponibilité'),
+    length: z.number().int().min(10).max(240),
+    days: z.array(z.number().int().min(1).max(7)).min(1).max(7),
+    earliest: z.number().int().min(360).max(1310),
+    latest: z.number().int().min(370).max(1320),
+    from: daySchema.or(z.literal('')).default(''),
+    until: daySchema.or(z.literal('')).default(''),
+    practitionerId: z.string().min(1).max(128).nullable().default(null),
+  })
+  .strict()
+  .refine((a) => a.latest - a.earliest >= a.length, {
+    message: 'Prévoyez assez de temps pour le rendez-vous dans la plage demandée.',
+  })
+  .refine((a) => !a.from || !a.until || a.from <= a.until, {
+    message: 'Vérifiez les dates de disponibilité.',
+  })
+export type Availability = z.output<typeof availabilitySchema>
 export const taskSchema = z
   .object({
     patientId: idSchema.nullable().default(null),
@@ -71,8 +90,12 @@ export const taskSchema = z
     detail: z.string().trim().max(2000).default(''),
     urgent: z.boolean().default(false),
     category: z.enum(taskCategories).default('À faire'),
+    availability: availabilitySchema.nullable().optional(),
   })
   .strict()
+  .refine((t) => !t.availability || (t.patientId && t.category === 'Liste d’attente'), {
+    message: 'Associez un patient à cette demande de rendez-vous.',
+  })
 export type TaskInput = z.output<typeof taskSchema>
 export type Task = TaskInput & { id: string; version: number; doneAt: string | null }
 export const timeText = (minute: number) =>

@@ -1,3 +1,4 @@
+import { taskRefSchema, type TaskRef } from '../../shared/offers.ts'
 import { Router } from 'express'
 import { z } from 'zod'
 import type { PoolClient } from 'pg'
@@ -20,14 +21,19 @@ import { activePatient } from './patients.ts'
 export const planningRouter = Router({ mergeParams: true })
 const fields = `id,patient_id AS "patientId",practitioner_id AS "practitionerId",to_char(day,'YYYY-MM-DD') AS day,
 minute,length,chair,kind,remark,status,version,arrived_at AS "arrivedAt",started_at AS "startedAt",ended_at AS "endedAt"`
-const taskFields = `id,patient_id AS "patientId",assignee_id AS "assigneeId",title,category,detail,urgent,
+const taskFields = `id,patient_id AS "patientId",assignee_id AS "assigneeId",title,category,detail,urgent,availability,
 to_char(due_on,'YYYY-MM-DD') AS "dueOn",done_at AS "doneAt",version`
 export async function scheduleLock(db: PoolClient, clinicId: string) {
   const { rows } = await db.query('SELECT settings FROM clinics WHERE id=$1 FOR UPDATE', [clinicId])
   if (!rows[0]) throw absent()
   return clinicSettingsSchema.parse(rows[0].settings)
 }
-async function member(db: PoolClient, clinicId: string, user: string | null, practitioner = false) {
+export async function member(
+  db: PoolClient,
+  clinicId: string,
+  user: string | null,
+  practitioner = false,
+) {
   if (!user) return
   const { rows } = await db.query('SELECT role FROM clinic_members WHERE user_id=$1 AND clinic_id=$2', [
     user,
@@ -37,7 +43,7 @@ async function member(db: PoolClient, clinicId: string, user: string | null, pra
     throw new HttpError(422, 'Ce membre n’est pas disponible pour cette action.')
 }
 // The clinic row is locked until commit. Two requests cannot both claim a free interval.
-async function assertFree(db: PoolClient, clinicId: string, v: Slot, id: string | null = null) {
+export async function assertFree(db: PoolClient, clinicId: string, v: Slot, id: string | null = null) {
   const { rows } = await db.query(
     `SELECT chair,patient_id FROM visits WHERE clinic_id=$1 AND day=$2
     AND minute < $3 AND minute+length > $4 AND status NOT IN ('cancelled','missed')
@@ -56,6 +62,18 @@ async function assertFree(db: PoolClient, clinicId: string, v: Slot, id: string 
 }
 function slotValues(clinicId: string, s: Slot) {
   return [clinicId, s.patientId, s.practitionerId, s.day, s.minute, s.length, s.chair, s.kind, s.remark]
+}
+export async function finishWaiting(
+  db: PoolClient,
+  clinicId: string,
+  patientId: string | null,
+  task: TaskRef,
+) {
+  const closed = await db.query(
+    "UPDATE tasks SET done_at=now(),version=version+1 WHERE clinic_id=$1 AND id=$2 AND version=$3 AND patient_id=$4 AND done_at IS NULL AND category IN ('Liste d’attente','Rappel')",
+    [clinicId, task.id, task.version, patientId],
+  )
+  if (!closed.rowCount) throw conflict()
 }
 export async function insertVisit(
   db: PoolClient,
@@ -83,9 +101,10 @@ planningRouter.get('/visits', async (req, res) => {
   res.json(rows)
 })
 planningRouter.post('/visits', async (req, res) => {
-  const { slot, count, interval } = z
+  const { slot, count, interval, task } = z
     .object({
       slot: visitSchema,
+      task: taskRefSchema.optional(),
       count: z.number().int().min(1).max(12).default(1),
       interval: z.number().int().min(1).max(52).default(1),
     })
@@ -102,6 +121,10 @@ planningRouter.post('/visits', async (req, res) => {
         .plus({ weeks: i * interval })
         .toISODate()!
       result.push(await insertVisit(db, clinicId, visitSchema.parse({ ...slot, day })))
+    }
+    if (task) {
+      await finishWaiting(db, clinicId, slot.patientId, task)
+      await audit(db, req.ctx, 'Tâche terminée avec le rendez-vous', slot.patientId)
     }
     await audit(
       db,
@@ -204,10 +227,21 @@ planningRouter.patch('/visits/:id/status', async (req, res) => {
 })
 
 export async function insertTask(db: PoolClient, clinicId: string, t: TaskInput) {
+  if (t.availability) await member(db, clinicId, t.availability.practitionerId, true)
   const { rows } = await db.query(
-    `INSERT INTO tasks(clinic_id,patient_id,assignee_id,title,category,due_on,urgent,detail)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING ${taskFields}`,
-    [clinicId, t.patientId, t.assigneeId, t.title, t.category, t.dueOn, t.urgent, t.detail],
+    `INSERT INTO tasks(clinic_id,patient_id,assignee_id,title,category,due_on,urgent,detail,availability)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING ${taskFields}`,
+    [
+      clinicId,
+      t.patientId,
+      t.assigneeId,
+      t.title,
+      t.category,
+      t.dueOn,
+      t.urgent,
+      t.detail,
+      t.availability,
+    ],
   )
   return rows[0]
 }
@@ -237,8 +271,9 @@ planningRouter.put('/tasks/:id', async (req, res) => {
   const updated = await transaction(async (db) => {
     if (t.patientId) await activePatient(db, clinicId, t.patientId)
     await member(db, clinicId, t.assigneeId)
+    if (t.availability) await member(db, clinicId, t.availability.practitionerId, true)
     const { rows } = await db.query(
-      `UPDATE tasks SET patient_id=$3,assignee_id=$4,title=$5,category=$6,due_on=$7,urgent=$8,detail=$9,version=version+1
+      `UPDATE tasks SET patient_id=$3,assignee_id=$4,title=$5,category=$6,due_on=$7,urgent=$8,detail=$9,availability=$11,version=version+1
       WHERE clinic_id=$1 AND id=$2 AND version=$10 RETURNING ${taskFields}`,
       [
         clinicId,
@@ -251,6 +286,7 @@ planningRouter.put('/tasks/:id', async (req, res) => {
         t.urgent,
         t.detail,
         version,
+        t.availability,
       ],
     )
     if (!rows.length) throw conflict()

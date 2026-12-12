@@ -1,3 +1,4 @@
+import { CancellationMatch } from './Offers'
 import { useState, type DragEvent } from 'react'
 import {
   CalendarDays,
@@ -175,6 +176,7 @@ export function Agenda() {
           </button>
         </div>
       </header>
+      <CancellationMatch />
       <div className="agenda panel">
         <div className="agenda-top">
           <div className="agenda-date">

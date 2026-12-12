@@ -1,3 +1,4 @@
+import { OfferList, useOffers } from './Offers'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -460,7 +461,8 @@ export function Families({ patient }: { patient?: PatientSummary }) {
   const { links, requests, isPending, error } = useFamilyDesk()
   const { refresh } = useWorkspace()
   const { people, visits } = useVisits()
-  const [tab, setTab] = useSectionView(['pending', 'links', 'history'])
+  const [tab, setTab] = useSectionView(['pending', 'links', 'offers', 'history'])
+  const { data: offers = [] } = useOffers()
   const [add, open] = useState(false),
     [term, search] = useState('')
   const filtered = requests.filter((r) => !patient || r.patientId === patient.id)
@@ -515,6 +517,12 @@ export function Families({ patient }: { patient?: PatientSummary }) {
             {[
               ['pending', 'Demandes', pending.length],
               ['links', 'Liens actifs', active.length],
+              [
+                'offers',
+                'Propositions',
+                offers.filter((o) => o.status === 'open' && (!patient || o.patientId === patient.id))
+                  .length,
+              ],
               ['history', 'Historique', closed.length],
             ].map(([key, title, n]) => (
               <button
@@ -548,6 +556,8 @@ export function Families({ patient }: { patient?: PatientSummary }) {
             <Working />
           ) : error ? (
             <ErrorBox error={error} />
+          ) : tab === 'offers' ? (
+            <OfferList patient={patient} term={term} />
           ) : tab === 'links' ? (
             shown.length ? (
               shown.map((l) => <ActiveLink link={l} key={l.id} />)
