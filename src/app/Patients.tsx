@@ -1,3 +1,4 @@
+import { Transfer } from './Transfer'
 import { ExampleButton } from './examples'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -69,7 +70,16 @@ export function Patients() {
           <h1>Patients</h1>
           <p>Retrouvez les dossiers et le suivi de vos patients.</p>
         </div>
-        <div className="button-row">{add}</div>
+        <div className="button-row">
+          <Transfer
+            ids={results.map((p) => p.id)}
+            onSuccess={() => {
+              select(false)
+              setOrder('recent')
+            }}
+          />
+          {add}
+        </div>
       </div>
       <div className="panel patient-list">
         <div className="tab-row">
