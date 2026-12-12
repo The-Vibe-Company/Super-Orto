@@ -163,6 +163,14 @@ patientsRouter.patch('/patients/:id/archive', async (req, res) => {
     )
     if (!result.rowCount) throw conflict()
     if (archived) {
+      await db.query(
+        "UPDATE family_requests SET state='superseded',answered_at=now() WHERE clinic_id=$1 AND patient_id=$2 AND state='pending'",
+        [req.ctx.clinicId, id],
+      )
+      await db.query('DELETE FROM family_members WHERE clinic_id=$1 AND patient_id=$2', [
+        req.ctx.clinicId,
+        id,
+      ])
       const open = await db.query(
         "SELECT id FROM visits WHERE clinic_id=$1 AND patient_id=$2 AND day >= $3 AND status NOT IN ('cancelled','missed','done') LIMIT 1",
         [req.ctx.clinicId, id, today()],

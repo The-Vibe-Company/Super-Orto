@@ -1,3 +1,5 @@
+import { PatientSections, availableSections } from './PatientSections'
+import { Families } from './Families'
 import { Lab } from './Lab'
 import { PatientStockHistory } from './Inventory'
 import { CoveragePanel } from './Coverage'
@@ -143,7 +145,8 @@ export function Log({ items, links = false }: { items: Activity[]; links?: boole
                 </>
               )}
               <small>
-                {a.actor || 'Compte supprimé'} · {formatDay(a.createdAt, "dd LLL yyyy 'à' HH:mm")}
+                {a.actor || (a.action.startsWith('Famille ·') ? 'Espace famille' : 'Compte supprimé')} ·{' '}
+                {formatDay(a.createdAt, "dd LLL yyyy 'à' HH:mm")}
               </small>
             </div>
           </div>
@@ -280,7 +283,7 @@ export function PatientPage() {
   const navigate = useNavigate()
   const [dialog, setDialog] = useState('')
   const [params, setParams] = useSearchParams()
-  const tab = params.get('onglet') || 'dossier'
+  const tab = availableSections(clinic.role).find((s) => s.id === params.get('onglet'))?.id || 'dossier'
   const write = useWrite()
   if (isPending) return <Working />
   if (error)
@@ -371,28 +374,11 @@ export function PatientPage() {
           {p.alert}
         </div>
       )}
-      <div className="tab-row detail-tabs">
-        {[
-          ['dossier', 'Dossier'],
-          ['notes', 'Notes'],
-          ...(clinic.role !== 'assistant' ? [['schema', 'Schéma dentaire']] : []),
-          ['rdv', 'Rendez-vous'],
-          ['documents', 'Documents'],
-          ['finances', 'Finances'],
-          ['accords', 'Accords'],
-          ['laboratoire', 'Laboratoire'],
-          ['taches', 'Tâches'],
-          ['historique', 'Historique'],
-        ].map(([key, title]) => (
-          <button
-            key={key}
-            aria-pressed={tab === key}
-            onClick={() => setParams({ onglet: key }, { replace: true })}
-          >
-            {title}
-          </button>
-        ))}
-      </div>
+      <PatientSections
+        role={clinic.role}
+        tab={tab}
+        change={(key) => setParams({ onglet: key }, { replace: true })}
+      />
       {tab === 'dossier' && (
         <div className="patient-layout">
           <div className="stack">
@@ -460,6 +446,7 @@ export function PatientPage() {
         />
       )}
       {tab === 'rdv' && <PatientVisits patient={p} />}
+      {tab === 'famille' && <Families key={p.id} patient={p} />}
       {tab === 'laboratoire' && (
         <>
           <Lab key={p.id} patient={p} />
@@ -491,7 +478,7 @@ export function PatientPage() {
           {patientName(p)}{' '}
           {archived
             ? 'réapparaîtra dans la liste des patients.'
-            : 'quittera la liste des patients en suivi. Son historique restera disponible dans les archives.'}
+            : 'quittera la liste des patients en suivi. Son historique restera disponible dans les archives. Ses accès famille seront désactivés.'}
         </Confirm>
       )}
       {dialog === 'delete' && (

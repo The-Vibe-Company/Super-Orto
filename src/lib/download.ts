@@ -10,7 +10,7 @@ export function download(data: BlobPart, mime: string, name: string) {
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
-export function calendarFile(v: Visit) {
+export function calendarFile(v: Pick<Visit, 'day' | 'minute' | 'length' | 'id'>) {
   const time = at(v.day).plus({ minutes: v.minute }).toUTC()
   const pattern = "yyyyLLdd'T'HHmmss'Z'"
   // Keep the exported calendar neutral on shared devices.

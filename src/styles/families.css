@@ -1,0 +1,150 @@
+.family-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.family-layout .list-filters {
+  padding-bottom: 4px;
+}
+.family-instructions ol {
+  padding-left: 24px;
+  margin: 0 0 17px;
+}
+.family-instructions li,
+.family-instructions p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--body);
+  padding-left: 3px;
+}
+.family-instructions p {
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+}
+.family-instructions li + li {
+  margin-top: 12px;
+}
+.family-instructions li::marker {
+  font-weight: 655;
+  color: var(--blue);
+}
+.family-share-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+.family-share-row .person {
+  flex: 1;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  min-width: min(169px, 100%);
+}
+.family-share-row .field {
+  flex: 1;
+  min-width: min(170px, 100%);
+}
+.family-consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.family-consent input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  margin: 3px 0 0;
+  accent-color: var(--blue);
+}
+.share-qr {
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.ready-link .button-row > * {
+  flex: 1;
+}
+.family-request,
+.family-link-row {
+  padding: 21px 24px;
+  font-size: 14px;
+}
+.family-link-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.family-link-row > i {
+  background: var(--tint);
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--blue);
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+.family-link-row > div {
+  flex: 1;
+  min-width: 0;
+}
+.family-link-row small,
+.family-request p {
+  display: block;
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+.family-request p.inline-icon {
+  display: flex;
+  gap: 6px;
+  font-size: 13px;
+}
+.family-request + .family-request,
+.family-link-row + .family-link-row {
+  border-top: 1px solid var(--line);
+}
+.family-request {
+  display: grid;
+  gap: 15px;
+}
+.family-request h3 {
+  line-height: 1.35;
+}
+@media (min-width: 881px) and (max-width: 1070px), (max-width: 840px) {
+  .family-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 580px) {
+  .family-share-row {
+    gap: 9px;
+    border-bottom: 1px solid var(--line);
+    padding: 0 0 16px;
+  }
+  .family-share-row .person {
+    flex-basis: 100%;
+  }
+  .family-share-row > .icon-btn {
+    align-self: flex-end;
+  }
+  .family-request,
+  .family-link-row {
+    padding: 18px;
+  }
+  .family-link-row {
+    flex-wrap: wrap;
+  }
+  .family-link-row > div {
+    min-width: min(170px, 100%);
+  }
+  .family-request .btn {
+    width: 100%;
+  }
+}

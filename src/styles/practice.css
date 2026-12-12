@@ -999,3 +999,63 @@ progress::-moz-progress-bar {
     padding-bottom: 6px;
   }
 }
+.patient-sections {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 23px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.patient-sections .detail-tabs {
+  flex: 1;
+  padding: 0 1px;
+  margin: 0;
+  border-bottom: 0;
+}
+.patient-sections > .icon-btn {
+  width: 37px;
+  height: 36px;
+  border: 1px solid var(--line);
+  background: white;
+  flex: none;
+}
+.patient-section-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.patient-section-grid button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--body);
+  font-size: 14px;
+  font-weight: 595;
+  letter-spacing: -0.02em;
+  text-align: left;
+  padding: 16px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.patient-section-grid button > svg:last-child {
+  margin-left: auto;
+}
+.patient-section-grid button:hover,
+.patient-section-grid button[aria-pressed='true'],
+.patient-sections > .icon-btn:hover {
+  color: var(--blue);
+  background: var(--tint);
+}
+@media (max-width: 680px) {
+  .patient-section-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .patient-section-grid button > svg:last-child {
+    display: none;
+  }
+  .patient-section-grid button {
+    padding: 14px 10px;
+    font-size: 13px;
+  }
+}

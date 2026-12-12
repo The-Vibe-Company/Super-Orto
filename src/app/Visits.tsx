@@ -1,3 +1,4 @@
+import { MessagesSquare } from 'lucide-react'
 import { VisitLab } from './Lab'
 import { VisitSession } from './SessionForm'
 import { useState, type FormEvent } from 'react'
@@ -45,8 +46,13 @@ import { useWorkspace, useAction, useWrite } from './context'
 import { PatientPicker } from './PatientPicker'
 import { useVisits } from './usePlanning'
 
-type VisitFormProps = { draft: EventDraft; onClose: () => void; onSaved?: (visit: Visit) => void }
-export function VisitForm({ draft, onClose, onSaved }: VisitFormProps) {
+type VisitFormProps = {
+  requestId?: string
+  draft: EventDraft
+  onClose: () => void
+  onSaved?: (visit: Visit) => void
+}
+export function VisitForm({ draft, onClose, onSaved, requestId }: VisitFormProps) {
   const { clinic } = useWorkspace()
   const { settings } = clinic
   const { visits } = useVisits()
@@ -99,7 +105,7 @@ export function VisitForm({ draft, onClose, onSaved }: VisitFormProps) {
     void run(async () => {
       const slot = block ? { ...values, patientId: null } : values
       const first = edit
-        ? await write<Visit>('/visits/' + edit.id, 'PUT', { slot, version: edit.version })
+        ? await write<Visit>('/visits/' + edit.id, 'PUT', { slot, version: edit.version, requestId })
         : (await write<Visit[]>('/visits', 'POST', { slot, count, interval }))[0]
       toast.success(
         edit
@@ -524,6 +530,16 @@ export function VisitDetails({
                   <Download size={15} />
                   Calendrier
                 </button>
+              )}
+              {p && active && (
+                <Link
+                  className="btn plain sm"
+                  to={'/app/patients/' + p.id + '?onglet=famille'}
+                  onClick={onClose}
+                >
+                  <MessagesSquare size={15} />
+                  Famille
+                </Link>
               )}
               {active && v.status !== 'seated' && (
                 <button className="btn plain sm danger-link" onClick={() => setCancel(true)}>

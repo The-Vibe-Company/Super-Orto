@@ -119,13 +119,24 @@ planningRouter.post('/visits', async (req, res) => {
 })
 planningRouter.put('/visits/:id', async (req, res) => {
   const id = idSchema.parse(req.params.id)
-  const { slot, version } = z.object({ slot: visitSchema, version: versionSchema }).parse(req.body)
+  const { slot, version, requestId } = z
+    .object({ slot: visitSchema, version: versionSchema, requestId: idSchema.optional() })
+    .parse(req.body)
   const { clinicId } = req.ctx
   const updated = await transaction(async (db) => {
     const settings = await scheduleLock(db, clinicId)
     if (slot.chair > settings.chairs) throw new HttpError(422, 'Fauteuil indisponible.')
     if (slot.patientId) await activePatient(db, clinicId, slot.patientId)
     await member(db, clinicId, slot.practitionerId, true)
+    if (requestId) {
+      const result = await db.query(
+        "SELECT id,minute,to_char(day,'YYYY-MM-DD') AS day FROM family_requests WHERE clinic_id=$1 AND id=$2 AND visit_id=$3 AND patient_id=$4 AND state='pending' AND kind='move' FOR UPDATE",
+        [clinicId, requestId, id, slot.patientId],
+      )
+      if (!result.rowCount) throw conflict()
+      if (result.rows[0].minute === slot.minute && result.rows[0].day === slot.day)
+        throw new HttpError(422, 'Choisissez un nouveau jour ou un nouvel horaire.')
+    }
     await assertFree(db, clinicId, slot, id)
     const { rows } = await db.query(
       `UPDATE visits SET practitioner_id=$3,day=$4,minute=$5,length=$6,chair=$7,kind=$8,remark=$9,
@@ -135,6 +146,12 @@ planningRouter.put('/visits/:id', async (req, res) => {
       [...slotValues(clinicId, slot), id, version],
     )
     if (!rows.length) throw conflict()
+    if (requestId)
+      await db.query('UPDATE family_requests SET answered_by=$3 WHERE clinic_id=$1 AND id=$2', [
+        clinicId,
+        requestId,
+        req.actor.id,
+      ])
     await audit(db, req.ctx, slot.patientId ? 'Rendez-vous modifié' : 'Plage modifiée', slot.patientId)
     return rows[0]
   })

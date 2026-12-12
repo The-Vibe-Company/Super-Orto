@@ -1,3 +1,5 @@
+import { MessagesSquare } from 'lucide-react'
+import { Families } from './Families'
 import { ChartNoAxesCombined } from 'lucide-react'
 import { Insights } from './Insights'
 import { Boxes, Truck } from 'lucide-react'
@@ -46,7 +48,7 @@ import { formatDay } from '../../shared/dates'
 import { api, ApiError, queries, signOut } from '../lib/api'
 import { Brand } from '../components/Brand'
 import { Avatar, Empty, ErrorBox, Modal, Working } from '../components/Controls'
-import { WorkspaceContext, useWorkspace } from './context'
+import { WorkspaceContext, useWorkspace, useLiveResource } from './context'
 import { PatientForm } from './PatientForm'
 import { Patients } from './Patients'
 import { PatientPage } from './PatientPage'
@@ -67,6 +69,7 @@ const navigation = [
   { icon: Armchair, label: 'Salle d’attente', to: '/app/accueil' },
   { icon: UsersRound, label: 'Patients', to: '/app/patients' },
   { icon: ClipboardCheck, label: 'Tâches', to: '/app/taches' },
+  { icon: MessagesSquare, label: 'Familles', to: '/app/familles' },
   { icon: Wallet, label: 'Finances', to: '/app/finances' },
   { icon: FileCheck2, label: 'Prise en charge', to: '/app/accords' },
   { icon: Truck, label: 'Laboratoire', to: '/app/laboratoire' },
@@ -167,7 +170,9 @@ function Shell() {
   const { visits } = useVisits(),
     { tasks } = useTasks()
   const day = today()
+  const count = useLiveResource<{ count: number }>('/families/count')
   const alerts: Record<string, number> = {
+    '/app/familles': count.data?.count || 0,
     '/app/accueil': visits.filter((v) => v.day === day && v.status === 'waiting').length,
     '/app/taches': tasks.filter((t) => !t.doneAt && t.dueOn <= day).length,
   }
@@ -301,6 +306,7 @@ function Shell() {
             <Route path="agenda" element={<Agenda />} />
             <Route path="accueil" element={<WaitingRoom />} />
             <Route path="taches" element={<Tasks />} />
+            <Route path="familles" element={<Families />} />
             <Route path="finances" element={<Finance />} />
             <Route path="accords" element={<CoveragePanel />} />
             <Route path="laboratoire" element={<Lab />} />

@@ -1,0 +1,364 @@
+.family-page {
+  min-height: 100dvh;
+  background: linear-gradient(180deg, #edf5ff 0, #f6f9fd 430px);
+  letter-spacing: -0.018em;
+  padding: 0 22px 65px;
+  overflow-wrap: anywhere;
+}
+.family-page > header,
+.family-page main {
+  max-width: 860px;
+  margin: auto;
+}
+.family-page > header,
+.family-page > header > span,
+.family-closed,
+.family-welcome,
+.family-practical,
+.family-practical p,
+.family-person-header,
+.family-date,
+.family-date p,
+.family-date > span,
+.family-text-action,
+.family-none,
+.family-answers > div,
+.family-page footer,
+.family-page footer p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.family-page > header {
+  min-height: 97px;
+  justify-content: space-between;
+}
+.family-page > header > span {
+  font-size: 13px;
+  font-weight: 595;
+  gap: 7px;
+  color: var(--body);
+}
+.family-welcome {
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  background: #0d47da;
+  border-radius: 26px;
+  padding: 38px;
+  justify-content: space-between;
+  color: white;
+  box-shadow: 0 12px 35px -22px #164cbd;
+}
+.family-welcome:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(92deg, #093eb9 0%, #124fdaaa 45%, #1751d333),
+    url('/reflets.webp') center 53% / cover;
+  z-index: -1;
+}
+.family-welcome h1,
+.family-closed h1 {
+  font-size: clamp(34px, 5vw, 47px);
+  letter-spacing: -0.06em;
+  line-height: 1.04;
+}
+.family-welcome p {
+  font-size: 15px;
+  font-weight: 575;
+  margin-bottom: 18px;
+}
+.family-welcome span {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 12px;
+}
+.family-refresh {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  color: white;
+  border: 1px solid #ffffff50;
+  background: #ffffff20;
+  border-radius: 50%;
+  backdrop-filter: blur(10px);
+}
+.family-refresh:hover {
+  background: #ffffff40;
+}
+.family-practical {
+  font-size: 14px;
+  color: var(--body);
+  gap: 10px 24px;
+  flex-wrap: wrap;
+  margin: 20px 4px;
+  line-height: 1.45;
+}
+.family-practical p {
+  gap: 7px;
+  white-space: pre-line;
+}
+.family-person {
+  margin-top: 34px;
+}
+.family-person-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 0 3px 16px;
+}
+.family-person-header h2 {
+  font-size: 26px;
+}
+.family-appointments {
+  border: 1px solid var(--line);
+  border-radius: 23px;
+  background: white;
+  box-shadow: 0 5px 25px #0f395e05;
+}
+.family-appointment,
+.family-answers,
+.family-none {
+  padding: 26px 30px;
+}
+.family-appointments > * + * {
+  border-top: 1px solid var(--line);
+}
+.family-date {
+  gap: 17px;
+}
+.family-date > div:first-child {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  flex: none;
+  width: 64px;
+  height: 70px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #0b53df;
+  border-radius: 15px;
+  background: #eaf3ff;
+}
+.family-date > div:first-child small {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.family-date h3 {
+  line-height: 1.3;
+  font-size: 18px;
+  letter-spacing: -0.033em;
+}
+.family-date p,
+.family-pending,
+.family-none {
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.5;
+  gap: 7px;
+  margin-top: 6px;
+}
+.family-pending {
+  margin-top: 14px;
+  font-size: 13px;
+  color: #764411;
+}
+.family-date > span {
+  color: #02795c;
+  background: #e0f7f0;
+  gap: 6px;
+  font-size: 13px;
+  padding: 7px 11px;
+  font-weight: 635;
+  border-radius: 10px;
+  margin-left: auto;
+}
+.family-appointment > .button-row {
+  margin-top: 20px;
+}
+.family-text-action {
+  color: var(--body);
+  font-size: 14px;
+  justify-content: center;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+  gap: 5px;
+  border-radius: 10px;
+  padding: 10px;
+}
+.family-text-action:hover {
+  background: #f2f6fd;
+  color: var(--blue);
+}
+.family-answers h3 {
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+.family-answers > div {
+  justify-content: space-between;
+  padding: 10px 0;
+  font-size: 14px;
+}
+.family-answers b {
+  font-weight: 620;
+}
+.family-answers small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.family-page footer {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: var(--muted);
+  margin: 30px 0 0;
+  font-size: 13px;
+  gap: 20px;
+}
+.family-page footer p {
+  gap: 6px;
+}
+.family-closed {
+  flex-direction: column;
+  text-align: center;
+  max-width: 570px;
+  margin: 12vh auto 0;
+  background: white;
+  gap: 22px;
+  border-radius: 24px;
+  padding: 50px 35px;
+  box-shadow: 0 15px 48px -20px #163c6726;
+}
+.family-closed h1 {
+  font-size: 32px;
+}
+.family-closed > svg {
+  color: var(--blue);
+}
+.family-closed p {
+  color: var(--body);
+  line-height: 1.65;
+}
+@media (max-width: 620px) {
+  .family-page {
+    padding: 0 16px 40px;
+  }
+  .family-page > header {
+    min-height: 81px;
+  }
+  .family-page > header .brand {
+    font-size: 20px;
+    gap: 5px;
+  }
+  .family-page > header .brand-mark {
+    width: 30px;
+  }
+  .family-page > header > span {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .family-welcome {
+    padding: 24px 21px;
+    border-radius: 21px;
+    align-items: flex-start;
+  }
+  .family-welcome h1 {
+    font-size: 31px;
+  }
+  .family-welcome span {
+    font-size: 13px;
+  }
+  .family-refresh {
+    width: 33px;
+    height: 33px;
+    position: absolute;
+    top: 17px;
+    right: 17px;
+  }
+  .family-welcome p {
+    padding-right: 34px;
+  }
+  .family-appointment,
+  .family-answers,
+  .family-none {
+    padding: 20px;
+  }
+  .family-date {
+    gap: 11px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .family-date > div:first-child {
+    height: 61px;
+    width: 51px;
+    font-size: 22px;
+  }
+  .family-date > div:nth-child(2) {
+    flex: 1;
+  }
+  .family-date > span {
+    margin: 0 32% 0 0;
+    font-size: 12px;
+  }
+  .family-date h3 {
+    font-size: 16px;
+  }
+  .family-date p {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .family-appointment > .button-row {
+    gap: 6px;
+  }
+  .family-appointment .btn {
+    width: 100%;
+    min-height: 42px;
+  }
+  .family-appointment .family-text-action {
+    flex: 1;
+  }
+  .family-person-header h2 {
+    font-size: 23px;
+  }
+  .family-person-header .link,
+  .family-text-action {
+    font-size: 13px;
+  }
+  .family-closed {
+    padding: 35px 20px;
+  }
+}
+.family-page .inline-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+@media (max-width: 620px) {
+  .family-date {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    align-items: center;
+    gap: 7px 12px;
+  }
+  .family-date > span {
+    margin: 0;
+    grid-column: 2;
+    justify-self: start;
+  }
+  .family-date > div:nth-child(2) {
+    min-width: 0;
+  }
+  .family-date p {
+    flex-wrap: wrap;
+  }
+  .family-appointment > .button-row > .btn {
+    min-height: 42px;
+  }
+}
