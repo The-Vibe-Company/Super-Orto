@@ -19,6 +19,7 @@ import { DayTour } from '../components/DayTour'
 import { AlignerTracker, Panorama } from '../components/Aligner'
 import { SearchDemo } from '../components/SearchDemo'
 import { Showcase } from '../components/Showcase'
+import { ImagingDemo } from '../components/ImagingDemo'
 import '../styles/landing.css'
 
 const features = [
@@ -45,7 +46,15 @@ const questions = [
   ],
   [
     'Comment essayer le logiciel ?',
-    'Sélectionnez un rendez-vous dans la démo, puis « Signaler l’arrivée ». Le patient rejoint la salle d’attente. Vous pouvez aussi consulter la liste des patients et cocher des tâches. Rechargez la page pour revenir au début.',
+    'Sur cette page, sélectionnez un rendez-vous puis « Signaler l’arrivée » pour suivre un patient en salle d’attente. Dans votre espace, vous pourrez charger 16 dossiers fictifs pour essayer les autres outils.',
+  ],
+  [
+    'Que peut faire une famille depuis son téléphone ?',
+    'Avec le lien temporaire ou le QR code du cabinet, elle retrouve les rendez-vous de la fratrie, confirme sa venue, demande un changement ou choisit parmi les horaires proposés. Les notes et documents restent au cabinet.',
+  ],
+  [
+    'Comment suivre la gestion du cabinet ?',
+    'Suivez les devis, les échéances et les encaissements, vérifiez les commandes du laboratoire et anticipez les ruptures de stock. Le bilan d’activité se filtre par période et par praticien.',
   ],
   [
     'Faut-il installer une application ?',
@@ -59,6 +68,8 @@ const questions = [
 export function Landing() {
   useEffect(() => {
     document.title = 'Super Orto • Logiciel pour cabinets d’orthodontie'
+    const target = document.getElementById(location.hash.slice(1))
+    if (target) target.scrollIntoView({ behavior: 'instant' })
   }, [])
   const [menu, setMenu] = useState(false)
   const [step, setStep] = useState(8)
@@ -79,6 +90,7 @@ export function Landing() {
           >
             <a href="#outils">Fonctionnalités</a>
             <a href="#fonctionnalites">Visite guidée</a>
+            <a href="#imagerie">Démo 3D</a>
             <a href="#faq">FAQ</a>
             <Link to="/inscription" className="mobile-signup">
               Créer un compte
@@ -155,6 +167,7 @@ export function Landing() {
           </div>
         </div>
       </section>
+      <ImagingDemo />
       <section id="faq" className="faq land-width">
         <div>
           <span className="land-label">FAQ</span>

@@ -51,8 +51,12 @@ export function ModelView({ url, embedded = false }: { url?: string; embedded?: 
           : undefined
         const { createScene } = await import('../model/scene')
         if (cancelled) return
-        const scene = createScene(host.current!, data, select, () =>
-          setError('Le rendu 3D a été interrompu. Relancez la vue.'),
+        const scene = createScene(
+          host.current!,
+          data,
+          select,
+          () => setError('Le rendu 3D a été interrompu. Relancez la vue.'),
+          embedded,
         )
         controller.current = scene
         setCount(scene.triangles)
@@ -68,7 +72,7 @@ export function ModelView({ url, embedded = false }: { url?: string; embedded?: 
       controller.current?.dispose()
       controller.current = null
     }
-  }, [url, retry])
+  }, [url, retry, embedded])
   function play(start: boolean) {
     setPlaying(start)
     controller.current?.spin(start)
@@ -196,7 +200,9 @@ export function ModelView({ url, embedded = false }: { url?: string; embedded?: 
         <div className="model-notice">
           <span>
             <Hand size={14} />
-            Glissez pour tourner · Pincez ou utilisez la molette pour zoomer
+            {embedded
+              ? 'Faites glisser le modèle ou sélectionnez une dent.'
+              : 'Glissez pour tourner · Pincez ou utilisez la molette pour zoomer'}
           </span>
           {!embedded && <span>{count.toLocaleString('fr-FR')} triangles</span>}
           {!embedded && !url && (

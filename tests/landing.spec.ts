@@ -36,7 +36,7 @@ for (const width of [360, 1280]) {
       })
     await page.getByRole('link', { name: 'Visite guidée' }).click()
     await page.getByRole('button', { name: 'Signaler son arrivée' }).click()
-    await expect(page.getByText('En salle d’attente')).toBeVisible()
+    await expect(page.locator('.scene-widget').getByText('En salle d’attente')).toBeVisible()
     await page.getByRole('button', { name: /Au fauteuil/ }).click()
     await page.getByRole('button', { name: 'Aligneur précédent' }).click()
     await expect(page.getByText('Étape 8 sur 14')).toBeVisible()
@@ -48,5 +48,24 @@ for (const width of [360, 1280]) {
       .getByRole('button', { name: /Jade Martin/ })
       .click()
     await expect(page.getByText('Camille Martin')).toBeVisible()
+  })
+}
+
+for (const width of [375, 1440]) {
+  test('Le visiteur explore la 3D et les photos à ' + width + ' px', async ({ page }) => {
+    await page.setViewportSize({ width, height: 840 })
+    await page.goto('/#imagerie')
+    const demo = page.locator('#imagerie')
+    await expect(demo.getByRole('button', { name: 'Rotation' })).toBeInViewport({ timeout: 15000 })
+    await demo.getByRole('button', { name: 'Rotation' }).click()
+    await expect(demo.getByRole('button', { name: 'Pause' })).toBeVisible()
+    await demo.getByRole('button', { name: 'Profil' }).click()
+    await demo.getByRole('button', { name: 'Maillage' }).click()
+    await demo.getByRole('button', { name: 'Photos comparées' }).click()
+    await demo.getByRole('slider').press('Home')
+    await expect(demo.getByRole('slider')).toHaveValue('0')
+    await demo.getByRole('button', { name: 'Côte à côte' }).click()
+    await expect(demo.getByRole('img', { name: 'Avec aligneur' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   })
 }

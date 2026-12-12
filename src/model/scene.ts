@@ -51,6 +51,7 @@ export function createScene(
   data: Uint8Array | undefined,
   onTooth: (tooth: number | null) => void,
   onError: () => void,
+  embedded = false,
 ) {
   const model = data ? imported(data) : illustration()
   const canvas = document.createElement('canvas')
@@ -61,7 +62,11 @@ export function createScene(
     powerPreference: 'low-power',
   })
   if (!context)
-    throw new Error('Cet appareil ne propose pas WebGL 2. Le fichier original reste téléchargeable.')
+    throw new Error(
+      embedded
+        ? 'La 3D est indisponible sur cet appareil. Essayez la comparaison de photos.'
+        : 'Cet appareil ne propose pas WebGL 2. Le fichier original reste téléchargeable.',
+    )
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.setClearColor(0x000000, 0)
@@ -69,7 +74,9 @@ export function createScene(
   renderer.toneMappingExposure = 1.03
   canvas.setAttribute(
     'aria-label',
-    'Vue 3D. Faites glisser pour tourner, utilisez la molette ou pincez pour agrandir.',
+    embedded
+      ? 'Arcade illustrative en trois dimensions. Faites glisser pour tourner ou utilisez les vues prédéfinies.'
+      : 'Vue 3D. Faites glisser pour tourner, utilisez la molette ou pincez pour agrandir.',
   )
   canvas.setAttribute('role', 'img')
   host.replaceChildren(canvas)
@@ -77,6 +84,11 @@ export function createScene(
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.01, 1000)
   const controls = new OrbitControls(camera, canvas)
   controls.enablePan = false
+  if (embedded) {
+    // Let visitors scroll the page when they pass over the viewer.
+    controls.enableZoom = false
+    canvas.style.touchAction = 'pan-y'
+  }
   controls.rotateSpeed = 0.82
   controls.zoomSpeed = 1.15
   controls.minZoom = 0.42
