@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+import { inspectFile, insertFile } from './media.ts'
 import { insertChartEntry } from './clinical.ts'
 import { Router } from 'express'
 import { profileSchema, type Patient } from '../../shared/models.ts'
@@ -9,6 +11,14 @@ import { insertPatient } from './patients.ts'
 import { insertTask, insertVisit, scheduleLock } from './planning.ts'
 
 export const examplesRouter = Router({ mergeParams: true })
+async function prepareExamples() {
+  return Promise.all(
+    ['modele.webp', 'modele-aligneur.webp'].map(async (name) =>
+      inspectFile(await readFile(new URL('../assets/' + name, import.meta.url))),
+    ),
+  )
+}
+let examples: ReturnType<typeof prepareExamples> | undefined
 const names = [
   'Jade Martin',
   'Sacha Robin',
@@ -50,6 +60,7 @@ function date(offset: number) {
 examplesRouter.post('/examples', async (req, res) => {
   requireOwner(req)
   const { clinicId } = req.ctx
+  const pictures = await (examples ??= prepareExamples())
   await transaction(async (db) => {
     const settings = await scheduleLock(db, clinicId)
     const exists = await db.query('SELECT id FROM patients WHERE clinic_id=$1 AND is_example LIMIT 1', [
@@ -97,6 +108,22 @@ examplesRouter.post('/examples', async (req, res) => {
         true,
       )
       people.push(p)
+      if (i === 0 || i === 6) {
+        for (const [j, file] of pictures.entries()) {
+          await insertFile(
+            db,
+            clinicId,
+            p.id,
+            req.actor.id,
+            {
+              date: date(j === 0 ? -14 : -7),
+              category: 'Modèle',
+              title: j === 0 ? 'Moulage fictif' : 'Moulage fictif avec aligneur',
+            },
+            file,
+          )
+        }
+      }
       if (stage === 'active') {
         await insertChartEntry(db, clinicId, p.id, req.actor.id, {
           version: 0,

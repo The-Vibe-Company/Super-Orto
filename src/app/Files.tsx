@@ -1,0 +1,532 @@
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  FileText,
+  FolderOpen,
+  Images,
+  Pencil,
+  Plus,
+  SplitSquareHorizontal,
+  Trash2,
+  Upload,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import { formatDay, today } from '../../shared/dates'
+import {
+  categories,
+  sizeLabel,
+  storageLimit,
+  uploadSize,
+  type FileInfo,
+  type FileLibrary,
+  type FileMeta,
+} from '../../shared/media'
+import { ComparePhotos } from '../components/ComparePhotos'
+import { Confirm, Empty, ErrorBox, Modal, Working } from '../components/Controls'
+import { api } from '../lib/api'
+import { useAction, useResource, useWorkspace, useWrite } from './context'
+import '../styles/files.css'
+
+function fileUrl(base: string, f: FileInfo, view: 'display' | 'preview' | 'original' = 'display') {
+  return '/api' + base + '/' + f.id + '/' + view
+}
+const isPicture = (f: FileInfo) => f.mime.startsWith('image/')
+const titleFor = (f: File) =>
+  f.name
+    .replace(/\.[^.]+$/, '')
+    .trim()
+    .slice(0, 130) || 'Document'
+function EditFile({
+  item,
+  path,
+  onClose,
+  used,
+}: {
+  item?: FileInfo
+  path: string
+  onClose: () => void
+  used: number
+}) {
+  const { url, clinic, refresh } = useWorkspace()
+  const write = useWrite()
+  const adminOnly = clinic.role === 'assistant'
+  const { busy, run, error, setError } = useAction()
+  const [files, setFiles] = useState<File[]>([])
+  const [name, setName] = useState(item?.title || '')
+  const [category, setCategory] = useState<FileMeta['category']>(
+    item?.category ?? (adminOnly ? 'Administratif' : 'Photo'),
+  )
+  const [progress, setProgress] = useState('')
+  const [drag, setDrag] = useState(false)
+  const select = (list: FileList | null) => {
+    if (!list || !list.length || busy) return
+    const arr = Array.from(list)
+    setFiles([])
+    setError('')
+    setName('')
+    if (arr.length > 15) {
+      setError('Sélectionnez 15 fichiers maximum par envoi.')
+      return
+    }
+    if (arr.some((f) => !f.size || f.size > uploadSize)) {
+      setError('Chaque fichier doit peser entre 1 octet et 8 Mo.')
+      return
+    }
+    if (arr.some((f) => !/\.(png|jpe?g|webp|pdf)$/i.test(f.name))) {
+      setError('Formats acceptés : PDF, JPEG, PNG et WebP.')
+      return
+    }
+    if (arr.reduce((n, f) => n + f.size, used) > storageLimit) {
+      setError('Cet envoi dépasserait la limite de 100 Mo du cabinet.')
+      return
+    }
+    setFiles(arr)
+    setName(titleFor(arr[0]))
+    if (!adminOnly) setCategory(arr.some((f) => /\.pdf$/i.test(f.name)) ? 'Administratif' : 'Photo')
+  }
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const date = String(new FormData(e.currentTarget).get('date'))
+    void run(async () => {
+      if (item)
+        await write(path + '/' + item.id, 'PATCH', {
+          version: item.version,
+          meta: { title: name, date, category },
+        })
+      else {
+        let sent = 0
+        try {
+          for (const f of files) {
+            setProgress('Envoi ' + (sent + 1) + ' sur ' + files.length + '…')
+            const title = files.length === 1 ? name : titleFor(f)
+            await api(url + path, 'POST', undefined, { file: f, meta: { title, date, category } })
+            sent++
+          }
+        } catch (e) {
+          setFiles(files.slice(sent))
+          if (files[sent]) setName(titleFor(files[sent]))
+          throw new Error(
+            (sent ? sent + ' fichier(s) enregistré(s). ' : '') +
+              (files[sent]?.name ?? '') +
+              ' · ' +
+              (e as Error).message,
+          )
+        } finally {
+          setProgress('')
+          if (sent) await refresh()
+        }
+      }
+      toast.success(
+        item
+          ? 'Classement mis à jour'
+          : files.length > 1
+            ? files.length + ' documents ajoutés'
+            : 'Document ajouté',
+      )
+      onClose()
+    })
+  }
+  return (
+    <Modal
+      title={item ? 'Modifier le classement' : 'Ajouter des documents'}
+      icon={FolderOpen}
+      onClose={() => {
+        if (!busy) onClose()
+      }}
+      footer={
+        <>
+          <button className="btn light" type="button" disabled={busy} onClick={onClose}>
+            Fermer
+          </button>
+          <button
+            className="btn"
+            type="submit"
+            form="upload-file"
+            disabled={busy || (!item && !files.length)}
+          >
+            {progress ||
+              (item
+                ? 'Enregistrer'
+                : files.length > 1
+                  ? 'Ajouter les ' + files.length + ' fichiers'
+                  : 'Ajouter au dossier')}
+          </button>
+        </>
+      }
+    >
+      <form className="form-grid" onSubmit={submit} id="upload-file">
+        {!item && (
+          <>
+            <p className="warning-line full">
+              Documents fictifs uniquement. N’utilisez aucune information ou photo de patient réel.
+            </p>
+            <label
+              className={'csv-drop full' + (drag ? ' over' : '')}
+              onDragOver={(e) => {
+                e.preventDefault()
+                setDrag(true)
+              }}
+              onDragLeave={() => setDrag(false)}
+              onDrop={(e) => {
+                e.preventDefault()
+                setDrag(false)
+                select(e.dataTransfer.files)
+              }}
+            >
+              <Upload size={23} />
+              <b>{files.length ? 'Changer la sélection' : 'Choisir ou déposer des documents'}</b>
+              <span>PDF, JPEG, PNG et WebP · 8 Mo par fichier</span>
+              <input
+                type="file"
+                aria-label="Fichiers à ajouter"
+                accept=".jpg,.jpeg,.png,.webp,.pdf"
+                multiple
+                disabled={busy}
+                onChange={(e) => {
+                  select(e.target.files)
+                  e.target.value = ''
+                }}
+              />
+            </label>
+            {!!files.length && (
+              <div className="file-selection full">
+                {files.map((f, i) => (
+                  <div key={i}>
+                    <span>{f.name}</span>
+                    <small>{sizeLabel(f.size)}</small>
+                    <button
+                      aria-label={'Retirer ' + f.name}
+                      type="button"
+                      className="icon-btn"
+                      disabled={busy}
+                      onClick={() => {
+                        const next = files.filter((_, index) => index !== i)
+                        setFiles(next)
+                        if (next.length === 1) setName(titleFor(next[0]))
+                      }}
+                    >
+                      <X size={15} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+        {(item || files.length === 1) && (
+          <label className="field full">
+            Titre du document
+            <input required value={name} onChange={(e) => setName(e.target.value)} maxLength={130} />
+          </label>
+        )}
+        <label className="field">
+          Catégorie
+          <select value={category} onChange={(e) => setCategory(e.target.value as FileMeta['category'])}>
+            {categories
+              .filter((c) => !adminOnly || c === 'Administratif')
+              .map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+          </select>
+        </label>
+        <label className="field">
+          Date du document
+          <input
+            name="date"
+            type="date"
+            min="1900-01-01"
+            max="2100-12-31"
+            required
+            defaultValue={item?.date || today()}
+          />
+        </label>
+        <p className="hint full">
+          Les documents administratifs sont accessibles à toute l’équipe. Les autres catégories sont
+          réservées aux praticiens.
+        </p>
+        <div className="full">
+          <ErrorBox error={error} />
+        </div>
+      </form>
+    </Modal>
+  )
+}
+function Viewer({
+  initial,
+  photos,
+  base,
+  onClose,
+}: {
+  initial: FileInfo
+  photos: FileInfo[]
+  base: string
+  onClose: () => void
+}) {
+  const [selected, select] = useState(initial)
+  const [zoom, setZoom] = useState(false)
+  const index = photos.findIndex((f) => f.id === selected.id)
+  function change(n: number) {
+    setZoom(false)
+    select(photos[(index + n + photos.length) % photos.length])
+  }
+  return (
+    <Modal
+      title="Visionneuse"
+      wide="large"
+      icon={Images}
+      onClose={onClose}
+      footer={
+        <>
+          <button className="btn light" onClick={() => setZoom(!zoom)}>
+            {zoom ? <ZoomOut size={17} /> : <ZoomIn size={17} />}
+            {zoom ? 'Ajuster' : 'Agrandir'}
+          </button>
+          <a className="btn" href={fileUrl(base, selected, 'original')} download>
+            <Download size={16} />
+            Original
+          </a>
+        </>
+      }
+    >
+      <div className="viewer-heading">
+        <div>
+          <b>{selected.title}</b>
+          <p>
+            {selected.category} · {formatDay(selected.date)} · {sizeLabel(selected.size)}
+          </p>
+        </div>
+        {photos.length > 1 && (
+          <div className="button-row">
+            <button aria-label="Image précédente" className="icon-btn" onClick={() => change(-1)}>
+              <ChevronLeft size={18} />
+            </button>
+            {index + 1} / {photos.length}
+            <button aria-label="Image suivante" className="icon-btn" onClick={() => change(1)}>
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        )}
+      </div>
+      <div className={'media-viewer' + (zoom ? ' zoom' : '')}>
+        <img src={fileUrl(base, selected)} alt={selected.title} />
+      </div>
+      <p className="hint">Aperçu compressé. L’original peut être téléchargé séparément.</p>
+    </Modal>
+  )
+}
+
+export function Files({
+  patientId,
+  archived,
+  actions,
+}: {
+  patientId: string
+  archived: boolean
+  actions?: ReactNode
+}) {
+  const path = '/patients/' + patientId + '/files'
+  const { url, clinic } = useWorkspace()
+  const base = url + path
+  const { data, error, isPending } = useResource<FileLibrary>(path)
+  const write = useWrite()
+  const [dialog, setDialog] = useState<'new' | 'compare' | ''>('')
+  const [edit, setEdit] = useState<FileInfo>(),
+    [remove, setRemove] = useState<FileInfo>(),
+    [view, setView] = useState<FileInfo>()
+  const [filter, setFilter] = useState(''),
+    [selection, setSelection] = useState<string[]>([])
+  const visible = useMemo(
+    () => data?.files.filter((f) => !filter || f.category === filter) ?? [],
+    [data, filter],
+  )
+  const photos = visible.filter(isPicture)
+  const chosen = photos.filter((f) => selection.includes(f.id)).reverse()
+  if (isPending) return <Working />
+  if (error) return <ErrorBox error={error} />
+  const select = (f: FileInfo) =>
+    setSelection(
+      selection.includes(f.id) ? selection.filter((id) => id !== f.id) : [...selection.slice(-1), f.id],
+    )
+  const picture = (f: FileInfo) => ({
+    src: fileUrl(base, f),
+    caption: formatDay(f.date) + ' · ' + f.title,
+  })
+  const compare = chosen.length === 2 ? chosen : photos.slice(0, 2).reverse()
+  return (
+    <section className="panel pad">
+      <div className="section-title">
+        <h2>
+          <FolderOpen size={19} />
+          Documents et photos
+        </h2>
+        <div className="button-row">
+          {actions}
+          {photos.length >= 2 && (
+            <button
+              className="btn light sm"
+              disabled={chosen.length === 1}
+              onClick={() => setDialog('compare')}
+            >
+              <SplitSquareHorizontal size={16} />
+              Comparer{chosen.length ? ' (' + chosen.length + '/2)' : ''}
+            </button>
+          )}
+          {!archived && (
+            <button className="btn sm" onClick={() => setDialog('new')}>
+              <Plus size={16} />
+              Ajouter
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="files-filter">
+        <select
+          value={filter}
+          onChange={(e) => {
+            setFilter(e.target.value)
+            setSelection([])
+          }}
+          aria-label="Filtrer les documents"
+        >
+          <option value="">Tous les documents ({data.files.length})</option>
+          {categories.map((c) => {
+            const n = data.files.filter((f) => f.category === c).length
+            return n ? (
+              <option key={c} value={c}>
+                {c} ({n})
+              </option>
+            ) : null
+          })}
+        </select>
+        <div className="storage-meter">
+          <small>Espace du cabinet · {sizeLabel(data.usage)} sur 100 Mo</small>
+          <progress aria-label="Espace utilisé" value={data.usage} max={storageLimit} />
+        </div>
+      </div>
+      {photos.length >= 2 && (
+        <p className="hint file-guide">
+          Cochez deux images ou comparez directement les deux plus récentes. Les aperçus sont compressés.
+        </p>
+      )}
+      {clinic.role === 'assistant' && (
+        <p className="hint">Seuls les documents administratifs sont visibles avec votre rôle.</p>
+      )}
+      {visible.length ? (
+        <div className="files-grid">
+          {visible.map((f) => (
+            <article key={f.id}>
+              {isPicture(f) ? (
+                <div className="doc-photo">
+                  <button onClick={() => setView(f)}>
+                    <img loading="lazy" src={fileUrl(base, f, 'preview')} alt={f.title} />
+                  </button>
+                  {photos.length > 1 && (
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={selection.includes(f.id)}
+                        onChange={() => select(f)}
+                        aria-label={'Comparer ' + f.title}
+                      />
+                    </label>
+                  )}
+                </div>
+              ) : (
+                <a
+                  className="doc-pdf"
+                  href={fileUrl(base, f, 'original')}
+                  download
+                  aria-label={'Télécharger ' + f.title}
+                >
+                  <FileText size={42} />
+                  PDF
+                </a>
+              )}
+              <div className="doc-info">
+                <b>{f.title}</b>
+                <small>
+                  {f.category} · {formatDay(f.date)} · {sizeLabel(f.size)}
+                </small>
+                <div className="button-row">
+                  <a className="btn light sm" href={fileUrl(base, f, 'original')} download>
+                    <Download size={15} />
+                    Original
+                  </a>
+                  {!archived && (
+                    <>
+                      <button
+                        className="icon-btn"
+                        aria-label={'Reclasser ' + f.title}
+                        onClick={() => setEdit(f)}
+                      >
+                        <Pencil size={15} />
+                      </button>
+                      {clinic.role !== 'assistant' && (
+                        <button
+                          className="icon-btn danger-link"
+                          aria-label={'Supprimer ' + f.title}
+                          onClick={() => setRemove(f)}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <Empty icon={Images} title="Aucun document">
+          Ajoutez des fichiers fictifs pour les classer et comparer les images.
+        </Empty>
+      )}
+      {view && <Viewer initial={view} photos={photos} base={base} onClose={() => setView(undefined)} />}
+      {(dialog === 'new' || edit) && (
+        <EditFile
+          path={path}
+          used={data.usage}
+          item={edit}
+          onClose={() => {
+            setDialog('')
+            setEdit(undefined)
+            setSelection([])
+            setFilter('')
+          }}
+        />
+      )}
+      {dialog === 'compare' && compare.length === 2 && (
+        <Modal
+          title="Comparer deux images"
+          wide="large"
+          icon={SplitSquareHorizontal}
+          onClose={() => setDialog('')}
+        >
+          <ComparePhotos a={picture(compare[0])} b={picture(compare[1])} />
+        </Modal>
+      )}
+      {remove && (
+        <Confirm
+          title="Supprimer le document ?"
+          danger
+          label="Supprimer"
+          onClose={() => setRemove(undefined)}
+          onConfirm={async () => {
+            await write(path + '/' + remove.id, 'DELETE', { version: remove.version })
+            setSelection([])
+            setFilter('')
+            toast.success('Document supprimé')
+          }}
+        >
+          Le fichier « {remove.title} » et tous ses aperçus seront supprimés définitivement.
+        </Confirm>
+      )}
+    </section>
+  )
+}

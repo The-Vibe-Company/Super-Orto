@@ -83,7 +83,7 @@ export function Modal({
   title: string
   children: ReactNode
   onClose: () => void
-  wide?: boolean
+  wide?: boolean | 'large'
   footer?: ReactNode
   icon?: LucideIcon
 }) {
@@ -111,7 +111,7 @@ export function Modal({
   return createPortal(
     <dialog
       ref={dialog}
-      className={'modal' + (wide ? ' wide' : '')}
+      className={'modal' + (wide === 'large' ? ' extra-wide' : wide ? ' wide' : '')}
       aria-labelledby={id}
       onSubmit={(e) => e.stopPropagation()}
       onClick={(e) => {

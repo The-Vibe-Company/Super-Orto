@@ -49,3 +49,19 @@ Create a single warm sunset editorial photograph, 3:2 landscape, entirely photor
 ```text
 Create a single ultra-wide 2.6:1 abstract luxury photographic panoramic background. Entire frame is an underwater abstract photograph of exquisite deep ultramarine blue gently flowing, perfectly pristine liquid water, seen just beneath its surface, with one large twisting wave entering from the far top right corner, another softer ripple at far left bottom, and in the middle a wide expanse of open deep intensely saturated midnight electric cobalt, purposefully dark, clean and clear enough to put white lettering later. The smooth graceful curves of the folds in the water at the edges have a beautiful transparent glass-like appearance and caustics, glowing rich vivid cobalt-blue reflections, very narrow sky blue edge highlights, silky refractions with delicate slanting shafts of light at the top edges, blank uninterrupted blue center. Low key, intimate like an elegant abstract French luxury perfume brand campaign or the macOS wallpaper of a blue glass wave. Fine photorealistic smooth organic detail, very polished, mysterious and fresh. No text. No objects, no products, no people, no furniture, no logos, no illustration, no icons, no bubbles or splashes, no land or sand, no horizon, no sky. Wide clean center.
 ```
+
+## Images des dossiers d’exemple
+
+Les deux vues d’un moulage fictif servent à essayer la comparaison. Elles ne représentent ni un résultat de traitement ni une situation clinique réelle. Elles ont été créées avec l’outil intégré, la seconde en prenant la première comme référence.
+
+[Modèle en plâtre](../server/assets/modele.webp)
+
+```text
+Use case: editorial product photography for the sample library of a beautiful French orthodontic SaaS. An original studio photograph of a single artificial orthodontic study model: a pristine matte white gypsum plaster dental cast of one full U-shaped maxillary dental arch with natural teeth shapes, a sculpted closed palate and an elegant low flat trimmed white plaster base. The teeth on the plaster model face UP. No human, no flesh, no mouth, no braces or tools, no labels anywhere. This is a classroom display object, not a medical photograph. Camera centered in front of the arch, perfectly straight on and slightly elevated by 20 degrees, revealing the edges of the incisors and a little of the palate. The front teeth face the viewer toward the bottom edge of the frame. The entire object is visible, centered with generous breathing space and occupies 72 percent of the image width. A premium, hyperrealistic still life. Diffuse natural side light through a tall window from upper left, powdery plaster details, very subtle shadow, crisp directional soft blue shadow from the model. The backdrop and tabletop are one uninterrupted cyclorama of solid pale glacier blue. Realistic exquisite plaster texture. Rectangular landscape 3:2 frame, restrained colors. No typography, text, frame or watermark.
+```
+
+[Modèle avec aligneur](../server/assets/modele-aligneur.webp)
+
+```text
+Create a paired editorial photograph for the previous artificial educational dental study cast. Keep the exact same camera, teeth, crop, lighting, background color and base. Edit just one feature. Add a single transparent, glossy, colorless clear plastic orthodontic aligner tray fitted over the teeth on this artificial plaster display model. It must hug each tooth tightly like a thin transparent shell and stop at the edge of the teeth. Make the transparent aligner clearly visible, with window specular highlights catching the polished plastic surface and crisp pale blue glints along the upper edge. Keep the plaster base a perfectly matte white, no plastic on the base or palate, absolutely no human, no flesh or blood or medical scene, no label, no writing. This is a showroom display, not a medical photograph. Same 3:2 proportions and dimensions. Photorealistic macro editorial quality.
+```

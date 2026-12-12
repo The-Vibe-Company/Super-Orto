@@ -24,7 +24,12 @@ const authErrors: Record<string, string> = {
   FAILED_TO_CREATE_USER: 'Le compte n’a pas pu être créé. Vérifiez vos informations.',
   EMAIL_ALREADY_VERIFIED: 'Cette adresse est déjà confirmée.',
 }
-export async function api<T = void>(path: string, method = 'GET', body?: unknown): Promise<T> {
+export async function api<T = void>(
+  path: string,
+  method = 'GET',
+  body?: unknown,
+  upload?: { file: File; meta: unknown },
+): Promise<T> {
   const write = method !== 'GET'
   let response: Response
   try {
@@ -32,8 +37,15 @@ export async function api<T = void>(path: string, method = 'GET', body?: unknown
       method,
       credentials: 'same-origin',
       cache: 'no-store',
-      headers: write ? { 'Content-Type': 'application/json' } : {},
-      body: write ? JSON.stringify(body ?? {}) : undefined,
+      headers: upload
+        ? {
+            'Content-Type': 'application/octet-stream',
+            'X-File-Info': encodeURIComponent(JSON.stringify(upload.meta)),
+          }
+        : write
+          ? { 'Content-Type': 'application/json' }
+          : {},
+      body: upload ? upload.file : write ? JSON.stringify(body ?? {}) : undefined,
     })
   } catch {
     throw new ApiError(0, 'Connexion interrompue. Vérifiez votre accès à Internet et réessayez.')

@@ -6,6 +6,7 @@ import { auth, prepareAuth } from './auth.ts'
 import { pool, migrate } from './db.ts'
 import { sameOrigin, loggedIn, inClinic, errors } from './http.ts'
 import { accountRouter, clinicRouter } from './routes/clinics.ts'
+import { mediaRouter } from './routes/media.ts'
 import { clinicalRouter } from './routes/clinical.ts'
 import { transferRouter } from './routes/transfer.ts'
 import { teamRouter, invitationsRouter } from './routes/team.ts'
@@ -51,6 +52,7 @@ app.use(
   teamRouter,
   transferRouter,
   clinicalRouter,
+  mediaRouter,
   patientsRouter,
   planningRouter,
   examplesRouter,

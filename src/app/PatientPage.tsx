@@ -1,3 +1,5 @@
+import { ReportButton } from './Reports'
+import { Files } from './Files'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
@@ -371,6 +373,7 @@ export function PatientPage() {
           ['notes', 'Notes'],
           ...(clinic.role !== 'assistant' ? [['schema', 'Schéma dentaire']] : []),
           ['rdv', 'Rendez-vous'],
+          ['documents', 'Documents'],
           ['taches', 'Tâches'],
           ['historique', 'Historique'],
         ].map(([key, title]) => (
@@ -440,6 +443,14 @@ export function PatientPage() {
       )}
       {tab === 'schema' && clinic.role !== 'assistant' && (
         <DentalChart key={p.id} patientId={p.id} archived={archived} />
+      )}
+      {tab === 'documents' && (
+        <Files
+          key={p.id}
+          patientId={p.id}
+          archived={archived}
+          actions={<ReportButton dossier={data} />}
+        />
       )}
       {tab === 'rdv' && <PatientVisits patient={p} />}
       {tab === 'taches' && <PatientTasks id={p.id} archived={archived} />}
