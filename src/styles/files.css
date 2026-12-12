@@ -176,3 +176,11 @@
     font-size: 17px;
   }
 }
+.doc-stl {
+  width: 100%;
+  background: radial-gradient(ellipse at 65% 35%, #f1f8ff, #d6e8fe);
+  color: #205eb9;
+}
+.doc-stl:hover {
+  color: var(--blue);
+}

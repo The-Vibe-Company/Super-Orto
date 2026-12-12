@@ -1,3 +1,4 @@
+import { looksLikeStl, parseStl } from '../../shared/stl.ts'
 import express, { Router } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import type { PoolClient } from 'pg'
@@ -21,7 +22,7 @@ const available = " ($3::boolean OR category='Administratif') "
 const formatError = () =>
   new HttpError(
     422,
-    'Fichier illisible ou non pris en charge. Utilisez un PDF, une photo JPEG, PNG ou WebP de moins de 8 Mo et 36 mégapixels.',
+    'Fichier illisible ou non pris en charge. Utilisez un PDF, un STL ou une photo JPEG, PNG ou WebP de 8 Mo maximum. Les photos sont limitées à 36 mégapixels.',
   )
 type Content = { original: Buffer; preview: Buffer | null; display: Buffer | null; mime: string }
 const imageTypes = { jpeg: 'image/jpeg', webp: 'image/webp', png: 'image/png' }
@@ -33,6 +34,17 @@ export async function inspectFile(original: Buffer): Promise<Content> {
     original.subarray(-2048).includes('%%EOF')
   ) {
     return { original, preview: null, display: null, mime: 'application/pdf' }
+  }
+  if (looksLikeStl(original)) {
+    try {
+      parseStl(original)
+    } catch {
+      throw new HttpError(
+        422,
+        'Modèle STL vide ou illisible. Choisissez un STL binaire ou ASCII de 8 Mo maximum.',
+      )
+    }
+    return { original, display: null, preview: null, mime: 'model/stl' }
   }
   try {
     const img = sharp(original, { limitInputPixels: 36_000_000, failOn: 'warning' })
@@ -118,6 +130,10 @@ mediaRouter.post(
     const meta = fileMetaSchema.parse(input)
     if (meta.category !== 'Administratif') requirePractitioner(req)
     const file = await inspectFile(req.body)
+    if (file.mime === 'model/stl') {
+      requirePractitioner(req)
+      meta.category = 'Modèle'
+    }
     const result = await transaction(async (db) => {
       await scheduleLock(db, clinicId)
       await activePatient(db, clinicId, id)

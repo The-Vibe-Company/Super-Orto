@@ -1,0 +1,264 @@
+import { STLExporter } from 'three/addons/exporters/STLExporter.js'
+import {
+  Box3,
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  DirectionalLight,
+  DoubleSide,
+  Group,
+  HemisphereLight,
+  Mesh,
+  MeshStandardMaterial,
+  NeutralToneMapping,
+  OrthographicCamera,
+  Raycaster,
+  Scene,
+  Sphere,
+  Vector2,
+  WebGLRenderer,
+} from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { parseStl } from '../../shared/stl'
+import { illustration } from './arcade'
+import { download } from '../lib/download'
+
+const directions = {
+  oblique: [0.48, 0.93, 1],
+  front: [0, 0.035, 1],
+  right: [1, 0.11, 0.08],
+  top: [0, 1, 0.0001],
+  bottom: [0, -1, 0.0001],
+  back: [0, 0.045, -1],
+}
+export type Direction = keyof typeof directions
+export type Finish = 'colour' | 'white' | 'mesh'
+type Painted = Mesh<BufferGeometry, MeshStandardMaterial>
+function imported(data: Uint8Array) {
+  const positions = parseStl(data)
+  const shape = new BufferGeometry()
+  shape.setAttribute('position', new BufferAttribute(positions, 3))
+  shape.computeVertexNormals()
+  shape.rotateX(-Math.PI / 2)
+  const group = new Group()
+  group.add(
+    new Mesh(shape, new MeshStandardMaterial({ color: '#e4eeff', side: DoubleSide, roughness: 0.5 })),
+  )
+  return group
+}
+export function createScene(
+  host: HTMLDivElement,
+  data: Uint8Array | undefined,
+  onTooth: (tooth: number | null) => void,
+  onError: () => void,
+) {
+  const model = data ? imported(data) : illustration()
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('webgl2', {
+    alpha: true,
+    antialias: true,
+    preserveDrawingBuffer: false,
+    powerPreference: 'low-power',
+  })
+  if (!context)
+    throw new Error('Cet appareil ne propose pas WebGL 2. Le fichier original reste téléchargeable.')
+  const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true })
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+  renderer.setClearColor(0x000000, 0)
+  renderer.toneMapping = NeutralToneMapping
+  renderer.toneMappingExposure = 1.03
+  canvas.setAttribute(
+    'aria-label',
+    'Vue 3D. Faites glisser pour tourner, utilisez la molette ou pincez pour agrandir.',
+  )
+  canvas.setAttribute('role', 'img')
+  host.replaceChildren(canvas)
+  const scene = new Scene()
+  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.01, 1000)
+  const controls = new OrbitControls(camera, canvas)
+  controls.enablePan = false
+  controls.rotateSpeed = 0.82
+  controls.zoomSpeed = 1.15
+  controls.minZoom = 0.42
+  controls.maxZoom = 6
+  controls.autoRotateSpeed = 1.1
+  const bounds = new Box3().setFromObject(model)
+  const sphere = bounds.getBoundingSphere(new Sphere())
+  const factor = 34 / Math.max(1e-10, sphere.radius)
+  model.scale.setScalar(factor)
+  // Show the upper arch with the crowns down in the face view.
+  if (!data) model.scale.y *= -1
+  model.position.copy(sphere.center).multiply(model.scale).negate()
+  scene.add(model)
+  const meshes = model.children as Painted[]
+  let triangles = 0
+  for (const m of meshes)
+    triangles += (m.geometry.index?.count || m.geometry.getAttribute('position').count) / 3
+  const sky = new HemisphereLight('#f0f7ff', '#b3bfdc', 1.5)
+  const sun = new DirectionalLight('#fff5e3', 1.79)
+  sun.position.set(-5, data ? 9 : -9, 7)
+  const edge = new DirectionalLight('#c2e3ff', 1.5)
+  edge.position.set(6, data ? 4 : -4, -5)
+  const fill = new DirectionalLight('#fff6ed', 0.7)
+  fill.position.set(5, data ? -2 : 4, 7)
+  scene.add(sky, sun, edge, fill)
+  let finish: Finish = 'colour',
+    tooth: number | null = null,
+    disposed = false,
+    playing = false,
+    visible = true
+  function render() {
+    if (!disposed) renderer.render(scene, camera)
+  }
+  function update() {
+    for (const m of meshes) {
+      const paint = m.material
+      const active = !!tooth && m.userData.tooth === tooth
+      paint.vertexColors = !data && finish === 'colour' && !active
+      paint.wireframe = finish === 'mesh'
+      paint.color.set(
+        active
+          ? '#398dff'
+          : finish === 'mesh'
+            ? '#225cb6'
+            : finish === 'white'
+              ? '#ede7dd'
+              : data
+                ? '#e4eeff'
+                : '#ffffff',
+      )
+      paint.emissive.copy(new Color(active ? '#022565' : '#000000'))
+      paint.needsUpdate = true
+    }
+    render()
+  }
+  function resize() {
+    const width = Math.max(1, host.clientWidth),
+      height = Math.max(1, host.clientHeight)
+    const aspect = width / height
+    const frame = data ? 39 * Math.max(1, 1 / aspect) : Math.max(27.5, 39.8 / aspect)
+    camera.left = -frame * aspect
+    camera.right = frame * aspect
+    camera.top = frame
+    camera.bottom = -frame
+    camera.updateProjectionMatrix()
+    renderer.setSize(width, height, false)
+    render()
+  }
+  function view(direction: Direction) {
+    controls.target.set(0, 0, 0)
+    camera.position.fromArray(directions[direction]).normalize().multiplyScalar(148)
+    if (!data && direction === 'oblique') camera.position.y *= -1
+    camera.zoom = data ? 1.02 : direction === 'front' || direction === 'back' ? 1.14 : 1
+    camera.updateProjectionMatrix()
+    controls.update()
+    render()
+  }
+  function zoom(multiplier: number) {
+    camera.zoom = Math.min(controls.maxZoom, Math.max(controls.minZoom, camera.zoom * multiplier))
+    camera.updateProjectionMatrix()
+    render()
+  }
+  function select(n: number | null) {
+    tooth = n
+    onTooth(tooth)
+    update()
+  }
+  const pointer = new Vector2(),
+    ray = new Raycaster()
+  let start: Vector2 | null = null
+  function down(e: PointerEvent) {
+    start = new Vector2(e.clientX, e.clientY)
+  }
+  function release(e: PointerEvent) {
+    if (data || !start || start.distanceTo(new Vector2(e.clientX, e.clientY)) >= 6) return
+    start = null
+    const r = canvas.getBoundingClientRect()
+    pointer.set(((e.clientX - r.left) * 2) / r.width - 1, 1 - ((e.clientY - r.top) * 2) / r.height)
+    ray.setFromCamera(pointer, camera)
+    const hit = ray.intersectObjects(meshes, false)[0]
+    const n = hit?.object.userData.tooth
+    select(n && n !== tooth ? n : null)
+  }
+  let frame = 0,
+    last = 0
+  function tick(time: number) {
+    frame = 0
+    if (disposed || !playing || !visible) return
+    controls.update(Math.min(0.05, (time - last) / 1000))
+    last = time
+    frame = window.requestAnimationFrame(tick)
+  }
+  function spin(enabled: boolean) {
+    playing = enabled
+    controls.autoRotate = enabled
+    if (enabled && !frame && visible) frame = window.requestAnimationFrame(tick)
+  }
+  const viewport = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    if (visible) spin(playing)
+  })
+  const observer = new ResizeObserver(resize)
+  function lost(event: Event) {
+    event.preventDefault()
+    if (!disposed) onError()
+  }
+  canvas.addEventListener('pointerdown', down)
+  canvas.addEventListener('pointerup', release)
+  canvas.addEventListener('webglcontextlost', lost)
+  controls.addEventListener('change', render)
+  view('oblique')
+  resize()
+  viewport.observe(host)
+  observer.observe(host)
+  return {
+    triangles,
+    zoom,
+    view,
+    select,
+    spin,
+    material(next: Finish) {
+      finish = next
+      update()
+    },
+    sample() {
+      if (data) return
+      const root = new Group()
+      const copy = model.clone()
+      copy.scale.y = Math.abs(copy.scale.y)
+      root.add(copy)
+      root.rotation.x = Math.PI / 2
+      root.updateMatrixWorld(true)
+      const binary = new STLExporter().parse(root, { binary: true })
+      download(binary, 'model/stl', 'super-orto-exemple.stl')
+    },
+    save() {
+      const old = scene.background
+      scene.background = new Color('#eaf3ff')
+      render()
+      canvas.toBlob((blob) => {
+        if (blob) download(blob, 'image/png', 'super-orto-vue-3d.png')
+      })
+      scene.background = old
+      render()
+    },
+    dispose() {
+      disposed = true
+      if (frame) cancelAnimationFrame(frame)
+      observer.disconnect()
+      viewport.disconnect()
+      canvas.removeEventListener('pointerdown', down)
+      canvas.removeEventListener('pointerup', release)
+      canvas.removeEventListener('webglcontextlost', lost)
+      controls.removeEventListener('change', render)
+      controls.dispose()
+      for (const m of meshes) {
+        m.geometry.dispose()
+        m.material.dispose()
+      }
+      renderer.dispose()
+      renderer.forceContextLoss()
+      canvas.remove()
+    },
+  }
+}

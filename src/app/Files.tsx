@@ -1,3 +1,5 @@
+import { Box } from 'lucide-react'
+import { ModelView } from '../components/ModelView'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import {
   ChevronLeft,
@@ -58,6 +60,8 @@ function EditFile({
   const { busy, run, error, setError } = useAction()
   const [files, setFiles] = useState<File[]>([])
   const [name, setName] = useState(item?.title || '')
+  const model =
+    item?.mime === 'model/stl' || (files.length > 0 && files.every((f) => /\.stl$/i.test(f.name)))
   const [category, setCategory] = useState<FileMeta['category']>(
     item?.category ?? (adminOnly ? 'Administratif' : 'Photo'),
   )
@@ -77,8 +81,12 @@ function EditFile({
       setError('Chaque fichier doit peser entre 1 octet et 8 Mo.')
       return
     }
-    if (arr.some((f) => !/\.(png|jpe?g|webp|pdf)$/i.test(f.name))) {
-      setError('Formats acceptés : PDF, JPEG, PNG et WebP.')
+    if (arr.some((f) => !/\.(png|jpe?g|webp|pdf|stl)$/i.test(f.name))) {
+      setError('Choisissez un fichier PDF, JPEG, PNG, WebP ou STL.')
+      return
+    }
+    if (adminOnly && arr.some((f) => /\.stl$/i.test(f.name))) {
+      setError('Les modèles 3D sont réservés aux praticiens.')
       return
     }
     if (arr.reduce((n, f) => n + f.size, used) > storageLimit) {
@@ -87,7 +95,14 @@ function EditFile({
     }
     setFiles(arr)
     setName(titleFor(arr[0]))
-    if (!adminOnly) setCategory(arr.some((f) => /\.pdf$/i.test(f.name)) ? 'Administratif' : 'Photo')
+    if (!adminOnly)
+      setCategory(
+        arr.some((f) => /\.stl$/i.test(f.name))
+          ? 'Modèle'
+          : arr.every((f) => /\.pdf$/i.test(f.name))
+            ? 'Administratif'
+            : 'Photo',
+      )
   }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -180,11 +195,11 @@ function EditFile({
             >
               <Upload size={23} />
               <b>{files.length ? 'Changer la sélection' : 'Choisir ou déposer des documents'}</b>
-              <span>PDF, JPEG, PNG et WebP · 8 Mo par fichier</span>
+              <span>PDF, JPEG, PNG, WebP{!adminOnly && ' et STL'} · 8 Mo par fichier</span>
               <input
                 type="file"
                 aria-label="Fichiers à ajouter"
-                accept=".jpg,.jpeg,.png,.webp,.pdf"
+                accept={'.jpg,.jpeg,.png,.webp,.pdf' + (adminOnly ? '' : ',.stl')}
                 multiple
                 disabled={busy}
                 onChange={(e) => {
@@ -226,7 +241,11 @@ function EditFile({
         )}
         <label className="field">
           Catégorie
-          <select value={category} onChange={(e) => setCategory(e.target.value as FileMeta['category'])}>
+          <select
+            disabled={model}
+            value={model ? 'Modèle' : category}
+            onChange={(e) => setCategory(e.target.value as FileMeta['category'])}
+          >
             {categories
               .filter((c) => !adminOnly || c === 'Administratif')
               .map((c) => (
@@ -335,6 +354,7 @@ export function Files({
   const { data, error, isPending } = useResource<FileLibrary>(path)
   const write = useWrite()
   const [dialog, setDialog] = useState<'new' | 'compare' | ''>('')
+  const [model, showModel] = useState<FileInfo | true>()
   const [edit, setEdit] = useState<FileInfo>(),
     [remove, setRemove] = useState<FileInfo>(),
     [view, setView] = useState<FileInfo>()
@@ -366,6 +386,12 @@ export function Files({
         </h2>
         <div className="button-row">
           {actions}
+          {clinic.role !== 'assistant' && (
+            <button className="btn light sm" onClick={() => showModel(true)}>
+              <Box size={16} />
+              Démo 3D
+            </button>
+          )}
           {photos.length >= 2 && (
             <button
               className="btn light sm"
@@ -436,6 +462,15 @@ export function Files({
                     </label>
                   )}
                 </div>
+              ) : f.mime === 'model/stl' ? (
+                <button
+                  className="doc-pdf doc-stl"
+                  aria-label={'Ouvrir en 3D · ' + f.title}
+                  onClick={() => showModel(f)}
+                >
+                  <Box size={44} />
+                  Voir en 3D · STL
+                </button>
               ) : (
                 <a
                   className="doc-pdf"
@@ -486,6 +521,16 @@ export function Files({
         <Empty icon={Images} title="Aucun document">
           Ajoutez des fichiers fictifs pour les classer et comparer les images.
         </Empty>
+      )}
+      {model && (
+        <Modal
+          title={model === true ? 'Exploration 3D' : model.title}
+          icon={Box}
+          onClose={() => showModel(undefined)}
+          wide="large"
+        >
+          <ModelView url={model === true ? undefined : fileUrl(base, model, 'original')} />
+        </Modal>
       )}
       {view && <Viewer initial={view} photos={photos} base={base} onClose={() => setView(undefined)} />}
       {(dialog === 'new' || edit) && (

@@ -1,0 +1,233 @@
+.model-view {
+  min-width: 0;
+}
+.model-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 20px;
+  min-height: 290px;
+  height: clamp(290px, 49vh, 580px);
+  background: radial-gradient(ellipse at 42% 34%, #ffffff 0%, #e9f4ff 60%, #c9e6ff 100%);
+  box-shadow: inset 0 0 0 1px #bcd5ef61;
+}
+.model-scene:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(#4385c62b 0.87px, transparent 1.15px) 0 0/19px 19px;
+  mask-image: linear-gradient(100deg, #000 0%, transparent 52%, #000 100%);
+}
+.model-render,
+.model-loading {
+  position: absolute;
+  inset: 0;
+}
+.model-render > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: 0;
+  cursor: grab;
+}
+.model-render > canvas:active {
+  cursor: grabbing;
+}
+.model-loading {
+  display: grid;
+  place-items: center;
+  place-content: center;
+  gap: 14px;
+  padding: 20px;
+}
+.model-chip,
+.model-spin,
+.model-zoom,
+.model-camera {
+  position: absolute;
+  font-size: 13px;
+  font-weight: 625;
+  color: #1f4579;
+  background: #ffffffdf;
+  backdrop-filter: blur(15px);
+  border: 1px solid #ffffffdd;
+  border-radius: 13px;
+  box-shadow: 0 4px 14px #3354890d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.model-spin,
+.model-chip {
+  left: 16px;
+  padding: 10px 15px;
+}
+.model-spin {
+  bottom: 16px;
+}
+.model-spin[aria-pressed='true'] {
+  color: white;
+  background: #155ef1;
+  border-color: #155ef1;
+}
+.model-chip {
+  top: 16px;
+  pointer-events: none;
+  max-width: calc(100% - 83px);
+}
+.model-zoom,
+.model-camera {
+  right: 16px;
+}
+.model-camera {
+  top: 16px;
+  width: 40px;
+  height: 40px;
+}
+.model-zoom {
+  bottom: 16px;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+}
+.model-zoom button {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 38px;
+}
+.model-zoom button + button {
+  border-top: 1px solid #417fc821;
+}
+.model-zoom button:hover,
+.model-camera:hover,
+.model-spin:hover {
+  color: var(--blue);
+  background: #fff;
+}
+.model-access,
+.model-views,
+.model-finishes,
+.model-notice,
+.model-notice span {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.model-access,
+.model-notice {
+  margin: 16px 0;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.model-notice span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+  gap: 6px;
+}
+.model-views,
+.model-finishes {
+  gap: 4px;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.model-finishes {
+  background: var(--faint);
+  border-radius: 11px;
+  padding: 4px;
+}
+.model-views button,
+.model-finishes button,
+.model-teeth button {
+  font-size: 13px;
+  color: var(--body);
+  font-weight: 570;
+  letter-spacing: -0.02em;
+  padding: 8px 11px;
+  border-radius: 8px;
+}
+.model-finishes button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 2px 6px #14346216;
+  color: var(--ink);
+}
+.model-views button:hover,
+.model-teeth button:hover {
+  background: #e8f1ff;
+  color: var(--blue);
+}
+.model-teeth {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 5px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.model-teeth button {
+  background: #f4f8fc;
+  padding: 9px 5px;
+}
+.model-teeth button[aria-pressed='true'] {
+  background: var(--blue);
+  color: white;
+}
+@media (max-width: 710px) {
+  .model-scene {
+    height: clamp(275px, 95vw, 430px);
+  }
+  .model-chip,
+  .model-spin {
+    left: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .model-chip,
+  .model-camera {
+    top: 10px;
+  }
+  .model-zoom,
+  .model-camera {
+    right: 10px;
+  }
+  .model-camera {
+    width: 34px;
+    height: 34px;
+  }
+  .model-zoom,
+  .model-spin {
+    bottom: 10px;
+  }
+  .model-zoom button {
+    width: 34px;
+    height: 34px;
+  }
+  .model-teeth {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .model-views,
+  .model-finishes {
+    width: 100%;
+    justify-content: center;
+  }
+  .model-views button,
+  .model-finishes button {
+    font-size: 12px;
+    padding: 8px 6px;
+    flex: auto;
+  }
+}
+.model-render:before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  bottom: 2.5%;
+  left: 17%;
+  width: 66%;
+  height: 13%;
+  background: radial-gradient(closest-side, #2067b41d, transparent);
+  filter: blur(8px);
+}
