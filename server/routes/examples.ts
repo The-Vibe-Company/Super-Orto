@@ -1,3 +1,5 @@
+import { quoteSchema, splitAmount, type PaymentMethod } from '../../shared/finance.ts'
+import { insertQuote, recordPayment } from './finance.ts'
 import { readFile } from 'node:fs/promises'
 import { inspectFile, insertFile } from './media.ts'
 import { insertChartEntry } from './clinical.ts'
@@ -7,7 +9,7 @@ import { taskSchema, visitSchema, type VisitStatus, type Slot } from '../../shar
 import { now, today } from '../../shared/dates.ts'
 import { transaction } from '../db.ts'
 import { requireOwner, audit, HttpError } from '../http.ts'
-import { insertPatient } from './patients.ts'
+import { insertPatient, reopenAfterDeletion } from './patients.ts'
 import { insertTask, insertVisit, scheduleLock } from './planning.ts'
 
 export const examplesRouter = Router({ mergeParams: true })
@@ -152,6 +154,42 @@ examplesRouter.post('/examples', async (req, res) => {
         ],
       )
     }
+    const closedDays = new Set(
+      (
+        await db.query(
+          "SELECT to_char(day,'YYYY-MM-DD') AS day FROM cash_closures WHERE clinic_id=$1 AND reopened_at IS NULL",
+          [clinicId],
+        )
+      ).rows.map((r) => r.day),
+    )
+    for (const i of [0, 1, 2, 3, 4, 6, 9, 10, 14]) {
+      const p = people[i]
+      const status = i === 2 ? 'draft' : i === 14 ? 'sent' : 'accepted'
+      const amount = ((i % 3) + 3) * 5000
+      const when = i === 0 || i === 1 ? 0 : i % 3 === 0 ? -38 : -7
+      const q = await insertQuote(
+        db,
+        clinicId,
+        quoteSchema.parse({
+          patientId: p.id,
+          title: p.appliance === 'À définir' ? 'Bilan initial' : 'Suivi · ' + p.appliance,
+          date: date(when - 8),
+          items: [{ label: 'Prestation fictive', qty: 4, price: amount }],
+          schedule: splitAmount(amount * 4, date(when), 4, 1),
+          comment: 'Exemple fictif, sans valeur tarifaire.',
+        }),
+        status,
+      )
+      if (status === 'accepted' && ![9, 10].includes(i) && !closedDays.has(date(when))) {
+        await recordPayment(db, clinicId, req.actor.id, q, {
+          date: date(when),
+          amount: i === 4 ? amount * 4 : amount,
+          method: (['Carte bancaire', 'Espèces', 'Chèque'] as PaymentMethod[])[i % 3],
+          payer: 'Patient ou famille',
+          memo: 'Démonstration',
+        })
+      }
+    }
     const blocked = (
       await db.query(
         `SELECT DISTINCT to_char(day,'YYYY-MM-DD') AS day FROM visits WHERE clinic_id=$1 AND day BETWEEN $2 AND $3`,
@@ -237,6 +275,7 @@ examplesRouter.delete('/examples', async (req, res) => {
   requireOwner(req)
   await transaction(async (db) => {
     await scheduleLock(db, req.ctx.clinicId)
+    await reopenAfterDeletion(db, req.ctx)
     await db.query('DELETE FROM patients WHERE clinic_id=$1 AND is_example', [req.ctx.clinicId])
     await audit(db, req.ctx, 'Exemples retirés')
   })

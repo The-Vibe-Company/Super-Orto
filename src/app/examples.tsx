@@ -28,7 +28,7 @@ export function ExampleButton({ primary = false }: { primary?: boolean }) {
           }}
         >
           {has
-            ? 'Les dossiers d’exemple et toutes les informations que vous y avez ajoutées seront supprimés. Les autres patients seront conservés.'
+            ? 'Les dossiers d’exemple et toutes les informations que vous y avez ajoutées seront supprimés. Les autres patients seront conservés. Les journées de caisse touchées seront rouvertes.'
             : 'Ajoutez 16 dossiers fictifs, un planning et des tâches pour tester une journée au cabinet. Les journées déjà planifiées sont préservées. Vous pourrez retirer les exemples dans les paramètres.'}
         </Confirm>
       )}

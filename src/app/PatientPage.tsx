@@ -1,3 +1,4 @@
+import { Finance } from './Finance'
 import { ReportButton } from './Reports'
 import { Files } from './Files'
 import { useState, type FormEvent, type ReactNode } from 'react'
@@ -374,6 +375,7 @@ export function PatientPage() {
           ...(clinic.role !== 'assistant' ? [['schema', 'Schéma dentaire']] : []),
           ['rdv', 'Rendez-vous'],
           ['documents', 'Documents'],
+          ['finances', 'Finances'],
           ['taches', 'Tâches'],
           ['historique', 'Historique'],
         ].map(([key, title]) => (
@@ -453,6 +455,7 @@ export function PatientPage() {
         />
       )}
       {tab === 'rdv' && <PatientVisits patient={p} />}
+      {tab === 'finances' && <Finance key={p.id} patient={p} />}
       {tab === 'taches' && <PatientTasks id={p.id} archived={archived} />}
       {tab === 'notes' && <Notes notes={notes} onAdd={archived ? undefined : () => setDialog('note')} />}
       {tab === 'historique' && (

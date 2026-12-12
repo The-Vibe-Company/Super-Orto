@@ -1,3 +1,4 @@
+import { Finance } from './Finance'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, Link, useLocation, useNavigate } from 'react-router-dom'
@@ -7,6 +8,7 @@ import {
   CalendarDays,
   Armchair,
   ClipboardCheck,
+  Wallet,
   CalendarPlus,
   ListPlus,
   Building2,
@@ -58,6 +60,7 @@ const navigation = [
   { icon: Armchair, label: 'Salle d’attente', to: '/app/accueil' },
   { icon: UsersRound, label: 'Patients', to: '/app/patients' },
   { icon: ClipboardCheck, label: 'Tâches', to: '/app/taches' },
+  { icon: Wallet, label: 'Finances', to: '/app/finances' },
   { icon: Settings, label: 'Paramètres', to: '/app/parametres' },
 ]
 
@@ -287,6 +290,7 @@ function Shell() {
             <Route path="agenda" element={<Agenda />} />
             <Route path="accueil" element={<WaitingRoom />} />
             <Route path="taches" element={<Tasks />} />
+            <Route path="finances" element={<Finance />} />
             <Route path="patients" element={<Patients />} />
             <Route path="patients/:id" element={<PatientPage />} />
             <Route path="parametres" element={<Preferences />} />

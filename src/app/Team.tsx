@@ -24,7 +24,7 @@ const access = {
   owner: 'Tous les droits, y compris les accès de l’équipe, les imports et la gestion du cabinet.',
   practitioner: 'Dossiers, notes cliniques, suivi des traitements et activités du cabinet.',
   assistant:
-    'Accueil, planning, tâches, coordonnées et notes administratives. Les notes cliniques, objectifs et plans de traitement restent privés.',
+    'Accueil, planning, tâches, coordonnées, notes administratives et saisie des règlements. Les notes cliniques, objectifs et plans de traitement restent privés.',
 }
 export const inviteUrl = (id: string) => window.location.origin + '/invitation/' + id
 export function useInvitations(verified: boolean) {

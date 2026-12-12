@@ -1,5 +1,5 @@
 import { today } from '../../shared/dates.ts'
-import { Router } from 'express'
+import { Router, type Request } from 'express'
 import { z } from 'zod'
 import type { PoolClient } from 'pg'
 import { pool, transaction } from '../db.ts'
@@ -14,6 +14,20 @@ import {
   type Role,
 } from '../../shared/models.ts'
 
+// The demo lets owners remove data. Reopen affected days explicitly so an old cash summary cannot outlive its receipts.
+export async function reopenAfterDeletion(db: PoolClient, ctx: Request['ctx'], patientId?: string) {
+  const reopened = await db.query(
+    `UPDATE cash_closures c SET reopened_at=now()
+    WHERE c.clinic_id=$1 AND c.reopened_at IS NULL AND EXISTS (
+      SELECT 1 FROM receipts r JOIN patients p ON p.clinic_id=r.clinic_id AND p.id=r.patient_id
+      WHERE r.clinic_id=$1 AND r.paid_on=c.day AND
+        (CASE WHEN $2::uuid IS NULL THEN p.is_example ELSE r.patient_id=$2 END)
+    )`,
+    [ctx.clinicId, patientId ?? null],
+  )
+  if (reopened.rowCount)
+    await audit(db, ctx, 'Caisses de démonstration rouvertes après effacement · ' + reopened.rowCount)
+}
 export const patientsRouter = Router({ mergeParams: true })
 const fields = `id,number,profile,version,is_example AS "isExample",archived_at AS "archivedAt",
   created_at AS "createdAt",updated_at AS "updatedAt"`
@@ -168,6 +182,8 @@ patientsRouter.delete('/patients/:id', async (req, res) => {
   const id = idSchema.parse(req.params.id)
   const version = versionSchema.parse(req.body.version)
   await transaction(async (db) => {
+    await db.query('SELECT id FROM clinics WHERE id=$1 FOR UPDATE', [req.ctx.clinicId])
+    await reopenAfterDeletion(db, req.ctx, id)
     const result = await db.query(
       'DELETE FROM patients WHERE clinic_id=$1 AND id=$2 AND version=$3 AND archived_at IS NOT NULL',
       [req.ctx.clinicId, id, version],
