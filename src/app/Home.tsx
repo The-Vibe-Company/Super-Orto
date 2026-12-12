@@ -1,3 +1,4 @@
+import { DailyCheck } from './Routine'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -150,6 +151,7 @@ export function Home() {
           </Link>
         ))}
       </div>
+      <DailyCheck key={day} day={day} />
       <div className="dashboard-layout">
         <section className="panel pad today-panel">
           <div className="section-title">

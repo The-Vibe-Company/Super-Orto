@@ -1,3 +1,4 @@
+import { useSectionView } from './context'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -383,7 +384,7 @@ function SupplyRow({ item: s, history }: { item: Supply; history: StockMovement[
 export function Stock() {
   const { data, error, isPending } = useInventory()
   const { clinic } = useWorkspace()
-  const [tab, setTab] = useState('active'),
+  const [tab, setTab] = useSectionView(['active', 'low', 'all', 'archived']),
     [term, setTerm] = useState(''),
     [add, setAdd] = useState(false)
   if (isPending) return <Working />

@@ -1,3 +1,4 @@
+import { useSectionView } from './context'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -232,7 +233,7 @@ export function CoveragePanel({ patient }: { patient?: PatientSummary }) {
   const { patients } = useWorkspace()
   const people = new Map(patients.map((p) => [p.id, p]))
   const query = useLiveResource<Coverage[]>('/coverage')
-  const [filter, setFilter] = useState('open'),
+  const [filter, setFilter] = useSectionView(['open', 'due', 'all']),
     [term, setTerm] = useState('')
   const [edit, setEdit] = useState<Coverage>(),
     [add, setAdd] = useState(false),

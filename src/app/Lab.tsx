@@ -1,3 +1,4 @@
+import { useSectionView } from './context'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -390,7 +391,7 @@ export function Lab({ patient }: { patient?: PatientSummary }) {
   const { orders, error, isPending } = useLab()
   const { visits, people } = useVisits()
   const [add, setAdd] = useState(false),
-    [filter, setFilter] = useState('open'),
+    [filter, setFilter] = useSectionView(['open', 'check', 'closed', 'received']),
     [term, setTerm] = useState('')
   const all = orders.filter((o) => !patient || o.patientId === patient.id)
   const active = all.filter(labOpen),

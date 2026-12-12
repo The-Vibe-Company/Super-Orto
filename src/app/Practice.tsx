@@ -1,3 +1,5 @@
+import { ChartNoAxesCombined } from 'lucide-react'
+import { Insights } from './Insights'
 import { Boxes, Truck } from 'lucide-react'
 import { Lab } from './Lab'
 import { Stock } from './Inventory'
@@ -69,6 +71,7 @@ const navigation = [
   { icon: FileCheck2, label: 'Prise en charge', to: '/app/accords' },
   { icon: Truck, label: 'Laboratoire', to: '/app/laboratoire' },
   { icon: Boxes, label: 'Stock', to: '/app/stock' },
+  { icon: ChartNoAxesCombined, label: 'Activité', to: '/app/activite' },
   { icon: Settings, label: 'Paramètres', to: '/app/parametres' },
 ]
 
@@ -302,6 +305,7 @@ function Shell() {
             <Route path="accords" element={<CoveragePanel />} />
             <Route path="laboratoire" element={<Lab />} />
             <Route path="stock" element={<Stock />} />
+            <Route path="activite" element={<Insights />} />
             <Route path="patients" element={<Patients />} />
             <Route path="patients/:id" element={<PatientPage />} />
             <Route path="parametres" element={<Preferences />} />

@@ -223,19 +223,22 @@ examplesRouter.post('/examples', async (req, res) => {
     const blocked = (
       await db.query(
         `SELECT DISTINCT to_char(day,'YYYY-MM-DD') AS day FROM visits WHERE clinic_id=$1 AND day BETWEEN $2 AND $3`,
-        [clinicId, date(-30), date(10)],
+        [clinicId, date(-62), date(10)],
       )
     ).rows
     const skip = new Set(blocked.map((r) => r.day))
     const times = [540, 585, 630, 675, 720, 840, 885, 930, 975, 1020]
-    for (const dayOffset of [0, 1, 2, 3, 4, 5, 6, 7, -1, -2, -3, -5, -9, -15, -22]) {
+    for (const dayOffset of [
+      0, 1, 2, 3, 4, 5, 6, 7, -1, -2, -3, -5, -6, -8, -9, -11, -13, -15, -16, -18, -20, -22, -23, -24,
+      -26, -28, -29, -32, -34, -38, -39, -44, -48, -49, -52, -53, -55, -58,
+    ]) {
       const day = date(dayOffset)
       if (
         skip.has(day) ||
         (dayOffset !== 0 && !settings.workdays.includes(now().plus({ days: dayOffset }).weekday))
       )
         continue
-      const count = dayOffset === 0 ? 10 : 4
+      const count = dayOffset === 0 ? 10 : dayOffset > 0 ? 4 : 1 + (Math.abs(dayOffset) % 4)
       for (let i = 0; i < count; i++) {
         const index =
           dayOffset > 0
@@ -247,7 +250,9 @@ examplesRouter.post('/examples', async (req, res) => {
           dayOffset < 0
             ? index === 12
               ? 'missed'
-              : 'done'
+              : index === 13 && dayOffset < -7
+                ? 'cancelled'
+                : 'done'
             : dayOffset === 0
               ? (
                   [
@@ -268,6 +273,7 @@ examplesRouter.post('/examples', async (req, res) => {
                 : 'scheduled'
         const slot = visitSchema.parse({
           patientId: people[index].id,
+          practitionerId: i === 3 ? null : req.actor.id,
           minute: dayOffset === 0 ? times[i] : [540, 615, 870, 960][i] + (Math.abs(dayOffset) % 3) * 15,
           day,
           length: [30, 45, 45, 30, 30][i % 5],
@@ -294,6 +300,18 @@ examplesRouter.post('/examples', async (req, res) => {
         }
       }
     }
+    // Distribution of arrival times in the fictitious history only.
+    await db.query(
+      `WITH history AS (
+      SELECT v.id, ((v.day::timestamp + v.minute*interval '1 minute') AT TIME ZONE 'Europe/Paris') AS start,
+        (2+mod(v.minute+v.chair+extract(day from v.day)::int,10))*interval '1 minute' AS waiting,
+        v.length*interval '1 minute' AS duration
+      FROM visits v JOIN patients p ON p.clinic_id=v.clinic_id AND p.id=v.patient_id
+      WHERE v.clinic_id=$1 AND p.is_example AND v.day<$2 AND v.status='done'
+    ) UPDATE visits v SET arrived_at=h.start-h.waiting,started_at=h.start,ended_at=h.start+h.duration
+      FROM history h WHERE h.id=v.id AND v.clinic_id=$1`,
+      [clinicId, today()],
+    )
     await writeOrder(
       db,
       clinicId,

@@ -7,6 +7,7 @@ import { pool, migrate } from './db.ts'
 import { sameOrigin, loggedIn, inClinic, errors } from './http.ts'
 import { accountRouter, clinicRouter } from './routes/clinics.ts'
 import { operationsRouter } from './routes/operations.ts'
+import { routineRouter } from './routes/routine.ts'
 import { coverageRouter } from './routes/coverage.ts'
 import { financeRouter } from './routes/finance.ts'
 import { mediaRouter } from './routes/media.ts'
@@ -59,6 +60,7 @@ app.use(
   financeRouter,
   coverageRouter,
   operationsRouter,
+  routineRouter,
   patientsRouter,
   planningRouter,
   examplesRouter,

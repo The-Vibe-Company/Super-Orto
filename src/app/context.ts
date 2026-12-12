@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { createContext, useContext, useState, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { Clinic, Identity, PatientSummary } from '../../shared/models'
@@ -59,4 +60,17 @@ export function useLiveResource<T>(path: string, interval = 30_000) {
     refetchInterval: interval,
     staleTime: 10_000,
   })
+}
+
+export function useSectionView(values: readonly string[]) {
+  const [params, setParams] = useSearchParams()
+  const requested = params.get('vue') || ''
+  const selected = values.includes(requested) ? requested : values[0]
+  function setSelected(value: string) {
+    const next = new URLSearchParams(params)
+    if (value === values[0]) next.delete('vue')
+    else next.set('vue', value)
+    setParams(next, { replace: true })
+  }
+  return [selected, setSelected] as const
 }
