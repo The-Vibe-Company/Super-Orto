@@ -1,0 +1,271 @@
+import { Router } from 'express'
+import { z } from 'zod'
+import type { PoolClient } from 'pg'
+import { clinicSettingsSchema, idSchema, versionSchema } from '../../shared/models.ts'
+import {
+  states,
+  statusSchema,
+  taskSchema,
+  visitSchema,
+  type Slot,
+  type Visit,
+  type VisitStatus,
+  type TaskInput,
+} from '../../shared/planning.ts'
+import { at, today } from '../../shared/dates.ts'
+import { pool, transaction } from '../db.ts'
+import { absent, audit, conflict, HttpError } from '../http.ts'
+import { activePatient } from './patients.ts'
+
+export const planningRouter = Router({ mergeParams: true })
+const fields = `id,patient_id AS "patientId",practitioner_id AS "practitionerId",to_char(day,'YYYY-MM-DD') AS day,
+minute,length,chair,kind,remark,status,version,arrived_at AS "arrivedAt",started_at AS "startedAt",ended_at AS "endedAt"`
+const taskFields = `id,patient_id AS "patientId",assignee_id AS "assigneeId",title,category,detail,urgent,
+to_char(due_on,'YYYY-MM-DD') AS "dueOn",done_at AS "doneAt",version`
+export async function scheduleLock(db: PoolClient, clinicId: string) {
+  const { rows } = await db.query('SELECT settings FROM clinics WHERE id=$1 FOR UPDATE', [clinicId])
+  if (!rows[0]) throw absent()
+  return clinicSettingsSchema.parse(rows[0].settings)
+}
+async function member(db: PoolClient, clinicId: string, user: string | null, practitioner = false) {
+  if (!user) return
+  const { rows } = await db.query('SELECT role FROM clinic_members WHERE user_id=$1 AND clinic_id=$2', [
+    user,
+    clinicId,
+  ])
+  if (!rows[0] || (practitioner && rows[0].role === 'assistant'))
+    throw new HttpError(422, 'Ce membre n’est pas disponible pour cette action.')
+}
+// The clinic row is locked until commit. Two requests cannot both claim a free interval.
+async function assertFree(db: PoolClient, clinicId: string, v: Slot, id: string | null = null) {
+  const { rows } = await db.query(
+    `SELECT chair,patient_id FROM visits WHERE clinic_id=$1 AND day=$2
+    AND minute < $3 AND minute+length > $4 AND status NOT IN ('cancelled','missed')
+    AND (chair=$5 OR patient_id=$6 OR practitioner_id=$7) AND id IS DISTINCT FROM $8 LIMIT 1`,
+    [clinicId, v.day, v.minute + v.length, v.minute, v.chair, v.patientId, v.practitionerId, id],
+  )
+  if (rows.length) {
+    const reason =
+      v.patientId && rows[0].patient_id === v.patientId
+        ? 'Ce patient a déjà un rendez-vous'
+        : rows[0].chair === v.chair
+          ? 'Ce fauteuil est déjà réservé'
+          : 'Ce praticien est déjà réservé'
+    throw new HttpError(409, reason + ' sur ce créneau le ' + at(v.day).toFormat('dd/LL/yyyy') + '.')
+  }
+}
+function slotValues(clinicId: string, s: Slot) {
+  return [clinicId, s.patientId, s.practitionerId, s.day, s.minute, s.length, s.chair, s.kind, s.remark]
+}
+export async function insertVisit(
+  db: PoolClient,
+  clinicId: string,
+  v: Slot,
+  status: VisitStatus = 'scheduled',
+) {
+  await assertFree(db, clinicId, v)
+  const { rows } = await db.query(
+    `INSERT INTO visits(clinic_id,patient_id,practitioner_id,day,minute,length,chair,kind,remark,status,arrived_at,started_at,ended_at)
+  VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,
+    CASE WHEN $10 IN ('waiting','seated','done') THEN now()-interval '8 minutes' END,
+    CASE WHEN $10 IN ('seated','done') THEN now()-interval '4 minutes' END,
+    CASE WHEN $10='done' THEN now() END)
+  RETURNING ${fields}`,
+    [...slotValues(clinicId, v), status],
+  )
+  return rows[0] as Visit
+}
+planningRouter.get('/visits', async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT ${fields} FROM visits WHERE clinic_id=$1 ORDER BY day,minute,chair`,
+    [req.ctx.clinicId],
+  )
+  res.json(rows)
+})
+planningRouter.post('/visits', async (req, res) => {
+  const { slot, count, interval } = z
+    .object({
+      slot: visitSchema,
+      count: z.number().int().min(1).max(12).default(1),
+      interval: z.number().int().min(1).max(52).default(1),
+    })
+    .parse(req.body)
+  const { clinicId } = req.ctx
+  const visits = await transaction(async (db) => {
+    const settings = await scheduleLock(db, clinicId)
+    if (slot.chair > settings.chairs) throw new HttpError(422, 'Fauteuil indisponible.')
+    if (slot.patientId) await activePatient(db, clinicId, slot.patientId)
+    await member(db, clinicId, slot.practitionerId, true)
+    const result: Visit[] = []
+    for (let i = 0; i < count; i++) {
+      const day = at(slot.day)
+        .plus({ weeks: i * interval })
+        .toISODate()!
+      result.push(await insertVisit(db, clinicId, visitSchema.parse({ ...slot, day })))
+    }
+    await audit(
+      db,
+      req.ctx,
+      count > 1
+        ? 'Série de ' + count + ' rendez-vous créée'
+        : slot.patientId
+          ? 'Rendez-vous planifié'
+          : 'Plage bloquée',
+      slot.patientId,
+    )
+    return result
+  })
+  res.status(201).json(visits)
+})
+planningRouter.put('/visits/:id', async (req, res) => {
+  const id = idSchema.parse(req.params.id)
+  const { slot, version } = z.object({ slot: visitSchema, version: versionSchema }).parse(req.body)
+  const { clinicId } = req.ctx
+  const updated = await transaction(async (db) => {
+    const settings = await scheduleLock(db, clinicId)
+    if (slot.chair > settings.chairs) throw new HttpError(422, 'Fauteuil indisponible.')
+    if (slot.patientId) await activePatient(db, clinicId, slot.patientId)
+    await member(db, clinicId, slot.practitionerId, true)
+    await assertFree(db, clinicId, slot, id)
+    const { rows } = await db.query(
+      `UPDATE visits SET practitioner_id=$3,day=$4,minute=$5,length=$6,chair=$7,kind=$8,remark=$9,
+        updated_at=now(),version=version+1,status='scheduled',arrived_at=NULL,started_at=NULL,ended_at=NULL
+        WHERE clinic_id=$1 AND patient_id IS NOT DISTINCT FROM $2 AND id=$10 AND version=$11
+        AND status IN ('scheduled','confirmed','cancelled','missed') RETURNING ${fields}`,
+      [...slotValues(clinicId, slot), id, version],
+    )
+    if (!rows.length) throw conflict()
+    await audit(db, req.ctx, slot.patientId ? 'Rendez-vous modifié' : 'Plage modifiée', slot.patientId)
+    return rows[0]
+  })
+  res.json(updated)
+})
+planningRouter.patch('/visits/:id/status', async (req, res) => {
+  const id = idSchema.parse(req.params.id)
+  const { status, version } = z.object({ status: statusSchema, version: versionSchema }).parse(req.body)
+  const { clinicId } = req.ctx
+  const result = await transaction(async (db) => {
+    await scheduleLock(db, clinicId)
+    const v = (
+      await db.query<Visit>(`SELECT ${fields} FROM visits WHERE clinic_id=$1 AND id=$2 FOR UPDATE`, [
+        clinicId,
+        id,
+      ])
+    ).rows[0]
+    if (!v) throw absent()
+    if (v.version !== version) throw conflict()
+    if (!v.patientId && status !== 'cancelled' && status !== 'scheduled')
+      throw new HttpError(422, 'Statut indisponible pour une plage bloquée.')
+    if (v.patientId) await activePatient(db, clinicId, v.patientId)
+    if (!['missed', 'cancelled'].includes(status)) await assertFree(db, clinicId, v, id)
+    if (['seated', 'waiting'].includes(status) && v.day !== today())
+      throw new HttpError(422, 'Ce rendez-vous n’est pas prévu aujourd’hui.')
+    if (status === 'seated') {
+      const other = await db.query(
+        "SELECT id FROM visits WHERE clinic_id=$1 AND id<>$2 AND chair=$3 AND day=$4 AND status='seated'",
+        [clinicId, id, v.chair, v.day],
+      )
+      if (other.rowCount)
+        throw new HttpError(409, 'Ce fauteuil est occupé. Terminez la séance en cours.')
+    }
+    const { rows } = await db.query(
+      `UPDATE visits SET status=$3,version=version+1,updated_at=now(),
+      arrived_at=CASE WHEN $3 IN ('seated','waiting') THEN COALESCE(arrived_at,now()) WHEN $3='done' THEN arrived_at END,
+      started_at=CASE WHEN $3='seated' THEN COALESCE(started_at,now()) WHEN $3='done' THEN started_at END,
+      ended_at=CASE WHEN $3='done' THEN now() END WHERE clinic_id=$1 AND id=$2 RETURNING ${fields}`,
+      [clinicId, id, status],
+    )
+    await audit(
+      db,
+      req.ctx,
+      (v.patientId ? 'Rendez-vous · ' : 'Indisponibilité · ') + states[status],
+      v.patientId,
+    )
+    return rows[0]
+  })
+  res.json(result)
+})
+
+export async function insertTask(db: PoolClient, clinicId: string, t: TaskInput) {
+  const { rows } = await db.query(
+    `INSERT INTO tasks(clinic_id,patient_id,assignee_id,title,category,due_on,urgent,detail)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING ${taskFields}`,
+    [clinicId, t.patientId, t.assigneeId, t.title, t.category, t.dueOn, t.urgent, t.detail],
+  )
+  return rows[0]
+}
+planningRouter.get('/tasks', async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT ${taskFields} FROM tasks WHERE clinic_id=$1 ORDER BY urgent DESC,due_on,created_at`,
+    [req.ctx.clinicId],
+  )
+  res.json(rows)
+})
+planningRouter.post('/tasks', async (req, res) => {
+  const t = taskSchema.parse(req.body)
+  const { clinicId } = req.ctx
+  const created = await transaction(async (db) => {
+    if (t.patientId) await activePatient(db, clinicId, t.patientId)
+    await member(db, clinicId, t.assigneeId)
+    const item = await insertTask(db, clinicId, t)
+    await audit(db, req.ctx, 'Tâche ajoutée', t.patientId)
+    return item
+  })
+  res.status(201).json(created)
+})
+planningRouter.put('/tasks/:id', async (req, res) => {
+  const id = idSchema.parse(req.params.id)
+  const { task: t, version } = z.object({ task: taskSchema, version: versionSchema }).parse(req.body)
+  const { clinicId } = req.ctx
+  const updated = await transaction(async (db) => {
+    if (t.patientId) await activePatient(db, clinicId, t.patientId)
+    await member(db, clinicId, t.assigneeId)
+    const { rows } = await db.query(
+      `UPDATE tasks SET patient_id=$3,assignee_id=$4,title=$5,category=$6,due_on=$7,urgent=$8,detail=$9,version=version+1
+      WHERE clinic_id=$1 AND id=$2 AND version=$10 RETURNING ${taskFields}`,
+      [
+        clinicId,
+        id,
+        t.patientId,
+        t.assigneeId,
+        t.title,
+        t.category,
+        t.dueOn,
+        t.urgent,
+        t.detail,
+        version,
+      ],
+    )
+    if (!rows.length) throw conflict()
+    await audit(db, req.ctx, 'Tâche modifiée', t.patientId)
+    return rows[0]
+  })
+  res.json(updated)
+})
+planningRouter.patch('/tasks/:id', async (req, res) => {
+  const id = idSchema.parse(req.params.id)
+  const { done, version } = z.object({ done: z.boolean(), version: versionSchema }).parse(req.body)
+  const { clinicId } = req.ctx
+  await transaction(async (db) => {
+    const { rows } = await db.query(
+      'UPDATE tasks SET done_at=CASE WHEN $3 THEN now() END,version=version+1 WHERE clinic_id=$1 AND id=$2 AND version=$4 RETURNING patient_id',
+      [clinicId, id, done, version],
+    )
+    if (!rows.length) throw conflict()
+    await audit(db, req.ctx, done ? 'Tâche terminée' : 'Tâche rouverte', rows[0].patient_id)
+  })
+  res.json({ ok: true })
+})
+planningRouter.delete('/tasks/:id', async (req, res) => {
+  const id = idSchema.parse(req.params.id),
+    version = versionSchema.parse(req.body.version)
+  await transaction(async (db) => {
+    const { rows } = await db.query(
+      'DELETE FROM tasks WHERE clinic_id=$1 AND id=$2 AND version=$3 RETURNING patient_id',
+      [req.ctx.clinicId, id, version],
+    )
+    if (!rows[0]) throw conflict()
+    await audit(db, req.ctx, 'Tâche supprimée', rows[0].patient_id)
+  })
+  res.json({ ok: true })
+})

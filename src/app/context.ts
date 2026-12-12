@@ -50,3 +50,13 @@ export function useAction() {
   }
   return { run, busy, error, setError }
 }
+
+export function useLiveResource<T>(path: string, interval = 30_000) {
+  const { url } = useWorkspace()
+  return useQuery({
+    queryKey: [url, path],
+    queryFn: () => api<T>(url + path),
+    refetchInterval: interval,
+    staleTime: 10_000,
+  })
+}

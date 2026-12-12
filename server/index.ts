@@ -6,6 +6,8 @@ import { auth, prepareAuth } from './auth.ts'
 import { pool, migrate } from './db.ts'
 import { sameOrigin, loggedIn, inClinic, errors } from './http.ts'
 import { accountRouter, clinicRouter } from './routes/clinics.ts'
+import { examplesRouter } from './routes/examples.ts'
+import { planningRouter } from './routes/planning.ts'
 import { patientsRouter } from './routes/patients.ts'
 import { resolve } from 'node:path'
 
@@ -39,7 +41,7 @@ app.get('/api/health', async (_req, res) => {
 })
 app.all('/api/auth/*splat', toNodeHandler(auth))
 app.use('/api', loggedIn, express.json({ limit: '2mb' }), accountRouter)
-app.use('/api/clinics/:clinicId', inClinic, clinicRouter, patientsRouter)
+app.use('/api/clinics/:clinicId', inClinic, clinicRouter, patientsRouter, planningRouter, examplesRouter)
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Cette page est introuvable.' })
 })

@@ -1,3 +1,4 @@
+import { ExampleButton } from './examples'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
@@ -148,10 +149,13 @@ export function Patients() {
               icon={UsersRound}
               title="Votre premier dossier"
               action={
-                <button className="btn light" onClick={newPatient}>
-                  <UserPlus size={17} />
-                  Ajouter un patient
-                </button>
+                <>
+                  <button className="btn light" onClick={newPatient}>
+                    <UserPlus size={17} />
+                    Ajouter un patient
+                  </button>
+                  <ExampleButton primary />
+                </>
               }
             >
               Un prénom et un nom suffisent pour commencer. Vous pourrez compléter la fiche au fil des

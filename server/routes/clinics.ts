@@ -1,3 +1,5 @@
+import { today } from '../../shared/dates.ts'
+import { HttpError } from '../http.ts'
 import { Router } from 'express'
 import { z } from 'zod'
 import { pool, transaction } from '../db.ts'
@@ -66,6 +68,15 @@ clinicRouter.patch('/', async (req, res) => {
       [name, settings, req.ctx.clinicId, version],
     )
     if (!update.rowCount) throw conflict()
+    const chairsInUse = await db.query(
+      "SELECT id FROM visits WHERE clinic_id=$1 AND chair>$2 AND day>=$3 AND status NOT IN ('missed','cancelled','done') LIMIT 1",
+      [req.ctx.clinicId, settings.chairs, today()],
+    )
+    if (chairsInUse.rowCount)
+      throw new HttpError(
+        409,
+        'Un fauteuil à retirer a encore des rendez-vous. Déplacez-les avant de réduire le nombre de fauteuils.',
+      )
     await audit(db, req.ctx, 'Paramètres du cabinet modifiés')
   })
   res.json({ ok: true })

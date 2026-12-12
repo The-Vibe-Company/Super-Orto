@@ -1,3 +1,4 @@
+import { ExampleButton } from './examples'
 import { useState, type FormEvent } from 'react'
 import { Building2, Check, LockKeyhole, LogOut, MailCheck, ShieldCheck, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
@@ -262,6 +263,15 @@ function ClinicSettings() {
         </section>
       )}
       <section className="panel pad">
+        {clinic.role === 'owner' && (
+          <div className="stack" style={{ marginBottom: 28 }}>
+            <h2>Cabinet de démonstration</h2>
+            <p className="hint">Les patients fictifs sont identifiés par la mention « Exemple ».</p>
+            <div>
+              <ExampleButton />
+            </div>
+          </div>
+        )}
         <h2>Équipe</h2>
         {clinic.members.map((m) => (
           <div key={m.id} className="person profile-ident">

@@ -1,0 +1,202 @@
+import { Router } from 'express'
+import { profileSchema, type Patient } from '../../shared/models.ts'
+import { taskSchema, visitSchema, type VisitStatus, type Slot } from '../../shared/planning.ts'
+import { now, today } from '../../shared/dates.ts'
+import { transaction } from '../db.ts'
+import { requireOwner, audit, HttpError } from '../http.ts'
+import { insertPatient } from './patients.ts'
+import { insertTask, insertVisit, scheduleLock } from './planning.ts'
+
+export const examplesRouter = Router({ mergeParams: true })
+const names = [
+  'Jade Martin',
+  'Sacha Robin',
+  'Lou Colin',
+  'Alice Petit',
+  'Léon Bernard',
+  'Tom Robert',
+  'Louise Moreau',
+  'Inès Masson',
+  'Gabriel Henry',
+  'Ambre Michel',
+  'Lina Dupuis',
+  'Oscar Huet',
+  'Anna Dumont',
+  'Max Noël',
+  'Yanis Simon',
+  'Zoé Martin',
+]
+const treatments = [
+  'Aligneurs',
+  'Multi-attaches',
+  'À définir',
+  'Aligneurs',
+  'Contention',
+  'Appareil amovible',
+] as const
+const categories: Slot['kind'][] = [
+  'Aligneurs',
+  'Pose de bagues',
+  'Premier bilan',
+  'Contrôle',
+  'Contention',
+  'Empreintes',
+]
+function date(offset: number) {
+  return now().plus({ days: offset }).toISODate()!
+}
+
+examplesRouter.post('/examples', async (req, res) => {
+  requireOwner(req)
+  const { clinicId } = req.ctx
+  await transaction(async (db) => {
+    const settings = await scheduleLock(db, clinicId)
+    const exists = await db.query('SELECT id FROM patients WHERE clinic_id=$1 AND is_example LIMIT 1', [
+      clinicId,
+    ])
+    if (exists.rowCount) throw new HttpError(409, 'Des exemples sont déjà présents dans le cabinet.')
+    const people: Patient[] = []
+    for (const [i, name] of names.entries()) {
+      const [firstName, lastName] = name.split(' ')
+      const appliance = treatments[i % 6]
+      const stage =
+        appliance === 'Contention'
+          ? 'retention'
+          : appliance === 'À définir'
+            ? 'consultation'
+            : i === 11
+              ? 'observation'
+              : 'active'
+      const p = await insertPatient(
+        db,
+        clinicId,
+        profileSchema.parse({
+          firstName,
+          lastName,
+          appliance,
+          stage,
+          birthDate: now()
+            .minus({ years: 12 + (i % 14), days: 23 * i + 8 })
+            .toISODate(),
+          city: ['Paris', 'Clichy', 'Levallois-Perret', 'Courbevoie'][i % 4],
+          email: 'exemple-' + i + '@example.com',
+          phone: '00 00 00 00 ' + String(i + 10),
+          guardianName: [0, 15].includes(i) ? 'Camille Martin' : '',
+          guardianPhone: [0, 15].includes(i) ? '00 00 00 00 90' : '',
+          relationship: [0, 15].includes(i) ? 'Parent' : '',
+          referrer: i % 2 ? 'Dr A. Exemple' : '',
+          startDate: stage === 'consultation' ? '' : date(-80 - i * 10),
+          endDate: stage === 'consultation' ? '' : date(100 + i * 9),
+          step: appliance === 'Aligneurs' ? 8 : stage === 'active' ? 2 : 0,
+          total: appliance === 'Aligneurs' ? 14 : stage === 'active' ? 6 : 0,
+          nextCheck: i === 10 ? date(-3) : i === 13 ? date(3) : '',
+          comment: 'Dossier fictif pour découvrir le cabinet.',
+          goals: i === 0 ? 'Revoir ensemble les étapes du traitement.' : '',
+        }),
+        true,
+      )
+      people.push(p)
+      await audit(db, req.ctx, 'Dossier de démonstration créé', p.id)
+      await db.query(
+        'INSERT INTO notes(clinic_id,patient_id,author_id,title,body,category,date) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+        [
+          clinicId,
+          p.id,
+          req.actor.id,
+          'Premier échange',
+          'Exemple de note. La famille préfère les rendez-vous après 16 h.',
+          'Appel',
+          date(-20 - i),
+        ],
+      )
+    }
+    const blocked = (
+      await db.query(
+        `SELECT DISTINCT to_char(day,'YYYY-MM-DD') AS day FROM visits WHERE clinic_id=$1 AND day BETWEEN $2 AND $3`,
+        [clinicId, date(-30), date(10)],
+      )
+    ).rows
+    const skip = new Set(blocked.map((r) => r.day))
+    const times = [540, 585, 630, 675, 720, 840, 885, 930, 975, 1020]
+    for (const dayOffset of [0, 1, 2, 3, 4, 5, 6, 7, -1, -2, -3, -5, -9, -15, -22]) {
+      const day = date(dayOffset)
+      if (
+        skip.has(day) ||
+        (dayOffset !== 0 && !settings.workdays.includes(now().plus({ days: dayOffset }).weekday))
+      )
+        continue
+      const count = dayOffset === 0 ? 10 : 4
+      for (let i = 0; i < count; i++) {
+        const index =
+          dayOffset > 0
+            ? (dayOffset * 3 + i) % 10
+            : dayOffset < 0
+              ? (i * 3 - dayOffset) % people.length
+              : i
+        const status: VisitStatus =
+          dayOffset < 0
+            ? index === 12
+              ? 'missed'
+              : 'done'
+            : dayOffset === 0
+              ? (
+                  [
+                    'done',
+                    'seated',
+                    'waiting',
+                    'waiting',
+                    'confirmed',
+                    'confirmed',
+                    'scheduled',
+                    'scheduled',
+                    'scheduled',
+                    'scheduled',
+                  ] as const
+                )[i]
+              : i % 2
+                ? 'confirmed'
+                : 'scheduled'
+        const slot = visitSchema.parse({
+          patientId: people[index].id,
+          minute: dayOffset === 0 ? times[i] : [540, 615, 870, 960][i] + (Math.abs(dayOffset) % 3) * 15,
+          day,
+          length: [30, 45, 45, 30, 30][i % 5],
+          chair: (i % settings.chairs) + 1,
+          kind: categories[index % 6],
+        })
+        await insertVisit(db, clinicId, slot, status)
+      }
+    }
+    for (const [index, title, category, offset] of [
+      [10, 'Confirmer le contrôle de contention', 'Rappel', -1],
+      [3, 'Vérifier la réception des aligneurs', 'Laboratoire', 0],
+      [12, 'Proposer un créneau après 16 h', 'Liste d’attente', 0],
+      [0, 'Préparer le compte rendu du bilan', 'Courrier', 1],
+      [4, 'Compléter les coordonnées du responsable', 'Administratif', 3],
+    ] as const) {
+      await insertTask(
+        db,
+        clinicId,
+        taskSchema.parse({
+          patientId: people[index].id,
+          title,
+          category,
+          dueOn: date(offset),
+          urgent: offset < 0,
+          assigneeId: offset === 0 ? req.actor.id : null,
+        }),
+      )
+    }
+    await audit(db, req.ctx, 'Exemples chargés le ' + today())
+  })
+  res.status(201).json({ count: names.length })
+})
+examplesRouter.delete('/examples', async (req, res) => {
+  requireOwner(req)
+  await transaction(async (db) => {
+    await scheduleLock(db, req.ctx.clinicId)
+    await db.query('DELETE FROM patients WHERE clinic_id=$1 AND is_example', [req.ctx.clinicId])
+    await audit(db, req.ctx, 'Exemples retirés')
+  })
+  res.json({ ok: true })
+})

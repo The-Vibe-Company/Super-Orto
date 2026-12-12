@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   CalendarCheck2,
-  Check,
   ChevronDown,
   CirclePlay,
   ListChecks,
@@ -16,6 +15,9 @@ import {
   X,
 } from 'lucide-react'
 import { Brand } from '../components/Brand'
+import { DayTour } from '../components/DayTour'
+import { AlignerTracker, Panorama } from '../components/Aligner'
+import { SearchDemo } from '../components/SearchDemo'
 import { Showcase } from '../components/Showcase'
 import '../styles/landing.css'
 
@@ -27,8 +29,8 @@ const features = [
   ],
   [
     Users,
-    'Chaque patient, en un coup d’œil',
-    'Retrouvez les rendez-vous et les étapes du traitement au même endroit, du premier bilan à la contention.',
+    'Un accès direct aux dossiers',
+    'Un parent appelle pour deux enfants ? Son nom ou son numéro suffit pour retrouver les deux dossiers. Essayez avec « Martin ».',
   ],
   [
     ListChecks,
@@ -59,16 +61,15 @@ export function Landing() {
     document.title = 'Super Orto • Logiciel pour cabinets d’orthodontie'
   }, [])
   const [menu, setMenu] = useState(false)
-  const [feature, setFeature] = useState(0)
+  const [step, setStep] = useState(8)
+  const [feature, setFeature] = useState(1)
   return (
     <div className="landing">
       <a className="skip" href="#principal">
         Aller au contenu
       </a>
       <div className="land-top">
-        <div className="ocean" aria-hidden="true">
-          <img src="/aligneur.webp" alt="" width="1536" height="1024" fetchPriority="high" />
-        </div>
+        <Panorama />
         <header className="land-header land-width">
           <Brand />
           <nav
@@ -76,8 +77,8 @@ export function Landing() {
             aria-label="Navigation principale"
             onClick={() => setMenu(false)}
           >
-            <a href="#fonctionnalites">Fonctionnalités</a>
-            <a href="#apercu">Démo interactive</a>
+            <a href="#outils">Fonctionnalités</a>
+            <a href="#fonctionnalites">Visite guidée</a>
             <a href="#faq">FAQ</a>
             <Link to="/inscription" className="mobile-signup">
               Créer un compte
@@ -123,48 +124,22 @@ export function Landing() {
               </a>
             </div>
           </div>
-          <a className="tracker" href="#fonctionnalites" onClick={() => setFeature(1)}>
-            <span className="ring">
-              <svg viewBox="0 0 42 42" aria-hidden="true">
-                <circle cx="21" cy="21" r="18" stroke="#d7e8ff" />
-                <circle
-                  cx="21"
-                  cy="21"
-                  r="18"
-                  stroke="currentColor"
-                  strokeDasharray="68 114"
-                  strokeLinecap="round"
-                />
-              </svg>
-              <Check size={17} />
-            </span>
-            <span>
-              <strong>Suivi des aligneurs</strong>
-              <small>Étape 8 sur 14</small>
-            </span>
-          </a>
+          <AlignerTracker step={step} setStep={setStep} />
         </main>
         <Showcase />
         <p className="show-caption">
           <CirclePlay size={17} /> Sélectionnez un rendez-vous pour essayer la démo.
         </p>
       </div>
-      <section id="fonctionnalites" className="feature-section land-width">
-        <div className="land-photo">
-          <img
-            loading="lazy"
-            src="/cabinet.webp"
-            alt="Orthodontiste échangeant avec une patiente au cabinet"
-            width="1122"
-            height="1402"
-          />
-        </div>
+      <DayTour step={step} setStep={setStep} />
+      <section id="outils" className="feature-section land-width">
+        <SearchDemo />
         <div className="feature-copy">
-          <span className="land-label">Fonctionnalités</span>
+          <span className="land-label">La recherche rapide</span>
           <h2>
-            Moins de clics,
+            Un nom,
             <br />
-            <em>plus de présence.</em>
+            <em>toute la famille.</em>
           </h2>
           <div>
             {features.map(([Icon, title, desc], i) => (
@@ -201,17 +176,26 @@ export function Landing() {
       </section>
       <section className="end-cta">
         <h2>
-          Bienvenue au <em>cabinet.</em>
+          À vous de <em>jouer.</em>
         </h2>
-        <a href="#apercu" className="pill">
-          Explorer la démo <ArrowRight size={19} />
-        </a>
+        <p>Ouvrez votre espace et explorez un cabinet fictif à votre rythme.</p>
+        <Link to="/inscription" className="pill">
+          Créer mon espace <ArrowRight size={19} />
+        </Link>
       </section>
       <footer className="land-width">
         <Brand small />
         <span>© {new Date().getFullYear()} Super Orto</span>
         <a href="#faq">Questions fréquentes</a>
-        <a href="#principal">Retour en haut ↑</a>
+        <a
+          href="#principal"
+          onClick={(e) => {
+            e.preventDefault()
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+        >
+          Retour en haut ↑
+        </a>
       </footer>
     </div>
   )

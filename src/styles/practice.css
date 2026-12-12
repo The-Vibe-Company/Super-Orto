@@ -436,10 +436,9 @@ kbd {
 }
 .pt-row {
   display: grid;
-  grid-template-columns: minmax(155px, 1.4fr) minmax(94px, 0.8fr) minmax(117px, 1.1fr) minmax(
-      121px,
-      1fr
-    ) minmax(90px, 0.8fr) 18px;
+  grid-template-columns:
+    minmax(155px, 1.4fr) minmax(94px, 0.8fr) minmax(117px, 1.1fr) minmax(121px, 1fr)
+    minmax(90px, 0.8fr) 18px;
   align-items: center;
   gap: 16px;
   padding: 16px 23px;

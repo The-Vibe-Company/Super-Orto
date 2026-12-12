@@ -1,3 +1,4 @@
+import { today } from '../../shared/dates.ts'
 import { Router } from 'express'
 import { z } from 'zod'
 import type { PoolClient } from 'pg'
@@ -133,6 +134,17 @@ patientsRouter.patch('/patients/:id/archive', async (req, res) => {
       [req.ctx.clinicId, id, archived, version],
     )
     if (!result.rowCount) throw conflict()
+    if (archived) {
+      const open = await db.query(
+        "SELECT id FROM visits WHERE clinic_id=$1 AND patient_id=$2 AND day >= $3 AND status NOT IN ('cancelled','missed','done') LIMIT 1",
+        [req.ctx.clinicId, id, today()],
+      )
+      if (open.rowCount)
+        throw new HttpError(
+          409,
+          'Terminez ou annulez les rendez-vous en cours et à venir avant d’archiver ce dossier.',
+        )
+    }
     await audit(db, req.ctx, archived ? 'Dossier archivé' : 'Dossier restauré', id)
   })
   res.json({ ok: true })

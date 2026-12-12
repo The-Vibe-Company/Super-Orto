@@ -1,0 +1,348 @@
+.tour {
+  margin-top: 85px;
+  margin-bottom: 120px;
+  max-width: 1180px;
+  scroll-margin-top: 40px;
+}
+.tour-head,
+.tour-arrows,
+.scene-nav,
+.scene-nav button,
+.scene-story,
+.mini-patient,
+.mini-ready,
+.mini-todo,
+.mini-tasks,
+.steps-demo > div,
+.tracker-title {
+  display: flex;
+  align-items: center;
+}
+.tour-head {
+  justify-content: space-between;
+  margin-bottom: 36px;
+  gap: 15px;
+  align-items: flex-end;
+}
+.tour-arrows {
+  gap: 11px;
+  padding-bottom: 3px;
+}
+.tour-arrows button,
+.steps-demo button {
+  display: grid;
+  place-items: center;
+  width: 47px;
+  height: 47px;
+  border-radius: 50%;
+  border: 1px solid #d5e0ec;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.tour-arrows button:hover,
+.steps-demo button:hover {
+  background: var(--ink);
+  color: white;
+}
+.tour-stage {
+  position: relative;
+  isolation: isolate;
+  border-radius: 32px;
+  overflow: hidden;
+  height: clamp(530px, 42vw, 630px);
+  background: #d2e6f4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 35px 41px 40px;
+}
+.scene-photo,
+.tour-stage::before {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  inset: 0;
+  z-index: -2;
+}
+.scene-photo {
+  transition: opacity 0.65s ease;
+  opacity: 0;
+}
+.scene-photo:nth-child(2) {
+  object-position: 50% 34%;
+}
+.scene-photo.current {
+  opacity: 1;
+}
+.tour-stage::before {
+  content: '';
+  z-index: -1;
+  background:
+    linear-gradient(180deg, #07152d16, transparent 28%, #061d3b12 48%, #061b38cf 100%),
+    linear-gradient(35deg, #030e22a8, transparent 52%);
+}
+.scene-nav {
+  border-radius: 99px;
+  background: #0e213b5e;
+  border: 1px solid #fff4;
+  padding: 5px;
+  width: max-content;
+  gap: 3px;
+  backdrop-filter: blur(20px);
+}
+.scene-nav button {
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  color: #fff;
+  gap: 8px;
+  font-weight: 580;
+  min-height: 41px;
+  padding: 0 18px;
+  border-radius: 99px;
+  transition:
+    color 0.25s,
+    background 0.25s;
+}
+.scene-nav button[aria-pressed='true'] {
+  background: white;
+  color: var(--ink);
+}
+.scene-nav button:hover:not([aria-pressed='true']) {
+  background: #fff2;
+}
+.scene-story {
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  animation: hero-in 0.5s ease-out backwards;
+}
+.scene-text {
+  max-width: 450px;
+  color: white;
+  padding: 8px 0;
+}
+.scene-text h3 {
+  font-size: clamp(39px, 4vw, 60px);
+  font-weight: 550;
+  letter-spacing: -0.06em;
+  line-height: 1.04;
+}
+.scene-text p {
+  margin-top: 15px;
+  max-width: 430px;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  font-size: 18px;
+  text-wrap: pretty;
+}
+.scene-widget {
+  min-width: 316px;
+  padding: 23px;
+  border: 1px solid #ffffffe8;
+  background: #fffffff4;
+  backdrop-filter: blur(22px);
+  border-radius: 22px;
+  box-shadow: 0 12px 50px #001c3d21;
+}
+.mini-patient {
+  gap: 13px;
+  margin-bottom: 18px;
+  text-align: left;
+}
+.mini-patient > span {
+  width: 45px;
+  height: 45px;
+  background: #e0e9ff;
+  color: #185bcc;
+  font-size: 15px;
+  letter-spacing: -0.04em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 650;
+}
+.mini-patient b,
+.mini-tasks b {
+  font-weight: 680;
+  letter-spacing: -0.03em;
+}
+.mini-patient small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  color: #526682;
+}
+.scene-widget .pill {
+  width: 100%;
+  min-height: 44px;
+  font-size: 14px;
+}
+.mini-ready {
+  font-size: 14px;
+  gap: 7px;
+  min-height: 44px;
+  color: #0b7358;
+  font-weight: 620;
+}
+.mini-ready button {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--body);
+}
+.mini-tasks {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.mini-tasks span {
+  font-weight: 620;
+  font-size: 13px;
+  color: var(--blue);
+}
+.mini-todo {
+  gap: 9px;
+  font-size: 14px;
+  letter-spacing: -0.015em;
+  min-height: 33px;
+  width: 100%;
+  text-align: left;
+}
+.mini-todo i {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #c5d0df;
+  border-radius: 6px;
+  color: white;
+}
+.mini-todo.checked {
+  text-decoration: line-through;
+  color: var(--body);
+}
+.mini-todo.checked i {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.steps-demo > div {
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--body);
+  font-size: 13px;
+}
+.steps-demo > div:first-child {
+  margin: 13px 0;
+  gap: 4px;
+}
+.steps-demo .seg-progress i {
+  flex: auto;
+  height: 8px;
+  border-radius: 3px;
+  background: #dce7f3;
+  transition: background 0.22s;
+}
+.steps-demo .seg-progress i.filled {
+  background: var(--blue);
+}
+.steps-demo button {
+  width: 31px;
+  height: 31px;
+  background: white;
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .tour {
+    margin-top: 50px;
+    margin-bottom: 95px;
+  }
+  .tour-stage {
+    padding: 26px;
+    height: 500px;
+  }
+  .scene-text p {
+    font-size: 16px;
+  }
+  .scene-widget {
+    min-width: 282px;
+    padding: 18px;
+  }
+}
+@media (max-width: 720px) {
+  .tour {
+    margin: 42px auto 65px;
+  }
+  .tour-stage {
+    padding: 17px;
+    border-radius: 25px;
+    height: 575px;
+  }
+  .tour-head {
+    margin-bottom: 26px;
+  }
+  .tour-head h2 em {
+    display: block;
+  }
+  .tour-arrows {
+    gap: 7px;
+  }
+  .tour-arrows button {
+    width: 38px;
+    height: 38px;
+  }
+  .tour-arrows button svg {
+    width: 18px;
+  }
+  .scene-nav {
+    align-self: center;
+    gap: 2px;
+    max-width: 100%;
+    padding: 4px;
+  }
+  .scene-nav button {
+    min-height: 36px;
+    padding: 0 12px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .scene-nav button svg {
+    width: 15px;
+  }
+  .scene-story {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .scene-text {
+    padding: 0 5px;
+  }
+  .scene-text h3 {
+    font-size: 36px;
+  }
+  .scene-text p {
+    font-size: 15px;
+    line-height: 1.45;
+    margin-top: 9px;
+  }
+  .scene-widget {
+    border-radius: 18px;
+    min-width: 0;
+  }
+  .mini-patient {
+    margin-bottom: 12px;
+  }
+  .tour-stage::before {
+    background: linear-gradient(180deg, #081b3217 18%, #09182d27 35%, #01162bac 56%, #061c398f 90%);
+  }
+  .scene-photo:nth-child(2) {
+    object-position: 55% 40%;
+  }
+}
+@media (max-width: 370px) {
+  .scene-nav button {
+    padding: 0 8px;
+  }
+  .tour-arrows {
+    display: none;
+  }
+}
