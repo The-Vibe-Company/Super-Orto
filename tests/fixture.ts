@@ -27,3 +27,22 @@ export async function removeTestAccount(account: {
   expect(res.status()).toBe(200)
   await account.api.dispose()
 }
+
+import type { Page } from '@playwright/test'
+export async function connect(page: Page, baseURL: string, seed = false) {
+  const account = await register(baseURL)
+  try {
+    await page.context().addCookies((await account.api.storageState()).cookies)
+    if (seed)
+      expect((await account.api.post(account.root + '/examples', { data: {} })).status()).toBe(201)
+    return account
+  } catch (e) {
+    await removeTestAccount(account)
+    throw e
+  }
+}
+export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+export const noOverflow = async (page: Page) =>
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(0)

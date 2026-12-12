@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useEffect, useId, useRef, useState, type ReactNode, type InputHTMLAttributes } from 'react'
 import { AlertCircle, ArrowRight, Eye, EyeOff, LoaderCircle, X, type LucideIcon } from 'lucide-react'
 import { initials } from '../../shared/models'
@@ -37,7 +38,7 @@ export function Empty({
         <Icon size={28} />
       </span>
       <h3>{title}</h3>
-      {children && <p>{children}</p>}
+      {children && (typeof children === 'string' ? <p>{children}</p> : <div>{children}</div>)}
       {action && <div className="button-row">{action}</div>}
     </div>
   )
@@ -107,12 +108,14 @@ export function Modal({
       node.close()
     }
   }, [])
-  return (
+  return createPortal(
     <dialog
       ref={dialog}
       className={'modal' + (wide ? ' wide' : '')}
       aria-labelledby={id}
+      onSubmit={(e) => e.stopPropagation()}
       onClick={(e) => {
+        e.stopPropagation()
         if (e.target === dialog.current) onClose()
       }}
     >
@@ -129,7 +132,8 @@ export function Modal({
         <div className="modal-body">{children}</div>
         {footer && <footer>{footer}</footer>}
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   )
 }
 export function Confirm({

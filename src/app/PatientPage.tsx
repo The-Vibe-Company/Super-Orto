@@ -34,6 +34,8 @@ import { Avatar, Confirm, Empty, ErrorBox, Modal, Working } from '../components/
 import { useAction, useResource, useWorkspace, useWrite } from './context'
 import { PatientForm } from './PatientForm'
 import { Stage } from './Patients'
+import { PatientVisits } from './Visits'
+import { PatientTasks } from './Tasks'
 
 function NoteForm({ patient, onClose }: { patient: Patient; onClose: () => void }) {
   const { clinic } = useWorkspace()
@@ -353,6 +355,8 @@ export function PatientPage() {
         {[
           ['dossier', 'Dossier'],
           ['notes', 'Notes'],
+          ['rdv', 'Rendez-vous'],
+          ['taches', 'Tâches'],
           ['historique', 'Historique'],
         ].map(([key, title]) => (
           <button
@@ -408,6 +412,7 @@ export function PatientPage() {
             )}
           </div>
           <aside className="stack">
+            <PatientVisits patient={p} compact />
             <ContactInfo p={p} />
             {!archived && (
               <button className="btn plain" onClick={() => setDialog('archive')}>
@@ -418,6 +423,8 @@ export function PatientPage() {
           </aside>
         </div>
       )}
+      {tab === 'rdv' && <PatientVisits patient={p} />}
+      {tab === 'taches' && <PatientTasks id={p.id} archived={archived} />}
       {tab === 'notes' && <Notes notes={notes} onAdd={archived ? undefined : () => setDialog('note')} />}
       {tab === 'historique' && (
         <section className="panel pad">

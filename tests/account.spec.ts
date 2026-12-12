@@ -44,7 +44,10 @@ for (const width of [1440, 390])
         .first()
         .click()
       await page.getByRole('textbox', { name: 'Recherche rapide' }).fill('noemie')
-      await page.getByRole('button', { name: /Noémie Exemple/ }).click()
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: /Noémie Exemple/ })
+        .click()
       await expect(page.getByText('Séance de démonstration')).toBeVisible()
       expect(errors).toEqual([])
     } finally {

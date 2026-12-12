@@ -3,6 +3,12 @@ import { useEffect, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
+  LayoutDashboard,
+  CalendarDays,
+  Armchair,
+  ClipboardCheck,
+  CalendarPlus,
+  ListPlus,
   Building2,
   ChevronsUpDown,
   CircleHelp,
@@ -35,14 +41,25 @@ import { PatientForm } from './PatientForm'
 import { Patients } from './Patients'
 import { PatientPage } from './PatientPage'
 import { Preferences } from './Preferences'
+import { Agenda } from './Agenda'
+import { Home, WaitingRoom } from './Home'
+import { TaskForm, Tasks } from './Tasks'
+import { VisitForm } from './Visits'
+import { useTasks, useVisits } from './usePlanning'
+import { today } from '../../shared/dates'
 import '../styles/practice.css'
+import '../styles/planning.css'
 
 const navigation = [
+  { icon: LayoutDashboard, label: 'Aujourd’hui', to: '/app/aujourdhui' },
+  { icon: CalendarDays, label: 'Agenda', to: '/app/agenda' },
+  { icon: Armchair, label: 'Salle d’attente', to: '/app/accueil' },
   { icon: UsersRound, label: 'Patients', to: '/app/patients' },
+  { icon: ClipboardCheck, label: 'Tâches', to: '/app/taches' },
   { icon: Settings, label: 'Paramètres', to: '/app/parametres' },
 ]
 
-function QuickFind({ onClose }: { onClose: () => void }) {
+function QuickFind({ onClose, onAdd }: { onClose: () => void; onAdd: (type: string) => void }) {
   const { patients, newPatient } = useWorkspace()
   const [text, setText] = useState('')
   const [index, setIndex] = useState(0)
@@ -52,6 +69,8 @@ function QuickFind({ onClose }: { onClose: () => void }) {
     .slice(0, 7)
   const actions = [
     { label: 'Nouveau patient', icon: UserPlus, go: newPatient },
+    { label: 'Nouveau rendez-vous', icon: CalendarPlus, go: () => onAdd('visit') },
+    { label: 'Nouvelle tâche', icon: ListPlus, go: () => onAdd('task') },
     ...navigation.map((n) => ({ ...n, go: () => navigate(n.to) })),
   ].filter((a) => !text || a.label.toLowerCase().includes(text.toLowerCase()))
   const choices = [
@@ -128,6 +147,13 @@ function QuickFind({ onClose }: { onClose: () => void }) {
 function Shell() {
   const { identity, clinic, openSearch } = useWorkspace()
   const { user } = identity
+  const { visits } = useVisits(),
+    { tasks } = useTasks()
+  const day = today()
+  const alerts: Record<string, number> = {
+    '/app/accueil': visits.filter((v) => v.day === day && v.status === 'waiting').length,
+    '/app/taches': tasks.filter((t) => !t.doneAt && t.dueOn <= day).length,
+  }
   const [mobile, setMobile] = useState(false),
     [switcher, setSwitcher] = useState(false),
     [help, setHelp] = useState(false)
@@ -182,6 +208,7 @@ function Shell() {
             <NavLink key={to} to={to} onClick={() => setMobile(false)}>
               <Icon size={19} />
               {label}
+              {!!alerts[to] && <span className="nav-count">{alerts[to]}</span>}
             </NavLink>
           ))}
         </nav>
@@ -242,7 +269,11 @@ function Shell() {
         </header>
         <main className="app-main">
           <Routes>
-            <Route index element={<Navigate to="patients" replace />} />
+            <Route index element={<Navigate to="aujourdhui" replace />} />
+            <Route path="aujourdhui" element={<Home />} />
+            <Route path="agenda" element={<Agenda />} />
+            <Route path="accueil" element={<WaitingRoom />} />
+            <Route path="taches" element={<Tasks />} />
             <Route path="patients" element={<Patients />} />
             <Route path="patients/:id" element={<PatientPage />} />
             <Route path="parametres" element={<Preferences />} />
@@ -308,6 +339,7 @@ function Shell() {
 }
 function Cabinet({ identity, id }: { identity: Identity; id: string }) {
   const url = '/clinics/' + id
+  const [add, setAdd] = useState('')
   const [search, setSearch] = useState(false),
     [create, setCreate] = useState(false)
   const navigate = useNavigate()
@@ -346,7 +378,9 @@ function Cabinet({ identity, id }: { identity: Identity; id: string }) {
       }}
     >
       <Shell />
-      {search && <QuickFind onClose={() => setSearch(false)} />}
+      {search && <QuickFind onAdd={setAdd} onClose={() => setSearch(false)} />}
+      {add === 'visit' && <VisitForm draft={{}} onClose={() => setAdd('')} />}
+      {add === 'task' && <TaskForm draft={{}} onClose={() => setAdd('')} />}
       {create && (
         <PatientForm
           onClose={() => setCreate(false)}

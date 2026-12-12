@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { ExampleButton } from './examples'
 import { useState, type FormEvent } from 'react'
 import { Building2, Check, LockKeyhole, LogOut, MailCheck, ShieldCheck, UserRound } from 'lucide-react'
@@ -290,7 +291,14 @@ function ClinicSettings() {
 }
 
 export function Preferences() {
-  const [tab, setTab] = useState('Compte')
+  const [params, setParams] = useSearchParams()
+  const tab =
+    params.get('onglet') === 'cabinet'
+      ? 'Cabinet'
+      : params.get('onglet') === 'journal'
+        ? 'Journal'
+        : 'Compte'
+  const setTab = (s: string) => setParams({ onglet: s.toLowerCase() }, { replace: true })
   const { clinic } = useWorkspace()
   const items = useResource<Activity[]>('/activity', tab === 'Journal')
   return (
