@@ -1,3 +1,5 @@
+import { coverageSchema } from '../../shared/coverage.ts'
+import { insertCoverage } from './coverage.ts'
 import { quoteSchema, splitAmount, type PaymentMethod } from '../../shared/finance.ts'
 import { insertQuote, recordPayment } from './finance.ts'
 import { readFile } from 'node:fs/promises'
@@ -152,6 +154,32 @@ examplesRouter.post('/examples', async (req, res) => {
           'Appel',
           date(-20 - i),
         ],
+      )
+    }
+    for (const [index, state] of [
+      [0, 'approved'],
+      [2, 'prepare'],
+      [3, 'sent'],
+      [8, 'handed'],
+      [12, 'sent'],
+    ] as const) {
+      await insertCoverage(
+        db,
+        clinicId,
+        req.actor.id,
+        coverageSchema.parse({
+          patientId: people[index].id,
+          state,
+          period: 'Semestre 1',
+          kind: 'Première demande',
+          form: 'S3150',
+          handed: state === 'prepare' ? '' : date(-32),
+          sent:
+            state === 'sent' || state === 'approved'
+              ? date(index === 3 ? -17 : index === 12 ? -8 : -29)
+              : '',
+          decision: state === 'approved' ? date(-14) : '',
+        }),
       )
     }
     const closedDays = new Set(

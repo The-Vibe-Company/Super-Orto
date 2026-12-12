@@ -1,3 +1,4 @@
+import { CoveragePanel } from './Coverage'
 import { Finance } from './Finance'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
@@ -8,6 +9,7 @@ import {
   CalendarDays,
   Armchair,
   ClipboardCheck,
+  FileCheck2,
   Wallet,
   CalendarPlus,
   ListPlus,
@@ -61,6 +63,7 @@ const navigation = [
   { icon: UsersRound, label: 'Patients', to: '/app/patients' },
   { icon: ClipboardCheck, label: 'Tâches', to: '/app/taches' },
   { icon: Wallet, label: 'Finances', to: '/app/finances' },
+  { icon: FileCheck2, label: 'Prise en charge', to: '/app/accords' },
   { icon: Settings, label: 'Paramètres', to: '/app/parametres' },
 ]
 
@@ -291,6 +294,7 @@ function Shell() {
             <Route path="accueil" element={<WaitingRoom />} />
             <Route path="taches" element={<Tasks />} />
             <Route path="finances" element={<Finance />} />
+            <Route path="accords" element={<CoveragePanel />} />
             <Route path="patients" element={<Patients />} />
             <Route path="patients/:id" element={<PatientPage />} />
             <Route path="parametres" element={<Preferences />} />
