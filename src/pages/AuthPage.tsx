@@ -35,7 +35,8 @@ export default function AuthPage({ mode }: { mode: Mode }) {
     verified = mode === 'verified'
   const invalid = !!params.get('error') || (reset && !params.get('token'))
   const [title, subtitle, button] = screens[mode]
-  const invite = params.get('invitation')
+  const ref = params.get('invitation')
+  const invite = ref && /^[a-f0-9-]{36}$/i.test(ref) ? ref : null
   const suffix = invite ? '?invitation=' + encodeURIComponent(invite) : ''
   useEffect(() => {
     document.title = title + ' · Super Orto'
@@ -68,6 +69,9 @@ export default function AuthPage({ mode }: { mode: Mode }) {
           password,
         })
         queries.clear()
+        const channel = new BroadcastChannel('super-orto-session')
+        channel.postMessage('signed-in')
+        channel.close()
         sessionStorage.removeItem('clinic')
         navigate(invite ? '/invitation/' + encodeURIComponent(invite) : '/app', { replace: true })
       } else if (reset) {

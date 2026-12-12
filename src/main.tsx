@@ -11,6 +11,7 @@ import { Landing } from './pages/Landing'
 import { queries } from './lib/api'
 
 const AuthPage = lazy(() => import('./pages/AuthPage'))
+const InvitePage = lazy(() => import('./pages/InvitePage'))
 const Practice = lazy(() => import('./app/Practice'))
 const routes = {
   '/inscription': 'signup',
@@ -30,6 +31,7 @@ createRoot(document.getElementById('root')!).render(
             {Object.entries(routes).map(([path, mode]) => (
               <Route key={path} path={path} element={<AuthPage key={mode} mode={mode} />} />
             ))}
+            <Route path="/invitation/:id" element={<InvitePage />} />
             <Route path="/app/*" element={<Practice />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

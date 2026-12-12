@@ -3,9 +3,10 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
+  cacheDir: process.env.SO_MAIL_SPOOL ? 'node_modules/.vite-mail' : undefined,
   server: {
-    port: 5179,
+    port: Number(process.env.SO_DEV_PORT || 5179),
     strictPort: true,
-    proxy: { '/api': 'http://127.0.0.1:3109' },
+    proxy: { '/api': 'http://127.0.0.1:' + (process.env.PORT || 3109) },
   },
 })

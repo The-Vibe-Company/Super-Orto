@@ -64,11 +64,11 @@ export const signOut = async () => {
   await api('/auth/sign-out', 'POST')
   clearLocalSession()
 }
-export function clearLocalSession() {
+export function clearLocalSession(destination = '/connexion') {
   queries.clear()
   sessionStorage.removeItem('clinic')
   const channel = new BroadcastChannel('super-orto-session')
   channel.postMessage('signed-out')
   channel.close()
-  window.location.replace('/connexion')
+  window.location.replace(destination)
 }

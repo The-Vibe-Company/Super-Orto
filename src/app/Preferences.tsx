@@ -1,14 +1,93 @@
+import { Team } from './Team'
+import '../styles/team.css'
 import { useSearchParams } from 'react-router-dom'
 import { ExampleButton } from './examples'
 import { useState, type FormEvent } from 'react'
 import { Building2, Check, LockKeyhole, LogOut, MailCheck, ShieldCheck, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
-import { api, signOut } from '../lib/api'
-import { Avatar, ErrorBox, PasswordInput } from '../components/Controls'
+import { api, signOut, clearLocalSession } from '../lib/api'
+import { Avatar, ErrorBox, PasswordInput, Modal, Confirm } from '../components/Controls'
 import { roles, type Activity } from '../../shared/models'
 import { useAction, useResource, useWorkspace, useWrite } from './context'
 import { Log } from './PatientPage'
 
+function SessionControls() {
+  const { identity } = useWorkspace()
+  const [dialog, setDialog] = useState('')
+  const close = () => setDialog('')
+  const { run, busy, error } = useAction()
+  const owned = identity.clinics.find((c) => c.role === 'owner')
+  return (
+    <>
+      <div className="settings-extra">
+        <h3>Autres appareils</h3>
+        <p className="hint">Gardez cette connexion et fermez toutes les autres sessions du compte.</p>
+        <button className="btn light sm" onClick={() => setDialog('sessions')}>
+          Déconnecter les autres appareils
+        </button>
+      </div>
+      <div className="settings-extra">
+        <h3>Supprimer mon compte</h3>
+        <p className="hint">
+          Cette opération efface aussi votre propre cabinet et ses dossiers fictifs, pour toute l’équipe.
+        </p>
+        <button className="btn light sm danger-link" onClick={() => setDialog('delete')}>
+          Supprimer mon compte
+        </button>
+      </div>
+      {dialog === 'sessions' && (
+        <Confirm
+          title="Déconnecter les autres appareils ?"
+          label="Déconnecter"
+          onClose={close}
+          onConfirm={async () => {
+            await api('/auth/revoke-other-sessions', 'POST')
+            toast.success('Les autres sessions ont été fermées')
+          }}
+        >
+          Votre compte restera ouvert sur cet appareil.
+        </Confirm>
+      )}
+      {dialog === 'delete' && (
+        <Modal title="Supprimer mon compte" onClose={close}>
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault()
+              const password = new FormData(e.currentTarget).get('password')
+              void run(async () => {
+                await api('/auth/delete-user', 'POST', { password })
+                clearLocalSession('/')
+              })
+            }}
+          >
+            <p className="warning-line">
+              La suppression du compte et de « {owned?.name} » est définitive. Les autres cabinets
+              auxquels vous participez seront conservés.
+            </p>
+            <label className="field">
+              Mot de passe actuel
+              <PasswordInput required autoComplete="current-password" name="password" />
+            </label>
+            <label className="check-line">
+              <input required type="checkbox" />
+              Je confirme l’effacement de mon cabinet et de ses dossiers.
+            </label>
+            <ErrorBox error={error} />
+            <div className="button-row">
+              <button type="button" className="btn light" onClick={close}>
+                Annuler
+              </button>
+              <button disabled={busy} className="btn danger">
+                Supprimer définitivement
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </>
+  )
+}
 function MyAccount() {
   const {
     identity: { user, mailAvailable },
@@ -146,6 +225,7 @@ function MyAccount() {
             </button>
           </div>
         </form>
+        <SessionControls />
       </section>
     </div>
   )
@@ -292,14 +372,14 @@ function ClinicSettings() {
 
 export function Preferences() {
   const [params, setParams] = useSearchParams()
-  const tab =
-    params.get('onglet') === 'cabinet'
-      ? 'Cabinet'
-      : params.get('onglet') === 'journal'
-        ? 'Journal'
-        : 'Compte'
-  const setTab = (s: string) => setParams({ onglet: s.toLowerCase() }, { replace: true })
   const { clinic } = useWorkspace()
+  const tabs = [
+    ['compte', 'Compte'],
+    ['cabinet', 'Cabinet'],
+    ['equipe', 'Équipe'],
+    ...(clinic.role === 'owner' ? [['journal', 'Journal']] : []),
+  ]
+  const tab = tabs.find(([key]) => key === params.get('onglet'))?.[1] ?? 'Compte'
   const items = useResource<Activity[]>('/activity', tab === 'Journal')
   return (
     <>
@@ -314,16 +394,19 @@ export function Preferences() {
         </button>
       </div>
       <div className="tab-row detail-tabs">
-        {(clinic.role === 'owner' ? ['Compte', 'Cabinet', 'Journal'] : ['Compte', 'Cabinet']).map(
-          (t) => (
-            <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>
-              {t}
-            </button>
-          ),
-        )}
+        {tabs.map(([key, t]) => (
+          <button
+            key={key}
+            aria-pressed={t === tab}
+            onClick={() => setParams({ onglet: key }, { replace: true })}
+          >
+            {t}
+          </button>
+        ))}
       </div>
       {tab === 'Compte' && <MyAccount />}
       {tab === 'Cabinet' && <ClinicSettings />}
+      {tab === 'Équipe' && <Team />}
       {tab === 'Journal' && (
         <section className="panel pad">
           <h2>Dernières actions du cabinet</h2>

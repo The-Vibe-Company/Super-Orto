@@ -175,7 +175,7 @@ export function PatientForm({
       }
     >
       <div className="form-tabs">
-        {tabs.map((name, i) => (
+        {(clinic.role === 'assistant' ? tabs.slice(0, 2) : tabs).map((name, i) => (
           <button
             key={i}
             type="button"
@@ -243,7 +243,7 @@ export function PatientForm({
             {field('comment', 'Informations administratives', { area: true, span: true })}
           </>
         )}
-        {tab === 2 && (
+        {tab === 2 && clinic.role !== 'assistant' && (
           <>
             <label className="field">
               Statut du suivi
@@ -267,13 +267,10 @@ export function PatientForm({
               { type: 'number' },
             )}
             {field('nextCheck', 'Contrôle à prévoir le', { type: 'date' })}
-            {clinic.role !== 'assistant' && (
-              <>
-                {field('alert', 'Vigilance', { limit: 300 })}
-                {field('goals', 'Objectifs', { area: true, span: true, limit: 4000 })}
-                {field('plan', 'Plan de traitement', { area: true, span: true, limit: 4000 })}
-              </>
-            )}
+
+            {field('alert', 'Vigilance', { limit: 300 })}
+            {field('goals', 'Objectifs', { area: true, span: true, limit: 4000 })}
+            {field('plan', 'Plan de traitement', { area: true, span: true, limit: 4000 })}
           </>
         )}
         {error && (

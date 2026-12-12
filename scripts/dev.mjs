@@ -47,15 +47,24 @@ if (!env.DATABASE_URL) {
   }
 }
 env.BETTER_AUTH_SECRET ||= randomBytes(48).toString('base64url')
-env.BETTER_AUTH_URL ||= 'http://127.0.0.1:5179'
+env.BETTER_AUTH_URL ||= 'http://127.0.0.1:' + (env.SO_DEV_PORT || 5179)
 env.PORT ||= '3109'
 const api = spawn(process.execPath, ['--watch', '--experimental-strip-types', 'server/index.ts'], {
   env,
   stdio: 'inherit',
 })
-const web = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1'], {
-  stdio: 'inherit',
-})
+const web = spawn(
+  process.execPath,
+  [
+    'node_modules/vite/bin/vite.js',
+    '--host',
+    '127.0.0.1',
+    ...(env.SO_MAIL_SPOOL ? ['--bypass-lock'] : []),
+  ],
+  {
+    stdio: 'inherit',
+  },
+)
 function stop() {
   api.kill()
   web.kill()

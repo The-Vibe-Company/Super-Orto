@@ -15,6 +15,7 @@ import {
   Command,
   FlaskConical,
   LogOut,
+  Mail,
   Menu,
   Search,
   Settings,
@@ -45,6 +46,7 @@ import { Agenda } from './Agenda'
 import { Home, WaitingRoom } from './Home'
 import { TaskForm, Tasks } from './Tasks'
 import { VisitForm } from './Visits'
+import { useInvitations } from './Team'
 import { useTasks, useVisits } from './usePlanning'
 import { today } from '../../shared/dates'
 import '../styles/practice.css'
@@ -147,6 +149,7 @@ function QuickFind({ onClose, onAdd }: { onClose: () => void; onAdd: (type: stri
 function Shell() {
   const { identity, clinic, openSearch } = useWorkspace()
   const { user } = identity
+  const invites = useInvitations(user.emailVerified)
   const { visits } = useVisits(),
     { tasks } = useTasks()
   const day = today()
@@ -255,6 +258,16 @@ function Shell() {
             </kbd>
           </button>
           <div className="tool-end">
+            {!!invites.data?.length && (
+              <Link
+                className="btn light sm"
+                aria-label="Invitations reçues"
+                to="/app/parametres?onglet=equipe"
+              >
+                <Mail size={16} />
+                {invites.data.length}
+              </Link>
+            )}
             <button className="icon-btn help-trigger" aria-label="Aide" onClick={() => setHelp(true)}>
               <CircleHelp size={20} />
             </button>
@@ -303,10 +316,24 @@ function Shell() {
               </button>
             ))}
           </div>
-          <Link className="btn light" to="/app/parametres" onClick={() => setSwitcher(false)}>
-            <Settings size={16} />
-            Paramètres du cabinet
-          </Link>
+          <div className="button-row" style={{ marginTop: 18 }}>
+            <Link
+              className="btn light"
+              to="/app/parametres?onglet=cabinet"
+              onClick={() => setSwitcher(false)}
+            >
+              <Settings size={16} />
+              Paramètres du cabinet
+            </Link>
+            <Link
+              className="btn light"
+              to="/app/parametres?onglet=equipe"
+              onClick={() => setSwitcher(false)}
+            >
+              <UsersRound size={16} />
+              Équipe
+            </Link>
+          </div>
         </Modal>
       )}
       {help && (
@@ -363,10 +390,20 @@ function Cabinet({ identity, id }: { identity: Identity; id: string }) {
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [search])
+  const role = identity.clinics.find((c) => c.id === id)?.role
+  const roleChanged = !!clinic.data && clinic.data.role !== role
+  useEffect(() => {
+    if (roleChanged) {
+      queries.clear()
+      window.location.reload()
+    }
+  }, [roleChanged])
+  if (roleChanged) return <Working />
   if (clinic.error || patients.error) return <Failure error={clinic.error || patients.error} />
   if (!clinic.data || !patients.data) return <Working label="Ouverture du cabinet…" />
   return (
     <WorkspaceContext.Provider
+      key={clinic.data.role}
       value={{
         identity,
         clinic: clinic.data,
@@ -399,7 +436,13 @@ function Failure({ error }: { error: Error | null }) {
       icon={Building2}
       title="Cabinet indisponible"
       action={
-        <button className="btn" onClick={() => window.location.reload()}>
+        <button
+          className="btn"
+          onClick={() => {
+            sessionStorage.removeItem('clinic')
+            window.location.replace('/app')
+          }}
+        >
           Réessayer
         </button>
       }
@@ -420,7 +463,10 @@ export default function Practice() {
       window.location.replace('/connexion')
     }
     const channel = new BroadcastChannel('super-orto-session')
-    channel.onmessage = reset
+    channel.onmessage = (e) => {
+      if (e.data === 'signed-in') window.location.replace('/app')
+      else reset()
+    }
     window.addEventListener('session-ended', reset)
     const restore = (event: PageTransitionEvent) => {
       if (event.persisted) window.location.reload()
@@ -439,5 +485,11 @@ export default function Practice() {
   const clinic =
     identity.data.clinics.find((c) => c.id === sessionStorage.getItem('clinic')) ??
     identity.data.clinics[0]
-  return <Cabinet key={clinic.id} id={clinic.id} identity={identity.data} />
+  return (
+    <Cabinet
+      key={identity.data.user.id + clinic.id + clinic.role}
+      id={clinic.id}
+      identity={identity.data}
+    />
+  )
 }

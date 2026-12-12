@@ -1,0 +1,68 @@
+.team-row,
+.team-row > .button-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.team-row {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.team-row:last-of-type {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.team-row .person {
+  flex: 1 1 235px;
+}
+.team-row .person > div {
+  min-width: 0;
+}
+.team-row .person small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.permissions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.permissions-grid b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+.permissions-grid svg {
+  color: var(--blue);
+}
+.invite-page .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.invite-page :is(h3, p) {
+  overflow-wrap: anywhere;
+  margin-top: 0;
+}
+.invite-page .auth-left {
+  min-width: 0;
+}
+.settings-extra {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+}
+.settings-extra h3 {
+  margin-bottom: 8px;
+}
+.settings-extra p {
+  margin-bottom: 14px;
+}
+@media (max-width: 700px) {
+  .permissions-grid {
+    grid-template-columns: 1fr;
+  }
+}

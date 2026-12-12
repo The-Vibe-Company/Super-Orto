@@ -18,6 +18,15 @@ export const patientsRouter = Router({ mergeParams: true })
 const fields = `id,number,profile,version,is_example AS "isExample",archived_at AS "archivedAt",
   created_at AS "createdAt",updated_at AS "updatedAt"`
 const hidden = ['alert', 'plan', 'goals'] as const
+const clinicalKeys = [
+  'stage',
+  'appliance',
+  'startDate',
+  'endDate',
+  'nextCheck',
+  'step',
+  'total',
+] as const
 function patient(row: Record<string, unknown> & { profile: Profile }, role: Role): Patient {
   const { profile, ...data } = row
   const result = { ...data, ...profile } as Patient
@@ -61,7 +70,10 @@ patientsRouter.get('/patients', async (req, res) => {
 })
 patientsRouter.post('/patients', async (req, res) => {
   const data = profileSchema.parse(req.body)
-  if (req.ctx.role === 'assistant' && hidden.some((key) => data[key])) requirePractitioner(req)
+  if (req.ctx.role === 'assistant') {
+    const defaults = profileSchema.parse({ firstName: data.firstName, lastName: data.lastName })
+    if ([...hidden, ...clinicalKeys].some((k) => data[k] !== defaults[k])) requirePractitioner(req)
+  }
   const created = await transaction(async (db) => {
     const p = await insertPatient(db, req.ctx.clinicId, data)
     await audit(db, req.ctx, 'Dossier créé', p.id)
@@ -105,6 +117,7 @@ patientsRouter.put('/patients/:id', async (req, res) => {
     if (!current) throw absent()
     if (current.version !== version || current.archived_at) throw conflict()
     if (req.ctx.role === 'assistant') {
+      if (clinicalKeys.some((key) => current.profile[key] !== profile[key])) requirePractitioner(req)
       for (const key of hidden) profile[key] = current.profile[key]
     }
     const result = await db.query(
@@ -123,6 +136,7 @@ patientsRouter.put('/patients/:id', async (req, res) => {
   res.json(updated)
 })
 patientsRouter.patch('/patients/:id/archive', async (req, res) => {
+  requirePractitioner(req)
   const id = idSchema.parse(req.params.id)
   const { archived, version } = z
     .object({ archived: z.boolean(), version: versionSchema })

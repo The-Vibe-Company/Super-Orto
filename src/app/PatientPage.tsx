@@ -314,10 +314,12 @@ export function PatientPage() {
         <div className="button-row">
           {archived ? (
             <>
-              <button className="btn" onClick={() => setDialog('archive')}>
-                <ArchiveRestore size={16} />
-                Restaurer
-              </button>
+              {clinic.role !== 'assistant' && (
+                <button className="btn" onClick={() => setDialog('archive')}>
+                  <ArchiveRestore size={16} />
+                  Restaurer
+                </button>
+              )}
               {clinic.role === 'owner' && (
                 <button className="btn light" onClick={() => setDialog('delete')}>
                   <Trash2 size={16} />
@@ -374,7 +376,7 @@ export function PatientPage() {
             <section className="panel pad care-plan">
               <div className="section-title">
                 <h2>Traitement</h2>
-                {!archived && (
+                {!archived && clinic.role !== 'assistant' && (
                   <button className="btn light sm" onClick={() => setDialog('treatment')}>
                     <FilePenLine size={15} />
                     Mettre à jour
@@ -414,7 +416,7 @@ export function PatientPage() {
           <aside className="stack">
             <PatientVisits patient={p} compact />
             <ContactInfo p={p} />
-            {!archived && (
+            {!archived && clinic.role !== 'assistant' && (
               <button className="btn plain" onClick={() => setDialog('archive')}>
                 <Archive size={16} />
                 Archiver le dossier

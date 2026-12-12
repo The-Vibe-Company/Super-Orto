@@ -1,0 +1,108 @@
+import { expect, test } from '@playwright/test'
+import { join } from 'node:path'
+import { readFile, rm } from 'node:fs/promises'
+import { button, connect, credentials, register, removeTestAccount } from './fixture'
+const spool = process.env.SO_MAIL_SPOOL
+test.skip(!spool, 'Lancer npm run test:mail pour utiliser la boîte locale.')
+async function message(email: string) {
+  const file = join(spool!, email)
+  await expect.poll(async () => !!(await readFile(file).catch(() => false))).toBe(true)
+  const url = await readFile(file, 'utf-8')
+  await rm(file)
+  return url
+}
+async function verify(account: Awaited<ReturnType<typeof register>>) {
+  const result = await account.api.get(await message(account.user.email))
+  expect(result.ok()).toBe(true)
+  expect((await (await account.api.get('/api/me')).json()).user.emailVerified).toBe(true)
+}
+test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseURL, page, browser }) => {
+  const owner = await connect(page, baseURL!)
+  const guest = await register(baseURL!)
+  const { api, root } = owner
+  const path = root + '/invitations'
+  try {
+    const invite = { email: guest.user.email, role: 'assistant' }
+    expect((await api.post(path, { data: invite })).status()).toBe(403)
+    await verify(owner)
+    await verify(guest)
+    await page.goto('/app/parametres?onglet=equipe')
+    await button(page, 'Inviter un collègue').click()
+    await page.getByLabel('E-mail professionnel').fill(invite.email)
+    await button(page, 'Envoyer l’invitation').click()
+    await expect(page.getByRole('dialog')).toContainText('Invitation transmise')
+    const url = await message(invite.email)
+    const context = await browser.newContext({ baseURL, storageState: await guest.api.storageState() })
+    const invitePage = await context.newPage()
+    await invitePage.goto(url)
+    await button(invitePage, 'Rejoindre le cabinet').click()
+    await expect(invitePage.getByRole('heading', { name: /Bonjour|Bonsoir/ })).toBeVisible()
+    await expect(invitePage.locator('.clinic-switch')).toContainText('Assistant')
+    await context.close()
+    expect(await (await api.get(path)).json()).toHaveLength(0)
+    const profile = {
+      firstName: 'Nina',
+      lastName: 'Exemple',
+      plan: 'Plan réservé',
+      goals: 'Objectif',
+      alert: 'Alerte',
+    }
+    const person = await (await api.post(root + '/patients', { data: profile })).json()
+    const dossier = root + '/patients/' + person.id
+    const detail = await (await guest.api.get(dossier)).json()
+    expect(detail.patient.plan).toBe('')
+    expect(detail.patient.alert).toBe('')
+    expect((await guest.api.get(root + '/activity')).status()).toBe(403)
+    expect(
+      (
+        await guest.api.post(dossier + '/notes', {
+          data: { body: 'Exemple', date: '2026-03-20', category: 'Séance' },
+        })
+      ).status(),
+    ).toBe(403)
+    const who = (await (await guest.api.get('/api/me')).json()).user.id
+    expect(
+      (
+        await api.patch(root + '/members', {
+          data: { userId: who, previous: 'assistant', role: 'practitioner' },
+        })
+      ).status(),
+    ).toBe(200)
+    expect((await (await guest.api.get(dossier)).json()).patient.plan).toBe(profile.plan)
+    expect(
+      (
+        await api.patch(root + '/members', {
+          data: { userId: who, previous: 'practitioner', role: null },
+        })
+      ).status(),
+    ).toBe(200)
+    expect((await guest.api.get(dossier)).status()).toBe(404)
+  } finally {
+    await removeTestAccount(guest)
+    await removeTestAccount(owner)
+  }
+})
+test('Demande de réinitialisation et nouvelle connexion', async ({ page, baseURL }) => {
+  const account = await register(baseURL!)
+  const login = account.user.email
+  let password = account.user.password
+  try {
+    await verify(account)
+    await page.goto('/mot-de-passe-oublie')
+    await page.getByLabel('Adresse e-mail').fill(login)
+    await button(page, 'Envoyer le lien').click()
+    await expect(page.getByRole('heading', { name: 'Consultez vos e-mails' })).toBeVisible()
+    await page.goto(await message(login))
+    const next = credentials().password
+    await page.locator('#password').fill(next)
+    await page.locator('#confirm').fill(next)
+    await button(page, 'Enregistrer').click()
+    await expect(page.getByRole('heading', { name: 'Mot de passe modifié' })).toBeVisible()
+    password = next
+    expect((await account.api.get('/api/me')).status()).toBe(401)
+  } finally {
+    await account.api.post('/api/auth/sign-in/email', { data: { email: login, password } })
+    account.user.password = password
+    await removeTestAccount(account)
+  }
+})

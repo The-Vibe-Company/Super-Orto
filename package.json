@@ -15,7 +15,9 @@
     "check": "tsc -p tsconfig.json",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "format": "prettier --write src server shared scripts tests *.ts"
+    "format": "prettier --write src server shared scripts tests *.ts",
+    "test:mail": "node tests/with-mail.mjs",
+    "check:tests": "tsc -p tsconfig.tests.json"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
