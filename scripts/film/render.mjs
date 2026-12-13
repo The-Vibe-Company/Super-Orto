@@ -6,8 +6,9 @@ import { existsSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
-const folder = 'tmp/film/'
 const args = process.argv.slice(2)
+const short = args.includes('extrait')
+const folder = short ? 'tmp/film/extrait/' : 'tmp/film/'
 const portrait = args.includes('portrait')
 const name = portrait ? 'vertical' : 'horizontal'
 const final = args.includes('rendu')
@@ -18,12 +19,17 @@ await mkdir(directory, { recursive: true })
 const compound = await build({
   configFile: false,
   publicDir: false,
+  resolve: { alias: [{ find: /(\.worker\.ts)\?worker$/, replacement: '$1?worker&inline' }] },
   logLevel: 'error',
   build: {
     write: false,
     minify: false,
     target: 'es2022',
-    lib: { name: 'Film', entry: resolve('scripts/film/stage.mjs'), formats: ['iife'] },
+    lib: {
+      name: 'Film',
+      entry: resolve(short ? 'scripts/film/orbit.mjs' : 'scripts/film/stage.mjs'),
+      formats: ['iife'],
+    },
   },
 })
 const { code } = [compound]
@@ -54,6 +60,8 @@ try {
     const file = new URL(route.request().url()).pathname.slice(1)
     if (!file)
       return route.fulfill({ contentType: 'text/html', body: '<!doctype html><meta charset=utf-8>' })
+    if (short && file === 'azur.pack')
+      return route.fulfill({ path: 'src/maquette/azur.pack', contentType: 'application/octet-stream' })
     if (file in fonts)
       return route.fulfill({ path: 'node_modules/' + fonts[file], contentType: 'font/woff2' })
     if (!/^(?:visite\/)?[a-z-]+\.webp$/.test(file)) return route.abort()
@@ -69,15 +77,18 @@ try {
   )
   const start = performance.now()
   const frames = final
-    ? Array.from({ length: 960 }, (_, i) => i).filter(
-        (i) => !seconds.length || seconds.includes(Math.floor(i / 120)),
+    ? Array.from({ length: short ? 480 : 960 }, (_, i) => i).filter(
+        (i) => !seconds.length || seconds.includes(Math.floor(i / (short ? 30 : 120))),
       )
     : seconds.length
       ? seconds.map((t) => Math.round(t * 30))
-      : Array.from({ length: 8 }, (_, i) => i * 120 + 73)
+      : short
+        ? [42, 111, 190, 260, 337, 400, 455]
+        : Array.from({ length: 8 }, (_, i) => i * 120 + 73)
   let count = 0
   for (const i of frames) {
     const output = directory + String(i).padStart(4, '0') + '.jpg'
+    if (!Number.isInteger(i) || i < 0 || i >= (short ? 480 : 960)) throw Error('Image hors séquence')
     if (final && args.includes('suite') && existsSync(output)) continue
     const frame = await page.evaluate((i) => window.movie(i / 30), i)
     await writeFile(output, Buffer.from(frame, 'base64'))

@@ -54,7 +54,8 @@ createRoot(document.getElementById('root')!).render(
               <Route path="/couleurs" element={<ColourPage />} />
               <Route path="/cabinet-3d" element={<PavilionPage />} />
               <Route path="/presentation" element={<ProjectionPage />} />
-              <Route path="/film" element={<FilmPage />} />
+              <Route path="/film" element={<FilmPage key="film" />} />
+              <Route path="/bande-annonce" element={<FilmPage key="bande-annonce" short />} />
               <Route path="/immersion" element={<ImmersionPage />} />
               <Route path="/demo" element={<DemoPage />} />
               <Route path="/consultation" element={<ConsultationDemo />} />

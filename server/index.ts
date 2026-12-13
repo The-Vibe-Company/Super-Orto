@@ -244,24 +244,39 @@ app.get('/immersion', async (_req, res) => {
     )
   res.set('Cache-Control', 'no-cache').type('html').send(immersion)
 })
-let film: string | undefined
-app.get('/film', async (_req, res) => {
-  const title = 'Super Orto · Le cabinet en 32 secondes'
-  const description =
-    'Découvrez le planning, l’accueil, le suivi des aligneurs et l’imagerie 3D du Cabinet Azur, avec des patients fictifs.'
-  film ??= shareCard(await readFile('dist/index.html', 'utf8'), title, description).replace(
-    '<meta property="og:type" content="website" />',
-    [
-      '<meta property="og:type" content="video.other" />',
-      '<meta property="og:url" content="' + appUrl + '/film" />',
-      '<meta property="og:video" content="' + appUrl + '/super-orto.mp4" />',
-      '<meta property="og:video:type" content="video/mp4" />',
-      '<meta property="og:video:width" content="1920" />',
-      '<meta property="og:video:height" content="1080" />',
-    ].join('\n    '),
-  )
-  res.set('Cache-Control', 'no-cache').type('html').send(film)
-})
+for (const short of [false, true]) {
+  const path = short ? '/bande-annonce' : '/film'
+  const title = short
+    ? 'Super Orto · L’orthodontie en mouvement'
+    : 'Super Orto · Le cabinet en 32 secondes'
+  const description = short
+    ? 'Un voyage de 16 secondes en 3D, du cristal au fauteuil. Voir la bande-annonce de Super Orto sur ordinateur ou sur mobile.'
+    : 'Découvrez le planning, l’accueil, le suivi des aligneurs et l’imagerie 3D du Cabinet Azur, avec des patients fictifs.'
+  const movie = short ? '/super-orto-3d.mp4' : '/super-orto.mp4'
+  let card: string | undefined
+  app.get(path, async (_req, res) => {
+    if (!card) {
+      card = shareCard(await readFile('dist/index.html', 'utf8'), title, description).replace(
+        '<meta property="og:type" content="website" />',
+        [
+          '<meta property="og:type" content="video.other" />',
+          '<meta property="og:url" content="' + appUrl + path + '" />',
+          '<meta property="og:video" content="' + appUrl + movie + '" />',
+          '<meta property="og:video:type" content="video/mp4" />',
+          '<meta property="og:video:width" content="1920" />',
+          '<meta property="og:video:height" content="1080" />',
+        ].join('\n    '),
+      )
+      card = card.replace(/(<meta property="og:image" content=")[^"]+/, '$1' + appUrl + path + '.jpg')
+      if (short)
+        card = card.replace(
+          /(<meta property="og:image:alt" content=")[^"]+/,
+          '$1Super Orto, l’orthodontie en mouvement. Une molaire en onze lamelles de cristal.',
+        )
+    }
+    res.set('Cache-Control', 'no-cache').type('html').send(card)
+  })
+}
 app.use(express.static('dist', { index: false, maxAge: '1h' }))
 app.get('/{*path}', (_req, res) => {
   res.set('Cache-Control', 'no-cache').sendFile(resolve('dist/index.html'))

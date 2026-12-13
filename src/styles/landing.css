@@ -70,6 +70,13 @@
     display: none;
   }
 }
+.watch-duo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 23px;
+}
 .watch-film {
   display: inline-flex;
   justify-content: center;
@@ -84,7 +91,6 @@
   background: #d2edff0a;
   letter-spacing: -0.02em;
   border-radius: 40px;
-  margin-bottom: 23px;
   transition: background 0.22s;
 }
 .watch-film:hover {
@@ -96,6 +102,56 @@
   margin-left: 3px;
   color: #b6d6ff;
   font-weight: 500;
+}
+.watch-trailer {
+  background:
+    linear-gradient(112deg, #123378, #2e2282) padding-box,
+    linear-gradient(104deg, #c7f7ff, #6d9cff 42%, #c094fe) border-box;
+  border-color: transparent;
+  box-shadow:
+    0 0 25px #3a78ff29,
+    inset 0 1px 5px #93cdff2b;
+  color: #f3f9ff;
+}
+.watch-trailer svg {
+  color: #affaff;
+}
+.watch-trailer span {
+  color: #d8e6ff;
+}
+.watch-trailer:hover {
+  background:
+    linear-gradient(112deg, #124097, #422da3) padding-box,
+    linear-gradient(104deg, #fff, #9ff6ff 42%, #e0c4ff) border-box;
+}
+@media (max-width: 468px) {
+  .watch-duo {
+    gap: 6px;
+  }
+  .watch-film {
+    font-size: clamp(11.5px, 3.32vw, 14px);
+    gap: 5px;
+    padding: 0 clamp(8px, 2.4vw, 14px);
+  }
+  .watch-film svg {
+    width: 16px;
+  }
+  .watch-film span {
+    padding-left: 6px;
+    margin-left: 1px;
+  }
+}
+@media (max-width: 358px) {
+  .watch-film {
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  .watch-film span {
+    padding-left: 5px;
+  }
+  .watch-film svg {
+    width: 14px;
+  }
 }
 .window-title h2 em,
 .end-cta h2 em {

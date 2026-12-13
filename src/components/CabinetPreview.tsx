@@ -64,9 +64,24 @@ export function CabinetPreview() {
     <section className="preview-stage" id="cabinet" aria-labelledby="preview-title">
       <canvas className="prism-stream" width={1} height={1} aria-hidden="true" />
       <div className="window-title">
-        <Link className="watch-film" to="/film" state={{ play: true }}>
-          <CirclePlay size={18} /> Regarder le film <span>32 s</span>
-        </Link>
+        <div className="watch-duo">
+          <Link
+            className="watch-film"
+            to="/film"
+            state={{ play: true }}
+            aria-label="Regarder le film 32 s"
+          >
+            <CirclePlay size={18} /> Le film <span>32 s</span>
+          </Link>
+          <Link
+            className="watch-film watch-trailer"
+            to="/bande-annonce"
+            state={{ play: true }}
+            aria-label="Regarder la bande-annonce 3D 16 s"
+          >
+            <CirclePlay size={18} /> Bande-annonce 3D <span>16 s</span>
+          </Link>
+        </div>
         <h2 id="preview-title">
           Le cabinet <em>en action.</em>
         </h2>

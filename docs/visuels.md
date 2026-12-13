@@ -186,6 +186,25 @@ node scripts/lamelles.mjs
 node scripts/share.mjs lamelles
 ```
 
+### Bande-annonce 3D de 16 secondes
+
+[Voir en ligne](https://super-orto-production.up.railway.app/bande-annonce) ou récupérer les fichiers Full HD à 30 images par seconde en [paysage](../public/super-orto-3d.mp4) et en [portrait](../public/super-orto-3d-vertical.mp4). Dans le [lecteur](../src/pages/FilmPage.tsx), les vignettes des six chapitres donnent accès au texte et au plan correspondant. Les [sous-titres français](../public/super-orto-3d.vtt) sont une piste séparée. Les titres sont intégrés aux images. Les deux films partagent le lecteur. Ouvrir directement une adresse de partage laisse la vidéo en pause.
+
+Le [découpage](../scripts/film/orbit.mjs) lance les [moteurs 3D de la vitrine](../scripts/film/models.mjs) sur des scènes vides. Les onze lamelles rejoignent la molaire, la caméra s’approche de la réception au lever du jour, les écrans du cabinet fictif pivotent sur deux appareils, puis l’aligneur se pose et les couleurs changent. Le nuage de points forme la signature. Au raccord, un [effet de verre](../scripts/film/iris.frag) réfracte les **deux** images en mouvement. Les trajectoires, la lumière et les titres sont réglés séparément pour les deux cadrages.
+
+La [musique originale « Résonance »](../scripts/film/resonance.mjs) emploie les instruments synthétisés dans le [moteur audio](../scripts/film/music.mjs). Cinq temps par plan, puis sept pour la signature. Chaque élastique change de couleur sur une note, calculée à l’image près. Aucun extrait sonore externe.
+
+Reconstruction hors ligne, avec les dépendances du projet installées, Chromium avec WebGL 2, FFmpeg incluant libx264 et FFprobe. Prévoir environ 1 Go de travail supplémentaire. Le site et la base n’ont pas besoin de tourner.
+
+```sh
+node scripts/film/music.mjs extrait
+node scripts/film/render.mjs extrait rendu
+node scripts/film/render.mjs extrait portrait rendu
+node scripts/film/encode.mjs extrait
+```
+
+Pour des images de contrôle, indiquer les temps en secondes, par exemple `node scripts/film/render.mjs extrait portrait 1.1 3.8 11.6`. Le rendu écrit dans `tmp/film/extrait`. Ajouter `suite` à une commande de rendu complet pour reprendre après une interruption. L’encodage produit les deux MP4, les deux affiches, le visuel de partage et la planche des vignettes. L’option `chapitres` permet de refaire uniquement la planche et le visuel de partage à partir des images calculées.
+
 ### Film de présentation
 
 Le film de 32 secondes existe en [paysage](../public/super-orto.mp4) et en [portrait](../public/super-orto-vertical.mp4). Les titres, les modèles et les appareils sont recadrés pour chaque format. Les pistes audio et les [sous-titres](../public/super-orto.vtt) ont les mêmes repères. La [partition originale](../scripts/film/music.mjs) génère les notes, les percussions et les ambiances en stéréo, sans échantillon externe.

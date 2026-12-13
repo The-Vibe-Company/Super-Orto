@@ -14,11 +14,19 @@ Dans le menu de la vitrine, ouvrir la [galerie](https://super-orto-production.up
 
 Le lien partage le nom d’un objet et, éventuellement, sa variante. Toute la galerie est publique et repose sur des illustrations. Aucune connexion au dossier d’un patient n’est nécessaire.
 
+### Montrer Super Orto en quelques secondes
+
+La [bande-annonce 3D](https://super-orto-production.up.railway.app/bande-annonce) dure 16 secondes. Avec « Chapitres », sauter directement à l’aligneur ou aux couleurs. Pour expliquer le déroulement d’une journée au cabinet, passer au [film de 32 secondes](https://super-orto-production.up.railway.app/film). Les deux montages sont publics et utilisent uniquement des exemples fictifs.
+
+- « Copier le lien » donne l’adresse du film sélectionné. Le destinataire choisit quand lancer le son.
+- « Vertical » ou « Horizontal » change le cadrage d’une scène en gardant la position. « Télécharger » récupère le MP4 dans le format affiché.
+- Les titres et la musique font partie du MP4. Les sous-titres sont disponibles dans le lecteur et le texte de chaque plan se trouve dans « Chapitres ».
+
 ### Présenter sans connexion
 
 Télécharger la [présentation autonome](https://super-orto-production.up.railway.app/super-orto-presentation.html), puis ouvrir le fichier dans un navigateur de bureau. Dans le sommaire, choisir « Galerie 3D ». Poser l’aligneur sur l’arcade, puis ouvrir « Suivi des aligneurs ». Le bouton « Retour à la galerie » ramène à la vue choisie. « Scène suivante » affiche le cristal. Réunir les lamelles puis passer à l’invitation par QR code.
 
-Le film, les objets 3D et les captures commentées restent dans le fichier. Les dossiers de travail n’y sont jamais ajoutés. Seule l’ouverture volontaire de la démo en ligne demande un accès Internet.
+Le film de 32 secondes, les objets 3D et les captures commentées restent dans le fichier. La bande-annonce se télécharge séparément. Les dossiers de travail n’y sont jamais ajoutés. Seule l’ouverture volontaire de la démo en ligne demande un accès Internet.
 
 ## Les gestes de la démo
 
