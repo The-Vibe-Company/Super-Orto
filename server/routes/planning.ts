@@ -1,3 +1,4 @@
+import { requireReason, keepReason } from '../reasons.ts'
 import { withStaff, requirePresence } from '../hours.ts'
 import { callSeconds, callActive } from '../../shared/reception.ts'
 import { taskRefSchema, type TaskRef } from '../../shared/offers.ts'
@@ -119,6 +120,13 @@ planningRouter.post('/visits', async (req, res) => {
   const { clinicId } = req.ctx
   const visits = await transaction(async (db) => {
     const settings = await calendarLock(db, clinicId)
+    await keepReason(
+      db,
+      clinicId,
+      settings,
+      slot.kind,
+      task && count === 1 ? { task: task.id } : undefined,
+    )
     if (slot.chair > settings.chairs) throw new HttpError(422, 'Fauteuil indisponible.')
     if (slot.patientId) await activePatient(db, clinicId, slot.patientId)
     await member(db, clinicId, slot.practitionerId, true)
@@ -157,6 +165,7 @@ planningRouter.put('/visits/:id', async (req, res) => {
   const { clinicId } = req.ctx
   const updated = await transaction(async (db) => {
     const settings = await calendarLock(db, clinicId)
+    await keepReason(db, clinicId, settings, slot.kind, { visit: id })
     if (slot.chair > settings.chairs) throw new HttpError(422, 'Fauteuil indisponible.')
     if (slot.patientId) await activePatient(db, clinicId, slot.patientId)
     await member(db, clinicId, slot.practitionerId, true)
@@ -277,6 +286,7 @@ planningRouter.post('/tasks', async (req, res) => {
   const t = taskSchema.parse(req.body)
   const { clinicId } = req.ctx
   const created = await transaction(async (db) => {
+    if (t.availability) requireReason(await scheduleLock(db, clinicId), t.availability.kind)
     if (t.patientId) await activePatient(db, clinicId, t.patientId)
     await member(db, clinicId, t.assigneeId)
     const item = await insertTask(db, clinicId, t)
@@ -290,6 +300,8 @@ planningRouter.put('/tasks/:id', async (req, res) => {
   const { task: t, version } = z.object({ task: taskSchema, version: versionSchema }).parse(req.body)
   const { clinicId } = req.ctx
   const updated = await transaction(async (db) => {
+    if (t.availability)
+      await keepReason(db, clinicId, await scheduleLock(db, clinicId), t.availability.kind, { task: id })
     if (t.patientId) await activePatient(db, clinicId, t.patientId)
     await member(db, clinicId, t.assigneeId)
     if (t.availability) await member(db, clinicId, t.availability.practitionerId, true)

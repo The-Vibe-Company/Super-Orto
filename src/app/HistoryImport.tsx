@@ -1,10 +1,11 @@
+import { reasonNames } from '../../shared/reasons'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ArrowUpRight, CalendarRange, NotebookPen, Search } from 'lucide-react'
 import { formatDay } from '../../shared/dates'
 import { matchesPatient, patientName, reference } from '../../shared/models'
-import { kinds, states, timeText } from '../../shared/planning'
+import { states, timeText } from '../../shared/planning'
 import { noteIdentity, type HistoryRow, type ImportDetail } from '../../shared/historyImport'
 import { type ImportRun } from '../../shared/transfer'
 import {
@@ -106,11 +107,7 @@ export function HistoryImport({ kind, close }: { kind: 'notes' | 'visits'; close
       review={(s) => reviewVisits(s, patients, clinic, visits)}
       commit={(rows) => save(rows.map((r) => r.record!))}
       notice="Les rendez-vous à venir sont planifiés par défaut. Les conflits de patient, de praticien et de fauteuil sont vérifiés avec tout l’agenda. Aucun message n’est envoyé."
-      extra={
-        <p className="hint">
-          Motifs acceptés · {kinds.filter((k) => k !== 'Indisponibilité').join(', ')}
-        </p>
-      }
+      extra={<p className="hint">Motifs acceptés · {reasonNames(clinic.settings).join(', ')}</p>}
     />
   )
 }

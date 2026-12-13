@@ -1,3 +1,4 @@
+import { catalogueSchema } from './reasons.ts'
 import { z } from 'zod'
 import type { LastCall } from './calls.ts'
 import { weekBounds, weekSchema, type Presence } from './hours.ts'
@@ -28,6 +29,7 @@ export type Identity = { user: Account; clinics: ClinicRef[]; mailAvailable: boo
 export type Clinic = ClinicRef & { members: Member[]; version: number; settings: Settings }
 export const clinicSettingsSchema = z
   .object({
+    motifs: catalogueSchema.optional(),
     chairs: z.number().int().min(1).max(6).default(2),
     workdays: z.array(z.number().int().min(1).max(7)).min(1).max(7).default([1, 2, 3, 4, 5]),
     week: weekSchema.optional(),

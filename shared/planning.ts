@@ -4,19 +4,8 @@ import type { Cadence } from './worklist.ts'
 import { at, now, today } from './dates.ts'
 import { idSchema, type PatientSummary, type Settings } from './models.ts'
 
-export const visitKinds = {
-  'Premier bilan': { length: 45, color: 'mint' },
-  Contrôle: { length: 20, color: 'blue' },
-  'Pose de bagues': { length: 60, color: 'lilac' },
-  Dépose: { length: 40, color: 'lilac' },
-  Aligneurs: { length: 30, color: 'apricot' },
-  Contention: { length: 30, color: 'rose' },
-  Empreintes: { length: 30, color: 'mint' },
-  Urgence: { length: 15, color: 'coral' },
-  Consultation: { length: 30, color: 'blue' },
-  Indisponibilité: { length: 60, color: 'gray' },
-} as const
-export const kinds = Object.keys(visitKinds) as (keyof typeof visitKinds)[]
+import { reasonName } from './reasons.ts'
+export { visitKinds, kinds } from './reasons.ts'
 export const states = {
   scheduled: 'Planifié',
   confirmed: 'Confirmé',
@@ -37,7 +26,7 @@ export const visitSchema = z
     minute: z.number().int().min(360).max(1310),
     length: z.number().int().min(10).max(960),
     chair: z.number().int().min(1).max(6),
-    kind: z.enum(kinds),
+    kind: reasonName,
     remark: z.string().trim().max(800).default(''),
   })
   .strict()
@@ -70,7 +59,7 @@ export const taskCategories = [
 ] as const
 export const availabilitySchema = z
   .object({
-    kind: z.enum(kinds).refine((k) => k !== 'Indisponibilité'),
+    kind: reasonName.refine((k) => k !== 'Indisponibilité'),
     length: z.number().int().min(10).max(240),
     days: z.array(z.number().int().min(1).max(7)).min(1).max(7),
     earliest: z.number().int().min(360).max(1310),

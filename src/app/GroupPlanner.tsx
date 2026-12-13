@@ -1,3 +1,4 @@
+import { reasonFor, reasonNames } from '../../shared/reasons'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -20,7 +21,7 @@ import { preferenceLabels, type Preference } from '../../shared/family'
 import type { Household } from '../../shared/households'
 import { groupDays, groupTime, type GroupMember, type GroupSearch } from '../../shared/groupVisits'
 import { patientName, type PatientSummary } from '../../shared/models'
-import { kinds, visitKinds, timeText, type Slot, type Visit } from '../../shared/planning'
+import { timeText, type Slot, type Visit } from '../../shared/planning'
 import { iCalendar } from '../../shared/calendar'
 import { Avatar, ErrorBox, Modal, Working } from '../components/Controls'
 import { download } from '../lib/download'
@@ -45,7 +46,7 @@ const weekdays = [
   'Samedi',
   'Dimanche',
 ]
-const durations = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 75, 90, 105, 120, 150, 180, 210, 240]
+const durations = Array.from({ length: 47 }, (_, i) => 10 + i * 5)
 function appointmentKey(slots: Slot[]) {
   return slots
     .map((s) => [s.day, s.minute, s.chair, s.patientId, s.length, s.practitionerId, s.kind].join('/'))
@@ -165,7 +166,7 @@ export function GroupPlanner({ home, members, onClose, onShare }: Props) {
         patientId: p.id,
         practitionerId: providers[i]?.id ?? '',
         kind,
-        length: visitKinds[kind].length,
+        length: reasonFor(settings, kind).length,
         enabled: true,
       }
     }),
@@ -390,14 +391,12 @@ export function GroupPlanner({ home, members, onClose, onShare }: Props) {
                           value={c.kind}
                           onChange={(e) => {
                             const kind = e.target.value as Slot['kind']
-                            change(i, { kind, length: visitKinds[kind].length })
+                            change(i, { kind, length: reasonFor(settings, kind).length })
                           }}
                         >
-                          {kinds
-                            .filter((k) => k !== 'Indisponibilité')
-                            .map((k) => (
-                              <option key={k}>{k}</option>
-                            ))}
+                          {reasonNames(settings, c.kind).map((k) => (
+                            <option key={k}>{k}</option>
+                          ))}
                         </select>
                         <select
                           aria-label={'Durée pour ' + name}

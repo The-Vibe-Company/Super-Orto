@@ -75,6 +75,7 @@ for (const width of [1440, 390]) {
         'activite',
         'parametres',
         'parametres?onglet=cabinet',
+        'parametres?onglet=motifs',
         'briefing',
         'liaison',
         'reprise',
@@ -84,6 +85,10 @@ for (const width of [1440, 390]) {
         await page.goto('/app/' + path)
         await expect(page.locator('main h1').first()).toBeVisible()
         await inspect(page, path.replace(patient, 'dossier'))
+        if (path.endsWith('onglet=motifs')) {
+          await button(page, 'Nouveau motif').click()
+          await inspect(page, 'Création d’un motif de rendez-vous')
+        }
         if (path.endsWith('onglet=schema&vue=3d')) {
           await button(page, 'Versions').click()
           await inspect(page, 'Relecture des repères 3D')

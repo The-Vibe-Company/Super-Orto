@@ -1,6 +1,7 @@
 import { at, today } from './dates.ts'
 import { plain, type PatientSummary } from './models.ts'
-import { visitKinds, type Slot } from './planning.ts'
+import type { Slot } from './planning.ts'
+import { builtIn, reasonFor, reasonWords, type Reason } from './reasons.ts'
 
 const days = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 const months = [
@@ -109,11 +110,43 @@ const ignored = new Set(
     'est sont se passe comment quand cherche voir trouve trouver cherche chercher ouvre ouvrir montre afficher mes quel quelle quand numero suivi patient patiente faire programmer planifier prevoir booker prendre organiser reserver creer fixer nouveau nouvelle ajouter preparer faire ecrire rediger appeler contacter rappeler relancer rappel tache attente liste mettre rdv rendez vous seance planning agenda calendrier rendezvous creneau creneaux disponibilite disponibilites disponible disponibles dispo dispos place places libres libre fauteuil f pendant dans plutot apres ecole pose controle controles consultation bagues bague bilan premier premiere visite depose aligneurs aligneur contention empreinte empreintes urgence indisponibilite blocage bloquer avancer deplacer annuler modifier reporter prochain prochainement soir SMS'.toLowerCase()
   ).split(' '),
 )
-export function parseCommand(text: string, base = today()) {
-  const input = normalize(text)
+// Remove the matched practice label before looking for a time, patient or
+// section. "Photos 3D" or "Suivi 30 min" can be labels in their own right.
+function matchReason(source: string, motifs: Reason[]) {
+  if (!motifs.length) return
+  const tokens = [...source.matchAll(/[\p{L}\p{N}]+/gu)]
+  const custom = motifs
+    .filter((r) => !r.hidden && !builtIn(r.name))
+    .map((r) => ({ name: r.name, words: reasonWords(r.name).split(' ') }))
+    .sort((a, b) => b.words.length - a.words.length)
+  for (const entry of custom) {
+    const start = tokens.findIndex((_, i) => entry.words.every((w, j) => tokens[i + j]?.[0] === w))
+    if (start < 0) continue
+    const end = tokens[start + entry.words.length - 1]
+    const rest = (
+      source.slice(0, tokens[start].index) +
+      ' ' +
+      source.slice(end.index + end[0].length)
+    ).trim()
+    // A single, ambiguous word such as "Photos" should still open the
+    // relevant record tab unless the user specifically asks for a slot.
+    if (
+      !/\b(rdv|rendez[ -]?vous|seance|planifier|programmer|reserver|fixer|prendre|creneaux?|disponibilites?|dispos?|liste d attente)\b/.test(
+        rest,
+      ) &&
+      !/\b\d{1,2}\s*(?:h|:)/.test(rest)
+    )
+      continue
+    return { name: entry.name, rest }
+  }
+}
+export function parseCommand(text: string, base = today(), motifs: Reason[] = []) {
+  const full = normalize(text)
+  const custom = matchReason(full, motifs)
+  const input = custom?.rest ?? full
   const { day, minute, duration, chair, issue } = timing(input, base)
-  const kindMatch = kinds.find(([pattern]) => pattern.test(input))
-  const kind = kindMatch?.[1] ?? 'Consultation'
+  const kindMatch = custom?.name ?? kinds.find(([pattern]) => pattern.test(input))?.[1]
+  const kind = kindMatch ?? (/\bliste d attente\b/.test(input) ? 'Contrôle' : 'Consultation')
   const sectionMatch = sections.find(([re]) => re.test(input))
   const section = sectionMatch?.[1]
   const booking = /\b(rdv|rendez[ -]?vous|seance|planifier|programmer|reserver|fixer|prendre)\b/.test(
@@ -154,7 +187,7 @@ export function parseCommand(text: string, base = today()) {
                       : day
                         ? 'agenda'
                         : ''
-  const length = duration ?? visitKinds[kind].length
+  const length = duration ?? reasonFor({ motifs }, kind).length
   const error =
     issue ||
     (minute !== undefined && minute + length > 1320

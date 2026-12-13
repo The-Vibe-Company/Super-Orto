@@ -1,3 +1,10 @@
+import {
+  builtIn,
+  catalogueSchema,
+  reasonSchema,
+  reasons,
+  updateCatalogue,
+} from '../../shared/reasons.ts'
 import { insertExamples } from './examples.ts'
 import { today } from '../../shared/dates.ts'
 import { HttpError } from '../http.ts'
@@ -134,6 +141,9 @@ clinicRouter.patch('/', async (req, res) => {
     ])
     if (!current) throw conflict()
     const previous = clinicSettingsSchema.parse(current.settings)
+    // Generic edits (including an older open browser tab) cannot replace the
+    // catalogue. A motif edit checks the exact revision and keeps labels stable.
+    settings.motifs = previous.motifs
     const timing = (s: typeof previous) =>
       JSON.stringify(s.week ?? [s.workdays, s.open, s.close, s.lunch])
     if (timing(previous) !== timing(settings)) {
@@ -162,6 +172,49 @@ clinicRouter.patch('/', async (req, res) => {
         'Un fauteuil à retirer a encore des rendez-vous. Déplacez-les avant de réduire le nombre de fauteuils.',
       )
     await audit(db, req.ctx, 'Paramètres du cabinet modifiés')
+  })
+  res.json({ ok: true })
+})
+clinicRouter.put('/motifs', async (req, res) => {
+  requireOwner(req)
+  const { version, create, motif } = z
+    .object({
+      version: versionSchema,
+      create: z.boolean(),
+      motif: reasonSchema,
+    })
+    .strict()
+    .parse(req.body)
+  const { clinicId } = req.ctx
+  await transaction(async (db) => {
+    const current = (
+      await db.query('SELECT settings FROM clinics WHERE id=$1 AND version=$2 FOR UPDATE', [
+        clinicId,
+        version,
+      ])
+    ).rows[0]
+    if (!current) throw conflict()
+    const prefs = clinicSettingsSchema.parse(current.settings)
+    const previous = reasons(prefs).find((r) => r.name === motif.name)
+    if (create && (previous || motif.hidden || builtIn(motif.name)))
+      throw new HttpError(422, 'Choisissez un nouveau nom, différent des motifs actifs et archivés.')
+    if (!create && !previous) throw conflict()
+    const motifs = catalogueSchema.parse(updateCatalogue(prefs, motif))
+    await db.query(
+      "UPDATE clinics SET settings=jsonb_set(settings,'{motifs}',$1::jsonb),version=version+1 WHERE id=$2",
+      [JSON.stringify(motifs), clinicId],
+    )
+    await audit(
+      db,
+      req.ctx,
+      create
+        ? 'Motif de rendez-vous ajouté'
+        : previous?.hidden !== motif.hidden
+          ? motif.hidden
+            ? 'Motif de rendez-vous archivé'
+            : 'Motif de rendez-vous réactivé'
+          : 'Motif de rendez-vous modifié',
+    )
   })
   res.json({ ok: true })
 })

@@ -1,3 +1,4 @@
+import { reasonFor } from '../../shared/reasons'
 import { Reminders } from './screens'
 import { TaskBoard, TaskNav } from './TaskBoard'
 import { occurrences, rhythms, type Cadence } from '../../shared/worklist'
@@ -38,6 +39,7 @@ import { useTasks, useVisits } from './usePlanning'
 import { VisitForm } from './Visits'
 
 type TaskDraft = {
+  preference?: Pick<Slot, 'kind' | 'length'>
   task?: Task
   patientId?: string
   category?: TaskInput['category']
@@ -81,6 +83,8 @@ export function TaskForm({
     () =>
       task?.availability || {
         ...standardAvailability,
+        length: reasonFor(clinic.settings, standardAvailability.kind).length,
+        ...draft.preference,
         days: clinic.settings.workdays,
         earliest: clinic.settings.open * 60,
         latest: clinic.settings.close * 60,

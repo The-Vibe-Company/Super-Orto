@@ -89,12 +89,12 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
   const navigate = useNavigate()
   const pro = clinic.role !== 'assistant'
   const search = plain(text)
-  const token = parseCommand(text)
   const day = today()
+  const token = parseCommand(text, day, clinic.settings.motifs)
   const found = patients
     .filter((p) => matchesPatient(p, search) && (!p.archivedAt || search))
     .slice(0, search ? 7 : 4)
-  const matched = token.action ? commandPatients(text, patients) : []
+  const matched = token.action ? commandPatients(token.input, patients) : []
   const active = matched.filter((p) => !p.archivedAt)
   const example = patients.find((p) => p.isExample && !p.archivedAt && p.firstName === 'Louise')
   const name = example ? 'Louise' : ''
@@ -185,6 +185,11 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
             go: link('/app/finances?vue=deposits'),
           },
           { label: 'Assistant de reprise · Import CSV', icon: Database, go: link('/app/reprise') },
+          {
+            label: 'Motifs, durées et couleurs de l’agenda',
+            icon: CalendarPlus,
+            go: link('/app/parametres?onglet=motifs'),
+          },
           { label: 'Trésorerie', icon: Wallet, go: link('/app/finances?vue=treasury') },
           {
             label: 'Récupérer mes données · Export ZIP',
@@ -381,6 +386,10 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
                 patientId: p?.id,
                 title,
                 dueOn,
+                preference:
+                  token.waiting && token.kind !== 'Indisponibilité'
+                    ? { kind: token.kind, length: token.length }
+                    : undefined,
                 category: token.waiting ? 'Liste d’attente' : 'Rappel',
               },
             }),

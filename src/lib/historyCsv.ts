@@ -1,6 +1,7 @@
+import { reasonFor, reasonNames, reasonKey } from '../../shared/reasons.ts'
 import { formatDay, now, today } from '../../shared/dates.ts'
 import { noteKinds, patientName, plain, reference, type Clinic } from '../../shared/models.ts'
-import { kinds, states, suggestSlots, timeText, type Visit, type Slot } from '../../shared/planning.ts'
+import { states, suggestSlots, timeText, type Visit, type Slot } from '../../shared/planning.ts'
 import {
   calendarReview,
   importVisitStates,
@@ -229,7 +230,7 @@ export function reviewVisits(
     patients,
     visitLabels,
     (r, base) => {
-      const kind = kinds.find((k) => k !== 'Indisponibilité' && normalize(k) === normalize(r.kind))
+      const kind = reasonNames(clinic.settings).find((k) => reasonKey(k) === reasonKey(r.kind))
       if (!kind) return 'Motif inconnu. Choisissez un motif de l’agenda.'
       const status = r.status
         ? importVisitStates.find(
@@ -325,7 +326,7 @@ export function historyTemplate(
     practitionerId: null,
     day: now().plus({ days: 1 }).toISODate()!,
     minute: 540,
-    length: 20,
+    length: reasonFor(clinic.settings, 'Contrôle').length,
     chair: 1,
     kind: 'Contrôle',
     remark: '',

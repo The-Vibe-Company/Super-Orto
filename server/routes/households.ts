@@ -1,3 +1,4 @@
+import { requireReason } from '../reasons.ts'
 import { groupSchema } from '../../shared/groupVisits.ts'
 import { stillFuture } from '../../shared/family.ts'
 import { inOpeningHours, type Visit } from '../../shared/planning.ts'
@@ -117,6 +118,7 @@ householdRouter.post('/households/:id/visits', async (req, res) => {
       await member(db, clinicId, practitioner, true)
     const result: Visit[] = []
     for (const slot of slots) {
+      requireReason(settings, slot.kind)
       await activePatient(db, clinicId, slot.patientId!)
       result.push(await insertVisit(db, clinicId, slot))
       await audit(

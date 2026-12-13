@@ -514,3 +514,15 @@
   left: 0;
   right: 0;
 }
+
+.calendar-settings .agenda-legend {
+  max-height: 160px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.agenda-legend i {
+  flex-shrink: 0;
+}
+.calendar-settings .agenda-legend + a {
+  margin-top: 14px;
+}

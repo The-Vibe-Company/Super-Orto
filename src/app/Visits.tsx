@@ -1,3 +1,4 @@
+import { reasonFor, reasonNames } from '../../shared/reasons'
 import { duringAbsence } from '../../shared/hours'
 import { SlotSearch } from './SlotSearch'
 import type { TaskRef } from '../../shared/offers'
@@ -33,13 +34,11 @@ import {
   isFree,
   isSkipped,
   isUpcoming,
-  kinds,
   states,
   suggestSlots,
   seriesDays,
   timeText,
   timeValue,
-  visitKinds,
   type EventDraft,
   type Slot,
   type Visit,
@@ -74,7 +73,7 @@ export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFor
       kind,
       minute: draft.minute ?? edit?.minute ?? settings.open * 60,
       day: draft.day ?? edit?.day ?? today(),
-      length: draft.length ?? edit?.length ?? visitKinds[kind].length,
+      length: draft.length ?? edit?.length ?? reasonFor(settings, kind).length,
       chair: draft.chair ?? edit?.chair ?? 1,
       remark: draft.remark ?? edit?.remark ?? '',
     }
@@ -176,10 +175,10 @@ export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFor
             value={values.kind}
             onChange={(e) => {
               const kind = e.target.value as Slot['kind']
-              update({ kind, length: visitKinds[kind].length })
+              update({ kind, length: reasonFor(settings, kind).length })
             }}
           >
-            {kinds
+            {[...reasonNames(settings, values.kind), 'Indisponibilité']
               .filter((k) => !task || k !== 'Indisponibilité')
               .filter((k) => !edit || (k === 'Indisponibilité') === !edit.patientId)
               .map((k) => (
@@ -233,7 +232,7 @@ export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFor
               type="number"
               min={10}
               max={block ? 960 : 480}
-              step={draft.length && draft.length % 5 !== 0 ? 1 : 5}
+              step={(draft.length ?? edit?.length ?? 0) % 5 !== 0 ? 1 : 5}
               required
               value={values.length || ''}
               onChange={(e) => update({ length: Number(e.target.value) })}
@@ -602,6 +601,9 @@ export function PatientVisits({
   compact?: boolean
 }) {
   const { visits, error } = useVisits()
+  const {
+    clinic: { settings },
+  } = useWorkspace()
   const mine = visits.filter((v) => v.patientId === patient.id)
   const ordered = [...mine.filter((v) => isUpcoming(v)), ...mine.filter((v) => !isUpcoming(v)).reverse()]
   const [selected, select] = useState<Visit>()
@@ -631,7 +633,7 @@ export function PatientVisits({
         <div className="appointment-list">
           {ordered.slice(0, compact ? 1 : undefined).map((v) => (
             <button key={v.id} onClick={() => select(v)}>
-              <span className={'date-box ' + visitKinds[v.kind].color}>
+              <span className={'date-box ' + reasonFor(settings, v.kind).color}>
                 <b>{at(v.day).day}</b>
                 {formatDay(v.day, 'LLL')}
               </span>

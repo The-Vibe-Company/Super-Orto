@@ -1,13 +1,61 @@
 # Super Orto
 
-[Ouvrir Super Orto](https://super-orto-production.up.railway.app)
+[Site](https://super-orto-production.up.railway.app/) · [Essai sans inscription](https://super-orto-production.up.railway.app/demo) · [Créer un compte](https://super-orto-production.up.railway.app/inscription) · [Connexion](https://super-orto-production.up.railway.app/connexion) · [Présentation à emporter](https://super-orto-production.up.railway.app/presentation)
 
-Logiciel web en français pour essayer les parcours d’un cabinet d’orthodontie. Le planning interactif de la page d’accueil se manipule sans compte.
+Super Orto est une application web en français pour essayer la gestion d’un cabinet d’orthodontie. Elle réunit agenda, accueil, dossiers, suivi des traitements, échanges avec les familles, équipe, honoraires, stocks et laboratoire.
 
-**Environnement de démonstration.** Utiliser exclusivement des patients et des documents fictifs. L’hébergement de données de santé réelles n’est pas validé. Aucune connexion à l’Assurance Maladie.
+**Démonstration uniquement. Utiliser exclusivement des patients et documents fictifs.** Le périmètre d’hébergement de données de santé réelles n’a pas été validé. La télétransmission et les services de l’Assurance Maladie ne sont pas connectés. Voir [la couverture fonctionnelle et les limites](docs/COUVERTURE.md).
 
-## Lancer la vitrine
+## Découvrir en cinq minutes
 
-Avec Node 24, exécuter `npm ci`, puis `npm run dev:web`. La vitrine est sur [le port 5179](http://127.0.0.1:5179). Lancer `npm run test:e2e` dans un second terminal avec Chromium installé.
+1. Faire pivoter le [cristal](https://super-orto-production.up.railway.app/), puis visiter [la salle de soins au coucher du soleil](https://super-orto-production.up.railway.app/cabinet-3d?piece=soins&heure=soir).
+2. Ouvrir [le cabinet temporaire](https://super-orto-production.up.railway.app/demo?module=journee). Il contient 16 dossiers fictifs et expire après deux heures. Pour garder son travail entre deux sessions, créer un compte séparé. Les données de l’essai temporaire restent dans l’essai.
+3. Depuis la journée, ouvrir l’agenda et la salle d’attente. Essayer Ctrl K ou ⌘ K avec « Contrôle Louise mardi à 14 h », puis lire les horaires proposés. Seule la validation du formulaire crée le rendez-vous.
+4. Saisir « Schéma 3D de Louise », sélectionner des dents, renseigner un repère et ouvrir « Versions ». Essayer aussi « Présenter Louise » pour préparer une explication au fauteuil.
+5. Ouvrir l’aide avec F1. Pour essayer les imports avec un compte personnel, utiliser les fichiers fictifs proposés dans « Reprise ». Le responsable peut aussi charger les exemples depuis Paramètres → Cabinet.
 
-Le déploiement Railway utilise le Dockerfile, le port fourni par Railway et le contrôle de disponibilité `/api/health`.
+Pour présenter Super Orto sans compte, la [visite commentée](https://super-orto-production.up.railway.app/fonctionnalites), le [film](https://super-orto-production.up.railway.app/film), l’[immersion 3D](https://super-orto-production.up.railway.app/immersion) et la [consultation fictive](https://super-orto-production.up.railway.app/consultation) sont publics. La présentation propose un fichier HTML autonome avec le film, la maquette 3D et les écrans commentés. Les liens vers l’application nécessitent une connexion.
+
+## Développement
+
+Pour reproduire le déploiement, prévoir Node.js 24, npm, Docker accessible et un navigateur Chromium pour les tests.
+
+```sh
+npm ci
+npm run dev
+```
+
+Ouvrir [le site local](http://127.0.0.1:5179). Le script [dev.mjs](scripts/dev.mjs) lance Vite et l’API sur le port 3109. Sans `DATABASE_URL`, il initialise PostgreSQL 18 sur l’interface locale, avec le conteneur `super-orto-dev-db` et le volume persistant `super-orto-dev`. Les arrêts du serveur conservent les dossiers. Pour arrêter la base locale, utiliser `docker stop super-orto-dev-db`.
+
+Un fichier `.env` local facultatif peut pointer vers une base de développement dédiée. En son absence, le secret de développement change à chaque démarrage du script. Définir un secret local stable pour conserver les sessions et continuer à utiliser les codes à deux facteurs d’un compte de test. L’envoi de mails est facultatif pour le développement et l’essai.
+
+| Variable | Rôle |
+| --- | --- |
+| `DATABASE_URL` | Connexion PostgreSQL de l’environnement. Le serveur applique ses migrations au démarrage. |
+| `BETTER_AUTH_URL` | Origine publique exacte du site, en HTTPS en production. En local, le script utilise `http://127.0.0.1:5179`. |
+| `BETTER_AUTH_SECRET` | Secret aléatoire privé et stable, d’au moins 32 caractères, différent pour chaque environnement. |
+| `RESEND_API_KEY` et `MAIL_FROM` | Les deux activent les mails de confirmation, de récupération et d’invitation d’équipe. Choisir un expéditeur autorisé pour le domaine concerné. |
+| `PORT` | Port d’écoute de l’API. Railway le fournit au service web. |
+
+## Vérifications
+
+Le projet utilise Chromium système s’il se trouve à `/usr/bin/chromium`. Sinon, installer le navigateur de Playwright avec `npx playwright install chromium`.
+
+| Commande | Vérification |
+| --- | --- |
+| `npm run check` et `npm run check:tests` | Typage de l’application et des scénarios |
+| `npm test` | Règles de gestion, conversions, géométrie et parcours purs |
+| `npm run build` | Typage, compilation Vite et fabrication de la présentation hors connexion |
+| `npm run test:e2e` | Parcours en navigateur sur le serveur de développement. Playwright le démarre au besoin. |
+| `npm run test:release` | Construction de l’image Docker et parcours contre un PostgreSQL temporaire distinct. Les conteneurs de test sont retirés à la fin. |
+| `npm run test:mail` | Vérification d’adresse, invitation et droits, réinitialisation et arrivée d’une famille. Les e-mails sont interceptés localement. Ces parcours sont ignorés par la suite ordinaire. |
+
+Pour cibler un parcours, par exemple `npm run test:release -- tests/account.spec.ts tests/agenda.spec.ts`. Les scénarios créent puis suppriment leurs comptes de test. Réserver `BASE_URL` à un environnement de démonstration autorisé. Les vérifications d’accessibilité automatiques complètent les essais clavier et mobile.
+
+## Architecture et déploiement
+
+- [Interface](src/main.tsx) en React, TypeScript, Vite et TanStack Query. Les vues lourdes, l’impression et les scènes 3D sont chargées à la demande.
+- [Serveur](server/index.ts) Express, [authentification](server/auth.ts) Better Auth, PostgreSQL et [règles communes](shared) validées avec Zod. Les changements de l’équipe passent par les [notifications PostgreSQL et événements serveur](server/live.ts).
+- [Migrations SQL](server/migrations) ordonnées et suivies par empreinte. Ajouter un nouveau fichier numéroté pour un changement de structure. Compléter la liste explicite des données exportables dans [archive.ts](server/archive.ts) si nécessaire.
+- [Image Docker](Dockerfile) en deux étapes. Le processus Node sert l’API et les fichiers compilés. Sur Railway, le service web et PostgreSQL sont distincts. Vérifier `/api/health` et l’état du déploiement après une mise en ligne. Un changement de domaine demande aussi de mettre à jour le QR code de la [présentation autonome](scripts/portable.mjs).
+- [Direction artistique, visuels et fabrication des scènes](docs/visuels.md). Les outils de rendu, le moteur 3D, la musique et les captures de démonstration sont documentés séparément des dépendances du déploiement.

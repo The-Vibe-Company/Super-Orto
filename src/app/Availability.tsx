@@ -1,3 +1,4 @@
+import { reasonFor, reasonNames, allowedReason } from '../../shared/reasons'
 import { useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
@@ -24,9 +25,7 @@ import { standardAvailability } from '../../shared/offers'
 import {
   availabilitySchema,
   isFree,
-  kinds,
   timeText,
-  visitKinds,
   type Slot,
   type Task,
   type Visit,
@@ -93,7 +92,7 @@ export default function Availability() {
       taskError={queue.error}
       initialChair={Number.isInteger(state?.chair) ? state.chair : 0}
       initialDoctor={typeof state?.doctor === 'string' ? state.doctor : ''}
-      preset={parsed.data}
+      preset={parsed.data && allowedReason(clinic.settings, parsed.data.kind) ? parsed.data : undefined}
       initialPatient={typeof state?.patientId === 'string' ? state.patientId : null}
     />
   )
@@ -140,7 +139,7 @@ function Explorer({
     initial?.availability?.kind || preset?.kind || 'Contrôle',
   )
   const [length, resize] = useState<number>(
-    initial?.availability?.length ?? preset?.length ?? visitKinds[kind].length,
+    initial?.availability?.length ?? preset?.length ?? reasonFor(settings, kind).length,
   )
   const [chair, setChair] = useState(initialChair)
   const [doctor, setDoctor] = useState(initial?.availability?.practitionerId || initialDoctor)
@@ -337,15 +336,13 @@ function Explorer({
               onChange={(e) => {
                 const value = e.target.value as Slot['kind']
                 setKind(value)
-                resize(visitKinds[value].length)
+                resize(reasonFor(settings, value).length)
                 resetShelf()
               }}
             >
-              {kinds
-                .filter((k) => k !== 'Indisponibilité')
-                .map((k) => (
-                  <option key={k}>{k}</option>
-                ))}
+              {reasonNames(settings, kind).map((k) => (
+                <option key={k}>{k}</option>
+              ))}
             </select>
           </label>
           <label className="field">

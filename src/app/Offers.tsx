@@ -1,3 +1,4 @@
+import { reasonFor, reasonNames } from '../../shared/reasons'
 import { useState, Suspense, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -26,10 +27,8 @@ import {
   availabilitySchema,
   inOpeningHours,
   isFree,
-  kinds,
   timeText,
   timeValue,
-  visitKinds,
   type Availability,
   type Slot,
   type Task,
@@ -68,14 +67,12 @@ export function AvailabilityFields({
             value={a.kind}
             onChange={(e) => {
               const kind = e.target.value as Availability['kind']
-              update({ kind, length: visitKinds[kind].length })
+              update({ kind, length: reasonFor(clinic.settings, kind).length })
             }}
           >
-            {kinds
-              .filter((k) => k !== 'Indisponibilité')
-              .map((k) => (
-                <option key={k}>{k}</option>
-              ))}
+            {reasonNames(clinic.settings, a.kind).map((k) => (
+              <option key={k}>{k}</option>
+            ))}
           </select>
         </label>
         <label className="field">
@@ -225,7 +222,10 @@ export function OfferModal({
               ? selection[0].practitionerId
               : null,
           }
-        : standardAvailability),
+        : {
+            ...standardAvailability,
+            length: reasonFor(clinic.settings, standardAvailability.kind).length,
+          }),
   )
   const [link, setLink] = useState('')
   const [add, show] = useState(false)

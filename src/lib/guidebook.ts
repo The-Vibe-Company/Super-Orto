@@ -135,6 +135,22 @@ const book: Guide[] = [
     story: 'agenda',
   },
   {
+    id: 'motifs',
+    title: 'Personnaliser les motifs de rendez-vous',
+    area: 'Agenda et accueil',
+    tags: 'temps motif durée couleur réglage préférences agenda rendez-vous minute catégorie type de séance personnaliser',
+    access: 'owner',
+    steps: [
+      'Dans Paramètres, ouvrez Motifs. Sélectionnez un motif ou créez-en un avec un nom court, sans information sur un patient.',
+      'Réglez la durée par pas de cinq minutes, choisissez une couleur puis vérifiez l’aperçu. Enregistrez pour toute l’équipe.',
+      'Choisissez ce motif dans l’agenda ou la liste d’attente. Vous pouvez ajuster la durée du rendez-vous. Avec Ctrl K, essayez « RDV » suivi du motif, du patient et du jour.',
+    ],
+    tip: 'Le changement de couleur est visible en mode Motif. Les rendez-vous pris gardent leurs horaires. Vous pouvez archiver et réactiver vos propres motifs. Les premières visites en ligne conservent leurs réglages dédiés.',
+    to: '/app/parametres?onglet=motifs',
+    cta: 'Régler les motifs',
+    story: 'agenda',
+  },
+  {
     id: 'disponibilites',
     title: 'Comparer les disponibilités sur sept jours',
     area: 'Agenda et accueil',
@@ -1196,6 +1212,7 @@ export function currentGuide(list: Guide[], path: string, params: URLSearchParam
   if (screen === '/app/patients/:id') {
     if (view === 'presentation') return byId('presentation') ?? byId('dossier')!
     if (section === 'finances' && view === 'bills') return byId('factures')!
+    if (view === '3d' && section === 'schema') return byId('schema') ?? byId('dossier')!
     if (view === '3d') return byId('modele') ?? byId('documents')!
     const patientAreas: Record<string, string> = {
       documents: byId('photos') ? 'photos' : 'documents',

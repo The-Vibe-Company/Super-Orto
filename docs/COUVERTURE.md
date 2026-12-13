@@ -1,0 +1,55 @@
+# Super Orto en cabinet
+
+Ce document distingue les parcours utilisables avec des données fictives, les opérations que l’équipe doit confirmer et les liaisons externes absentes. Il accompagne la [démonstration](https://super-orto-production.up.railway.app/demo) et la [visite des écrans](https://super-orto-production.up.railway.app/fonctionnalites).
+
+## Parcours à essayer
+
+| Moment | Manipulation dans Super Orto | Point de contrôle |
+| --- | --- | --- |
+| Premier accès | Créer son compte, nommer le cabinet, régler les fauteuils, les horaires et les motifs. Inviter un collègue après confirmation des adresses. | Le responsable, le praticien et l’assistant ont des droits différents. La double authentification est facultative dans Compte. |
+| Avant la première séance | Ouvrir le briefing, le plan 3D ou la liste d’ouverture. Examiner les rendez-vous par praticien et repérer les tâches et travaux de laboratoire attendus. | Le plan représente un cabinet fictif. La liste des fauteuils et les passages reflètent les données du cabinet ouvert. Les noms y sont masqués par défaut. |
+| Au téléphone | Rechercher un dossier ou en créer un, chercher une plage sur sept jours, passer aux horaires après l’école. Planifier plusieurs contrôles ou deux enfants à la suite. | Les conflits de patient, fauteuil et praticien sont contrôlés au moment de la réservation. Une proposition de créneau n’est pas une réservation. |
+| En cas d’annulation | Chercher les demandes compatibles dans la liste d’attente. Retenir jusqu’à trois horaires et partager une proposition sur le lien famille. | Le cabinet choisit les destinataires. Le premier choix encore disponible est enregistré à la validation par la famille. |
+| À l’accueil | Marquer l’arrivée, appeler par numéro sur l’écran d’attente, installer au fauteuil et transférer si nécessaire. | Le signalement de l’arrivée par la famille s’active dans les paramètres. L’écran de salle utilise un lien révocable. |
+| Au fauteuil | Ouvrir la fiche de séance, les notes et le parcours. Renseigner un repère sur le schéma en plan ou en volume, puis consulter ses versions. | Les deux dentures sont génériques. Les décisions et les observations sont saisies par le professionnel. |
+| Explication | Comparer des photos ou deux fichiers STL. Préparer une [consultation fictive](https://super-orto-production.up.railway.app/consultation) avec une sélection de vues, des dates et un mémo. | Les tracés temporaires du mode « Expliquer » disparaissent à la fermeture. Pour conserver une annotation de photo, la valider dans Documents. |
+| Après la visite | Programmer la prochaine étape, enregistrer une remise d’aligneurs, préparer un courrier et suivre une réponse. | Les dates, remises, statuts d’envoi et réponses sont renseignés par l’équipe. Aucun courrier médical n’est envoyé automatiquement. |
+| Au secrétariat | Examiner les premières visites en ligne, confirmations, demandes de déplacement, questionnaires et relances. | La page publique doit être ouverte par le responsable. Une demande de première visite est à valider au cabinet. |
+| Honoraires | Composer un devis, l’accepter, suivre ses échéances, enregistrer un règlement simple ou groupé et émettre une facture ou un avoir de démonstration. | Facturer et encaisser sont deux opérations distinctes. Ni paiement bancaire, ni facture électronique réglementaire, ni demande de remboursement ne partent de l’application. |
+| Logistique | Commander au fournisseur, réceptionner partiellement, compter les lots et imprimer des étiquettes. Suivre une commande au laboratoire jusqu’à sa remise. | Les numéros de suivi, les envois et les réceptions sont saisis manuellement. Les QR codes de stock renvoient à une vue authentifiée. |
+| Fermeture | Vérifier les tâches, les appels et la caisse, préparer une remise, examiner la trésorerie et l’activité. | Les montants, indicateurs, relevés, remises et dépenses de l’essai restent fictifs. L’export des données ne constitue pas un dépôt comptable. |
+
+### Régler les motifs
+
+Le responsable ouvre [Paramètres → Motifs](https://super-orto-production.up.railway.app/app/parametres?onglet=motifs) ou passe par « Affichage de l’agenda ». Ne mettre aucun nom de patient dans l’intitulé. Les neuf motifs de base acceptent de nouvelles durées et couleurs. Les intitulés ajoutés restent associés aux anciennes séances après archivage. Les motifs actifs servent aussi à la liste d’attente, aux disponibilités, aux séances groupées et à la reprise de rendez-vous.
+
+Pour essayer le raccourci, créer « Suivi numérique » avec une durée de 35 minutes. Saisir « RDV suivi numérique Louise mardi à 14 h » dans Ctrl K ou ⌘ K. Ajouter « 45 min » pour ajuster uniquement cette séance. Une modification ultérieure du motif ne déplace aucun rendez-vous. La première visite publique a sa propre configuration.
+
+### Répéter une migration
+
+1. Ouvrir [Reprise](https://super-orto-production.up.railway.app/app/reprise) comme responsable d’un cabinet de test. Utiliser les modèles fictifs proposés, jamais un export réel de dossiers.
+2. Préparer les horaires, les fauteuils, les praticiens et les motifs. Importer les dossiers avant les notes et les rendez-vous. Conserver une référence d’origine unique par patient. Les lots sont limités à 500 lignes.
+3. Vérifier la détection des colonnes et contrôler les correspondances. Corriger les lignes ambiguës, les doublons et les chevauchements. Contrôler les lignes ignorées avant de valider.
+4. Comparer les totaux de chaque lot et vérifier un échantillon de dossiers, dates, catégories et anciens numéros. Les documents joints et l’historique financier ne sont pas repris automatiquement.
+5. Pour examiner les données conservées, utiliser Paramètres → Données. L’archive ZIP contient des fichiers structurés, des pièces jointes et un manifeste. Le fichier est non chiffré. Il n’inclut pas les secrets de connexion et ne permet pas une restauration automatique de la base.
+
+L’outil lit des tableaux et du CSV. Il n’extrait pas directement une base propriétaire. Une migration effective demanderait un export autorisé, une analyse des formats et un rapprochement contrôlé avec l’éditeur d’origine.
+
+## Repères de comparaison
+
+La comparaison porte sur les fonctions décrites publiquement par les éditeurs. Elle ne constitue ni une recette des logiciels concurrents ni une mesure de supériorité.
+
+- [OrthoADVANCE](https://www.orthoadvance.com/le-logiciel) présente notamment le dossier, la photo, l’agenda, les courriers, les relances, les statistiques et la Sécurité sociale. Super Orto permet de parcourir ces opérations de gestion et de préparer manuellement le suivi des accords. Il ne propose pas de céphalométrie clinique ni de télétransmission.
+- Les [nouveautés OrthoADVANCE](https://www.orthoadvance.com/nouveautes-orthoadvance-2026) présentent une commande en langage naturel. Dans Super Orto, les expressions françaises sont interprétées localement selon des règles explicites. Une action proposée reste à vérifier. La dictée dépend de la reconnaissance vocale locale du navigateur et d’un modèle français disponible. Voir [le fonctionnement décrit par MDN](https://developer.mozilla.org/en-US/docs/Web_API/Web_Speech_API/Using_the_Web_Speech_API).
+- [DentalSoft](https://dentalsoft.fr/logiciel-orthodontie/) et [Orthalis](https://www.orthalis.com/orthalis/) décrivent des parcours associant dossier, imagerie, agenda et gestion financière. Super Orto prend en charge les photos, PDF et modèles STL, y compris les comparaisons synchronisées. Il n’y a pas de connexion à un appareil de radiologie, d’acquisition DICOM ni de lecture de carte Vitale.
+- [Ortho2 Edge Cloud](https://www.ortho2.com/our-solutions/edge-cloud/) présente entre autres le suivi au fauteuil, l’historique du schéma et la planification de groupes. Dans Super Orto, ces parcours se testent avec la salle d’attente, les versions de l’odontogramme et les rendez-vous d’un foyer.
+
+## Périmètre de la démonstration
+
+**Patients fictifs exclusivement, même avec un compte personnel.** La disponibilité du site sur Railway ne constitue pas une validation des conditions d’hébergement de données de santé. La couverture des services, sous-traitants, sauvegardes et accès doit être instruite avant tout projet réel. L’[Agence du Numérique en Santé](https://esante.gouv.fr/produits-services/cybersecurite/hds) explique notamment pourquoi la pseudonymisation ne suffit pas à écarter les exigences relatives à l’hébergement.
+
+**Assurance Maladie.** L’écran « Prise en charge » sert à suivre les dates, pièces et décisions que le cabinet saisit. Les rappels sont indicatifs. L’application ne conclut jamais qu’une demande a été acceptée. Vérifier les démarches sur la [fiche officielle de l’Assurance Maladie](https://www.ameli.fr/chirurgien-dentiste/exercice-liberal/facturation-remuneration/traitement-d-orthodontie-et-d-orthopedie-dentofaciale-demande-d-accord-prealable-et-facturation). Il n’y a ni consultation des droits ADRi, ni émission de feuilles de soins électroniques, ni transmission SESAM-Vitale. Le [CNDA](https://cnda.ameli.fr/editeurs/referencer-un-logiciel/mode-operatoire/) détaille les démarches contractuelles, les moyens de test et la procédure de recette selon le service demandé.
+
+**Imagerie.** Les mesures sur photo dépendent de la calibration saisie. Les comparaisons STL ne réalisent pas de recalage médical. Les schémas sont illustratifs. Aucun de ces outils ne produit de diagnostic, de prescription, de plan d’appareillage ou de prédiction du résultat. Les fichiers de l’essai sont limités à 8 Mo chacun, avec un total de 16 Mo par cabinet temporaire ou 100 Mo par cabinet de compte, justificatifs de dépenses inclus.
+
+**Communications.** Resend sert aux mails de compte et aux invitations d’équipe lorsqu’il est configuré. Les liens famille, questionnaires et propositions sont à remettre au destinataire choisi. Les confirmations dans l’espace famille sont fonctionnelles. Les textes de rappel, appels, remises et envois de courrier restent à l’initiative du cabinet. Aucun SMS de masse, prélèvement ou envoi de contenu clinique par e-mail n’est activé.

@@ -1,3 +1,4 @@
+import { allowedReason } from './reasons.ts'
 import { z } from 'zod'
 import {
   plain,
@@ -141,6 +142,7 @@ export function calendarReview(visits: Occupied[], settings: Settings) {
   for (const v of visits) add(v)
   return (row: ImportedVisit) => {
     const { slot, status } = row
+    if (!allowedReason(settings, slot.kind)) return 'Motif de rendez-vous inconnu ou archivé'
     const past = slot.day < day || (slot.day === day && slot.minute + slot.length <= minute)
     if (row.key.birthDate && slot.day < row.key.birthDate)
       return 'Le rendez-vous précède la date de naissance'

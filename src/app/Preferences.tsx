@@ -1,3 +1,4 @@
+import { Reasons } from './Reasons'
 import { DataArchive } from './DataArchive'
 import { TwoFactorSettings, DevicePanel, refreshDevices } from './AccountSafety'
 import { EndTrial } from './Discovery'
@@ -366,6 +367,7 @@ export function Preferences() {
   const tabs = [
     ...(demo ? [] : [['compte', 'Compte']]),
     ['cabinet', 'Cabinet'],
+    ...(clinic.role === 'owner' ? [['motifs', 'Motifs']] : []),
     ...(demo ? [] : [['equipe', 'Équipe']]),
     ...(clinic.role !== 'assistant' ? [['modeles', 'Modèles']] : []),
     ...(clinic.role === 'owner'
@@ -406,6 +408,7 @@ export function Preferences() {
       </div>
       {tab === 'Compte' && <MyAccount />}
       {tab === 'Cabinet' && <ClinicSettings key={clinic.version} />}
+      {tab === 'Motifs' && <Reasons />}
       {tab === 'Équipe' && <Team />}
       {tab === 'Modèles' && <TemplateLibrary />}
       {tab === 'Données' && <DataArchive />}

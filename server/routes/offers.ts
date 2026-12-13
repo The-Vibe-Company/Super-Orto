@@ -1,3 +1,4 @@
+import { requireReason } from '../reasons.ts'
 import { withStaff } from '../hours.ts'
 import { Router } from 'express'
 import { z } from 'zod'
@@ -87,6 +88,7 @@ offersRouter.post('/offers', async (req, res) => {
       [clinicId, linkId, patientId],
     )
     if (!link) throw new HttpError(409, 'Créez un lien actif pour cet espace famille.')
+    let originalKind: string | undefined
     if (task) {
       const {
         rows: [current],
@@ -96,9 +98,11 @@ offersRouter.post('/offers', async (req, res) => {
         [clinicId, patientId, task.id, task.version],
       )
       if (!current) throw conflict()
+      originalKind = current.availability?.kind
       if (current.availability && !choices.every((c) => fitsPreference(c, current.availability)))
         throw new HttpError(422, 'Certains créneaux ne correspondent pas aux disponibilités indiquées.')
     }
+    requireReason(s, choices[0].kind, originalKind)
     for (const c of choices) {
       if (!possible(c, s))
         throw new HttpError(422, 'Choisissez des horaires à venir pendant les heures d’ouverture.')

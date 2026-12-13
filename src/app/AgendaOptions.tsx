@@ -11,7 +11,10 @@ import {
   Minimize2,
 } from 'lucide-react'
 import { Modal } from '../components/Controls'
-import { visitKinds, states, type Visit } from '../../shared/planning'
+import { states, type Visit } from '../../shared/planning'
+import { reasonFor, reasons } from '../../shared/reasons'
+import { useWorkspace } from './context'
+import { Link } from 'react-router-dom'
 
 const zooms = { compact: 1.16, standard: 1.82, large: 2.55 } as const
 const paint = {
@@ -44,6 +47,7 @@ function save(key: string, value: string) {
   }
 }
 export function useAgendaOptions(chairs: number[]) {
+  const { clinic } = useWorkspace()
   const [zoom, setZoom] = useState<Zoom>(() =>
     localChoice('zoom', Object.keys(heights) as Zoom[], 'standard'),
   )
@@ -61,10 +65,15 @@ export function useAgendaOptions(chairs: number[]) {
         ? paint[v.status]
         : color === 'chair'
           ? chairColors[(v.chair - 1) % chairColors.length]
-          : visitKinds[v.kind].color
+          : reasonFor(clinic.settings, v.kind).color
   const legend =
     color === 'reason'
-      ? Object.entries(visitKinds).map(([name, value]) => [name, value.color])
+      ? [
+          ...reasons(clinic.settings)
+            .filter((r) => !r.hidden)
+            .map((r) => [r.name, r.color]),
+          ['Indisponibilité', 'gray'],
+        ]
       : color === 'status'
         ? Object.entries(states)
             .slice(0, 5)
@@ -163,6 +172,12 @@ export function useAgendaOptions(chairs: number[]) {
                 </span>
               ))}
             </div>
+            {clinic.role === 'owner' && (
+              <Link className="link inline-icon" to="/app/parametres?onglet=motifs">
+                <Palette size={15} />
+                Personnaliser les motifs du cabinet
+              </Link>
+            )}
           </section>
           <section>
             <label className="check-line">

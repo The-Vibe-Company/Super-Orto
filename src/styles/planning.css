@@ -1166,3 +1166,19 @@
     display: none;
   }
 }
+
+.lagoon {
+  background: #dff5fa;
+  color: #085e73;
+  --accent: #29b2ce;
+}
+.iris {
+  background: #e8eaff;
+  color: #3e49a9;
+  --accent: #6975e8;
+}
+.pistachio {
+  background: #eaf6d9;
+  color: #416716;
+  --accent: #92c54c;
+}

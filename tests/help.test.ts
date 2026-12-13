@@ -60,6 +60,8 @@ test('Les raccourcis d’aide suivent le rôle, la session et la rubrique en cou
     ['patients/123?onglet=documents&vue=3d', 'modele'],
     ['patients/123?onglet=finances', 'devis'],
     ['patients/123?onglet=schema', 'schema'],
+    ['patients/123?onglet=schema&vue=3d', 'schema'],
+    ['parametres?onglet=motifs', 'motifs'],
     ['taches?vue=recall', 'appels'],
     ['familles?vue=homes', 'foyers'],
     ['stock?vue=orders', 'achats'],
