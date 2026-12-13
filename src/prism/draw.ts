@@ -17,6 +17,7 @@ export type Pose = {
   clock: number
   previous: number
   reveal: number
+  sections?: { frames: Float32Array; zoom: number; spacing: number }
 }
 export const initial = {
   angles: { x: 0.324, y: -0.345, z: -0.306 },
@@ -106,14 +107,27 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
   const count = model.faces.length
   let submitted: WebGLSync | null = null
   return {
+    gl,
     pending() {
       return submitted !== null && gl.clientWaitSync(submitted, 0, 0) === gl.TIMEOUT_EXPIRED
     },
-    render(pose: Pose, lightweight = false, finishFrame?: (turn: number[]) => void) {
+    render(
+      pose: Pose,
+      lightweight = false,
+      finishFrame?: (turn: number[]) => void,
+      alternate?: (pose: Pose, lightweight: boolean) => void,
+    ) {
       gl.deleteSync(submitted)
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+      if (alternate) {
+        alternate(pose, lightweight)
+        gl.bindVertexArray(mesh)
+        submitted = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+        return
+      }
       const matrix = rotation(pose.angles)
+      gl.bindVertexArray(mesh)
       gl.useProgram(program)
       gl.uniformMatrix3fv(turn, false, matrix)
       gl.uniform3f(light, pose.lightX, pose.lightY, 0)

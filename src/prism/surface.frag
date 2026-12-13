@@ -4,7 +4,13 @@ precision highp sampler3D;
 in vec3 local;
 in vec3 outward;
 in vec3 world;
+#ifdef LAMELLES
+flat in mat3 turn;
+flat in vec4 slice;
+uniform float stepSize;
+#else
 uniform mat3 turn;
+#endif
 uniform sampler3D volume;
 uniform vec3 extent;
 uniform vec3 light;
@@ -18,8 +24,18 @@ out vec4 colour;
 float sat(float v){return clamp(v,0.,1.);}
 float sq(float a){return a*a;}
 float fifth(float a){return a*a*a*a*a;}
-float field(vec3 p) {
+float whole(vec3 p) {
   return textureLod(volume,p/extent+.5,0.).x;
+}
+float field(vec3 p) {
+#ifdef LAMELLES
+  // The cut faces become new interfaces for internal reflection.
+  float extentY=(p.y<slice.x?slice.z:slice.w);
+  if(extentY<.001)return whole(p);
+  return max(whole(p),abs(p.y-slice.x)-.5*stepSize);
+#else
+  return whole(p);
+#endif
 }
 vec3 gradient(vec3 p) {
   vec2 h = vec2(.0216,0.);
@@ -122,9 +138,15 @@ vec3 scan(vec3 p, vec3 n, float rim, vec3 N){
   return base + (tint+.34)*(2.06*exp(-190.*pulse)+.39*exp(-24.*pulse)+.034*exp(-8.*pulse));
 }
 
+#ifdef LAMELLES
+// #include rims
+#endif
 void main() {
   vec3 n=normalize(outward);
   vec3 gaze=normalize(world-vec3(0.,0.,6.8));
+#ifdef LAMELLES
+  n=polish(n);
+#endif
   vec3 N=turn*n;
   vec3 coat=studio(reflect(gaze,N));
 
@@ -133,7 +155,13 @@ void main() {
   vec3 rgb;
   if(style==2) rgb=scan(local,n,1.-sat(-dot(gaze,N)),N);
   else if(style==1)rgb=pearl(local,N,gaze,coat);
+#ifdef LAMELLES
+  else if(economy)rgb=quickGlass(local,N,gaze,coat);
+#endif
   else rgb=crystal(local,n,transpose(turn)*gaze,coat);
+#ifdef LAMELLES
+  rgb=illuminate(rgb,coat,N,gaze,style);
+#endif
   if(reveal<1.){
     float stripe=abs(edge);
     rgb+=vec3(.27,1.03,1.62)*(3.02*exp(-115.*stripe)+.77*exp(-11.*stripe));

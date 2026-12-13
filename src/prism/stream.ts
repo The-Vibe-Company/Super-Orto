@@ -44,6 +44,8 @@ export function makeStream(
     { target: hero.querySelector('.discover'), uniform: param('explore'), height: 19 },
   ]
   const turn = param('turn'),
+    pitch = param('pitch'),
+    frames = param('frames[0]'),
     roots = param('roots'),
     stride = param('stride'),
     size = param('size'),
@@ -139,12 +141,13 @@ export function makeStream(
       gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12 * (tier + 1), 0)
     }
     gl.clear(gl.COLOR_BUFFER_BIT)
+    const zoom = pose.sections?.zoom ?? pose.zoom
     gl.uniform4f(
       origin,
       body.left + body.width / 2 - seam.left,
       body.top + body.height / 2 - seam.top,
       body.width,
-      pose.zoom,
+      zoom,
     )
     gl.uniform3f(screen, Math.max(9, panel.left - seam.left), after, panel.width)
     gl.uniform4f(
@@ -155,7 +158,9 @@ export function makeStream(
       tray.height,
     )
     const matrix = rotation(pose.angles)
-    const [left, right] = launchPoints(ends, matrix, body.width, pose.zoom)
+    const [left, right] = launchPoints(ends, matrix, body.width, zoom, pose.sections)
+    gl.uniform1f(pitch, pose.sections?.spacing ?? 0)
+    if (pose.sections) gl.uniformMatrix4fv(frames, false, pose.sections.frames)
     gl.uniform4f(roots, left[0], left[1], right[0], right[1])
     gl.uniformMatrix3fv(turn, false, matrix)
     gl.uniform1f(cursor, progress)

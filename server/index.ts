@@ -1,4 +1,5 @@
 import { householdRouter } from './routes/households.ts'
+import { crystalPose, finishes } from '../shared/crystal.ts'
 import { questionnaireRouter, formPublic } from './routes/forms.ts'
 import { liaisonRouter } from './routes/liaison.ts'
 import { liveRouter, listenForActivity, stopActivity } from './live.ts'
@@ -132,13 +133,30 @@ app.use('/assets', (_req, res) => {
 })
 // Start loading the WebGL poster alongside the application on the home page only.
 let landing: string | undefined
-app.get(['/', '/index.html'], async (_req, res) => {
+app.get(['/', '/index.html'], async (req, res) => {
   landing ??= (await readFile('dist/index.html', 'utf8')).replace(
     '</head>',
     '<link rel="preload" as="image" fetchpriority="high" href="/cristal.webp" media="(width > 580px)">' +
       '<link rel="preload" as="image" fetchpriority="high" href="/cristal-mini.webp" media="(max-width: 580px)"></head>',
   )
-  res.set('Cache-Control', 'no-cache').type('html').send(landing)
+  const pose = crystalPose(req.query.sculpture)
+  const page =
+    pose && pose.opening > 0
+      ? shareCard(
+          landing,
+          'Super Orto · La sculpture en onze lamelles',
+          'Faites tourner le cristal, changez sa matière et réglez son ouverture. Explorez ensuite le cabinet d’orthodontie en 3D.',
+        )
+          .replace(
+            /(<meta property="og:image" content=")[^"]+/,
+            '$1' + appUrl + '/lamelles/' + finishes[pose.finish] + '.jpg',
+          )
+          .replace(
+            /(<meta property="og:image:alt" content=")[^"]+/,
+            '$1Sculpture de Super Orto déployée en onze lamelles lumineuses.',
+          )
+      : landing
+  res.set('Cache-Control', 'no-cache').type('html').send(page)
 })
 // Public link previews should work without running WebGL or the video player.
 function shareCard(document: string, title: string, description: string) {

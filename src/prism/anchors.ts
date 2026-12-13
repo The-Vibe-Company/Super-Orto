@@ -16,10 +16,21 @@ export function rootEnds(positions: Float32Array) {
 
 // Use the projection of surface.vert, including perspective and the current
 // zoom. The leftmost tip feeds the left strand even after a half turn.
-export function launchPoints(centres: number[][], matrix: number[], width: number, zoom: number) {
+export function launchPoints(
+  centres: number[][],
+  matrix: number[],
+  width: number,
+  zoom: number,
+  sections?: { frames: Float32Array; spacing: number },
+) {
   return centres
     .map(([x, y, z]) => {
-      const row = (i: number) => matrix[i] * x + matrix[i + 3] * y + matrix[i + 6] * z
+      function row(i: number) {
+        if (!sections) return matrix[i] * x + matrix[i + 3] * y + matrix[i + 6] * z
+        const { frames, spacing } = sections
+        const k = 16 * (5 + Math.round(y / spacing)) + i
+        return frames[k] * x + frames[k + 4] * y + frames[k + 8] * z + frames[k + 12]
+      }
       const zoomFactor = (width * zoom * 1.965) / (6.8 - row(2))
       return [zoomFactor * row(0), -zoomFactor * row(1)]
     })

@@ -1,15 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
-import { Pause, Play, Rotate3D, RotateCcw, Orbit } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Pause, Play, Rotate3D, RotateCcw, Orbit, LoaderCircle, Link2, Check, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { crystalPath, crystalPose, finishes } from '../../shared/crystal'
 import type { Scene } from './Signature'
-import type { SculptureView } from './experience'
+import type { SculptureView, LayerState } from './experience'
 import { useNear } from '../lib/useNear'
 
-const materials = [
-  ['Cristal', 'cristal'],
-  ['Nacre', 'nacre'],
-  ['Empreinte', 'empreinte'],
-] as const
+const materials = ['Cristal', 'Nacre', 'Empreinte'] as const
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)')
 
 export function Sculpture({ report }: { report: (scene: Scene) => void }) {
@@ -17,10 +14,53 @@ export function Sculpture({ report }: { report: (scene: Scene) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const view = useRef<SculptureView | null>(null)
   const [phase, setPhase] = useState<'poster' | 'interactive' | 'fallback'>('poster')
-  const [material, setMaterial] = useState(0)
+  const [arrival] = useState(() => crystalPose(new URLSearchParams(location.search).get('sculpture')))
+  const [material, setMaterial] = useState(arrival?.finish ?? 0)
+  const [cut, setCut] = useState<LayerState>('idle')
+  const [gap, setGap] = useState<number | null>(arrival?.opening ?? null)
+  const [link, setLink] = useState('')
+  const linkButton = useRef<HTMLButtonElement>(null)
+  function dismiss() {
+    setLink('')
+    linkButton.current?.focus({ preventScroll: true })
+  }
+  const [copied, mark] = useState(false)
+  const opened = gap !== null
+  function lift(value: number | null, direct = false) {
+    setLink('')
+    mark(false)
+    setGap(value)
+    if (phase === 'interactive') view.current?.lift((value ?? 0) / 100, direct)
+  }
   const [auto, play] = useState(() => !reduce().matches)
   const supported = phase === 'interactive'
+  const still = phase === 'fallback'
+  const step = still ? Math.round((gap ?? 0) / 10) * 10 : gap
+  const picture =
+    still && step
+      ? '/lamelles/' + finishes[material] + '-' + step + '.webp'
+      : '/' + finishes[still ? material : 0] + '.webp'
   const animate = auto && phase !== 'fallback'
+  async function share() {
+    const address =
+      location.origin +
+      crystalPath({
+        finish: material,
+        opening: step ?? 0,
+        ...(supported && view.current ? view.current.angle() : { yaw: 0, pitch: 0 }),
+      })
+    try {
+      await navigator.clipboard.writeText(address)
+      mark(true)
+    } catch {
+      setLink(address)
+    }
+  }
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => mark(false), 2250)
+    return () => clearTimeout(timer)
+  }, [copied])
   useEffect(() => report({ finish: material, playing: animate }), [animate, material, report])
 
   useEffect(() => {
@@ -34,7 +74,15 @@ export function Sculpture({ report }: { report: (scene: Scene) => void }) {
     void import('./experience')
       .then(({ mountSculpture }) => {
         if (!active || !canvas.current) return
-        view.current = mountSculpture(canvas.current, setPhase, () => play(false))
+        view.current = mountSculpture(
+          canvas.current,
+          setPhase,
+          () => play(false),
+          (state) => {
+            setCut(state)
+            if (state === 'error') setGap(null)
+          },
+        )
       })
       .catch(() => {
         if (active) setPhase('fallback')
@@ -50,12 +98,18 @@ export function Sculpture({ report }: { report: (scene: Scene) => void }) {
     view.current?.play(animate)
     view.current?.finish(material)
   }, [material, animate, phase])
+  useEffect(() => {
+    if (!supported || !arrival) return
+    view.current?.orient(arrival.yaw, arrival.pitch)
+    view.current?.lift(arrival.opening / 100)
+  }, [arrival, supported])
 
   return (
     <div
       ref={ref}
       className={'sculpture finish-' + material + (animate ? '' : ' still')}
       data-state={phase}
+      data-layers={supported ? cut : undefined}
     >
       <div className="sculpture-art">
         <div className="prism-halo" />
@@ -69,12 +123,18 @@ export function Sculpture({ report }: { report: (scene: Scene) => void }) {
         </div>
         <div className="prism-shape">
           <picture>
-            {(supported || material === 0) && (
+            {picture === '/cristal.webp' && (
               <source media="(max-width: 580px)" srcSet="/cristal-mini.webp" />
             )}
             <img
-              src={'/' + materials[supported ? 0 : material][1] + '.webp'}
-              alt={supported ? '' : 'Sculpture d’une molaire en trois dimensions'}
+              src={picture}
+              alt={
+                supported
+                  ? ''
+                  : still && opened
+                    ? 'Molaire déployée en onze lamelles'
+                    : 'Sculpture d’une molaire en trois dimensions'
+              }
               width="1280"
               height="1280"
               fetchPriority="high"
@@ -95,14 +155,113 @@ export function Sculpture({ report }: { report: (scene: Scene) => void }) {
           />
         </div>
       </div>
+      {(supported || still) && (
+        <>
+          <button
+            type="button"
+            className="prism-deploy"
+            aria-expanded={opened}
+            aria-label={
+              cut === 'error' && !still
+                ? 'Réessayer de déployer le cristal'
+                : opened
+                  ? 'Réunir les lamelles'
+                  : 'Déployer la sculpture en lamelles'
+            }
+            onClick={() => lift(opened ? null : 100)}
+          >
+            {cut === 'loading' && !still ? (
+              <LoaderCircle className="spin" size={18} />
+            ) : (
+              <i aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </i>
+            )}
+            {cut === 'error' && !still ? 'Réessayer' : opened ? 'Réunir' : 'Déployer'}
+          </button>
+          <span className="sr-only" role="status">
+            {still
+              ? opened
+                ? 'Vue précalculée. Réglez l’écartement par pas de dix pour cent.'
+                : ''
+              : cut === 'loading'
+                ? 'Découpe en cours…'
+                : cut === 'error'
+                  ? 'Découpe indisponible. Vous pouvez réessayer.'
+                  : opened
+                    ? 'Onze lamelles. Réglez l’écartement avec le curseur.'
+                    : ''}
+          </span>
+          <span className={'prism-hint' + (opened ? ' adjusting' : '')}>
+            {opened ? (
+              <>
+                <button
+                  className="prism-links"
+                  ref={linkButton}
+                  type="button"
+                  aria-label="Copier le lien vers cette sculpture"
+                  title="Copier le lien vers cette sculpture"
+                  onClick={() => void share()}
+                >
+                  {copied ? <Check size={16} /> : <Link2 size={16} />}
+                  {copied && <span role="status">Lien copié</span>}
+                </button>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  step={still ? 10 : 1}
+                  value={step ?? 0}
+                  style={{ '--opened': (step ?? 0) + '%' } as CSSProperties}
+                  aria-label="Écartement des lamelles"
+                  aria-valuetext={step + ' %'}
+                  onChange={(event) => lift(event.target.valueAsNumber, true)}
+                />
+                <span aria-hidden="true">{step} %</span>
+              </>
+            ) : (
+              supported && (
+                <>
+                  <Rotate3D size={17} /> Glissez pour tourner
+                </>
+              )
+            )}
+          </span>
+          {link && (
+            <div
+              className="prism-address"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') dismiss()
+              }}
+            >
+              <input
+                aria-label="Lien de la sculpture"
+                readOnly
+                autoFocus
+                value={link}
+                onFocus={(e) => e.currentTarget.select()}
+              />
+              <button type="button" aria-label="Fermer le lien" onClick={dismiss}>
+                <X size={15} />
+              </button>
+            </div>
+          )}
+        </>
+      )}
       <div className="prism-tools">
         <div className="prism-finishes" role="group" aria-label="Matière de la sculpture">
-          {materials.map(([title], i) => (
+          {materials.map((title, i) => (
             <button
               key={title}
               aria-label={title}
               aria-pressed={material === i}
-              onClick={() => setMaterial(i)}
+              onClick={() => {
+                setLink('')
+                mark(false)
+                setMaterial(i)
+              }}
             >
               <i /> <span>{title}</span>
             </button>
@@ -131,11 +290,6 @@ export function Sculpture({ report }: { report: (scene: Scene) => void }) {
           <span>Immersion</span>
         </Link>
       </div>
-      {supported && (
-        <span className="prism-hint">
-          <Rotate3D size={17} /> Glissez pour tourner
-        </span>
-      )}
     </div>
   )
 }

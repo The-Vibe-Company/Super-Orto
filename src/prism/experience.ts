@@ -1,14 +1,17 @@
-import { initial, prism } from './draw'
+import { initial, prism, type Pose } from './draw'
 import type { Sculpture } from './sculpture'
+import type { Shell } from './sections'
 
 const clamp = (n: number, l: number, h: number) => Math.min(h, Math.max(l, n))
 const radians = Math.PI / 180
 type Ready = 'interactive' | 'fallback'
+export type LayerState = 'idle' | 'loading' | 'ready' | 'error'
 export type SculptureView = ReturnType<typeof mountSculpture>
 export function mountSculpture(
   canvas: HTMLCanvasElement,
   setState: (s: Ready) => void,
   pause: () => void,
+  ready: (s: LayerState) => void,
 ) {
   const builder = new Worker(new URL('./build.worker.ts', import.meta.url), { type: 'module' })
   let engine: ReturnType<typeof prism> = null
@@ -26,13 +29,62 @@ export function mountSculpture(
     outside = false,
     slow = false
   let drag: { id: number; x: number; y: number; yaw: number; pitch: number; at: number } | null = null
-  const pose = { ...initial, angles: { ...initial.angles } }
+  const pose: Pose = { ...initial, angles: { ...initial.angles } }
   const dest = { yaw: 0, pitch: 0, mx: 0, my: 0, scroll: 0 }
   const angle = { ...dest }
   let stream: ReturnType<typeof import('./stream').makeStream> | undefined
   let positions: Float32Array | undefined
   let requested = false
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+  let adjusting = false,
+    finishAdjustment = 0
+  function adjust() {
+    if (moving) return
+    adjusting = true
+    clearTimeout(finishAdjustment)
+    finishAdjustment = window.setTimeout(() => {
+      adjusting = false
+      wake()
+    }, 160)
+  }
+  const controller = new AbortController()
+  let original: (Shell & { size: number[] }) | undefined
+  let sheets: ReturnType<typeof import('./cuts').lights> | undefined
+  let loading = false,
+    requestedGap = 0,
+    animateGap = false
+  function lift(fraction: number, direct = false) {
+    requestedGap = fraction
+    animateGap = !direct
+    if (direct) adjust()
+    if (sheets) {
+      wake()
+      return
+    }
+    if (!original || !engine || !active || loading || !fraction) return
+    loading = true
+    ready('loading')
+    const { gl } = engine
+    const shell = original
+    void import('./split')
+      .then(({ makeLayers }) => makeLayers(gl, shell, shell.size, controller.signal))
+      .then((next) => {
+        if (!active) return next.dispose()
+        sheets = next
+        original = undefined
+        ready('ready')
+        wake()
+      })
+      .catch(() => {
+        if (!active) return
+        requestedGap = 0
+        ready('error')
+        wake()
+      })
+      .finally(() => {
+        loading = false
+      })
+  }
 
   function follow() {
     const enabled = moving && !reduce.matches && !slow
@@ -74,12 +126,13 @@ export function mountSculpture(
     active = false
     builder.terminate()
     cancelAnimationFrame(frame)
+    clearTimeout(finishAdjustment)
     resize.disconnect()
     observe.disconnect()
     canvas.removeEventListener('webglcontextlost', fail)
     canvas.removeEventListener('pointerdown', press)
     canvas.removeEventListener('pointermove', move)
-    canvas.removeEventListener('lostpointercapture', lift)
+    canvas.removeEventListener('lostpointercapture', endDrag)
     canvas.removeEventListener('keydown', key)
     window.removeEventListener('pointermove', look)
     window.removeEventListener('blur', release)
@@ -88,6 +141,9 @@ export function mountSculpture(
     stream?.stop()
     stream = undefined
     positions = undefined
+    controller.abort()
+    original = undefined
+    sheets?.dispose()
     engine?.dispose()
   }
   function fail() {
@@ -102,7 +158,7 @@ export function mountSculpture(
   }
   function resolution() {
     // When the user pauses, restore the full-resolution multi-bounce render.
-    const level = moving || drag ? quality : 0
+    const level = moving ? quality : adjusting || drag ? 3 : 0
     const cap = [1220, 860, 635, 475][level]
     const target = Math.min(
       cap,
@@ -114,6 +170,11 @@ export function mountSculpture(
   function sample(delta: number) {
     if (slow || !moving || drag || !delta) return
     if (++sampled === 1) return
+    if (!quality && delta > 110 && sampled > 2) {
+      quality = 2
+      sampled = budget = 0
+      return
+    }
     budget += Math.min(190, delta)
     if (sampled < (quality === 0 ? 5 : 10)) return
     const mean = budget / (sampled - 1)
@@ -168,7 +229,17 @@ export function mountSculpture(
     pose.zoom = 1 - 0.195 * scroll + 0.015 * Math.sin(wave)
     pose.clock = elapsed
     pose.reveal = moving ? clamp((elapsed - change) * 1.25, 0, 1) : 1
-    engine.render(pose, resolution())
+    if (sheets) {
+      const goal = requestedGap
+      const delta = goal - sheets.amount
+      if (!moving || reduce.matches || !animateGap || Math.abs(delta) < 0.0002) sheets.amount = goal
+      else sheets.amount += clamp(delta, -dt * 0.88, dt * 0.88)
+      if (Math.abs(sheets.amount - goal) > 0.0001) dirty = true
+      const value = String(Math.round(sheets.amount * 100))
+      if (canvas.dataset.opening !== value) canvas.dataset.opening = value
+    }
+    if (!sheets?.amount) pose.sections = undefined
+    engine.render(pose, resolution(), undefined, sheets?.amount ? sheets.draw : undefined)
     if (moving && (dirty || drag)) stream?.orient()
     if (!live) {
       live = true
@@ -215,7 +286,7 @@ export function mountSculpture(
       dest.pitch = clamp(drag.pitch + (e.clientY - drag.y) * scale, -1.47, 1.08)
     wake()
   }
-  function lift(e: PointerEvent) {
+  function endDrag(e: PointerEvent) {
     if (drag?.id !== e.pointerId) return
     if (e.timeStamp - drag.at > 68) speed = 0
     drag = null
@@ -262,12 +333,14 @@ export function mountSculpture(
       engine = prism(canvas, event.data)
       if (!engine) return fail()
       positions = event.data.positions
+      const { faces, normals, size } = event.data
+      original = { faces, normals, size, positions: event.data.positions }
       resize.observe(canvas)
       observe.observe(canvas)
       canvas.addEventListener('webglcontextlost', fail)
       canvas.addEventListener('pointerdown', press)
       canvas.addEventListener('pointermove', move)
-      canvas.addEventListener('lostpointercapture', lift)
+      canvas.addEventListener('lostpointercapture', endDrag)
       canvas.addEventListener('keydown', key)
       window.addEventListener('pointermove', look, { passive: true })
       window.addEventListener('scroll', scroll, { passive: true })
@@ -282,6 +355,18 @@ export function mountSculpture(
   return {
     stop,
     reset,
+    lift,
+    orient(yaw: number, pitch: number) {
+      dest.yaw = angle.yaw = yaw * radians
+      dest.pitch = angle.pitch = pitch * radians
+      wake()
+    },
+    angle() {
+      return {
+        yaw: ((Math.round(angle.yaw / radians) % 360) + 360) % 360,
+        pitch: clamp(Math.round(angle.pitch / radians), -84, 61),
+      }
+    },
     play(animate: boolean) {
       if (moving === animate) return
       if (animate) {

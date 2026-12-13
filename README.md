@@ -8,7 +8,7 @@ Super Orto est une application web en français pour essayer la gestion d’un c
 
 ## Découvrir en cinq minutes
 
-1. Faire pivoter le [cristal](https://super-orto-production.up.railway.app/), ouvrir la [galerie 3D](https://super-orto-production.up.railway.app/galerie), puis visiter [la salle de soins au coucher du soleil](https://super-orto-production.up.railway.app/cabinet-3d?piece=soins&heure=soir).
+1. Faire pivoter le [cristal](https://super-orto-production.up.railway.app/), choisir « Déployer » et régler l’ouverture des [onze lamelles](https://super-orto-production.up.railway.app/?sculpture=cristal.100). Ouvrir la [galerie 3D](https://super-orto-production.up.railway.app/galerie), puis visiter [la salle de soins au coucher du soleil](https://super-orto-production.up.railway.app/cabinet-3d?piece=soins&heure=soir).
 2. Ouvrir [le cabinet temporaire](https://super-orto-production.up.railway.app/demo?module=journee). Il contient 16 dossiers fictifs et expire après deux heures. Pour garder son travail entre deux sessions, créer un compte séparé. Les données de l’essai temporaire restent dans l’essai.
 3. Depuis la journée, ouvrir l’agenda et la salle d’attente. Essayer Ctrl K ou ⌘ K avec « Contrôle Louise mardi à 14 h », puis lire les horaires proposés. Seule la validation du formulaire crée le rendez-vous.
 4. Saisir « Schéma 3D de Louise », sélectionner des dents, renseigner un repère et ouvrir « Versions ». Essayer aussi « Présenter Louise » pour préparer une explication au fauteuil.

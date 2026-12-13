@@ -3,6 +3,8 @@ precision highp float;
 precision highp int;
 layout(location=0) in vec3 point;
 uniform mat3 turn;
+uniform mat4 frames[11];
+uniform float pitch;
 uniform vec4 size;
 uniform vec4 origin;
 uniform vec4 roots;
@@ -123,6 +125,7 @@ void main(){
     float q=hash(id+18u),r=hash(id+19999u),k=hash(id+731171u);
     float side=q<.53?-1.:1.;
     vec3 world=turn*point;
+    if(pitch>0.)world=(frames[int(round(point.y/pitch))+5]*vec4(point,1.)).xyz;
     float depth=6.8-world.z;
     vec2 surface=origin.xy+vec2(1.,-1.)*world.xy*origin.w*origin.z*1.965/depth;
     float flight=head-(.025+.9*r*r)*smoothstep(0.,.94,head)-.19*r-.026*world.y;

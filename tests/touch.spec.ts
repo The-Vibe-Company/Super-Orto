@@ -26,6 +26,17 @@ test('Au toucher, de la dent aux pièces et aux deux arcades, dans les deux orie
     await expect(button(page, 'Nacre')).toHaveAttribute('aria-pressed', 'true')
     await button(page, 'Empreinte').tap()
     await expect(button(page, 'Empreinte')).toHaveAttribute('aria-pressed', 'true')
+    await button(page, 'Déployer la sculpture en lamelles').tap()
+    await expect(page.locator('.prism-shape canvas')).toHaveAttribute('data-opening', '100', {
+      timeout: 14000,
+    })
+    const opening = page.getByLabel('Écartement des lamelles')
+    const bounds = (await opening.boundingBox())!
+    await page.touchscreen.tap(bounds.x + bounds.width * 0.5, bounds.y + bounds.height * 0.5)
+    await expect.poll(async () => Number(await opening.inputValue())).toBeLessThan(62)
+    expect(Number(await opening.inputValue())).toBeGreaterThan(38)
+    await button(page, 'Réunir les lamelles').tap()
+    await expect(page.locator('.prism-shape canvas')).toHaveAttribute('data-opening', '0')
     await noOverflow(page)
     await button(page, 'Ouvrir le menu').tap()
     await page.locator('.land-header').getByRole('link', { name: 'Cabinet 3D' }).tap()

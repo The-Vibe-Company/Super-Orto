@@ -1,6 +1,7 @@
 // Render a clean 1200 × 630 social card from the home page and the real WebGL model.
 import { chromium } from 'playwright'
 import { existsSync } from 'node:fs'
+import { finishes } from '../shared/crystal.ts'
 
 const browser = await chromium.launch({
   executablePath: existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined,
@@ -15,7 +16,7 @@ try {
     .nightfall .land-header{position:absolute;top:82px;left:6.7%;height:auto;width:auto}
     .land-header .brand{font-size:34px}
     .land-header .brand-mark{width:53px}
-    .land-header nav,.land-header .land-nav-actions,.hero-actions,.prism-tools,.prism-hint,.discover,.hero-copy p{display:none!important}
+    .land-header nav,.land-header .land-nav-actions,.hero-actions,.prism-tools,.prism-hint,.prism-deploy,.discover,.hero-copy p{display:none!important}
     .overline{font-size:15px;margin-bottom:26px}
     .hero h1{font-size:94px}
     .hero-copy{padding:90px 0 0}
@@ -24,7 +25,20 @@ try {
   })
   await page.waitForSelector('.sculpture[data-state="interactive"]')
   await page.evaluate(() => document.fonts.ready)
-  await page.screenshot({ path: 'public/partage.jpg', quality: 94, type: 'jpeg' })
+  if (!process.argv.includes('lamelles'))
+    await page.screenshot({ path: 'public/partage.jpg', quality: 94, type: 'jpeg' })
+  else {
+    await page.locator('.prism-deploy').evaluate((button) => button.click())
+    await page.locator('canvas[data-opening="100"]').waitFor()
+    for (const [i, finish] of finishes.entries()) {
+      await page
+        .locator('.prism-finishes button')
+        .nth(i)
+        .evaluate((b) => b.click())
+      await page.waitForTimeout(540)
+      await page.screenshot({ path: 'public/lamelles/' + finish + '.jpg', quality: 92, type: 'jpeg' })
+    }
+  }
 } finally {
   await browser.close()
 }

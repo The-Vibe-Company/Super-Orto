@@ -165,6 +165,21 @@ node scripts/share.mjs
 - [Cristal](../public/cristal.webp), [nacre](../public/nacre.webp) et [empreinte](../public/empreinte.webp) sont trois rendus fixes du même objet. Ils restent disponibles sans WebGL. [La signature en verre](../public/sourire.webp) est obtenue avec le même moteur et les deux arcs du logo.
 - [La carte de partage](../public/partage.jpg) est composée à partir du texte, de la marque et du rendu de la vitrine, en 1 200 × 630 pixels.
 
+### Onze lamelles
+
+Sur l’accueil, le bouton « Déployer » lance la [découpe du cristal](../src/prism/sections.ts). Dix plans traversent les triangles du modèle. La triangulation des nouveaux contours conserve les creux entre les cuspides et sépare les deux racines. Un [test géométrique](../tests/sections.test.ts) vérifie que les onze couches sont fermées et que leur volume cumulé correspond à l’original. Cette illustration décorative ne représente pas une coupe anatomique.
+
+Chaque couche a une [orientation propre](../src/prism/cuts.ts). Les reflets traversent les faces polies et les particules de lumière suivent les arêtes. Les rubans qui apparaissent en descendant vers l’agenda partent des positions déployées. Le navigateur charge la découpe à la première ouverture. La pause garde les réglages disponibles et la préférence de réduction des mouvements évite les transitions automatiques.
+
+Le bouton à gauche du curseur copie un lien comme [la nacre à 70 %](https://super-orto-production.up.railway.app/?sculpture=nacre.70.30.-2). Les seuls paramètres sont la matière, le pourcentage d’ouverture et éventuellement deux angles entiers en degrés. La [vue de secours](../public/lamelles) sans WebGL reprend la matière de face et arrondit l’ouverture aux dix pour cent les plus proches. Chaque vue est rendue avec le maillage complet. Le navigateur demande uniquement les images qu’il doit afficher.
+
+Pour régénérer les trente images et les trois cartes de partage avec le serveur local actif, exécuter les commandes suivantes.
+
+```sh
+node scripts/lamelles.mjs
+node scripts/share.mjs lamelles
+```
+
 ### Film de présentation
 
 Le film de 32 secondes existe en [paysage](../public/super-orto.mp4) et en [portrait](../public/super-orto-vertical.mp4). Les titres, les modèles et les appareils sont recadrés pour chaque format. Les pistes audio et les [sous-titres](../public/super-orto.vtt) ont les mêmes repères. La [partition originale](../scripts/film/music.mjs) génère les notes, les percussions et les ambiances en stéréo, sans échantillon externe.
