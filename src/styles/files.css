@@ -452,3 +452,15 @@
     gap: 4px;
   }
 }
+.pair-switch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--blue);
+  font-weight: 645;
+  font-size: 14px;
+  padding: 0 0 12px;
+}
+.pair-switch:hover {
+  text-decoration: underline;
+}

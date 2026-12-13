@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import type { createScene, Direction, Finish } from '../model/scene'
 import { ErrorBox, Working } from './Controls'
+import { getModel } from '../lib/getModel'
 import '../styles/model.css'
 
 const views: Record<Direction, string> = {
@@ -123,24 +124,17 @@ export function ModelView({
     warn('')
     async function mount() {
       try {
-        const data = url
-          ? await fetch(url, {
-              signal: request.signal,
-              cache: 'no-store',
-              credentials: 'same-origin',
-            }).then(async (r) => {
-              if (!r.ok) throw new Error('Modèle indisponible. Actualisez le dossier puis réessayez.')
-              return new Uint8Array(await r.arrayBuffer())
-            })
-          : undefined
-        const { createScene } = await import('../model/scene')
+        const [data, { createScene }] = await Promise.all([
+          getModel(url, request.signal),
+          import('../model/scene'),
+        ])
         if (cancelled) return
         const scene = createScene(
           host.current!,
           data,
           select,
           () => setError('Le rendu 3D a été interrompu. Relancez la vue.'),
-          embedded,
+          { embedded },
         )
         controller.current = scene
         setCount(scene.triangles)

@@ -34,6 +34,12 @@ const directions = {
 }
 export type Direction = keyof typeof directions
 export type Finish = 'colour' | 'white' | 'mesh'
+export type CameraPose = { position: [number, number, number]; zoom: number }
+type ViewOptions = {
+  embedded?: boolean
+  panel?: 'A' | 'B'
+  onPose?: (pose: CameraPose) => void
+}
 type Painted = Mesh<BufferGeometry, MeshStandardMaterial>
 function imported(data: Uint8Array) {
   const positions = parseStl(data)
@@ -52,7 +58,7 @@ export function createScene(
   data: Uint8Array | undefined,
   onTooth: (tooth: number | null) => void,
   onError: () => void,
-  embedded = false,
+  { embedded = false, panel, onPose }: ViewOptions = {},
 ) {
   const model = data ? imported(data) : illustration()
   const canvas = document.createElement('canvas')
@@ -75,9 +81,11 @@ export function createScene(
   renderer.toneMappingExposure = 1.03
   canvas.setAttribute(
     'aria-label',
-    embedded
-      ? 'Arcade illustrative en trois dimensions. Faites glisser pour tourner ou utilisez les vues prédéfinies.'
-      : 'Vue 3D. Faites glisser pour tourner, utilisez la molette ou pincez pour agrandir.',
+    panel
+      ? 'Modèle ' + panel + ' en trois dimensions. Faites glisser pour tourner.'
+      : embedded
+        ? 'Arcade illustrative en trois dimensions. Faites glisser pour tourner ou utilisez les vues prédéfinies.'
+        : 'Vue 3D. Faites glisser pour tourner, utilisez la molette ou pincez pour agrandir.',
   )
   canvas.setAttribute('role', 'img')
   host.replaceChildren(canvas)
@@ -85,7 +93,7 @@ export function createScene(
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.01, 1000)
   const controls = new OrbitControls(camera, canvas)
   controls.enablePan = false
-  if (embedded) {
+  if (embedded || panel) {
     // Let visitors scroll the page when they pass over the viewer.
     controls.enableZoom = false
     canvas.style.touchAction = 'pan-y'
@@ -148,15 +156,15 @@ export function createScene(
     }
     render()
   }
-  function resize() {
-    const width = Math.max(1, host.clientWidth),
-      height = Math.max(1, host.clientHeight)
+  function size(width: number, height: number) {
     const aspect = width / height
     const frame = data
       ? 39 * Math.max(1, 1 / aspect)
-      : expanded
-        ? Math.max(31.5, 42.4 / aspect)
-        : Math.max(27.5, 39.8 / aspect)
+      : panel
+        ? Math.max(31, 40 / aspect)
+        : expanded
+          ? Math.max(31.5, 42.4 / aspect)
+          : Math.max(27.5, 39.8 / aspect)
     camera.left = -frame * aspect
     camera.right = frame * aspect
     camera.top = frame
@@ -165,28 +173,55 @@ export function createScene(
     renderer.setSize(width, height, false)
     render()
   }
+  function resize() {
+    size(Math.max(1, host.clientWidth), Math.max(1, host.clientHeight))
+  }
+  function pose(): CameraPose {
+    return { position: camera.position.toArray(), zoom: camera.zoom }
+  }
+  let synchronising = false
+  function changed() {
+    render()
+    if (onPose && !synchronising) onPose(pose())
+  }
+  function commitCamera() {
+    camera.updateProjectionMatrix()
+    if (!controls.update()) changed()
+  }
+  // Keep the receiver's controls in sync without echoing the same change back.
+  function align(next: CameraPose) {
+    if (disposed) return
+    synchronising = true
+    try {
+      camera.position.fromArray(next.position)
+      camera.zoom = next.zoom
+      commitCamera()
+    } finally {
+      synchronising = false
+    }
+  }
   function view(direction: Direction) {
     controls.target.set(0, 0, 0)
     camera.position.fromArray(directions[direction]).normalize().multiplyScalar(148)
     if (!data && direction === 'oblique') {
       camera.position.y *= -1
-      if (expanded) camera.position.set(0.5, -0.32, 1).normalize().multiplyScalar(148)
+      if (expanded || panel) camera.position.set(0.5, -0.32, 1).normalize().multiplyScalar(148)
     }
-    camera.zoom = data
-      ? 1.02
-      : expanded
-        ? 0.98
-        : direction === 'front' || direction === 'back'
-          ? 1.14
-          : 1
-    camera.updateProjectionMatrix()
-    controls.update()
-    render()
+    camera.zoom =
+      panel && !data
+        ? 1.17
+        : data
+          ? 1.02
+          : expanded
+            ? 0.98
+            : direction === 'front' || direction === 'back'
+              ? 1.14
+              : 1
+    commitCamera()
   }
   function zoom(multiplier: number) {
     camera.zoom = Math.min(controls.maxZoom, Math.max(controls.minZoom, camera.zoom * multiplier))
-    camera.updateProjectionMatrix()
-    render()
+    commitCamera()
   }
   function place(amount: number | null) {
     if (data || !tray || disposed) return
@@ -231,7 +266,7 @@ export function createScene(
     start = new Vector2(e.clientX, e.clientY)
   }
   function release(e: PointerEvent) {
-    if (data || !start || start.distanceTo(new Vector2(e.clientX, e.clientY)) >= 6) return
+    if (data || panel || !start || start.distanceTo(new Vector2(e.clientX, e.clientY)) >= 6) return
     start = null
     const r = canvas.getBoundingClientRect()
     pointer.set(((e.clientX - r.left) * 2) / r.width - 1, 1 - ((e.clientY - r.top) * 2) / r.height)
@@ -266,13 +301,34 @@ export function createScene(
   canvas.addEventListener('pointerdown', down)
   canvas.addEventListener('pointerup', release)
   canvas.addEventListener('webglcontextlost', lost)
-  controls.addEventListener('change', render)
+  controls.addEventListener('change', changed)
   view('oblique')
   resize()
   viewport.observe(host)
   observer.observe(host)
   return {
     triangles,
+    pose,
+    align,
+    bounds: () => bounds.clone(),
+    fit(reference = bounds) {
+      if (!data || disposed) return
+      const box = reference.getBoundingSphere(new Sphere())
+      model.scale.setScalar(34 / Math.max(1e-10, box.radius))
+      model.position.copy(box.center).multiply(model.scale).negate()
+      render()
+    },
+    print(ctx: CanvasRenderingContext2D, left: number, top: number, width: number, height: number) {
+      const density = renderer.getPixelRatio()
+      try {
+        renderer.setPixelRatio(1)
+        size(width, height)
+        ctx.drawImage(canvas, left, top, width, height)
+      } finally {
+        renderer.setPixelRatio(density)
+        resize()
+      }
+    },
     showTray,
     place,
     zoom,
@@ -313,7 +369,7 @@ export function createScene(
       canvas.removeEventListener('pointerdown', down)
       canvas.removeEventListener('pointerup', release)
       canvas.removeEventListener('webglcontextlost', lost)
-      controls.removeEventListener('change', render)
+      controls.removeEventListener('change', changed)
       controls.dispose()
       for (const m of meshes) {
         m.geometry.dispose()

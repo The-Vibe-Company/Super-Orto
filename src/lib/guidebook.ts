@@ -450,6 +450,22 @@ const book: Guide[] = [
     story: 'imagerie',
   },
   {
+    id: 'comparaison-stl',
+    title: 'Comparer deux modèles en 3D',
+    area: 'Photos et 3D',
+    tags: 'stl zoom rotation ensemble lier synchroniser double superposer comparaison repère png',
+    access: 'clinical',
+    steps: [
+      'Dans Documents, choisissez « Comparer en 3D » dès que deux fichiers STL sont visibles. Pour essayer sans fichier, ouvrez « Démo 3D », puis « Comparer deux vues d’exemple ».',
+      'Choisissez les deux modèles. Tournez une vue pour orienter les deux, ou désactivez « Lier les vues » pour les manipuler séparément. Rétablir la liaison reprend l’angle de la vue active.',
+      'Choisissez « Superposer » et glissez la barre. Le bouton PNG exporte la comparaison sans nom de fichier ni identité. Vérifiez le contenu des modèles eux-mêmes avant de partager l’image.',
+    ],
+    tip: 'Le cadrage ajuste chaque modèle séparément. Le repère commun conserve les coordonnées des fichiers. Utilisez-le seulement si les unités et les origines concordent. La comparaison ne réalise aucun recalage ni mesure.',
+    to: '/app/patients/:id?onglet=documents',
+    cta: 'Choisir les modèles du dossier',
+    story: 'imagerie',
+  },
+  {
     id: 'presentation',
     title: 'Présenter un suivi au fauteuil',
     area: 'Photos et 3D',

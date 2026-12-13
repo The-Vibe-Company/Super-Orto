@@ -39,6 +39,7 @@ import '../styles/files.css'
 
 const PhotoDesk = lazy(() => import('./PhotoDesk'))
 const PhotoSheet = lazy(() => import('./PhotoSheet'))
+const ModelPair = lazy(() => import('../components/ModelPair'))
 
 function fileUrl(base: string, f: FileInfo, view: 'display' | 'preview' | 'original' = 'display') {
   return '/api' + base + '/' + f.id + '/' + view
@@ -369,7 +370,8 @@ export function Files({
   const base = url + path
   const { data, error, isPending } = useResource<FileLibrary>(path)
   const write = useWrite()
-  const [dialog, setDialog] = useState<'new' | 'compare' | 'sheet' | ''>('')
+  const [dialog, setDialog] = useState<'new' | 'compare' | 'sheet' | 'pair' | ''>('')
+  const [examplePair, showExamplePair] = useState(false)
   const [compact, rows] = useState(false)
   const [search, find] = useState('')
   const [params, setParams] = useSearchParams()
@@ -395,6 +397,7 @@ export function Files({
     [data, filter, search],
   )
   const photos = visible.filter(isPicture)
+  const models = visible.filter((f) => f.mime === 'model/stl')
   const chosen = photos.filter((f) => selection.includes(f.id)).reverse()
   if (isPending) return <Working />
   if (error) return <ErrorBox error={error} />
@@ -426,6 +429,11 @@ export function Files({
             <button className="btn light sm" onClick={() => showModel(true)}>
               <Box size={16} />
               Démo 3D
+            </button>
+          )}
+          {clinic.role !== 'assistant' && models.length >= 2 && (
+            <button type="button" className="btn light sm" onClick={() => setDialog('pair')}>
+              <SplitSquareHorizontal size={16} /> Comparer en 3D
             </button>
           )}
           {photos.length >= 2 && (
@@ -641,10 +649,13 @@ export function Files({
       )}
       {model && (
         <Modal
-          title={model === true ? 'Exploration 3D' : model.title}
+          title={
+            model === true ? (examplePair ? 'Comparaison 3D · Démo' : 'Exploration 3D') : model.title
+          }
           icon={Box}
           onClose={() => {
             showModel(undefined)
+            showExamplePair(false)
             if (params.get('vue') === '3d') {
               const next = new URLSearchParams(params)
               next.delete('vue')
@@ -653,7 +664,47 @@ export function Files({
           }}
           wide="large"
         >
-          <ModelView url={model === true ? undefined : fileUrl(base, model, 'original')} />
+          {model === true && (
+            <button className="pair-switch" type="button" onClick={() => showExamplePair(!examplePair)}>
+              {examplePair ? (
+                <>
+                  <Box size={16} />
+                  Revenir à l’arcade
+                </>
+              ) : (
+                <>
+                  <SplitSquareHorizontal size={16} />
+                  Comparer deux vues d’exemple
+                </>
+              )}
+            </button>
+          )}
+          {model === true && examplePair ? (
+            <Suspense fallback={<Working />}>
+              <ModelPair />
+            </Suspense>
+          ) : (
+            <ModelView url={model === true ? undefined : fileUrl(base, model, 'original')} />
+          )}
+        </Modal>
+      )}
+      {dialog === 'pair' && clinic.role !== 'assistant' && (
+        <Modal
+          title="Comparaison 3D"
+          icon={SplitSquareHorizontal}
+          wide="large"
+          onClose={() => setDialog('')}
+        >
+          <Suspense fallback={<Working />}>
+            <ModelPair
+              models={models.map((f) => ({
+                id: f.id,
+                title: f.title,
+                date: formatDay(f.date),
+                url: fileUrl(base, f, 'original'),
+              }))}
+            />
+          </Suspense>
         </Modal>
       )}
       {view && (
