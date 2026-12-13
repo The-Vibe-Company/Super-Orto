@@ -134,12 +134,15 @@ export type Letter = EntityVersion & {
   updatedAt: string
   approvedAt: string | null
   approvedBy: string | null
+  replyDue?: string | null
+  copyId?: string | null
   deliveredAt: string | null
   answeredAt: string | null
   voidReason: string | null
 }
-export const lateLetter = (l: Letter, day = today()) =>
-  !!l.info.replyBy && l.info.replyBy <= day && l.status === 'delivered'
+export type LetterOverview = Omit<Letter, 'info'> & { info: Omit<LetterDetails, 'body'> }
+export const lateLetter = (l: LetterOverview, day = today()) =>
+  !!dueDay(l) && dueDay(l) <= day && l.status === 'delivered'
 export function allowedLetterAction(before: Letter['status'], after: Letter['status']) {
   if (after === 'void') return before !== 'void'
   return (
@@ -148,3 +151,50 @@ export function allowedLetterAction(before: Letter['status'], after: Letter['sta
     (before === 'delivered' && after === 'answered')
   )
 }
+
+export const letterChannels = [
+  'Non précisé',
+  'Remise en main propre',
+  'Courrier postal',
+  'Messagerie',
+  'Téléphone',
+  'Autre',
+] as const
+export const letterUpdates = {
+  delivered: 'Remise',
+  followup: 'Relance',
+  answered: 'Réponse reçue',
+} as const
+export const letterEventSchema = z
+  .object({
+    version: versionSchema,
+    kind: z.enum(['delivered', 'followup', 'answered']),
+    on: z.iso.date().refine((day) => day >= '1900-01-01' && day <= today(), {
+      message: 'Choisissez une date passée ou le jour même.',
+    }),
+    channel: z.enum(letterChannels),
+    memo: z.string().trim().max(2000).default(''),
+    document: z.object({ id: idSchema, version: versionSchema }).strict().nullable().default(null),
+    replyBy: optionalDate,
+  })
+  .strict()
+  .refine(
+    (v) => !v.replyBy || (v.kind === 'followup' && v.replyBy > v.on && v.replyBy <= '2100-12-31'),
+    { message: 'La prochaine échéance doit être postérieure à la relance.' },
+  )
+  .refine((v) => v.kind !== 'followup' || !!v.replyBy, { message: 'Précisez la prochaine échéance.' })
+  .refine((v) => v.kind === 'answered' || !v.document, {
+    message: 'Le document doit être associé à une réponse.',
+  })
+  .refine((v) => v.kind !== 'delivered' || v.channel !== 'Téléphone', {
+    message: 'Indiquez le mode de remise du courrier.',
+  })
+export type LetterEventInput = z.output<typeof letterEventSchema>
+export type LetterEvent = Omit<LetterEventInput, 'version' | 'document'> & {
+  id: string
+  actor: string | null
+  createdAt: string
+  fileId: string | null
+  fileTitle: string | null
+}
+export const dueDay = (l: LetterOverview) => l.replyDue || l.info.replyBy

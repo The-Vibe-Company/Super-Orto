@@ -142,7 +142,13 @@ const datasets: Dataset[] = [
   {
     source: 'letters',
     fields:
-      'id,patient_id,contact_id,info,status,approved_at,approved_by,delivered_at,answered_at,void_reason,version,updated_at',
+      'id,patient_id,contact_id,info,status,approved_at,approved_by,delivered_at,answered_at,void_reason,version,updated_at,copy_id,reply_due',
+    one: patient,
+  },
+  {
+    source: 'letter_events',
+    fields:
+      'id,patient_id,letter_id,actor_id,kind,happened_on,channel,memo,file_id,file_title,reply_by,created_at',
     one: patient,
   },
   {

@@ -132,9 +132,19 @@ mediaRouter.post(
     } catch {
       throw new HttpError(422, 'Informations du fichier manquantes.')
     }
-    const meta = fileMetaSchema.parse(input)
+    const { letter, ...meta } = fileMetaSchema
+      .extend({
+        letter: z.object({ id: idSchema, version: versionSchema }).strict().optional(),
+      })
+      .strict()
+      .parse(input)
     if (meta.category !== 'Administratif') requirePractitioner(req)
     const file = await inspectFile(req.body)
+    if (letter) {
+      requirePractitioner(req)
+      if (meta.category !== 'Courrier' || file.mime !== 'application/pdf')
+        throw new HttpError(422, 'La copie d’un courrier doit être un fichier PDF.')
+    }
     if (file.mime === 'model/stl') {
       requirePractitioner(req)
       meta.category = 'Modèle'
@@ -149,7 +159,20 @@ mediaRouter.post(
           'L’espace de démonstration du cabinet est plein. Supprimez des fichiers avant de réessayer.',
         )
       const result = await insertFile(db, clinicId, id, req.actor.id, meta, file)
-      await audit(db, req.ctx, 'Fichier ajouté au dossier', id)
+      if (letter) {
+        const linked = await db.query(
+          `UPDATE letters SET copy_id=$5,version=version+1,updated_at=now()
+           WHERE clinic_id=$1 AND patient_id=$2 AND id=$3 AND version=$4 AND copy_id IS NULL
+            AND status IN ('ready','delivered','answered') AND info->>'subject'=$6 AND info->>'date'=$7`,
+          [clinicId, id, letter.id, letter.version, result.id, meta.title, meta.date],
+        )
+        if (!linked.rowCount)
+          throw new HttpError(
+            409,
+            'Ce courrier a changé ou sa copie est déjà classée. Actualisez le dossier.',
+          )
+      }
+      await audit(db, req.ctx, letter ? 'Copie d’un courrier classée' : 'Fichier ajouté au dossier', id)
       return result
     })
     res.status(201).json(result)
@@ -236,22 +259,23 @@ mediaRouter.patch(root + '/:fileId', async (req, res) => {
   const { clinicId, role } = req.ctx
   const id = idSchema.parse(req.params.id)
   const { meta, version } = renameSchema.parse(req.body)
+  const fileId = idSchema.parse(req.params.fileId)
   if (meta.category !== 'Administratif') requirePractitioner(req)
   await transaction(async (db) => {
     await activePatient(db, clinicId, id)
+    if (meta.category === 'Administratif') {
+      const linked = await db.query(
+        `SELECT 1 FROM letters WHERE clinic_id=$1 AND patient_id=$2 AND copy_id=$3
+        UNION ALL SELECT 1 FROM letter_events WHERE clinic_id=$1 AND patient_id=$2 AND file_id=$3 LIMIT 1`,
+        [clinicId, id, fileId],
+      )
+      if (linked.rowCount)
+        throw new HttpError(409, 'Ce document est lié à un courrier réservé aux praticiens.')
+    }
     const result = await db.query(
       `UPDATE patient_files SET title=$6,category=$7,file_date=$8,version=version+1
       WHERE clinic_id=$1 AND patient_id=$2 AND ${available} AND id=$4 AND version=$5`,
-      [
-        clinicId,
-        id,
-        role !== 'assistant',
-        idSchema.parse(req.params.fileId),
-        version,
-        meta.title,
-        meta.category,
-        meta.date,
-      ],
+      [clinicId, id, role !== 'assistant', fileId, version, meta.title, meta.category, meta.date],
     )
     if (!result.rowCount) throw conflict()
     await audit(db, req.ctx, 'Fichier reclassé', id)

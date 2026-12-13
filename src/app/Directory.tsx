@@ -191,6 +191,12 @@ function ContactCard({
           </Link>
         )}
       </div>
+      {clinic.role !== 'assistant' && (
+        <Link className="contact-exchanges" to={'/app/correspondants/courriers?correspondant=' + c.id}>
+          <Mail size={15} />
+          Historique des courriers <ChevronRight size={15} />
+        </Link>
+      )}
       {sharing && <ContactCardFile contact={c} close={() => share(false)} />}
       <div className="contact-cases">
         <header>

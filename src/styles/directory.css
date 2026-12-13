@@ -685,3 +685,23 @@
     padding-left: 7px;
   }
 }
+.contact-exchanges {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 26px 19px;
+  font-size: 13px;
+  font-weight: 610;
+  color: #2056c5;
+}
+.contact-exchanges svg:last-child {
+  margin-left: auto;
+}
+.contact-exchanges:hover {
+  color: var(--blue);
+}
+@media (max-width: 1220px) {
+  .contact-exchanges {
+    margin-inline: 17px;
+  }
+}

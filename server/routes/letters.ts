@@ -5,6 +5,8 @@ import {
   letterSchema,
   letterTemplateSchema,
   letterActionSchema,
+  letterEventSchema,
+  letterUpdates,
   letterStates,
   allowedLetterAction,
   type Letter,
@@ -27,8 +29,11 @@ import { scheduleLock } from './planning.ts'
 import { readContact } from './directory.ts'
 
 export const letterRouter = Router({ mergeParams: true })
-const fields = `id,info,status,version,patient_id AS "patientId",contact_id AS "contactId",updated_at AS "updatedAt",
-approved_at AS "approvedAt",approved_by AS "approvedBy",delivered_at AS "deliveredAt",answered_at AS "answeredAt",void_reason AS "voidReason"`
+const metaFields = `status,version,patient_id AS "patientId",contact_id AS "contactId",updated_at AS "updatedAt",
+approved_at AS "approvedAt",approved_by AS "approvedBy",delivered_at AS "deliveredAt",answered_at AS "answeredAt",void_reason AS "voidReason",
+copy_id AS "copyId",to_char(reply_due,'YYYY-MM-DD') AS "replyDue"`
+const fields = 'id,info,' + metaFields
+const summaryFields = "id,(info-'body') AS info," + metaFields
 const templateFields = 'id,version,name,subject,body'
 letterRouter.get('/letter-templates', async (req, res) => {
   requirePractitioner(req)
@@ -119,13 +124,25 @@ export async function makeEnvelope(
 letterRouter.get('/letters', async (req, res) => {
   requirePractitioner(req)
   const patientId = idSchema.optional().parse(req.query.patientId)
+  const columns = req.query.summary === '1' ? summaryFields : fields
   const { rows } = await pool.query(
     'SELECT ' +
-      fields +
+      columns +
       ' FROM letters WHERE clinic_id=$1 AND ($2::uuid IS NULL OR patient_id=$2) ORDER BY updated_at DESC',
     [req.ctx.clinicId, patientId ?? null],
   )
   res.json(rows)
+})
+letterRouter.get('/letters/:id', async (req, res) => {
+  requirePractitioner(req)
+  const {
+    rows: [row],
+  } = await pool.query('SELECT ' + fields + ' FROM letters WHERE clinic_id=$1 AND id=$2', [
+    req.ctx.clinicId,
+    idSchema.parse(req.params.id),
+  ])
+  if (!row) throw absent()
+  res.json(row)
 })
 async function locked(db: PoolClient, req: Request, id: string, version: number) {
   const { clinicId } = req.ctx
@@ -216,4 +233,94 @@ letterRouter.patch('/letters/:id', async (req, res) => {
     return rows[0]
   })
   res.json(current)
+})
+
+letterRouter.get('/letters/:id/events', async (req, res) => {
+  requirePractitioner(req)
+  const id = idSchema.parse(req.params.id)
+  const { rows } = await pool.query(
+    `SELECT e.id,e.kind,to_char(e.happened_on,'YYYY-MM-DD') AS "on",e.channel,e.memo,
+    COALESCE(to_char(e.reply_by,'YYYY-MM-DD'),'') AS "replyBy",e.file_id AS "fileId",e.file_title AS "fileTitle",
+    e.created_at AS "createdAt",u.name AS actor FROM letter_events e
+    LEFT JOIN "user" u ON u.id=e.actor_id WHERE e.clinic_id=$1 AND e.letter_id=$2
+    ORDER BY e.created_at DESC,e.id`,
+    [req.ctx.clinicId, id],
+  )
+  res.json(rows)
+})
+letterRouter.post('/letters/:id/events', async (req, res) => {
+  requirePractitioner(req)
+  const id = idSchema.parse(req.params.id)
+  const event = letterEventSchema.parse(req.body)
+  const { clinicId } = req.ctx
+  const updated = await transaction(async (db) => {
+    const l = await locked(db, req, id, event.version)
+    const { kind, on, channel, memo, document, replyBy } = event
+    if (
+      (kind === 'delivered' && l.status !== 'ready') ||
+      (kind !== 'delivered' && l.status !== 'delivered')
+    )
+      throw conflict()
+    const {
+      rows: [prev],
+    } = await db.query(
+      "SELECT to_char(max(happened_on),'YYYY-MM-DD') AS day FROM letter_events WHERE clinic_id=$1 AND letter_id=$2",
+      [clinicId, id],
+    )
+    const after =
+      prev.day ||
+      (l.deliveredAt ? formatDay(new Date(l.deliveredAt).toISOString(), 'yyyy-LL-dd') : l.info.date)
+    if (on < after)
+      throw new HttpError(
+        422,
+        'La date ne peut pas précéder le dernier échange du ' + formatDay(after) + '.',
+      )
+    let fileTitle = null
+    if (document) {
+      const {
+        rows: [file],
+      } = await db.query(
+        `SELECT title FROM patient_files WHERE clinic_id=$1 AND patient_id=$2 AND id=$3 AND version=$4
+        AND category IN ('Courrier','Compte rendu') AND mime<>'model/stl' FOR SHARE`,
+        [clinicId, l.patientId, document.id, document.version],
+      )
+      if (!file || l.copyId === document.id)
+        throw new HttpError(
+          409,
+          'Choisissez un document reçu dans ce dossier. Vérifiez qu’il est toujours disponible.',
+        )
+      fileTitle = file.title
+    }
+    await db.query(
+      `INSERT INTO letter_events(clinic_id,patient_id,letter_id,actor_id,kind,happened_on,channel,memo,file_id,file_title,reply_by)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+      [
+        clinicId,
+        l.patientId,
+        id,
+        req.actor.id,
+        kind,
+        on,
+        channel,
+        memo,
+        document?.id ?? null,
+        fileTitle,
+        replyBy || null,
+      ],
+    )
+    const {
+      rows: [out],
+    } = await db.query(
+      `UPDATE letters SET version=version+1,updated_at=now(),
+       status=CASE WHEN $3='answered' THEN 'answered' ELSE 'delivered' END,
+       delivered_at=CASE WHEN $3='delivered' THEN now() ELSE delivered_at END,
+       answered_at=CASE WHEN $3='answered' THEN now() ELSE answered_at END,
+       reply_due=COALESCE($4,reply_due)
+     WHERE clinic_id=$1 AND id=$2 RETURNING ${fields}`,
+      [clinicId, id, kind, replyBy || null],
+    )
+    await audit(db, req.ctx, 'Courrier · ' + letterUpdates[kind], l.patientId)
+    return out
+  })
+  res.status(201).json(updated)
 })
