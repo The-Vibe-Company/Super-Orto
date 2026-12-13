@@ -1,0 +1,135 @@
+.oto-play {
+  container-type: inline-size;
+  color: #193156;
+  min-width: 0;
+}
+.oto-play .oto-note {
+  font-size: 12px;
+  max-width: none;
+  color: #405d7a;
+  line-height: 1.55;
+  padding: 13px 0 0;
+  margin: 0 auto;
+}
+.oto-play .oto-rail button:not([aria-pressed='true']) {
+  background: var(--oto-bg, white);
+  border-color: #cfdef8;
+}
+.oto-play .oto-scene {
+  height: clamp(335px, 68cqw, 443px);
+}
+.oto-instruction,
+.oto-options,
+.oto-options button,
+.oto-instruction button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.oto-options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.oto-options button,
+.oto-instruction button {
+  border: 1px solid #d2e0f6;
+  background: #fff;
+  border-radius: 20px;
+  min-height: 37px;
+  font-size: 13px;
+  font-weight: 625;
+  color: #1a3b6a;
+}
+.oto-options button[aria-pressed='true'] {
+  color: white;
+  border-color: #1c59ed;
+  background: #125bea;
+  box-shadow: 0 3px 8px #2c69f632;
+}
+.oto-options i {
+  box-sizing: border-box;
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border-radius: 5px;
+  border: 1px solid;
+}
+.oto-options i[data-glyph='bracket'] {
+  border-radius: 3px;
+  box-shadow:
+    inset 4px 0 #fff8,
+    inset -4px 0 #fff8;
+}
+.oto-options i[data-glyph='attachment'] {
+  transform: rotate(-17deg);
+  width: 10px;
+  height: 15px;
+}
+.oto-options i[data-glyph='ring'] {
+  border-radius: 50%;
+  border-width: 3px;
+}
+.oto-options i[data-glyph='note'] {
+  border-radius: 50% 50% 50% 0;
+}
+.oto-instruction {
+  line-height: 1.35;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  justify-content: space-between;
+  margin: 9px 3px 11px 6px;
+}
+.oto-instruction span {
+  flex: 1;
+}
+.oto-instruction button {
+  min-height: 31px;
+  width: 31px;
+  border-color: #cdddf3;
+}
+.oto-instruction button:disabled {
+  opacity: 0.5;
+}
+.oto-instruction button:enabled:hover,
+.oto-options button[aria-pressed='false']:hover {
+  border-color: #82acff;
+  color: #1547bd;
+}
+@container (max-width:495px) {
+  .oto-options button {
+    flex-direction: column;
+    padding: 7px 1px;
+    gap: 5px;
+    font-size: clamp(11px, 3cqw, 13px);
+    border-radius: 15px;
+  }
+  .oto-instruction {
+    font-size: 12px;
+  }
+  .oto-options {
+    gap: 3px;
+  }
+}
+@container (max-width:310px) {
+  .oto-options button {
+    font-size: 10px;
+    letter-spacing: -0.02em;
+  }
+}
+
+.oto-play .dental-center p {
+  margin: 0;
+  line-height: 1.3;
+  font-size: clamp(11px, 2.7cqw, 15px);
+}
+.oto-play .dental-caption {
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 9px auto 0;
+  color: #405d7a;
+}
+.oto-play .dental-arch {
+  max-width: 455px;
+}

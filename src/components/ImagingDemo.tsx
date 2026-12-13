@@ -1,61 +1,111 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState, useEffect } from 'react'
 import { useNear } from '../lib/useNear'
 import { Link } from 'react-router-dom'
-import { Box, Images, CirclePlay, ArrowUpRight } from 'lucide-react'
+import { Box, Images, CirclePlay, ArrowUpRight, ScanLine } from 'lucide-react'
 import { ModelView } from './ModelView'
 import { ComparePhotos } from './ComparePhotos'
 import bare from '../../server/assets/modele.webp'
 import fitted from '../../server/assets/modele-aligneur.webp'
 
+const Playground = lazy(() => import('../odontogram/Playground'))
+const options = [
+  {
+    id: 'model',
+    label: 'Modèle 3D',
+    short: 'Modèle',
+    icon: Box,
+    detail:
+      'Faites glisser l’arcade pour la tourner. Utilisez le curseur pour voir l’aligneur se poser sur les dents.',
+  },
+  {
+    id: 'schema',
+    label: 'Schéma 3D',
+    short: 'Schéma',
+    icon: ScanLine,
+    detail:
+      'Posez des repères sur le modèle. Dans le dossier, vous pouvez revoir chaque version du schéma et comparer les changements.',
+  },
+  {
+    id: 'photo',
+    label: 'Photos comparées',
+    short: 'Photos',
+    icon: Images,
+    detail:
+      'Déplacez la séparation pour voir le modèle avec et sans aligneur, puis affichez les deux photos côte à côte.',
+  },
+] as const
+const initial = () => (location.hash === '#schema-3d' ? options[1] : options[0])
+
 export function ImagingDemo() {
   const [section, approaching] = useNear<HTMLElement>(380)
-  const [photo, photos] = useState(false)
+  const [choice, select] = useState<(typeof options)[number]>(initial)
+  const [visited, remember] = useState(false)
+  useEffect(() => {
+    function focus() {
+      if (['#imagerie', '#schema-3d'].includes(location.hash)) select(initial())
+    }
+    window.addEventListener('hashchange', focus)
+    return () => window.removeEventListener('hashchange', focus)
+  }, [])
+  const schema = choice.id === 'schema'
+  useEffect(() => {
+    if (schema && approaching) remember(true)
+  }, [approaching, schema])
   return (
-    <div className="imaging-room">
+    <div className="imaging-room" id="schema-3d">
       <section
         className="imaging-demo land-width"
         id="imagerie"
         aria-label="Imagerie interactive"
         ref={section}
       >
-        <div>
+        <div className="imaging-choose">
           <span className="land-label">L’imagerie interactive</span>
           <h2>
             Un sourire,
             <br />
             <em>sous tous les angles.</em>
           </h2>
-          <p>
-            Faites tourner l’arcade en 3D et déplacez son aligneur avec le curseur. Passez aux photos
-            pour comparer les deux vues.
-          </p>
+          <p>{choice.detail}</p>
           <div className="imaging-switch" role="group" aria-label="Choisir la démonstration d’imagerie">
-            <button aria-pressed={!photo} onClick={() => photos(false)}>
-              <Box size={18} />
-              Modèle 3D
-            </button>
-            <button aria-pressed={photo} onClick={() => photos(true)}>
-              <Images size={18} />
-              Photos comparées
-            </button>
+            {options.map(({ id, icon: Icon, label, short }, i) => (
+              <button
+                type="button"
+                aria-label={label}
+                key={id}
+                aria-pressed={choice.id === id}
+                onClick={() => select(options[i])}
+              >
+                <Icon size={18} />
+                <span>
+                  {short}
+                  <span>{label.slice(short.length)}</span>
+                </span>
+              </button>
+            ))}
           </div>
-          <Link className="consult-sample" to="/consultation">
+          <Link className="consult-sample" to={schema ? '/demo?module=schema' : '/consultation'}>
             <CirclePlay size={19} />
-            Voir une consultation
+            {schema ? 'Essayer dans un dossier fictif' : 'Voir une consultation'}
             <ArrowUpRight size={16} />
           </Link>
         </div>
         <div className="imaging-stage">
-          {photo ? (
+          {(visited || (schema && approaching)) && (
+            <Suspense fallback={schema ? <div className="model-scene" /> : null}>
+              <Playground active={schema} />
+            </Suspense>
+          )}
+          {choice.id === 'photo' ? (
             <ComparePhotos
               a={{ src: bare, caption: 'Modèle seul' }}
               b={{ src: fitted, caption: 'Avec aligneur' }}
               initial="slider"
             />
-          ) : approaching ? (
-            <ModelView embedded withTray />
-          ) : (
+          ) : !approaching ? (
             <div className="model-scene" />
+          ) : schema ? null : (
+            <ModelView embedded withTray />
           )}
         </div>
       </section>

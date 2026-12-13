@@ -206,20 +206,18 @@
   text-align: center;
   padding-top: 12px;
 }
-.oto-off {
-  margin: auto;
-  max-width: 300px;
-  text-align: center;
+.oto .oto-off {
+  margin: 0 auto 13px;
+  padding: 12px 15px;
+  max-width: none;
+  background: #d9eaff;
+  color: #204478;
+  text-align: left;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 555;
   line-height: 1.55;
-  position: absolute;
-  inset: 0;
-  padding: 16px;
-  font-size: 14px;
 }
-.oto[data-state='off'] .oto-scene {
-  height: 142px;
-}
-
 @container (max-width:455px) {
   .oto-side {
     display: none;

@@ -44,6 +44,15 @@ try {
       await page.addStyleTag({
         content: '.trial-bar{display:none!important}.app-sidebar .trial-note{display:none!important}',
       })
+      if (t.slug === 'schema') {
+        await page.locator('.oto[data-state=ready] canvas').waitFor({ timeout: 8000 })
+        await page.evaluate(() => document.fonts.ready)
+        await page
+          .locator('.chart-layout')
+          .evaluate((e) =>
+            window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - 87, behavior: 'instant' }),
+          )
+      }
       if (t.slug === 'imagerie') {
         await page.getByRole('dialog', { name: 'Exploration 3D' }).waitFor()
         await page.locator('dialog canvas').first().waitFor({ timeout: 8000 })

@@ -338,6 +338,7 @@ const book: Guide[] = [
     tip: 'Le modèle est une illustration générique. Il montre les observations saisies au cabinet et ne propose aucun diagnostic.',
     to: '/app/patients/:id?onglet=schema',
     cta: 'Voir le schéma',
+    story: 'schema',
   },
   {
     id: 'parcours',

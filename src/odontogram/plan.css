@@ -1,0 +1,113 @@
+.dental-field {
+  padding: 10px 0;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at center, #fff 23%, #f7faff 80%);
+  border: 1px solid #e6eefb;
+}
+.dental-arch {
+  position: relative;
+  max-width: 580px;
+  width: 100%;
+  margin: auto;
+  aspect-ratio: 660/696;
+  container-type: inline-size;
+}
+.arch-guide {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+.tooth {
+  display: block;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 7.57575%;
+  aspect-ratio: 1;
+  border-radius: 28%;
+  z-index: 1;
+  isolation: isolate;
+}
+.tooth svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px #1e467112);
+}
+.tooth span,
+.dental-side {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: clamp(10px, 2.4cqw, 14px);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #56708d;
+  padding: 0.53cqw;
+  border-radius: 5px;
+}
+.tooth.annotated span {
+  color: var(--tooth-color);
+  font-weight: 750;
+}
+.tooth:hover span,
+.tooth[aria-pressed='true'] span {
+  background: var(--blue);
+  color: white;
+}
+.tooth:hover svg path:first-child {
+  stroke: var(--blue);
+  stroke-width: 2.4;
+}
+.tooth:focus-visible {
+  outline-offset: 0;
+}
+.dental-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  transform: translate(-50%, -50%);
+  gap: 0.6cqw;
+}
+.dental-center b {
+  color: #175cea;
+  font: 740 6cqw/1 var(--display);
+  letter-spacing: -0.055em;
+}
+.dental-center b span {
+  font-size: 3.4cqw;
+  color: #6b819e;
+}
+.dental-center p {
+  font-size: clamp(12px, 2.7cqw, 15px);
+  color: var(--body);
+  font-weight: 560;
+}
+.dental-center button {
+  margin-top: 7px;
+  border-radius: 9px;
+  color: #1a57c9;
+  background: #ecf4ff;
+  padding: 1.6cqw;
+  font-weight: 610;
+  font-size: clamp(11px, 2.4cqw, 14px);
+}
+.dental-side {
+  top: 50%;
+  left: 25%;
+  color: #6380a0;
+  font-size: clamp(10px, 2.3cqw, 13px);
+}
+.dental-side.right-side {
+  left: 75%;
+}
+.dental-caption {
+  text-align: center;
+  margin-top: 13px;
+  font-size: 12px;
+}

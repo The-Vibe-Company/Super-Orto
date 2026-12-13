@@ -22,6 +22,12 @@ export const topics = [
     path: 'patients/:example?onglet=documents&vue=3d',
   },
   {
+    slug: 'schema',
+    label: 'Schéma 3D',
+    group: 'Au fauteuil',
+    path: 'patients/:example?onglet=schema&vue=3d',
+  },
+  {
     slug: 'consultation',
     label: 'Consultation',
     group: 'Au fauteuil',

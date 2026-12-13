@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Rotate3D, Sparkle, X } from 'lucide-react'
 import { marks, toothNumbers, type Marking } from '../../shared/clinical'
 import type { Angle, TeethScene } from './scene'
+import { Plan } from './Plan'
 import './chart.css'
 
 const views: [Angle, string, string][] = [
@@ -14,11 +15,12 @@ const views: [Angle, string, string][] = [
 type Props = {
   temporary: boolean
   map: Map<number, { marking: Marking }>
+  last?: number
   selected: number[]
   toggle: (n: number) => void
   clear: () => void
 }
-export function Chart3D({ temporary, map, selected, toggle, clear }: Props) {
+export function Chart3D({ temporary, map, selected, toggle, clear, last }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<TeethScene>(null)
   const [view, setView] = useState<Angle | null>('perspective')
@@ -69,59 +71,62 @@ export function Chart3D({ temporary, map, selected, toggle, clear }: Props) {
     setView(a)
     scene.current?.show(a)
   }
-  const recent = selected.at(-1)
+  const recent = selected.at(-1) ?? last
+  function reveal(n: number) {
+    const hidden = scene.current?.hiddenArch(n)
+    if (hidden) move(hidden)
+  }
   useEffect(() => {
     if (!recent || phase !== 'ready') return
-    const missing = scene.current?.hiddenArch(recent)
-    if (missing) move(missing)
+    reveal(recent)
   }, [recent, phase])
   const numbers = toothNumbers(temporary),
     perSide = numbers.length / 4
   const n = point ?? recent,
     entry = n ? map.get(n) : null
   const label = n ? 'Dent ' + n + (entry ? ' · ' + marks[entry.marking].label : '') : ''
+  if (phase === 'off')
+    return (
+      <div className="oto" data-state="off">
+        <p className="oto-off" role="status">
+          La 3D est indisponible sur cet appareil. Vous pouvez continuer sur le plan.
+        </p>
+        <Plan selected={selected} map={map} temporary={temporary} toggle={toggle} clear={clear} />
+      </div>
+    )
   return (
     <div className="oto" data-state={phase}>
       <div className="oto-scene">
         <div className="oto-canvas" ref={host} />
-        {phase === 'off' ? (
-          <p className="oto-off" role="status">
-            La 3D est indisponible sur cet appareil. Les numéros restent utilisables.
-          </p>
-        ) : (
-          <>
-            <div className="oto-badge">
-              <Rotate3D size={16} />{' '}
-              {phase === 'wait' ? 'Préparation…' : label || 'Glissez pour tourner'}
-            </div>
-            {!!selected.length && (
-              <button
-                type="button"
-                className="oto-clear"
-                onClick={clear}
-                aria-label={'Désélectionner les dents (' + selected.length + ')'}
-              >
-                <b>{selected.length}</b>
-                <X size={15} />
-              </button>
-            )}
-            <div className="oto-angles" role="group" aria-label="Angle du schéma">
-              {views.map(([a, title, desc]) => (
-                <button
-                  type="button"
-                  disabled={phase === 'wait'}
-                  key={a}
-                  aria-label={desc}
-                  title={desc}
-                  aria-pressed={a === view}
-                  onClick={() => move(a)}
-                >
-                  {title}
-                </button>
-              ))}
-            </div>
-          </>
+        <div className="oto-badge">
+          <Rotate3D size={16} /> {phase === 'wait' ? 'Préparation…' : label || 'Glissez pour tourner'}
+        </div>
+        {!!selected.length && (
+          <button
+            type="button"
+            className="oto-clear"
+            onClick={clear}
+            aria-label={'Désélectionner les dents (' + selected.length + ')'}
+          >
+            <b>{selected.length}</b>
+            <X size={15} />
+          </button>
         )}
+        <div className="oto-angles" role="group" aria-label="Angle du schéma">
+          {views.map(([a, title, desc]) => (
+            <button
+              type="button"
+              disabled={phase === 'wait'}
+              key={a}
+              aria-label={desc}
+              title={desc}
+              aria-pressed={a === view}
+              onClick={() => move(a)}
+            >
+              {title}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="oto-controls" data-compact={temporary}>
         <div className="oto-side">
@@ -150,7 +155,11 @@ export function Chart3D({ temporary, map, selected, toggle, clear }: Props) {
                     aria-label={caption}
                     title={caption}
                     aria-pressed={selected.includes(tooth)}
-                    onClick={() => toggle(tooth)}
+                    onClick={() => {
+                      // Re-selecting the same number still has to bring its arch back.
+                      reveal(tooth)
+                      toggle(tooth)
+                    }}
                     onPointerEnter={(e) => {
                       if (e.pointerType === 'mouse') setPoint(tooth)
                     }}

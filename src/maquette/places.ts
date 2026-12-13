@@ -24,6 +24,7 @@ export const rooms = [
       ['agenda', 'Planifier un rendez-vous'],
       ['finances', 'Préparer un devis'],
       ['journee', 'Voir ma journée'],
+      ['dossier', 'Ouvrir un dossier'],
     ],
   },
   {
@@ -51,8 +52,8 @@ export const rooms = [
     actions: [
       ['consultation', 'Présenter la consultation'],
       ['imagerie', 'Manipuler un modèle 3D'],
+      ['schema', 'Annoter le schéma 3D'],
       ['parcours', 'Suivre les aligneurs'],
-      ['dossier', 'Ouvrir un dossier'],
     ],
   },
   {

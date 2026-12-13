@@ -92,6 +92,9 @@ test('Chaque aperçu retrouve le bon module de la même démonstration temporair
       if (t.slug === 'imagerie') {
         await expect(page.getByRole('dialog', { name: 'Exploration 3D' })).toBeVisible()
         await page.keyboard.press('Escape')
+      } else if (t.slug === 'schema') {
+        await expect(page.locator('.oto-rail button')).toHaveCount(32)
+        await expect(button(page, 'Vue 3D')).toHaveAttribute('aria-pressed', 'true')
       } else if (t.slug === 'consultation') {
         await expect(page.getByRole('dialog', { name: 'Présenter le suivi' })).toBeVisible()
         await button(page, 'Fermer').click()

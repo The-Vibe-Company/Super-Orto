@@ -224,6 +224,37 @@ export const stories: Record<Topic['slug'], Story> = {
       ],
     ],
   },
+  schema: {
+    title: ['Chaque dent,', 'son histoire.'],
+    description:
+      'Retrouvez les repères de Louise sur le plan et sur le modèle en relief. Comparez les versions à deux moments du suivi.',
+    parts: [
+      [
+        'Un même schéma',
+        'Affichez les dents permanentes ou temporaires. La sélection suit le passage entre le plan et la vue en volume.',
+        34,
+        20,
+        43,
+        25,
+      ],
+      [
+        'Des repères en relief',
+        'Tournez le modèle illustratif ou isolez une arcade. Touchez une dent ou son numéro pour y associer un repère.',
+        46,
+        41,
+        56,
+        42,
+      ],
+      [
+        'La relecture',
+        'Ouvrez Versions et parcourez les annotations passées. Les changements apparaissent à côté du schéma.',
+        61,
+        20,
+        85,
+        25,
+      ],
+    ],
+  },
   consultation: {
     title: ['Le suivi', 'en grand.'],
     description:

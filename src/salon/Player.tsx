@@ -508,7 +508,8 @@ export default function Player({ edition }: { edition: Edition }) {
         <Sheet title="La visite à emporter" close={close}>
           <p>
             Un seul fichier HTML à ouvrir dans le navigateur de votre ordinateur. Il contient le film,
-            les quatre pièces en 3D et treize écrans commentés.
+            les quatre pièces en 3D et {sequence.filter((s) => s.kind === 'software').length} écrans
+            commentés.
           </p>
           <ul className="sh-benefits">
             <li>
