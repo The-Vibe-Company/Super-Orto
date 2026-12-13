@@ -29,6 +29,36 @@ export function mountSculpture(
   const pose = { ...initial, angles: { ...initial.angles } }
   const dest = { yaw: 0, pitch: 0, mx: 0, my: 0, scroll: 0 }
   const angle = { ...dest }
+  let stream: ReturnType<typeof import('./stream').makeStream> | undefined
+  let positions: Float32Array | undefined
+  let requested = false
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+
+  function follow() {
+    const enabled = moving && !reduce.matches && !slow
+    if (stream) {
+      stream.update(enabled)
+      return
+    }
+    if (!enabled || requested || !positions || window.scrollY < 12 || window.scrollY > 1900) return
+    requested = true
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (connection?.saveData) {
+      positions = undefined
+      return
+    }
+    void import('./stream')
+      .then(({ makeStream }) => {
+        if (!active || !positions) return
+        stream = makeStream(canvas, positions, pose, () => quality)
+        positions = undefined
+        stream?.update(moving && !reduce.matches && !slow)
+      })
+      .catch(() => {
+        // This layer is optional. Leave the sculpture and the planning fully interactive.
+        positions = undefined
+      })
+  }
 
   function wake() {
     if (!active || !engine || frame || outside || document.hidden) return
@@ -55,6 +85,9 @@ export function mountSculpture(
     window.removeEventListener('blur', release)
     window.removeEventListener('scroll', scroll)
     document.removeEventListener('visibilitychange', visibility)
+    stream?.stop()
+    stream = undefined
+    positions = undefined
     engine?.dispose()
   }
   function fail() {
@@ -136,6 +169,7 @@ export function mountSculpture(
     pose.clock = elapsed
     pose.reveal = moving ? clamp((elapsed - change) * 1.25, 0, 1) : 1
     engine.render(pose, resolution())
+    if (moving && (dirty || drag)) stream?.orient()
     if (!live) {
       live = true
       setState('interactive')
@@ -146,6 +180,7 @@ export function mountSculpture(
     else last = 0
   }
   function scroll() {
+    follow()
     if (!moving || outside) return
     dest.scroll = clamp(window.scrollY / innerHeight, 0, 1)
   }
@@ -193,6 +228,7 @@ export function mountSculpture(
   }
   function freeze() {
     moving = false
+    stream?.update(false)
     release()
     Object.assign(dest, angle)
     change = -5
@@ -225,6 +261,7 @@ export function mountSculpture(
     try {
       engine = prism(canvas, event.data)
       if (!engine) return fail()
+      positions = event.data.positions
       resize.observe(canvas)
       observe.observe(canvas)
       canvas.addEventListener('webglcontextlost', fail)

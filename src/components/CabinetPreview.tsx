@@ -62,6 +62,7 @@ export function CabinetPreview() {
         : screen.caption
   return (
     <section className="preview-stage" id="cabinet" aria-labelledby="preview-title">
+      <canvas className="prism-stream" width={1} height={1} aria-hidden="true" />
       <div className="window-title">
         <Link className="watch-film" to="/film" state={{ play: true }}>
           <CirclePlay size={18} /> Regarder le film <span>32 s</span>

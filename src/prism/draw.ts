@@ -28,7 +28,7 @@ export const initial = {
   previous: 0,
   reveal: 1,
 }
-function rotation({ x, y, z }: Angle) {
+export function rotation({ x, y, z }: Angle) {
   const a = Math.cos(x),
     b = Math.sin(x),
     c = Math.cos(y),

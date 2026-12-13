@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { sculpture } from '../src/prism/sculpture.ts'
+import { launchPoints, rootEnds } from '../src/prism/anchors.ts'
 
 test('Sculpture de la vitrine · maillage fermé, normales unitaires et volume sans valeur manquante', () => {
   const { positions, normals, faces, field, volume } = sculpture()
@@ -33,4 +34,23 @@ test('Les rendus de secours et la signature conservent leur éclairage sur fond 
     assert.ok(alpha.min === 0 && alpha.max === 255, name)
     assert.ok(blue.mean > alpha.mean * 0.48 && green.mean > alpha.mean * 0.34, name)
   }
+})
+
+test('Les deux rubans suivent les racines projetées y compris après un demi-tour et un changement de taille', () => {
+  const tips = rootEnds(sculpture().positions)
+  assert.ok(tips.flat().every(Number.isFinite))
+  assert.ok(tips[0][0] < -0.3 && tips[1][0] > 0.3)
+  assert.ok(tips.every(([, y]) => y < -1.05))
+  const identity = [1, 0, 0, 0, 1, 0, 0, 0, 1]
+  const half = [-1, 0, 0, 0, 1, 0, 0, 0, -1]
+  const normal = launchPoints(tips, identity, 800, 1)
+  const back = launchPoints(tips, half, 800, 1)
+  for (const [left, right] of [normal, back]) {
+    assert.ok(left[0] < 0 && right[0] > 0 && left[1] > 0 && right[1] > 0)
+  }
+  assert.ok(Math.abs((back[0][0] * (6.8 + tips[1][2])) / (800 * 1.965) + tips[1][0]) < 1e-6)
+  assert.deepEqual(
+    launchPoints(tips, identity, 400, 0.5),
+    normal.map((p) => p.map((c) => c / 4)),
+  )
 })

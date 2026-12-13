@@ -52,6 +52,24 @@
 .window-title h2 {
   color: white;
 }
+.prism-stream {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  opacity: 0;
+}
+.prism-stream[data-flow='active'] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce), print {
+  .prism-stream {
+    display: none;
+  }
+}
 .watch-film {
   display: inline-flex;
   justify-content: center;
