@@ -1,3 +1,4 @@
+import CloudWorker from '../immersion/cloud.worker.ts?worker'
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -14,7 +15,7 @@ import fragmentShader from './grains.frag?raw'
 
 export async function constellation(signal: AbortSignal): Promise<Subject> {
   const count = 32768
-  const job = new Worker(new URL('../immersion/cloud.worker.ts', import.meta.url), { type: 'module' })
+  const job = new CloudWorker()
   const shapes = await receive<Float32Array[]>(job, signal, count)
   const geometry = new BufferGeometry()
   for (const [index, name] of [

@@ -14,6 +14,8 @@ import {
   Maximize2,
   Minimize2,
   Monitor,
+  Orbit,
+  Gem,
   Pause,
   Play,
   QrCode,
@@ -27,7 +29,11 @@ import type { Edition } from './edition'
 import { findSlide, sequence, seconds, serial, turn, type Slide } from './sequence'
 import { Cabinet, Opening } from './Stage'
 import { Screen } from './Screen'
+import { Collection } from './Collection'
+import { Crystal } from './Crystal'
+import type { Choice } from '../galerie/collection'
 import './show.css'
+import './finale.css'
 
 function Sheet({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -63,6 +69,8 @@ function Sheet({ title, children, close }: { title: string; children: ReactNode;
 }
 
 function emblem(scene: Slide) {
+  if (scene.kind === 'gallery') return <Orbit size={16} />
+  if (scene.kind === 'crystal') return <Gem size={16} />
   const Icon =
     scene.kind === 'intro'
       ? Sparkles
@@ -214,6 +222,8 @@ const initialScreen = () => findSlide(location.hash.slice(1))
 export default function Player({ edition }: { edition: Edition }) {
   useThemeColor('#050c21')
   const [index, show] = useState(initialScreen)
+  const [back, setBack] = useState(false)
+  const chosen = useRef<Choice>({ at: 0, other: false })
   const [evening, light] = useState(false)
   const [phone, choose] = useState(() => matchMedia('(max-width: 720px)').matches)
   const [sheet, open] = useState<Mode>(null)
@@ -225,10 +235,14 @@ export default function Player({ edition }: { edition: Edition }) {
   const start = useRef(false)
   const scene = sequence[index]
   const stop = useCallback(() => play(false), [])
-  const advance = useCallback(() => show((i) => turn(i, 1)), [])
+  const advance = useCallback(() => {
+    setBack(false)
+    show((i) => turn(i, 1))
+  }, [])
   const visit = useCallback(
     (target: number) => {
       stop()
+      setBack(false)
       start.current = sequence[target]?.kind === 'movie'
       open(null)
       show(target)
@@ -245,6 +259,8 @@ export default function Player({ edition }: { edition: Edition }) {
   const live = automatic && !hidden && !sheet
   const night =
     scene.kind === 'intro' ||
+    scene.kind === 'gallery' ||
+    scene.kind === 'crystal' ||
     scene.kind === 'movie' ||
     scene.kind === 'end' ||
     (scene.kind === 'cabinet' && evening)
@@ -297,6 +313,8 @@ export default function Player({ edition }: { edition: Edition }) {
         e.metaKey ||
         e.defaultPrevented ||
         sheet ||
+        (e.target instanceof HTMLInputElement &&
+          ['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) ||
         e.target instanceof HTMLVideoElement
       )
         return
@@ -307,13 +325,14 @@ export default function Player({ edition }: { edition: Edition }) {
       else if (e.key.toLowerCase() === 'l') play((on) => !on)
       else if (e.key.toLowerCase() === 's') menu('index')
       else if (e.key.toLowerCase() === 'f' && document.fullscreenEnabled) void fullscreen()
+      else if (e.key === 'Escape' && back && !automatic) visit(findSlide('galerie'))
       else if (e.key === 'Escape') stop()
       else return
       e.preventDefault()
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [index, sheet, visit, stop, menu, fullscreen])
+  }, [index, sheet, visit, stop, menu, fullscreen, back, automatic])
   const close = () => open(null)
   return (
     <main
@@ -380,6 +399,21 @@ export default function Player({ edition }: { edition: Edition }) {
         }}
       >
         {scene.kind === 'intro' && <Opening edition={edition} visit={visit} />}
+        {scene.kind === 'gallery' && (
+          <Collection
+            edition={edition}
+            automatic={live}
+            stop={stop}
+            first={chosen.current}
+            jump={(from, target) => {
+              chosen.current = from
+              if (sequence[target].id === 'cabinet') light(from.other)
+              visit(target)
+              setBack(true)
+            }}
+          />
+        )}
+        {scene.kind === 'crystal' && <Crystal edition={edition} automatic={live} stop={stop} />}
         {scene.kind === 'movie' && (
           <Movie
             edition={edition}
@@ -426,6 +460,16 @@ export default function Player({ edition }: { edition: Edition }) {
           <Grid2X2 size={16} />
           <span>Sommaire</span>
         </button>
+        {back && (
+          <button
+            className="sh-back-gallery sh-glass"
+            onClick={() => visit(findSlide('galerie'))}
+            aria-label="Retour à la galerie"
+          >
+            <Orbit size={17} />
+            <span>Galerie</span>
+          </button>
+        )}
         <div className="sh-status" aria-live={automatic ? 'off' : 'polite'} aria-atomic="true">
           <span>{scene.name}</span>
           <b>
@@ -507,9 +551,9 @@ export default function Player({ edition }: { edition: Edition }) {
       {sheet === 'download' && (
         <Sheet title="La visite à emporter" close={close}>
           <p>
-            Un seul fichier HTML à ouvrir dans le navigateur de votre ordinateur. Il contient le film,
-            les quatre pièces en 3D et {sequence.filter((s) => s.kind === 'software').length} écrans
-            commentés.
+            Un seul fichier HTML à ouvrir dans le navigateur de votre ordinateur. Retrouvez le film, les
+            quatre pièces, la galerie 3D, le cristal et{' '}
+            {sequence.filter((s) => s.kind === 'software').length} écrans commentés.
           </p>
           <ul className="sh-benefits">
             <li>

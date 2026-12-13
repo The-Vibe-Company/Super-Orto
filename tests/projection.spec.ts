@@ -3,6 +3,7 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { pathToFileURL } from 'node:url'
 import { readFile } from 'node:fs/promises'
 import { button, noOverflow } from './fixture'
+import { collection } from '../src/galerie/collection'
 import { sequence } from '../src/salon/sequence'
 
 const slide = (p: Page, id: string) => expect(p.locator('.salon')).toHaveAttribute('data-id', id)
@@ -155,6 +156,36 @@ test('Projection · le fichier téléchargé se rouvre entièrement hors connexi
         await button(other, 'Passer au soir').click()
         await button(other, 'Passer au jour').click()
       }
+      if (s.kind === 'gallery') {
+        await ready(other)
+        const sky = other.locator('.sh-sky')
+        await expect(sky).toHaveAttribute('data-live', collection.map((item) => item.key).join(' '), {
+          timeout: 18500,
+        })
+        await button(other, 'Objet suivant').click()
+        await button(other, 'Séparer les pièces').click()
+        await expect(button(other, 'Réunir les pièces')).toBeVisible()
+        await button(other, 'Objet suivant').click()
+        await button(other, 'Poser l’aligneur').click()
+        await button(other, 'Suivi des aligneurs').click()
+        await slide(other, 'parcours')
+        await button(other, 'Retour à la galerie').click()
+        await slide(other, 'galerie')
+        await expect(button(other, 'Écarter l’aligneur')).toBeVisible()
+      }
+      if (s.kind === 'crystal') {
+        await ready(other)
+        await expect(other.locator('.sh-crystal')).toHaveAttribute('data-layers', 'ready', {
+          timeout: 14000,
+        })
+        await button(other, 'Nacre').click()
+        const gap = other.getByRole('slider', { name: 'Écartement des lamelles' })
+        await gap.press('ArrowLeft')
+        await expect(gap).toHaveValue('99')
+        await button(other, 'Réunir les lamelles').click()
+        await expect(gap).toHaveValue('0')
+        await button(other, 'Déployer le cristal').click()
+      }
       if (s.kind === 'software') {
         const picture = other.locator('.sh-lit>img')
         await expect(picture).toHaveJSProperty('naturalWidth', 1440)
@@ -216,4 +247,99 @@ test('Projection · les quatre pièces restent disponibles en images avec WebGL 
     .click()
   await slide(page, 'agenda')
   await fit(page)
+})
+test('Projection · les flèches agissent sur les bulles et le cristal, avec retour depuis chaque écran', async ({
+  page,
+}) => {
+  test.setTimeout(80000)
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('/presentation#galerie')
+  await slide(page, 'galerie')
+  await ready(page)
+  const sky = page.getByRole('group', { name: 'Explorer les objets 3D' })
+  await expect(sky).toHaveAttribute('data-live', collection.map((item) => item.key).join(' '), {
+    timeout: 17000,
+  })
+  await audit(page)
+  const gallery = page.locator('.sh-collection')
+  const ids = ['cabinet', 'consultation', 'parcours', 'schema', 'cristal']
+  for (const [i, s] of collection.entries()) {
+    if (i > 0) await sky.press('ArrowRight')
+    await expect(gallery).toHaveAttribute('data-active', s.key)
+    await sky.press('Space')
+    await expect(button(page, s.action[1])).toBeVisible()
+    await page.locator('.sh-collection .sh-cta').click()
+    await slide(page, ids[i])
+    if (ids[i] === 'cabinet') await expect(button(page, 'Passer au jour')).toBeVisible()
+    await fit(page)
+    await button(page, 'Retour à la galerie').click()
+    await expect(gallery).toHaveAttribute('data-active', s.key)
+    await expect(gallery).toHaveAttribute('data-other', 'true')
+    if (i === 1) await page.setViewportSize({ width: 390, height: 844 })
+  }
+  await sky.press('Home')
+  await expect(gallery).toHaveAttribute('data-active', 'cabinet')
+  await button(page, 'Lire en boucle sans son').click()
+  await expect(gallery).toHaveAttribute('data-other', 'true', { timeout: 6500 })
+  await button(page, 'Objet suivant').click()
+  await expect(button(page, 'Lire en boucle sans son')).toBeVisible()
+  await button(page, 'Scène suivante').click()
+  await slide(page, 'cristal')
+  await ready(page)
+  await expect(page.locator('.sh-crystal')).toHaveAttribute('data-layers', 'ready', { timeout: 12000 })
+  await fit(page)
+  await audit(page)
+  const crystal = page.getByRole('slider', { name: 'Rotation de la dent en 3D' })
+  await crystal.press('ArrowRight')
+  await expect(crystal).toHaveAttribute('aria-valuenow', '15')
+  const gap = page.getByRole('slider', { name: 'Écartement des lamelles' })
+  await gap.press('Home')
+  await expect(gap).toHaveValue('0')
+  await gap.press('ArrowRight')
+  await expect(gap).toHaveValue('1')
+  await gap.press('End')
+  await expect(gap).toHaveValue('100')
+  await page.keyboard.press('l')
+  await expect(gap).toHaveValue('0')
+  await expect(gap).toHaveValue('100', { timeout: 4000 })
+  await expect(button(page, 'Nacre')).toHaveAttribute('aria-pressed', 'true', { timeout: 5000 })
+  await button(page, 'Empreinte').click()
+  await expect(button(page, 'Lire en boucle sans son')).toBeVisible()
+  await button(page, 'Scène suivante').click()
+  await slide(page, 'invitation')
+  expect(errors).toEqual([])
+})
+
+test('Projection · les illustrations de secours restent réglables sans WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      value: function (type: string, ...args: unknown[]) {
+        return type.startsWith('webgl') ? null : Reflect.apply(get, this, [type, ...args])
+      },
+    })
+  })
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/presentation#galerie')
+  await expect(page.locator('.sh-collection')).toHaveAttribute('data-state', 'still')
+  await button(page, 'Passer au soir').click()
+  await expect(page.locator('[data-orb=cabinet]')).toHaveAttribute('src', '/galerie/cabinet-bis.webp')
+  await button(page, 'Plan du cabinet').click()
+  await fit(page)
+  await page.keyboard.press('Escape')
+  await expect(button(page, 'Passer au jour')).toBeVisible()
+  await button(page, 'Scène suivante').click()
+  await expect(page.locator('.sh-crystal')).toHaveAttribute('data-state', 'still')
+  await button(page, 'Empreinte').click()
+  const gap = page.getByRole('slider', { name: 'Écartement des lamelles' })
+  await gap.press('ArrowLeft')
+  await expect(gap).toHaveValue('90')
+  await expect(page.locator('.sh-still')).toHaveAttribute('src', '/lamelles/empreinte-90.webp')
+  await page.locator('.sh-still').evaluate((img: HTMLImageElement) => img.decode())
+  await fit(page)
+  await page.setViewportSize({ width: 812, height: 375 })
+  await fit(page)
+  await audit(page)
 })

@@ -38,7 +38,7 @@ import { timeText } from '../../shared/planning'
 import { Brand } from '../components/Brand'
 import { ErrorBox, Modal, Working } from '../components/Controls'
 import { api } from '../lib/api'
-import { calendarFile } from '../lib/download'
+import { calendarFile } from '../lib/calendarFile'
 import { useAction } from '../app/context'
 import '../styles/family-page.css'
 

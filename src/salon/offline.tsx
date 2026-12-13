@@ -9,7 +9,8 @@ const { demo, qr, files } = JSON.parse(document.getElementById('so-assets')!.tex
 }
 const blobs = new Map<string, string>()
 function asset(path: string) {
-  const source = files[path]
+  // A single, medium-resolution copy is enough for the loading and fallback views.
+  const source = files[path.replace(/-mini\.webp$/, '.webp')]
   if (!source) throw Error('Illustration indisponible')
   if (!path.endsWith('.mp4') && !path.endsWith('.vtt')) return source
   let uri = blobs.get(path)

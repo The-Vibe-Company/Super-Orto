@@ -14,6 +14,12 @@ Dans le menu de la vitrine, ouvrir la [galerie](https://super-orto-production.up
 
 Le lien partage le nom d’un objet et, éventuellement, sa variante. Toute la galerie est publique et repose sur des illustrations. Aucune connexion au dossier d’un patient n’est nécessaire.
 
+### Présenter sans connexion
+
+Télécharger la [présentation autonome](https://super-orto-production.up.railway.app/super-orto-presentation.html), puis ouvrir le fichier dans un navigateur de bureau. Dans le sommaire, choisir « Galerie 3D ». Poser l’aligneur sur l’arcade, puis ouvrir « Suivi des aligneurs ». Le bouton « Retour à la galerie » ramène à la vue choisie. « Scène suivante » affiche le cristal. Réunir les lamelles puis passer à l’invitation par QR code.
+
+Le film, les objets 3D et les captures commentées restent dans le fichier. Les dossiers de travail n’y sont jamais ajoutés. Seule l’ouverture volontaire de la démo en ligne demande un accès Internet.
+
 ## Les gestes de la démo
 
 Chaque horaire de la [journée au cabinet](https://super-orto-production.up.railway.app/#fonctionnalites) permet de lancer un essai guidé. Le bouton « Me montrer » amène le focus sur la commande qu’on peut activer à la souris, au toucher ou avec Entrée. Les quatre étapes sont facultatives. La visite ne passe pas de commande et ne réserve aucun rendez-vous.

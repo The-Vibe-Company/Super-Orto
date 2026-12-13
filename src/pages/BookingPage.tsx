@@ -33,7 +33,7 @@ import {
 import { familyKey } from '../../shared/family'
 import { atMinute, at, capitalize, formatDay, today } from '../../shared/dates'
 import { timeText } from '../../shared/planning'
-import { calendarFile } from '../lib/download'
+import { calendarFile } from '../lib/calendarFile'
 import { api, ApiError, queries } from '../lib/api'
 import { useAction } from '../app/context'
 import { Brand } from '../components/Brand'

@@ -1,3 +1,4 @@
+import BuildWorker from './build.worker.ts?worker'
 import { initial, prism, type Pose } from './draw'
 import type { Sculpture } from './sculpture'
 import type { Shell } from './sections'
@@ -13,7 +14,7 @@ export function mountSculpture(
   pause: () => void,
   ready: (s: LayerState) => void,
 ) {
-  const builder = new Worker(new URL('./build.worker.ts', import.meta.url), { type: 'module' })
+  const builder = new BuildWorker()
   let engine: ReturnType<typeof prism> = null
   let frame = 0,
     last = 0,

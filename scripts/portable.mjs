@@ -2,8 +2,11 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import QRCode from 'qrcode'
+import sharp from 'sharp'
 import { topics } from '../shared/guide.ts'
 import { rooms, poster } from '../src/maquette/places.ts'
+import { collection, stillFor } from '../src/galerie/collection.ts'
+import { finishes } from '../shared/crystal.ts'
 
 // The Vite development server sets NODE_ENV=development for child processes.
 // Match React's production JSX runtime for both local and deployed downloads.
@@ -20,7 +23,13 @@ const dir = process.argv[2] || 'dist'
 const files = {}
 const inline = async (filename, type) =>
   'data:' + type + ';base64,' + (await readFile(filename)).toString('base64')
-const names = ['/super-orto.mp4', '/super-orto.vtt', '/super-orto.webp', '/immersion/dent.webp']
+const names = [
+  '/super-orto.mp4',
+  '/super-orto.vtt',
+  '/super-orto.webp',
+  '/immersion/dent.webp',
+  '/sillage.webp',
+]
 for (const { slug } of topics)
   names.push('/visite/' + slug + '.webp', '/visite/' + slug + '-mobile.webp')
 for (const place of ['plan', ...rooms.map((r) => r.slug)])
@@ -30,6 +39,22 @@ for (const name of names)
     'public' + name,
     name.endsWith('.mp4') ? 'video/mp4' : name.endsWith('.vtt') ? 'text/vtt' : 'image/webp',
   )
+// The two final scenes render on the GPU. Keep a compact image for every
+// setting so a projector with WebGL disabled can still run the whole show.
+async function picture(file, size) {
+  const data = await sharp('public' + file)
+    .resize(size, size, { fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 82 })
+    .toBuffer()
+  files[file] = 'data:image/webp;base64,' + data.toString('base64')
+}
+for (const { key } of collection)
+  for (const second of [false, true]) await picture(stillFor(key, second), 636)
+for (const finish of finishes) {
+  await picture('/' + finish + '.webp', 720)
+  for (let n = 10; n <= 100; n += 10)
+    await picture('/lamelles/' + finish + '-' + n + '.webp', n === 100 ? 720 : 486)
+}
 const assets = JSON.stringify({ demo, qr, files }).replaceAll('<', '\\u003c')
 
 const buildResult = await build({
@@ -44,6 +69,7 @@ const buildResult = await build({
     minify: 'oxc',
     // The show runs entirely in the browser. RSC module directives are irrelevant here.
     rolldownOptions: {
+      output: { codeSplitting: false },
       onwarn(warning, send) {
         if (warning.code !== 'MODULE_LEVEL_DIRECTIVE') send(warning)
       },
@@ -54,7 +80,9 @@ const buildResult = await build({
 const output = buildResult[0].output
 const extra = output.filter((file) => file.type !== 'chunk' && !file.fileName.endsWith('.css'))
 if (extra.length)
-  throw Error('Ressources externes détectées dans la présentation · ' + extra.map((f) => f.fileName).join(', '))
+  throw Error(
+    'Ressources externes détectées dans la présentation · ' + extra.map((f) => f.fileName).join(', '),
+  )
 const chunks = output.filter((file) => file.type === 'chunk')
 if (chunks.length !== 1 || chunks[0].imports.length || chunks[0].dynamicImports.length)
   throw Error('Fichier JavaScript incomplet')
@@ -103,6 +131,7 @@ for (const pkg of [
   'react-dom',
   'scheduler',
   'fflate',
+  'three',
   'lucide-react',
   ...fonts.map((f) => f[0]),
 ]) {

@@ -48,7 +48,7 @@ import {
   type VisitStatus,
 } from '../../shared/planning'
 import { Avatar, Confirm, Empty, ErrorBox, Modal } from '../components/Controls'
-import { calendarFile } from '../lib/download'
+import { calendarFile } from '../lib/calendarFile'
 import { useWorkspace, useAction, useWrite } from './context'
 import { PatientPicker } from './PatientPicker'
 import { useVisits } from './usePlanning'

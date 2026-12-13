@@ -13,6 +13,7 @@ export function carousel(
   first: Choice,
   choose: (index: number, toggle: boolean) => void,
   status: (s: Phase) => void,
+  asset: (url: string) => string = (url) => url,
 ) {
   const canvas = host.querySelector('canvas')!
   const figures = [...host.querySelectorAll<HTMLImageElement>('[data-orb]')]
@@ -128,7 +129,7 @@ export function carousel(
         // Draw the lightweight thumbnails from the first frame. Only the
         // active fallback needs the full-size image if a model cannot load.
         const mini = box.size < 0.72 || (phase !== 'still' && !unavailable.has(i))
-        const url = stillFor(collection[i].key, motion.phases[i] > 0.5, mini)
+        const url = asset(stillFor(collection[i].key, motion.phases[i] > 0.5, mini))
         if (item.getAttribute('src') !== url) item.setAttribute('src', url)
         const extent = 2.44 * box.r
         item.style.width = extent + 'px'

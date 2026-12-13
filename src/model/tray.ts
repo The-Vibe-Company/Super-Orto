@@ -1,3 +1,4 @@
+import TrayWorker from './tray.worker.ts?worker'
 import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, ShaderMaterial } from 'three'
 import { decorativeRelief } from './arcade'
 import type { trayMesh } from './trayMesh'
@@ -10,7 +11,7 @@ let template: Promise<Surface> | undefined
 function load() {
   if (!template) {
     template = new Promise<Surface>((resolve, reject) => {
-      const job = new Worker(new URL('./tray.worker.ts', import.meta.url), { type: 'module' })
+      const job = new TrayWorker()
       const stop = () => {
         clearTimeout(timer)
         job.terminate()

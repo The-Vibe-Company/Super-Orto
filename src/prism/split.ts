@@ -1,3 +1,4 @@
+import SeparateWorker from './sections.worker.ts?worker'
 import { lights } from './cuts'
 import type { Shell, Sections } from './sections'
 
@@ -10,7 +11,7 @@ export async function makeLayers(
   signal: AbortSignal,
 ) {
   signal.throwIfAborted()
-  const worker = new Worker(new URL('./sections.worker.ts', import.meta.url), { type: 'module' })
+  const worker = new SeparateWorker()
   const fail = () => new Error('Lamelles indisponibles')
   let timer = 0,
     stop = () => {}

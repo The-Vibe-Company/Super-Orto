@@ -2,7 +2,7 @@ import { topics, type Topic } from '../../shared/guide.ts'
 import { rooms, type RoomName } from '../maquette/places.ts'
 
 export type Slide =
-  | { kind: 'intro' | 'movie' | 'end'; name: string; id: string }
+  | { kind: 'intro' | 'movie' | 'gallery' | 'crystal' | 'end'; name: string; id: string }
   | { kind: 'cabinet'; name: string; room: RoomName | 'plan'; id: string }
   | { kind: 'software'; name: string; room: RoomName; topic: Topic; id: string }
 
@@ -19,6 +19,8 @@ export const sequence: Slide[] = [
       return { kind: 'software', name: topic.label, room: r.slug, topic, id: slug }
     }),
   ]),
+  { kind: 'gallery', name: 'Galerie 3D', id: 'galerie' },
+  { kind: 'crystal', name: 'Le cristal', id: 'cristal' },
   { kind: 'end', name: 'Essayer la démo', id: 'invitation' },
 ]
 export const findSlide = (id: string) =>
@@ -29,15 +31,8 @@ export const findSlide = (id: string) =>
 export const roomSlide = (room: RoomName | 'plan') =>
   findSlide(room === 'plan' ? 'cabinet' : 'piece-' + room)
 export const serial = (index: number) => String(index + 1).padStart(2, '0')
+const durations = { intro: 8, movie: 32, software: 12, gallery: 22, crystal: 13, end: 14 } as const
 export const seconds = (s: Slide) =>
-  s.kind === 'software'
-    ? 12
-    : s.kind === 'movie'
-      ? 32
-      : s.kind === 'end'
-        ? 14
-        : s.kind === 'cabinet' && s.room !== 'plan'
-          ? 6
-          : 8
+  s.kind === 'cabinet' ? (s.room === 'plan' ? 8 : 6) : durations[s.kind]
 export const turn = (index: number, direction: number) =>
   (index + direction + sequence.length) % sequence.length
