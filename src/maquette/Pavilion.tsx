@@ -30,7 +30,7 @@ import {
 import { position, start, type Controller, type Phase } from './stage'
 import '../styles/pavilion.css'
 
-export type Entry = { label: string; icon?: ReactNode; href: string }
+export type Entry = { label: string; icon?: ReactNode } & ({ href: string } | { run: () => void })
 export type CabinetMap = Record<RoomName, { signal: string; actions: Entry[]; description: string }>
 type Props = { choice?: Choice; onChange?: (choice: Choice) => void; cabinet?: CabinetMap }
 const numerals = ['01', '02', '03', '04']
@@ -39,7 +39,7 @@ function saveData() {
   return !!info.connection?.saveData || matchMedia('(prefers-reduced-data: reduce)').matches
 }
 export default function Pavilion({ choice, onChange, cabinet }: Props) {
-  const standalone = !!choice
+  const standalone = !!choice && !cabinet
   const [own, remember] = useState(() => arrival(''))
   const value = choice ?? own
   const current = useRef(value)
@@ -56,7 +56,7 @@ export default function Pavilion({ choice, onChange, cabinet }: Props) {
   const [highlight, point] = useState<RoomName | null>(null)
   const room = lookup(place)
   const index = rooms.findIndex((r) => r.slug === place)
-  const Heading = standalone ? 'h1' : 'h2'
+  const Heading = standalone || cabinet ? 'h1' : 'h2'
   const live = phase === 'live'
   const [still, hold] = useState(() => poster(value))
   const source = !live ? poster(value) : still
@@ -130,7 +130,7 @@ export default function Pavilion({ choice, onChange, cabinet }: Props) {
       setCopy(link)
     }
   }
-  const title = room?.title ?? ['Poussez', 'la porte.']
+  const title = room?.title ?? (cabinet ? ['Le cabinet', 'aujourd’hui.'] : ['Poussez', 'la porte.'])
   return (
     <section
       ref={root}
@@ -319,13 +319,24 @@ export default function Pavilion({ choice, onChange, cabinet }: Props) {
               aria-label={cabinet ? 'Ouvrir un outil' : 'Essayer dans la démo'}
             >
               <div className="pv-sub">{cabinet ? cabinetRoom?.signal : 'Essayer dans la démo'}</div>
-              {actions.map((a) => (
-                <Link className="pv-row" key={a.href} to={a.href}>
-                  {a.icon}
-                  <span>{a.label}</span>
-                  <ArrowUpRight size={18} />
-                </Link>
-              ))}
+              {actions.map((a) => {
+                const label = (
+                  <>
+                    {a.icon}
+                    <span>{a.label}</span>
+                    <ArrowUpRight size={18} />
+                  </>
+                )
+                return 'href' in a ? (
+                  <Link className="pv-row" key={a.href} to={a.href}>
+                    {label}
+                  </Link>
+                ) : (
+                  <button type="button" className="pv-row" key={a.label} onClick={a.run}>
+                    {label}
+                  </button>
+                )
+              })}
             </div>
           ) : (
             <div className="pv-directory" role="group" aria-label="Choisir une pièce">

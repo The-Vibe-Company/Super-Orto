@@ -44,6 +44,16 @@ test('Tableau de bord, actions contextuelles, navigation et choix d’ambiance',
       for (const width of [1440, 1024, 851, 768, 600, 390, 320]) {
         await page.setViewportSize({ width, height: 830 })
         await noOverflow(page)
+        if (id === 'compact') {
+          const clear = await page.locator('.scene-compact.seaside').evaluate((header) => {
+            const panel = header.querySelector('.scene-plan')!.getBoundingClientRect()
+            return [...header.querySelectorAll('h1,p,.button-row button')].every((el) => {
+              const box = el.getBoundingClientRect()
+              return box.right <= panel.left || box.top >= panel.bottom || box.bottom <= panel.top
+            })
+          })
+          expect(clear, 'Actions du bandeau accessibles à ' + width + ' px').toBe(true)
+        }
       }
       await page.setViewportSize({ width: 1440, height: 910 })
     }

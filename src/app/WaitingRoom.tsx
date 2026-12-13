@@ -1,6 +1,6 @@
 import '../styles/mini-room.css'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   Armchair,
   ArrowLeftRight,
@@ -26,33 +26,23 @@ import { isSkipped, states, timeText, type Visit, type VisitStatus } from '../..
 import { callActive, chairBusy, otherChairStatus, ticketNumber } from '../../shared/reception'
 import { Avatar, ErrorBox, Working, Modal } from '../components/Controls'
 import { useWorkspace, useAction, useWrite } from './context'
-import { useToday, type useNow } from './usePlanning'
+import { useToday } from './usePlanning'
 import { VisitBadge, VisitForm, VisitDetails } from './Visits'
 import { VisitSession } from './SessionForm'
 import '../styles/room.css'
 
-type Stamp = ReturnType<typeof useNow>
+import {
+  elapsedSince,
+  readRoomSetting,
+  saveRoomSetting,
+  delayThreshold,
+  thresholds,
+} from '../lib/reception'
 type Day = ReturnType<typeof useToday>
-const elapsedSince = (stamp: Stamp, since: string | null) =>
-  since ? Math.max(0, Math.floor(stamp.diff(at(since), 'minutes').minutes)) : 0
 function privateLabel(v: Visit) {
   return v.status === 'waiting' && v.ticket
     ? 'Ticket ' + ticketNumber(v.ticket)
     : 'Passage de ' + timeText(v.minute)
-}
-function readLocal(key: string, fallback: string) {
-  try {
-    return localStorage.getItem('orto.room.' + key) ?? fallback
-  } catch {
-    return fallback
-  }
-}
-function saveLocal(key: string, value: string) {
-  try {
-    localStorage.setItem('orto.room.' + key, value)
-  } catch {
-    /* Conserver le réglage pour cet écran uniquement. */
-  }
 }
 function ChangeChair({
   visit,
@@ -355,7 +345,6 @@ function Arrival({ visit: v, patient: p, flow, open, mask, threshold, transfer, 
   )
 }
 
-const thresholds = [5, 10, 15, 20, 30, 45, 60]
 export function WaitingRoom() {
   const flow = useToday()
   const { stamp, day, dayVisits, people, error, isPending, waiting, seated, expected, done, visits } =
@@ -363,16 +352,18 @@ export function WaitingRoom() {
   const { clinic } = useWorkspace()
   const [selected, select] = useState<Visit>()
   const [add, setAdd] = useState(false)
-  const [chair, filter] = useState(0)
+  const [params] = useSearchParams()
+  const [chair, filter] = useState(() => {
+    const chair = params.get('fauteuil')
+    return chair && /^[1-6]$/.test(chair) ? Number(chair) : 0
+  })
   const [term, search] = useState('')
   const [settings, options] = useState(false)
   const [shift, transfer] = useState<Visit>()
   const [session, record] = useState<Visit>()
   const [provider, assign] = useState('')
-  const [mask, hide] = useState(() => readLocal('mask', 'no') === 'yes')
-  const [threshold, choose] = useState(
-    () => thresholds.find((n) => n === Number(readLocal('delay', '15'))) ?? 15,
-  )
+  const [mask, hide] = useState(() => readRoomSetting('mask', 'no') === 'yes')
+  const [threshold, choose] = useState(delayThreshold)
   const reset = () => {
     filter(0)
     search('')
@@ -413,7 +404,7 @@ export function WaitingRoom() {
   function toggle() {
     search('')
     hide(!mask)
-    saveLocal('mask', mask ? 'no' : 'yes')
+    saveRoomSetting('mask', mask ? 'no' : 'yes')
   }
   return (
     <div className="waiting">
@@ -569,7 +560,7 @@ export function WaitingRoom() {
                 value={threshold}
                 onChange={(e) => {
                   choose(Number(e.target.value))
-                  saveLocal('delay', e.target.value)
+                  saveRoomSetting('delay', e.target.value)
                 }}
               >
                 {thresholds.map((t) => (

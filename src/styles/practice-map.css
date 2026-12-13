@@ -1,0 +1,514 @@
+.practice-plan {
+  container: map / inline-size;
+}
+.plan-back,
+.plan-chair a,
+.plan-chairs > header,
+.plan-chair-title,
+.plan-chair-title > span,
+.plan-focus,
+.plan-idle,
+.plan-passages button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.plan-back {
+  width: max-content;
+  font-size: 14px;
+  font-weight: 620;
+  color: var(--body);
+  padding: 4px 2px 14px;
+}
+.plan-back:hover,
+.plan-chair a:hover {
+  color: var(--blue);
+}
+.pv-work {
+  display: flex;
+  padding: clamp(22px, 3cqw, 42px) clamp(26px, 4cqw, 60px);
+  border-radius: 27px;
+}
+.pv-work .pv-shell {
+  grid-template-columns: minmax(284px, 32fr) minmax(0, 64fr);
+  column-gap: 4%;
+}
+.pv-work .pv-view {
+  min-width: 0;
+  max-width: 790px;
+}
+.pv-work .pv-eyebrow {
+  font-size: 10px;
+  height: 26px;
+}
+.pv-work.pavilion .pv-title,
+.pv-work.pavilion:not([data-place='plan']) .pv-title {
+  font-size: clamp(49px, 5.55cqw, 82px);
+  margin: 13px 0 17px;
+}
+.pv-work .pv-caption p {
+  font-size: clamp(14px, 1.42cqw, 17px);
+}
+.pv-work .pv-links {
+  padding-top: 21px;
+}
+.pv-work .pv-num {
+  font-size: 12px;
+}
+.pv-work .pv-row {
+  min-height: 51px;
+  gap: 12px;
+  font-size: clamp(14px, 1.33cqw, 17px);
+}
+.pv-work .pv-row small {
+  display: block;
+  letter-spacing: -0.014em;
+  font-weight: 495;
+  font-size: 12.5px;
+  color: var(--pv-quiet);
+  margin-top: 3px;
+}
+.pv-work .pv-options .pv-row > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--pv-accent);
+}
+.pv-work .pv-options .pv-row {
+  font-size: clamp(14px, 1.26cqw, 16px);
+  min-height: 47px;
+}
+.pv-work .pv-toolbar {
+  justify-content: flex-end;
+  min-height: 41px;
+}
+.pv-work .pv-shortcuts {
+  display: none;
+}
+.pv-work .pv-light button {
+  font-size: 13px;
+  height: 32px;
+  padding: 0 12px;
+}
+.pv-work .pv-switch {
+  gap: 5px;
+}
+.pv-work .pv-switch span {
+  margin-inline: 4px;
+}
+.pv-work .pv-return {
+  gap: 6px;
+  padding: 0 10px;
+}
+.pv-work .pv-art {
+  margin-block: 5px;
+}
+.plan-chairs {
+  padding: 27px 0 0;
+}
+.plan-chairs > header {
+  justify-content: space-between;
+  margin: 0 0 15px;
+}
+.plan-chairs > header h2 {
+  font-size: 22px;
+  letter-spacing: -0.054em;
+}
+.plan-chairs > header p,
+.plan-notice {
+  font-size: 13px;
+  letter-spacing: -0.015em;
+  line-height: 1.55;
+  color: var(--body);
+  margin-top: 5px;
+}
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 327px), 1fr));
+  gap: 16px;
+}
+.plan-chair {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.plan-chair-title {
+  gap: 11px;
+}
+.plan-chair-title h3 {
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+.plan-chair-title > span {
+  width: 37px;
+  height: 37px;
+  border-radius: 13px;
+  justify-content: center;
+  color: #38639a;
+  background: #edf3fb;
+}
+.plan-chair-title > b,
+.plan-passages span {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--body);
+  background: #f0f5fb;
+  padding: 6px 10px;
+  line-height: 1.2;
+  font-weight: 615;
+  border-radius: 21px;
+}
+.plan-chair.seated .plan-chair-title > :is(span, b) {
+  color: #5d43b7;
+  background: #f0ebff;
+}
+.plan-chair.calling .plan-chair-title > :is(span, b) {
+  color: #114ec9;
+  background: #e8f4ff;
+}
+.plan-chair.closed .plan-chair-title > :is(span, b) {
+  color: #904314;
+  background: #fff2dc;
+}
+.plan-focus,
+.plan-idle {
+  width: 100%;
+  padding: 13px 17px;
+  min-height: 71px;
+  margin: 14px 0 8px;
+  border-radius: 16px;
+  font-weight: 560;
+  text-align: left;
+  letter-spacing: -0.019em;
+  background: var(--faint);
+  color: var(--body);
+  font-size: 14px;
+}
+.plan-focus {
+  justify-content: space-between;
+  color: var(--ink);
+}
+.plan-focus b,
+.plan-focus small {
+  display: block;
+}
+.plan-focus b {
+  font-size: 17px;
+  font-weight: 625;
+}
+.plan-focus small {
+  font-weight: 490;
+  margin-top: 3px;
+  color: var(--body);
+}
+.plan-chair:is(.seated, .calling) .plan-focus {
+  color: white;
+  background:
+    linear-gradient(111deg, #093171 0%, #164abb 62%, #225ad894),
+    url('/reflets.webp') center 53% / cover;
+}
+.plan-chair:is(.seated, .calling) .plan-focus small {
+  color: #e4f2ff;
+}
+.plan-focus:hover {
+  box-shadow:
+    0 4px 19px #12459823,
+    0 0 0 2px #cbdfff;
+}
+.plan-passages {
+  margin-bottom: 11px;
+}
+.plan-passages button {
+  padding: 12px 2px;
+  width: 100%;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+  letter-spacing: -0.022em;
+  text-align: left;
+  line-height: 1.25;
+}
+.plan-passages button:hover {
+  color: var(--blue);
+}
+.plan-passages time {
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+  color: var(--body);
+}
+.plan-focus span,
+.plan-passages b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plan-passages b {
+  font-weight: 570;
+}
+.plan-passages span {
+  padding: 5px 8px;
+  white-space: nowrap;
+  font-size: 11.5px;
+}
+.plan-passages span.arrived {
+  color: #854113;
+  background: #ffeddb;
+}
+.plan-passages span.delayed {
+  color: #a12e40;
+  background: #ffebed;
+}
+.plan-jump,
+.plan-jump button,
+.plan-more {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 625;
+  letter-spacing: -0.01em;
+  color: #0b55c8;
+}
+.plan-jump {
+  margin-top: auto;
+  justify-content: space-between;
+  padding-top: 4px;
+  flex-wrap: wrap;
+}
+.plan-jump button,
+.plan-more {
+  min-height: 32px;
+  padding: 4px 7px;
+  border-radius: 9px;
+}
+.plan-jump button:hover,
+.plan-more:hover {
+  background: #e8f1ff;
+}
+.plan-more {
+  color: var(--body);
+  width: max-content;
+  margin: -4px 0 7px -3px;
+  font-size: 12px;
+}
+
+.plan-passages p {
+  padding: 16px 3px;
+  color: var(--body);
+  font-size: 14px;
+}
+.plan-chair a {
+  font-size: 13px;
+  font-weight: 625;
+  padding: 8px 3px;
+  color: #0b55c8;
+  width: fit-content;
+}
+.plan-notice {
+  margin: 18px 4px 0;
+  max-width: 92ch;
+}
+@container map (max-width:954px) {
+  .pv-work {
+    padding-inline: 3.3cqw;
+  }
+  .pv-work .pv-shell {
+    column-gap: 2.4%;
+    grid-template-columns: minmax(265px, 33fr) minmax(0, 64.6fr);
+  }
+  .pv-work .pv-switch .pv-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .pv-work .pv-switch span {
+    font-size: 11px;
+  }
+  .pv-work .pv-return {
+    font-size: 12px;
+  }
+  .pv-work .pv-pin span {
+    width: 33px;
+    height: 33px;
+    font-size: 12px;
+  }
+  .pv-work .pv-pin b {
+    display: none;
+  }
+  .pv-work .pv-art {
+    margin-inline: -0.5%;
+  }
+  .pv-work .pv-assist {
+    font-size: 12px;
+  }
+  .pv-work .pv-light button {
+    height: 30px;
+  }
+  .pv-work .pv-caption p {
+    font-size: 14px;
+  }
+}
+@container map (max-width:784px) {
+  .pv-work {
+    padding: 22px 4.7cqw;
+  }
+  .pv-work .pv-shell {
+    grid-template-areas: 'intro' 'visual' 'links';
+    grid-template-columns: 100%;
+    grid-template-rows: auto;
+    max-width: 595px;
+  }
+  .pv-work .pv-intro {
+    padding: 0;
+  }
+  .pv-work .pv-eyebrow {
+    letter-spacing: 0.11em;
+  }
+  .pv-work .pv-view {
+    padding-top: 13px;
+  }
+  .pv-work.pavilion .pv-title,
+  .pv-work.pavilion:not([data-place='plan']) .pv-title {
+    font-size: clamp(31px, 9cqw, 58px);
+    margin: 10px 0 13px;
+  }
+  .pv-work .pv-title em {
+    display: inline;
+  }
+  .pv-work .pv-toolbar {
+    justify-content: flex-start;
+  }
+  .pv-work .pv-caption p {
+    max-width: 46ch;
+  }
+  .pv-work .pv-directory {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pv-work .pv-directory .pv-row {
+    padding: 9px;
+    min-height: 61px;
+    white-space: normal;
+    border-radius: 15px;
+    border: 1px solid var(--pv-border);
+    background: var(--pv-white);
+    font-size: clamp(13px, 3.8cqw, 16px);
+    gap: 8px;
+  }
+  .pv-work .pv-directory .pv-row > svg {
+    display: none;
+  }
+  .pv-work .pv-directory,
+  .pv-work .pv-options {
+    max-width: unset;
+  }
+  .pv-work .pv-links {
+    padding-top: 10px;
+  }
+  .pv-work .pv-switch {
+    width: 100%;
+    margin-top: 0;
+  }
+  .pv-work .pv-switch span {
+    margin-left: auto;
+  }
+}
+@container map (max-width:480px) {
+  .pv-work .pv-row small {
+    font-size: 11.5px;
+    line-height: 1.28;
+    font-weight: 510;
+  }
+  .pv-work .pv-directory .pv-row {
+    padding: 6px;
+    gap: 6px;
+  }
+  .pv-work .pv-directory .pv-num {
+    width: 22px;
+    height: 22px;
+    font-size: 10px;
+  }
+  .pv-work .pv-pin span {
+    width: 29px;
+    height: 29px;
+    font-size: 11px;
+  }
+  .pv-work .pv-pin {
+    width: 38px;
+    height: 38px;
+  }
+  .pv-work .pv-options .pv-row {
+    font-size: 14px;
+    min-height: 44px;
+  }
+  .pv-work .pv-light button {
+    font-size: 12px;
+  }
+  .pv-work .pv-toolbar {
+    min-height: 37px;
+  }
+  .pv-work .pv-assist {
+    gap: 9px;
+  }
+  .plan-chairs > header h2 {
+    font-size: 19px;
+  }
+  .plan-chairs > header p {
+    font-size: 12px;
+  }
+  .plan-chairs > header .btn.sm {
+    font-size: 12px;
+    padding: 9px 11px;
+  }
+  .plan-chair {
+    padding: 15px;
+  }
+  .plan-chair-title h3 {
+    font-size: 16px;
+  }
+  .plan-chair-title > b {
+    font-size: 11px;
+  }
+  .plan-passages button {
+    gap: 6px;
+  }
+}
+@container map (max-width:342px) {
+  .plan-chairs > header {
+    flex-wrap: wrap;
+  }
+  .pv-work .pv-switch {
+    gap: 4px;
+  }
+  .pv-work .pv-switch .pv-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .pv-work .pv-switch span {
+    letter-spacing: 0;
+    margin-inline: auto 2px;
+  }
+  .pv-work .pv-return {
+    padding-inline: 7px;
+    gap: 5px;
+  }
+  .pv-work .pv-directory .pv-row {
+    font-size: 11.8px;
+    gap: 4px;
+  }
+  .pv-work .pv-row small {
+    font-size: 10.7px;
+  }
+  .pv-work .pv-directory .pv-num {
+    width: 18px;
+    height: 18px;
+  }
+  .plan-passages button {
+    font-size: 12px;
+  }
+  .plan-passages span {
+    font-size: 11px;
+    padding: 5px 6px;
+  }
+  .plan-passages button > svg {
+    display: none;
+  }
+}

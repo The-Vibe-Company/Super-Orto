@@ -87,6 +87,7 @@ export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFor
           undefined,
           draft.day ?? today(),
           draft.day && draft.day !== today() ? 0 : undefined,
+          { oneChair: draft.chair !== undefined },
         )[0] ?? base
       )
     }

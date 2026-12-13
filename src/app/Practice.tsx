@@ -3,6 +3,7 @@ import { FailureBoundary } from '../components/FailureBoundary'
 import '../styles/clinical.css'
 import {
   Briefing,
+  PracticeMap,
   Liaison,
   Letters,
   Directory,
@@ -91,6 +92,17 @@ const navigation = [
   { icon: Settings, label: 'Paramètres', to: '/app/parametres' },
 ]
 
+const titles: Record<string, string> = {
+  '/app/plan': 'Le cabinet en 3D',
+  '/app/aide': 'Guide du cabinet',
+  '/app/horaires': 'Horaires du cabinet',
+  '/app/reprise': 'Assistant de reprise',
+  '/app/briefing': 'Briefing d’équipe',
+  '/app/liaison': 'Cahier de liaison',
+  '/app/correspondants/courriers': 'Courriers',
+  '/app/familles/premiere-visite': 'Premières visites',
+}
+
 function Shell() {
   const { identity, clinic, openSearch } = useWorkspace()
   const { user } = identity
@@ -139,19 +151,11 @@ function Shell() {
     return () => window.removeEventListener('keydown', key)
   }, [])
   useEffect(() => {
-    document.title =
-      (location.pathname === '/app/aide'
-        ? 'Guide du cabinet'
-        : location.pathname === '/app/horaires'
-          ? 'Horaires du cabinet'
-          : location.pathname === '/app/reprise'
-            ? 'Assistant de reprise'
-            : location.pathname === '/app/briefing'
-              ? 'Briefing d’équipe'
-              : location.pathname === '/app/liaison'
-                ? 'Cahier de liaison'
-                : (navigation.find((i) => location.pathname.startsWith(i.to))?.label ?? 'Mon cabinet')) +
-      ' · Super Orto'
+    const pageTitle =
+      titles[location.pathname] ??
+      navigation.find((i) => location.pathname.startsWith(i.to))?.label ??
+      'Mon cabinet'
+    document.title = pageTitle + ' · Super Orto'
     window.scrollTo({ top: 0, behavior: 'instant' })
     setMobile(false)
   }, [location.pathname])
@@ -353,6 +357,7 @@ function Shell() {
                 <Route path="agenda" element={<Agenda />} />
                 <Route path="horaires" element={<OfficeHours />} />
                 <Route path="accueil" element={<WaitingRoom />} />
+                <Route path="plan" element={<PracticeMap />} />
                 <Route path="briefing" element={<Briefing />} />
                 <Route path="liaison" element={<Liaison />} />
                 <Route path="taches" element={<Tasks />} />

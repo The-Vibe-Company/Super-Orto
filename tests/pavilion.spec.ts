@@ -66,9 +66,10 @@ test('Cabinet 3D · ouverture différée, caméra au clavier et à la souris, pa
   await expect(page.locator('body')).toHaveAttribute('data-clip', baseURL + link)
   await expect(page.getByRole('link', { name: 'Agrandir la visite 3D' })).toHaveAttribute('href', link)
   await page.getByRole('link', { name: 'Agrandir la visite 3D' }).click()
-  await stable(page)
+  // The home page may still be visible while React loads the expanded route.
+  await expect(page.locator('.pv-page')).toHaveAttribute('data-state', 'live', { timeout: 15000 })
   await expect(page).toHaveURL(link)
-  await expect(page.getByRole('heading', { name: 'La salle de soins.' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'La salle de soins.' })).toBeVisible()
   await expect(button(page, 'Soir')).toHaveAttribute('aria-pressed', 'true')
   await button(page, 'Pièce suivante').click()
   await expect(visit(page)).toHaveAttribute('data-place', 'laboratoire')

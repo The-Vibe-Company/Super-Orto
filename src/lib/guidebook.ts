@@ -48,6 +48,20 @@ const book: Guide[] = [
     story: 'journee',
   },
   {
+    id: 'plan',
+    title: 'Explorer la maquette du cabinet',
+    area: 'Premiers pas',
+    tags: 'plan maquette fauteuils circulation attente occupation visite virtuelle 3d jour soir accueil',
+    steps: [
+      'Sur Aujourd’hui, utilisez le bouton en forme de cube. Choisissez une des quatre pièces sur le plan ou dans la liste.',
+      'Chaque pièce donne accès à ses outils. Les nombres reprennent les passages du jour et les alertes du laboratoire et des stocks.',
+      'Sous le plan, choisissez un passage pour ouvrir le rendez-vous. La liste affiche les numéros et horaires par défaut. Révélez les noms uniquement à l’abri des regards.',
+    ],
+    tip: 'La maquette illustre les fonctions du cabinet. Le nombre de fauteuils sous le plan suit vos paramètres. Les liens publics de visite restent indépendants de votre activité.',
+    cta: 'Ouvrir le plan',
+    to: '/app/plan',
+  },
+  {
     id: 'clavier',
     title: 'Gagner du temps au clavier',
     area: 'Premiers pas',

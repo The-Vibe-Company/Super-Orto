@@ -45,6 +45,8 @@ for (const width of [1440, 390]) {
       await page.setViewportSize(size)
       for (const path of [
         'aujourdhui',
+        'plan',
+        'plan?piece=soins&heure=soir',
         'aide',
         'patients',
         'agenda',

@@ -1,6 +1,6 @@
 import { ThemeButton, type Theme } from './Appearance'
 import { DayBook, Spotlight } from './DayBook'
-import { Sun, ArrowUpRight } from 'lucide-react'
+import { Box, Sun, ArrowUpRight } from 'lucide-react'
 import { DailyCheck } from './Routine'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -71,6 +71,15 @@ export function Home({
             </button>
           </div>
         </div>
+        <Link
+          to="/app/plan"
+          title="Cabinet en 3D"
+          aria-label="Cabinet en 3D"
+          className="scene-switch scene-plan"
+        >
+          <Box size={17} />
+          <span>Cabinet en 3D</span>
+        </Link>
         <ThemeButton onClick={customize} />
       </header>
       <ErrorBox error={error || taskError} />

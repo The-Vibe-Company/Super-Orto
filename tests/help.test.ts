@@ -26,6 +26,8 @@ test('Les mots des guides sont recherchés localement, avec ou sans accents et d
     ['OU est la secu', 'accords'],
     ['payer en famille', 'comptes'],
     ['3d', 'modele'],
+    ['cabinet 3d', 'plan'],
+    ['plan fauteuils', 'plan'],
     ['comparer stl', 'comparaison-stl'],
     ['placer aligneur', 'aligneur'],
     ['comment entrer un reglement', 'reglements'],

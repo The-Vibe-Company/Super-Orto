@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
   BookHeart,
+  Box,
   CalendarCheck,
   CalendarPlus,
   ChevronRight,
@@ -124,6 +125,7 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
     { label: 'Nouveau rendez-vous', icon: CalendarPlus, go: () => open({ type: 'book', draft: {} }) },
     { label: 'Nouvelle tâche', icon: ListPlus, go: () => open({ type: 'task', draft: {} }) },
     ...(pro ? [{ label: 'Nouveau devis', icon: FilePlus2, go: () => open({ type: 'quote' }) }] : []),
+    { label: 'Cabinet en 3D · Plan et fauteuils', icon: Box, go: link('/app/plan') },
     { label: 'Briefing d’équipe · Préparer la journée', icon: ClipboardList, go: link('/app/briefing') },
     { label: 'Centre d’aide · Guides et raccourcis', icon: CircleHelp, go: link('/app/aide') },
     { label: 'Cahier de liaison', icon: BookHeart, go: link('/app/liaison') },

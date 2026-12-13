@@ -6,6 +6,8 @@ import { useThemeColor } from '../lib/useThemeColor'
 import Pavilion from '../maquette/Pavilion'
 import { arrival, address } from '../maquette/places'
 
+export { Pavilion as Tour }
+
 export default function PavilionPage() {
   const location = useLocation()
   const navigate = useNavigate()

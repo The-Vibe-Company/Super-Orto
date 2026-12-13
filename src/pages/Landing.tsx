@@ -13,7 +13,7 @@ import { ImagingDemo } from '../components/ImagingDemo'
 import '../styles/prism.css'
 import '../styles/landing.css'
 
-const Pavilion = lazy(() => import('../maquette/Pavilion'))
+const Pavilion = lazy(() => import('./PavilionPage').then((m) => ({ default: m.Tour })))
 
 const questions = [
   [

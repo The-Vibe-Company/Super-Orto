@@ -197,7 +197,7 @@
   display: grid;
   align-items: center;
   grid-template-columns: 1fr auto;
-  width: calc(100% - 55px);
+  width: calc(100% - 96px);
   max-width: 100%;
 }
 .scene-compact .button-row {
@@ -770,7 +770,16 @@
     min-height: 0;
   }
   .day-home .seaside.scene-compact > div {
+    width: 100%;
     max-width: 100%;
+    grid-template-columns: minmax(0, 1fr) 92px;
+  }
+  .day-home .seaside.scene-compact :is(p, h1) {
+    grid-column: 1;
+    overflow-wrap: anywhere;
+  }
+  .day-home .seaside.scene-compact h1 {
+    margin: 5px 0 0;
   }
   .day-home .seaside.scene-compact .button-row {
     grid-row: 3;
@@ -1125,5 +1134,61 @@
   }
   .day-briefing svg {
     display: none;
+  }
+}
+
+.seaside .scene-switch.scene-plan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  right: 62px;
+  width: auto;
+  padding-inline: 13px;
+  font-size: 12px;
+  letter-spacing: -0.02em;
+  font-weight: 680;
+  white-space: nowrap;
+  border-radius: 28px;
+}
+.seaside.scene-compact .scene-plan {
+  right: 43px;
+  padding: 0;
+  width: 36px;
+}
+.seaside.scene-compact .scene-plan span {
+  display: none;
+}
+@container day (max-width:760px) {
+  .day-home .seaside .scene-switch.scene-plan {
+    width: 36px;
+    padding: 0;
+  }
+  .day-home .seaside .scene-plan span {
+    display: none;
+  }
+}
+@container day (max-width:600px) {
+  .day-home .seaside .scene-switch.scene-plan {
+    width: 33px;
+    right: 53px;
+  }
+  .day-home .seaside p {
+    max-width: calc(100cqw - 122px);
+  }
+  .day-home .seaside.scene-compact p {
+    max-width: none;
+  }
+}
+@container day (max-width:348px) {
+  .day-home .seaside.scene-compact > div {
+    grid-template-columns: minmax(0, 1fr) 81px;
+  }
+  .day-home .seaside .scene-switch.scene-plan {
+    width: 29px;
+    right: 45px;
+  }
+  .day-home .seaside p {
+    max-width: calc(100cqw - 112px);
   }
 }
