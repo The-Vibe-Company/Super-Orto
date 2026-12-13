@@ -19,6 +19,10 @@ Ce document distingue les parcours utilisables avec des données fictives, les o
 | Logistique | Commander au fournisseur, réceptionner partiellement, compter les lots et imprimer des étiquettes. Suivre une commande au laboratoire jusqu’à sa remise. | Les numéros de suivi, les envois et les réceptions sont saisis manuellement. Les QR codes de stock renvoient à une vue authentifiée. |
 | Fermeture | Vérifier les tâches, les appels et la caisse, préparer une remise, examiner la trésorerie et l’activité. | Les montants, indicateurs, relevés, remises et dépenses de l’essai restent fictifs. L’export des données ne constitue pas un dépôt comptable. |
 
+### Ouvrir un raccourci après connexion
+
+Un favori vers [les disponibilités](https://super-orto-production.up.railway.app/app/disponibilites), [les relances](https://super-orto-production.up.railway.app/app/taches?vue=reminders) ou le [plan du cabinet](https://super-orto-production.up.railway.app/app/plan?piece=soins&heure=soir) ouvre cette rubrique après identification. Le lien peut conserver une vue, une date ou une salle. La page de connexion écarte les recherches, les brouillons et les identifiants de patients. Si le lien visait un dossier individuel, choisir le dossier dans la liste après connexion.
+
 ### Régler les motifs
 
 Le responsable ouvre [Paramètres → Motifs](https://super-orto-production.up.railway.app/app/parametres?onglet=motifs) ou passe par « Affichage de l’agenda ». Ne mettre aucun nom de patient dans l’intitulé. Les neuf motifs de base acceptent de nouvelles durées et couleurs. Les intitulés ajoutés restent associés aux anciennes séances après archivage. Les motifs actifs servent aussi à la liste d’attente, aux disponibilités, aux séances groupées et à la reprise de rendez-vous.

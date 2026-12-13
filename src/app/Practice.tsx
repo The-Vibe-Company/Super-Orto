@@ -23,7 +23,7 @@ import {
   QuickFind,
 } from './screens'
 import { useInvitations } from './useCabinet'
-import { helpQuery } from '../lib/helpRoute'
+import { signInFor } from '../lib/returnRoute'
 import { stockTarget } from '../lib/stockRoute'
 import { useAppearance } from './Appearance'
 import { LiaisonButton } from './LiaisonButton'
@@ -537,7 +537,7 @@ function Failure({ error }: { error: Error | null }) {
 }
 export default function Practice() {
   const route = useLocation()
-  const subject = route.pathname === '/app/aide' ? helpQuery(new URLSearchParams(route.search)) : ''
+  const login = signInFor(route.pathname, route.search)
   const lot = route.pathname === '/app/stock' ? stockTarget(new URLSearchParams(route.search)) : null
   const identity = keepLoaded(
     useQuery({
@@ -547,10 +547,17 @@ export default function Practice() {
     }),
   )
   useEffect(() => {
-    const reset = () => {
+    const reset = (event?: Event) => {
       if (leavingSession) return
       queries.clear()
-      window.location.replace(identity.data?.user.demoUntil ? '/demo' : '/connexion')
+      const recover = event?.type === 'session-ended'
+      window.location.replace(
+        identity.data?.user.demoUntil
+          ? '/demo'
+          : recover
+            ? signInFor(window.location.pathname, window.location.search)
+            : '/connexion',
+      )
     }
     const channel = new BroadcastChannel('super-orto-session')
     channel.onmessage = (e) => {
@@ -573,12 +580,7 @@ export default function Practice() {
     if (scanned) sessionStorage.setItem('clinic', scanned)
   }, [scanned])
   if (identity.error instanceof ApiError && identity.error.status === 401)
-    return (
-      <Navigate
-        to={identity.data?.user.demoUntil ? '/demo' : '/connexion' + (lot?.query ?? subject)}
-        replace
-      />
-    )
+    return <Navigate to={identity.data?.user.demoUntil ? '/demo' : login} replace />
   if (identity.error) return <Failure error={identity.error} />
   if (!identity.data)
     return (

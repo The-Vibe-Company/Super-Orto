@@ -1,5 +1,4 @@
-import { helpQuery } from '../lib/helpRoute'
-import { stockTarget } from '../lib/stockRoute'
+import { returnRoute } from '../lib/returnRoute'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle, MailCheck, CirclePlay } from 'lucide-react'
@@ -48,11 +47,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
         'Vérifier',
       ]
     : screens[mode]
-  const ref = params.get('invitation')
-  const invite = ref && /^[a-f0-9-]{36}$/i.test(ref) ? ref : null
-  const lot = stockTarget(params)
-  const subject = helpQuery(params)
-  const suffix = invite ? '?invitation=' + encodeURIComponent(invite) : (lot?.query ?? subject)
+  const { suffix, path: destination, label } = returnRoute(params)
   useEffect(() => {
     document.title = title + ' · Super Orto'
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -92,7 +87,13 @@ export default function AuthPage({ mode }: { mode: Mode }) {
             'POST',
             {
               ...(signup
-                ? { name, callbackURL: window.location.origin + '/verification' + suffix }
+                ? {
+                    name,
+                    callbackURL:
+                      window.location.origin +
+                      '/verification' +
+                      (destination.startsWith('/invitation/') ? suffix : ''),
+                  }
                 : {}),
               email,
               password,
@@ -108,16 +109,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
         channel.postMessage('signed-in')
         channel.close()
         sessionStorage.removeItem('clinic')
-        navigate(
-          invite
-            ? '/invitation/' + encodeURIComponent(invite)
-            : lot
-              ? '/app/stock' + lot.query
-              : subject
-                ? '/app/aide' + subject
-                : '/app',
-          { replace: true },
-        )
+        navigate(destination, { replace: true })
       } else if (reset) {
         await api('/auth/reset-password', 'POST', { token: params.get('token'), newPassword: password })
         setDone(true)
@@ -166,12 +158,10 @@ export default function AuthPage({ mode }: { mode: Mode }) {
                 className="pill"
                 to={
                   invalid && reset
-                    ? '/mot-de-passe-oublie'
+                    ? '/mot-de-passe-oublie' + suffix
                     : verified && !invalid
-                      ? invite
-                        ? '/invitation/' + encodeURIComponent(invite)
-                        : '/app'
-                      : '/connexion'
+                      ? destination
+                      : '/connexion' + suffix
                 }
               >
                 {invalid && reset
@@ -249,7 +239,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
                   title
                 )}
               </h1>
-              <p>{subtitle}</p>
+              <p>{login && label ? 'Connectez-vous pour ouvrir « ' + label + ' ».' : subtitle}</p>
               <form onSubmit={submit}>
                 {signup && (
                   <label className="field">
@@ -281,7 +271,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
                     <span>
                       <label htmlFor="password">{reset ? 'Nouveau mot de passe' : 'Mot de passe'}</label>
                       {login && (
-                        <Link className="link" to="/mot-de-passe-oublie">
+                        <Link className="link" to={'/mot-de-passe-oublie' + suffix}>
                           Mot de passe oublié ?
                         </Link>
                       )}
@@ -349,7 +339,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
                     </Link>
                   </>
                 ) : (
-                  <Link className="link" to="/connexion">
+                  <Link className="link" to={'/connexion' + suffix}>
                     Retour à la connexion
                   </Link>
                 )}
