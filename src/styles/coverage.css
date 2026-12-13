@@ -17,18 +17,11 @@
 .coverage-case + .coverage-case {
   border-top: 1px solid var(--line);
 }
-.case-head,
 .coverage-help > a {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-.case-head {
-  flex-wrap: wrap;
-}
-.case-head small {
-  white-space: normal;
 }
 .case-dates {
   display: grid;
@@ -62,8 +55,7 @@
   font-size: 14px;
   font-weight: 635;
 }
-.coverage-help > a:hover,
-.case-head .person:hover b {
+.coverage-help > a:hover {
   color: var(--blue);
 }
 .coverage-help > a svg {

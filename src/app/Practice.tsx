@@ -1,22 +1,34 @@
-import { Briefing } from './Briefing'
+import { FailureBoundary } from '../components/FailureBoundary'
+import '../styles/clinical.css'
+import {
+  Briefing,
+  Liaison,
+  Letters,
+  Directory,
+  OnlineBookings,
+  Families,
+  Insights,
+  Lab,
+  Stock,
+  CoveragePanel,
+  Finance,
+  Patients,
+  PatientPage,
+  Preferences,
+  Agenda,
+  WaitingRoom,
+  QuickFind,
+} from './screens'
+import { useInvitations } from './useCabinet'
 import { stockTarget } from '../lib/stockRoute'
 import { useAppearance } from './Appearance'
-import { Liaison, LiaisonButton } from './Liaison'
+import { LiaisonButton } from './LiaisonButton'
 import { Sync } from './Sync'
-import { Letters } from './Letters'
-import { Directory } from './Directory'
 import { BookUser } from 'lucide-react'
-import { OnlineBookings } from './OnlineBookings'
 import { useWalkthrough, EndTrial, TrialBar } from './Discovery'
 import { MessagesSquare } from 'lucide-react'
-import { Families } from './Families'
 import { ChartNoAxesCombined } from 'lucide-react'
-import { Insights } from './Insights'
 import { Boxes, Truck } from 'lucide-react'
-import { Lab } from './Lab'
-import { Stock } from './Inventory'
-import { CoveragePanel } from './Coverage'
-import { Finance } from './Finance'
 import { useQuery } from '@tanstack/react-query'
 import { Fragment, useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { NavLink, Navigate, Route, Routes, Link, useLocation, useNavigate } from 'react-router-dom'
@@ -49,15 +61,8 @@ import { Brand } from '../components/Brand'
 import { Avatar, Empty, ErrorBox, Modal, Working } from '../components/Controls'
 import { WorkspaceContext, useWorkspace, useLiveResource } from './context'
 import { PatientForm } from './PatientForm'
-import { Patients } from './Patients'
-import { PatientPage } from './PatientPage'
-import { Preferences } from './Preferences'
-import { Agenda } from './Agenda'
 import { Home } from './Home'
-import { WaitingRoom } from './WaitingRoom'
 import { Tasks } from './Tasks'
-import { QuickFind } from './QuickFind'
-import { useInvitations } from './Team'
 import { useTasks, useVisits } from './usePlanning'
 import { today } from '../../shared/dates'
 import '../styles/practice.css'
@@ -302,49 +307,39 @@ function Shell() {
         )}
         <main className="app-main" id="espace-cabinet" tabIndex={-1}>
           {tour.bar}
-          <Routes>
-            <Route index element={<Navigate to="aujourdhui" replace />} />
-            <Route
-              path="aujourdhui"
-              element={<Home theme={look.theme} customize={look.customize} shortcuts={look.shortcuts} />}
-            />
-            <Route path="agenda" element={<Agenda />} />
-            <Route
-              path="horaires"
-              element={
-                <Suspense fallback={<Working />}>
-                  <OfficeHours />
-                </Suspense>
-              }
-            />
-            <Route path="accueil" element={<WaitingRoom />} />
-            <Route path="briefing" element={<Briefing />} />
-            <Route path="liaison" element={<Liaison />} />
-            <Route path="taches" element={<Tasks />} />
-            <Route path="familles" element={<Families />} />
-            <Route path="familles/premiere-visite" element={<OnlineBookings />} />
-            <Route path="correspondants/courriers" element={<Letters />} />
-            <Route path="correspondants" element={<Directory />} />
-            <Route path="finances" element={<Finance />} />
-            <Route path="accords" element={<CoveragePanel />} />
-            <Route path="laboratoire" element={<Lab />} />
-            <Route path="stock" element={<Stock />} />
-            <Route path="activite" element={<Insights />} />
-            <Route path="patients" element={<Patients />} />
-            <Route path="patients/:id" element={<PatientPage />} />
-            {clinic.role === 'owner' && (
-              <Route
-                path="reprise"
-                element={
-                  <Suspense fallback={<Working />}>
-                    <Migration />
-                  </Suspense>
-                }
-              />
-            )}
-            <Route path="parametres" element={<Preferences />} />
-            <Route path="*" element={<Navigate to="/app" replace />} />
-          </Routes>
+          <FailureBoundary screen={location.pathname + location.search}>
+            <Suspense fallback={<Working label="Ouverture de la rubrique…" />}>
+              <Routes>
+                <Route index element={<Navigate to="aujourdhui" replace />} />
+                <Route
+                  path="aujourdhui"
+                  element={
+                    <Home theme={look.theme} customize={look.customize} shortcuts={look.shortcuts} />
+                  }
+                />
+                <Route path="agenda" element={<Agenda />} />
+                <Route path="horaires" element={<OfficeHours />} />
+                <Route path="accueil" element={<WaitingRoom />} />
+                <Route path="briefing" element={<Briefing />} />
+                <Route path="liaison" element={<Liaison />} />
+                <Route path="taches" element={<Tasks />} />
+                <Route path="familles" element={<Families />} />
+                <Route path="familles/premiere-visite" element={<OnlineBookings />} />
+                <Route path="correspondants/courriers" element={<Letters />} />
+                <Route path="correspondants" element={<Directory />} />
+                <Route path="finances" element={<Finance />} />
+                <Route path="accords" element={<CoveragePanel />} />
+                <Route path="laboratoire" element={<Lab />} />
+                <Route path="stock" element={<Stock />} />
+                <Route path="activite" element={<Insights />} />
+                <Route path="patients" element={<Patients />} />
+                <Route path="patients/:id" element={<PatientPage />} />
+                {clinic.role === 'owner' && <Route path="reprise" element={<Migration />} />}
+                <Route path="parametres" element={<Preferences />} />
+                <Route path="*" element={<Navigate to="/app" replace />} />
+              </Routes>
+            </Suspense>
+          </FailureBoundary>
         </main>
       </div>
       {switcher && (
@@ -478,7 +473,11 @@ function Cabinet({ identity, id }: { identity: Identity; id: string }) {
       }}
     >
       <Shell />
-      {search && <QuickFind navigation={navigation} onClose={() => setSearch(false)} />}
+      {search && (
+        <Suspense fallback={<Working />}>
+          <QuickFind navigation={navigation} onClose={() => setSearch(false)} />
+        </Suspense>
+      )}
       {create && (
         <PatientForm
           onClose={() => setCreate(false)}

@@ -1,7 +1,6 @@
 import { createPortal } from 'react-dom'
 import { useEffect, useId, useRef, useState, type ReactNode, type InputHTMLAttributes } from 'react'
 import { AlertCircle, ArrowRight, Eye, EyeOff, LoaderCircle, X, type LucideIcon } from 'lucide-react'
-import { initials } from '../../shared/models'
 import '../styles/controls.css'
 
 export function Working({ label = 'Chargement…' }: { label?: string }) {
@@ -42,6 +41,10 @@ export function Empty({
       {action && <div className="button-row">{action}</div>}
     </div>
   )
+}
+function initials(text: string) {
+  const words = text.trim().split(/\s+/)
+  return (words[0].slice(0, 1) + (words.length > 1 ? words.at(-1)![0] : '')).toLocaleUpperCase('fr')
 }
 export function Avatar({
   name,

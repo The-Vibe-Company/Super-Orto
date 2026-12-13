@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { useNear } from '../lib/useNear'
 import { Box, Images } from 'lucide-react'
 import { ModelView } from './ModelView'
 import { ComparePhotos } from './ComparePhotos'
@@ -6,21 +7,8 @@ import bare from '../../server/assets/modele.webp'
 import fitted from '../../server/assets/modele-aligneur.webp'
 
 export function ImagingDemo() {
-  const section = useRef<HTMLElement>(null)
-  const [approaching, show] = useState(false)
+  const [section, approaching] = useNear<HTMLElement>(380)
   const [photo, photos] = useState(false)
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        show(true)
-        observer.disconnect()
-      },
-      { rootMargin: '380px 0px' },
-    )
-    observer.observe(section.current!)
-    return () => observer.disconnect()
-  }, [])
   return (
     <section className="imaging-demo land-width" id="imagerie" ref={section}>
       <div>

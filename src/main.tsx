@@ -1,3 +1,4 @@
+import { FailureBoundary } from './components/FailureBoundary'
 import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom'
@@ -34,24 +35,26 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queries}>
       <BrowserRouter>
-        <Suspense fallback={<div className="working">Chargement…</div>}>
-          <Routes>
-            <Route path="/" element={<Landing />} />
-            {Object.entries(routes).map(([path, mode]) => (
-              <Route key={path} path={path} element={<AuthPage key={mode} mode={mode} />} />
-            ))}
-            <Route path="/fonctionnalites/:slug?" element={<GuidePage />} />
-            <Route path="/demo" element={<DemoPage />} />
-            <Route path="/rdv/:slug" element={<BookingPage />} />
-            <Route path="/demande" element={<BookingStatus />} />
-            <Route path="/questionnaire" element={<Questionnaire />} />
-            <Route path="/salle" element={<DisplayPage />} />
-            <Route path="/famille" element={<FamilyPage />} />
-            <Route path="/invitation/:id" element={<InvitePage />} />
-            <Route path="/app/*" element={<Practice />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
+        <FailureBoundary>
+          <Suspense fallback={<div className="working">Chargement…</div>}>
+            <Routes>
+              <Route path="/" element={<Landing />} />
+              {Object.entries(routes).map(([path, mode]) => (
+                <Route key={path} path={path} element={<AuthPage key={mode} mode={mode} />} />
+              ))}
+              <Route path="/fonctionnalites/:slug?" element={<GuidePage />} />
+              <Route path="/demo" element={<DemoPage />} />
+              <Route path="/rdv/:slug" element={<BookingPage />} />
+              <Route path="/demande" element={<BookingStatus />} />
+              <Route path="/questionnaire" element={<Questionnaire />} />
+              <Route path="/salle" element={<DisplayPage />} />
+              <Route path="/famille" element={<FamilyPage />} />
+              <Route path="/invitation/:id" element={<InvitePage />} />
+              <Route path="/app/*" element={<Practice />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </FailureBoundary>
       </BrowserRouter>
       <Toaster position="bottom-right" richColors closeButton />
     </QueryClientProvider>

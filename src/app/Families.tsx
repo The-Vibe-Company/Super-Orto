@@ -1,3 +1,4 @@
+import { useFamilyDesk } from './useCabinet'
 import { covers, periodsOn } from '../../shared/hours'
 import { HouseholdDesk, HouseholdForm } from './Households'
 import { homeRef, type Household } from '../../shared/households'
@@ -35,7 +36,6 @@ import {
   preferenceLabels,
   requestStates,
   type CreatedLink,
-  type FamilyDesk,
   type FamilyLink,
   type FamilyRequest,
   type ShareInput,
@@ -50,10 +50,6 @@ import { VisitForm } from './Visits'
 import { PatientPicker } from './PatientPicker'
 import '../styles/families.css'
 
-export function useFamilyDesk() {
-  const query = useLiveResource<FamilyDesk>('/families', 20_000)
-  return { ...query, requests: query.data?.requests || [], links: query.data?.links || [] }
-}
 function PublicLink({ link, onClose }: { link: CreatedLink; onClose: () => void }) {
   const url = window.location.origin + '/famille#' + link.key
   const [qr, show] = useState('')

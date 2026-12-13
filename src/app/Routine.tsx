@@ -1,3 +1,4 @@
+import { useInventory, useLab, useFinance } from './useCabinet'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -37,9 +38,6 @@ import { ErrorBox, Modal, Working } from '../components/Controls'
 import { api, queries } from '../lib/api'
 import { useAction, useLiveResource, useWorkspace } from './context'
 import { useVisits, useTasks } from './usePlanning'
-import { useLab } from './Lab'
-import { useInventory } from './Inventory'
-import { useFinance } from './Finance'
 import '../styles/routine.css'
 
 const moments = ['open', 'close'] as const

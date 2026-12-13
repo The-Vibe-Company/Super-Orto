@@ -1,5 +1,7 @@
 import type { PatientSummary } from './models.ts'
 
+export const guestHours = 2
+
 // These are the only destinations offered at the entrance to a temporary practice.
 export const topics = [
   { slug: 'journee', label: 'Ma journée', group: 'Au quotidien', path: 'aujourdhui' },

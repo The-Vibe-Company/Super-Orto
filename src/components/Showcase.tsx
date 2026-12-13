@@ -13,9 +13,28 @@ import {
   type LucideIcon,
   CheckCircle2,
 } from 'lucide-react'
-import { capitalize, now } from '../../shared/dates'
 import { Brand } from './Brand'
 import '../styles/showcase.css'
+
+// The sample agenda only needs a Monday in Paris. UTC day offsets keep its
+// local-date labels stable across the change to and from daylight saving time.
+const capitalize = (label: string) => label[0].toLocaleUpperCase('fr') + label.slice(1)
+function previewWeek(offset: number) {
+  const parts = new Intl.DateTimeFormat('fr-FR', {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    timeZone: 'Europe/Paris',
+  }).formatToParts(new Date())
+  const part = (kind: string) => Number(parts.find((p) => p.type === kind)?.value)
+  const base = new Date(Date.UTC(part('year'), part('month') - 1, part('day')))
+  const shift = offset * 7 - ((base.getUTCDay() + 6) % 7)
+  return Array.from({ length: 5 }, (_, i) => new Date(base.getTime() + (shift + i) * 86400000))
+}
+const label = (day: Date, options: Intl.DateTimeFormatOptions) =>
+  capitalize(day.toLocaleDateString('fr-FR', { timeZone: 'UTC', ...options }))
+const time = (minute: number) =>
+  String(9 + Math.floor(minute / 60)).padStart(2, '0') + ':' + String(minute % 60).padStart(2, '0')
 
 const visits = [
   ['Jade Martin', 'Contrôle', 'blue', 0, 0, 45],
@@ -49,14 +68,13 @@ export function Showcase() {
   const [active, setActive] = useState<number | null>(null)
   const [here, setHere] = useState<string[]>(['0-2'])
   const [done, setDone] = useState<number[]>([2])
-  const date = now().startOf('week').plus({ weeks: offset })
+  const days = previewWeek(offset)
   const selected = active === null ? null : visits[active]
   const arrived = (i: number) => here.includes(offset + '-' + i)
   const change = (i: number) => {
     setSection(i)
     setActive(null)
   }
-  const time = (m: number) => date.set({ hour: 9 }).plus({ minutes: m }).toFormat('HH:mm')
   return (
     <section id="apercu" className="showcase" aria-label="Aperçu interactif du cabinet fictif">
       <div className="show-window">
@@ -87,9 +105,7 @@ export function Showcase() {
           <div className="show-head">
             <div className="show-title">
               <h3>
-                {section === 0
-                  ? capitalize(date.plus({ days: 2 }).toFormat('LLLL yyyy'))
-                  : sections[section]}
+                {section === 0 ? label(days[2], { month: 'long', year: 'numeric' }) : sections[section]}
               </h3>
               {section === 0 && (
                 <div className="show-controls">
@@ -137,8 +153,7 @@ export function Showcase() {
                 </div>
                 {Array.from({ length: 5 }, (_, i) => (
                   <div key={i} className={i === 2 ? 'focus' : ''}>
-                    {capitalize(date.plus({ days: i }).toFormat('ccc')).replace('.', '')}{' '}
-                    <b>{date.plus({ days: i }).day}</b>
+                    {label(days[i], { weekday: 'short' }).replace('.', '')} <b>{days[i].getUTCDate()}</b>
                   </div>
                 ))}
               </div>
@@ -234,7 +249,7 @@ export function Showcase() {
                 </p>
                 <div>
                   <CalendarDays size={16} />
-                  {capitalize(date.plus({ days: selected[3] }).toFormat('cccc d LLLL'))} à{' '}
+                  {label(days[selected[3]], { weekday: 'long', day: 'numeric', month: 'long' })} à{' '}
                   {time(selected[4])}
                 </div>
                 <button

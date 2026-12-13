@@ -1,3 +1,7 @@
+import '../styles/mini-room.css'
+import '../styles/deposits.css'
+import '../styles/stock-counts.css'
+import { useInventory } from './useCabinet'
 import { useSectionView } from './context'
 import { useState, type FormEvent } from 'react'
 import { CountEditor, SupplyLabels, Counts, matchesSupply } from './StockCounts'
@@ -21,26 +25,17 @@ import {
   ShoppingCart,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import {
-  lotCode,
-  supplyWarnings,
-  type Inventory,
-  type StockMovement,
-  type Supply,
-} from '../../shared/operations'
+import { lotCode, supplyWarnings, type StockMovement, type Supply } from '../../shared/operations'
 import { formatDay, today } from '../../shared/dates'
 import { patientName, plain } from '../../shared/models'
 import { Confirm, Empty, ErrorBox, Modal, Working } from '../components/Controls'
-import { useAction, useLiveResource, useWorkspace, useWrite } from './context'
+import { useAction, useWorkspace, useWrite } from './context'
 import { PatientPicker } from './PatientPicker'
 import { Purchases } from './Purchases'
 import { csv } from '../lib/csv'
 import { download } from '../lib/download'
 import '../styles/operations.css'
 
-export function useInventory() {
-  return useLiveResource<Inventory>('/inventory')
-}
 function SupplyForm({ supply: s, onClose }: { supply?: Supply; onClose: () => void }) {
   const { run, busy, error } = useAction()
   const write = useWrite()

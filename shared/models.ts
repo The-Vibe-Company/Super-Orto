@@ -5,7 +5,7 @@ import { today } from './dates.ts'
 
 export const roles = { owner: 'Responsable', practitioner: 'Praticien', assistant: 'Assistant' } as const
 export type Role = keyof typeof roles
-export const guestHours = 2
+export { guestHours } from './guide.ts'
 export type Account = {
   demoUntil?: string
   twoFactorEnabled?: boolean
@@ -166,10 +166,6 @@ export const idSchema = z.uuid()
 export const versionSchema = z.number().int().positive()
 export function patientName(p: Pick<Profile, 'firstName' | 'lastName'>) {
   return p.firstName + ' ' + p.lastName
-}
-export function initials(text: string) {
-  const words = text.trim().split(/\s+/)
-  return (words[0].slice(0, 1) + (words.length > 1 ? words.at(-1)![0] : '')).toLocaleUpperCase('fr')
 }
 export function reference(number: number) {
   return 'P-' + String(number).padStart(4, '0')

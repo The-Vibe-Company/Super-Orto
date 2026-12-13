@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useState, Suspense } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, Building2, FileSpreadsheet, UsersRound, X } from 'lucide-react'
-import { Avatar } from '../components/Controls'
+import { Avatar, Working } from '../components/Controls'
 import { useWorkspace } from './context'
 import { ExampleButton } from './examples'
-import { PatientImport } from './Transfer'
+import { PatientImport } from './screens'
 
 export function FirstDay() {
   const { identity, clinic } = useWorkspace()
@@ -81,7 +81,9 @@ export function FirstDay() {
         )}
       </section>
       {importing && (
-        <PatientImport onClose={() => show(false)} onSuccess={() => navigate('/app/patients')} />
+        <Suspense fallback={<Working />}>
+          <PatientImport onClose={() => show(false)} onSuccess={() => navigate('/app/patients')} />
+        </Suspense>
       )}
     </div>
   )

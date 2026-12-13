@@ -1,3 +1,4 @@
+import { useFinance } from './useCabinet'
 import { PatientStatement, Statements } from './Statements'
 import { Deposits } from './Deposits'
 import { Fees } from './Fees'
@@ -22,14 +23,13 @@ import {
   quoteStates,
   summarize,
   type AccountLine,
-  type Ledger,
   type FeePlan,
   type QuoteState,
 } from '../../shared/finance'
 import { formatDay, today } from '../../shared/dates'
 import { matchesPatient, patientName, plain, type PatientSummary } from '../../shared/models'
 import { Avatar, Empty, ErrorBox, Working } from '../components/Controls'
-import { useLiveResource, useWorkspace } from './context'
+import { useWorkspace } from './context'
 import { QuoteBadge, QuoteDetails } from './QuoteDetails'
 import { QuoteForm } from './QuoteForm'
 import { TaskForm } from './Tasks'
@@ -37,11 +37,6 @@ import { Cashbook } from './Cashbook'
 import '../styles/finance.css'
 import '../styles/finance-studio.css'
 
-const empty: Ledger = { quotes: [], payments: [], closures: [] }
-export function useFinance(patientId?: string) {
-  const query = useLiveResource<Ledger>('/finance' + (patientId ? '?patient=' + patientId : ''), 30_000)
-  return { ...query, ledger: query.data || empty }
-}
 export function Finance({ patient }: { patient?: PatientSummary }) {
   const { clinic, patients } = useWorkspace()
   const { ledger, isPending, error } = useFinance(patient?.id)

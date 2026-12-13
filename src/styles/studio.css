@@ -53,12 +53,13 @@
 .studio .app-sidebar nav {
   padding: 4px 0 8px;
   gap: 3px;
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   scrollbar-width: thin;
 }
 .studio .app-sidebar nav a {
   padding: 0 13px;
-  min-height: 40px;
+  flex: 0 1 40px;
+  min-height: 32px;
   color: #495a74;
   font-size: 14px;
   font-weight: 550;
@@ -98,6 +99,7 @@
   stroke-width: 2;
 }
 .nav-group {
+  flex-shrink: 0;
   font-size: 10px;
   line-height: 1;
   font-weight: 700;
@@ -350,7 +352,7 @@
     gap: 2px;
   }
   .studio .app-sidebar nav a {
-    min-height: 38px;
+    flex-basis: 38px;
   }
   .nav-group {
     padding: 15px 14px 6px;
@@ -361,7 +363,7 @@
     padding-bottom: 9px;
   }
   .studio .app-sidebar nav a {
-    min-height: 36px;
+    flex-basis: 36px;
   }
   .studio .sidebar-brand {
     height: 65px;
@@ -380,12 +382,12 @@
     height: 70px;
   }
 }
-@media (max-height: 787px) {
+@media (max-height: 808px) {
   .studio .sidebar-brand {
     height: 58px;
   }
   .studio .app-sidebar nav a {
-    min-height: 34px;
+    flex-basis: 34px;
     font-size: 13.6px;
   }
   .studio .clinic-switch {
@@ -412,6 +414,15 @@
     padding-top: 0;
   }
 }
+@media (max-height: 758px) {
+  .studio .app-sidebar nav {
+    gap: 1px;
+    padding-block: 3px;
+  }
+  .studio .nav-group {
+    padding-block: 7px 3px;
+  }
+}
 @media (max-height: 715px) {
   .studio .nav-group {
     display: none;
@@ -420,7 +431,7 @@
     padding-top: 10px;
   }
   .studio .app-sidebar nav a {
-    min-height: 32px;
+    flex-basis: 36px;
   }
 }
 @media (max-height: 530px) {
@@ -428,7 +439,7 @@
     overflow: auto;
   }
   .studio .app-sidebar nav {
-    flex-shrink: 0;
+    flex: none;
   }
 }
 @media (min-width: 851px) and (max-width: 1180px) {

@@ -1,3 +1,4 @@
+import '../styles/mini-room.css'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
@@ -37,7 +38,6 @@ import { useNow, useVisits, useTasks } from './usePlanning'
 import { VisitDetails } from './Visits'
 import { TaskForm } from './Tasks'
 import { downloadReport } from './Reports'
-import '../styles/room.css'
 import '../styles/briefing.css'
 
 type Item = { v: Visit; patient: PatientSummary; r: Review; tasks: Task[] }

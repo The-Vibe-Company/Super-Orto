@@ -1,18 +1,22 @@
+import {
+  Letters,
+  Treatment,
+  Families,
+  Lab,
+  PatientStockHistory,
+  CoveragePanel,
+  Finance,
+  Files,
+  DentalChart,
+} from './screens'
+import { Log } from './ActivityLog'
 import { PatientCalls } from './Calls'
 import { PatientArchive } from './DataArchive'
 import { VoiceField } from '../components/Dictation'
 import { PatientDay } from './PatientDay'
-import { Letters } from './Letters'
-import { Treatment } from './Treatment'
 import { PatientSections, availableSections } from './PatientSections'
-import { Families } from './Families'
-import { Lab } from './Lab'
-import { PatientStockHistory } from './Inventory'
-import { CoveragePanel } from './Coverage'
-import { Finance } from './Finance'
 import { ReportButton } from './Reports'
-import { Files } from './Files'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, Suspense, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   Archive,
@@ -21,10 +25,8 @@ import {
   Check,
   ChevronRight,
   ClipboardPenLine,
-  Clock3,
   ContactRound,
   FilePenLine,
-  History,
   Mail,
   NotebookPen,
   PencilLine,
@@ -40,21 +42,18 @@ import {
   noteKinds,
   patientName,
   reference,
-  type Activity,
   type Dossier,
   type Note,
   type Patient,
 } from '../../shared/models'
-import { Avatar, Confirm, Empty, ErrorBox, Modal, Working } from '../components/Controls'
+import { Avatar, Confirm, ErrorBox, Modal, Working } from '../components/Controls'
 import { useAction, useResource, useWorkspace, useWrite } from './context'
 import { PatientForm } from './PatientForm'
 import { Stage } from './Patients'
 import { PatientVisits } from './Visits'
 import { PatientTasks } from './Tasks'
-import { DentalChart } from './DentalChart'
 import { SessionForm } from './SessionForm'
 import { TemplatePicker } from './NoteTemplates'
-import '../styles/clinical.css'
 
 function NoteForm({ patient, onClose }: { patient: Patient; onClose: () => void }) {
   const { clinic } = useWorkspace()
@@ -126,40 +125,6 @@ function NoteForm({ patient, onClose }: { patient: Patient; onClose: () => void 
         </div>
       </form>
     </Modal>
-  )
-}
-
-export function Log({ items, links = false }: { items: Activity[]; links?: boolean }) {
-  const { patients } = useWorkspace()
-  return items.length ? (
-    <div className="log">
-      {items.map((a) => {
-        const p = links && patients.find((p) => p.id === a.patientId)
-        return (
-          <div key={a.id}>
-            <Clock3 size={16} />
-            <div>
-              <b>{a.action}</b>
-              {p && (
-                <>
-                  {' '}
-                  ·{' '}
-                  <Link className="link" to={'/app/patients/' + p.id}>
-                    {patientName(p)}
-                  </Link>
-                </>
-              )}
-              <small>
-                {a.actor || (a.action.startsWith('Famille ·') ? 'Espace famille' : 'Compte supprimé')} ·{' '}
-                {formatDay(a.createdAt, "dd LLL yyyy 'à' HH:mm")}
-              </small>
-            </div>
-          </div>
-        )
-      })}
-    </div>
-  ) : (
-    <Empty icon={History} title="Aucune activité" />
   )
 }
 
@@ -477,29 +442,31 @@ function PatientRecord({ id }: { id: string }) {
           </aside>
         </div>
       )}
-      {tab === 'schema' && clinic.role !== 'assistant' && (
-        <DentalChart key={p.id} patientId={p.id} archived={archived} />
-      )}
-      {tab === 'documents' && (
-        <Files
-          key={p.id}
-          patientId={p.id}
-          archived={archived}
-          actions={<ReportButton dossier={data} />}
-        />
-      )}
-      {tab === 'courriers' && <Letters key={p.id} patient={p} />}
-      {tab === 'parcours' && <Treatment key={p.id} patient={p} />}
-      {tab === 'rdv' && <PatientVisits patient={p} />}
-      {tab === 'famille' && <Families key={p.id} patient={p} />}
-      {tab === 'laboratoire' && (
-        <>
-          <Lab key={p.id} patient={p} />
-          <PatientStockHistory id={p.id} />
-        </>
-      )}
-      {tab === 'accords' && <CoveragePanel key={p.id} patient={p} />}
-      {tab === 'finances' && <Finance key={p.id} patient={p} />}
+      <Suspense fallback={<Working />}>
+        {tab === 'schema' && clinic.role !== 'assistant' && (
+          <DentalChart key={p.id} patientId={p.id} archived={archived} />
+        )}
+        {tab === 'documents' && (
+          <Files
+            key={p.id}
+            patientId={p.id}
+            archived={archived}
+            actions={<ReportButton dossier={data} />}
+          />
+        )}
+        {tab === 'courriers' && <Letters key={p.id} patient={p} />}
+        {tab === 'parcours' && <Treatment key={p.id} patient={p} />}
+        {tab === 'rdv' && <PatientVisits patient={p} />}
+        {tab === 'famille' && <Families key={p.id} patient={p} />}
+        {tab === 'laboratoire' && (
+          <>
+            <Lab key={p.id} patient={p} />
+            <PatientStockHistory id={p.id} />
+          </>
+        )}
+        {tab === 'accords' && <CoveragePanel key={p.id} patient={p} />}
+        {tab === 'finances' && <Finance key={p.id} patient={p} />}
+      </Suspense>
       {tab === 'taches' && <PatientTasks id={p.id} archived={archived} />}
       {tab === 'notes' && <Notes notes={notes} onAdd={archived ? undefined : () => setDialog('note')} />}
       {tab === 'historique' && (

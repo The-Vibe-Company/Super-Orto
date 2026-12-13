@@ -1,3 +1,4 @@
+import '../styles/finance.css'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {

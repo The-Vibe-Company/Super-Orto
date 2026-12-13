@@ -1115,3 +1115,18 @@ progress::-moz-progress-bar {
     display: none;
   }
 }
+.case-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.case-head {
+  flex-wrap: wrap;
+}
+.case-head small {
+  white-space: normal;
+}
+.case-head .person:hover b {
+  color: var(--blue);
+}

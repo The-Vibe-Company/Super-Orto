@@ -1,3 +1,4 @@
+import { useFinance } from './useCabinet'
 import { useMemo, useState, useRef, useLayoutEffect, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -34,7 +35,6 @@ import { ErrorBox, Modal, Working } from '../components/Controls'
 import { csv } from '../lib/csv'
 import { download } from '../lib/download'
 import { useWorkspace, useAction } from './context'
-import { useFinance } from './Finance'
 import { downloadReport } from './Reports'
 import { useVisits } from './usePlanning'
 import '../styles/insights.css'

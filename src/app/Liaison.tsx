@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
   Check,
@@ -20,7 +20,7 @@ import {
 import { toast } from 'sonner'
 import { dateLabel, formatDay, today } from '../../shared/dates'
 import { patientName, plain } from '../../shared/models'
-import { unread, type Conversation, type Discussion, type HandoverSummary } from '../../shared/liaison'
+import { unread, type Conversation, type Discussion } from '../../shared/liaison'
 import { Avatar, Empty, ErrorBox, Modal, Working } from '../components/Controls'
 import { useAction, useLiveResource, useWorkspace, useWrite } from './context'
 import { PatientPicker } from './PatientPicker'
@@ -28,28 +28,6 @@ import { useTasks } from './usePlanning'
 import { TaskForm } from './Tasks'
 import '../styles/liaison.css'
 
-export function LiaisonButton() {
-  const { data } = useLiveResource<HandoverSummary>('/discussions/count', 60000)
-  const location = useLocation()
-  const count = data?.unread ?? 0
-  return (
-    <Link
-      className={
-        'handover-link' +
-        (location.pathname === '/app/liaison' ? ' on' : '') +
-        (data?.urgent ? ' urgent' : '')
-      }
-      to="/app/liaison"
-      aria-label={
-        'Cahier de liaison' + (count ? ' · ' + count + ' non lu' + (count === 1 ? '' : 's') : '')
-      }
-      title="Cahier de liaison"
-    >
-      <MessageSquareText size={20} />
-      {!!count && <b>{count > 99 ? '99+' : count}</b>}
-    </Link>
-  )
-}
 function NewDiscussion({ onClose, onSaved }: { onClose: () => void; onSaved: (id: string) => void }) {
   const { clinic } = useWorkspace()
   const [clinical, setClinical] = useState(false)

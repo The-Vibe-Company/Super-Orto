@@ -233,3 +233,43 @@ img {
 [data-sonner-toast] button {
   pointer-events: auto !important;
 }
+.recovery {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: var(--faint);
+  padding: clamp(14px, 5vw, 48px);
+}
+.recovery.embedded {
+  min-height: 66dvh;
+  background: transparent;
+  padding-inline: 0;
+}
+.recovery section {
+  max-width: 525px;
+  padding: clamp(24px, 4vw, 44px);
+  border-radius: 28px;
+  border: 1px solid var(--line);
+  background: white;
+  text-align: center;
+  box-shadow: 0 16px 52px -25px #0f439524;
+}
+.recovery .brand-mark {
+  width: 58px;
+  margin-bottom: 16px;
+}
+.recovery h1 {
+  font-size: clamp(25px, 3vw, 32px);
+}
+.recovery p {
+  margin: 14px auto 24px;
+  max-width: 39ch;
+  line-height: 1.55;
+  color: var(--body);
+}
+.recovery section > div {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}

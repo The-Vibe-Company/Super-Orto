@@ -1,8 +1,10 @@
 import { duringAbsence } from '../../shared/hours'
 import { SlotSearch } from './SlotSearch'
 import type { TaskRef } from '../../shared/offers'
-import { MessagesSquare } from 'lucide-react'
-import { VisitLab } from './Lab'
+import { MessagesSquare, PackageCheck, ArrowRight } from 'lucide-react'
+import { useLab } from './useCabinet'
+import { labOpen, labStates } from '../../shared/operations'
+import '../styles/operations.css'
 import { VisitSession } from './SessionForm'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -347,6 +349,26 @@ export function VisitBadge({ status }: { status: VisitStatus }) {
       {states[status]}
     </span>
   )
+}
+function VisitLab({ visit, onClose }: { visit: Visit; onClose: () => void }) {
+  const { orders } = useLab()
+  const relevant = orders.filter((o) => o.visitId === visit.id && labOpen(o))
+  return relevant.length ? (
+    <div className="visit-lab">
+      {relevant.map((o) => (
+        <Link
+          onClick={onClose}
+          className={o.status === 'received' ? 'inline-icon' : 'warning-line'}
+          key={o.id}
+          to={'/app/patients/' + o.patientId + '?onglet=laboratoire'}
+        >
+          <PackageCheck size={17} />
+          {o.product} · {labStates[o.status]}
+          <ArrowRight size={15} />
+        </Link>
+      ))}
+    </div>
+  ) : null
 }
 export function VisitDetails({
   item,

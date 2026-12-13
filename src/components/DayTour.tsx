@@ -1,3 +1,4 @@
+import { useNear } from '../lib/useNear'
 import { useState, useRef } from 'react'
 import {
   ArrowRight,
@@ -83,6 +84,7 @@ export function DayTour({ step, setStep }: Progress) {
   const [arrived, setArrived] = useState(false)
   const [done, setDone] = useState([0])
   const startX = useRef<number | null>(null)
+  const [stage, near] = useNear<HTMLDivElement>(230)
   const scene = moments[chapter]
   return (
     <section id="fonctionnalites" aria-label="Visite guidée" className="tour land-width">
@@ -103,6 +105,7 @@ export function DayTour({ step, setStep }: Progress) {
         </div>
       </div>
       <div
+        ref={stage}
         className="tour-stage"
         onTouchStart={(e) => {
           startX.current = e.touches[0].clientX
@@ -117,9 +120,9 @@ export function DayTour({ step, setStep }: Progress) {
         {moments.map(({ picture }, i) => (
           <img
             key={i}
-            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchPriority={i === chapter ? 'auto' : 'low'}
             decoding="async"
-            src={'/' + picture + '.webp'}
+            src={near ? '/' + picture + '.webp' : undefined}
             alt=""
             className={'scene-photo ' + (i === chapter ? 'current' : '')}
           />

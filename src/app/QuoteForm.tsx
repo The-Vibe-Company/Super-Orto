@@ -1,3 +1,5 @@
+import '../styles/finance.css'
+import '../styles/finance-studio.css'
 import { useState, type FormEvent } from 'react'
 import { Check, FilePlus2, Layers3, Plus, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'

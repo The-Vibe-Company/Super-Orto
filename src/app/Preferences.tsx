@@ -22,7 +22,7 @@ import { api, signOut, clearLocalSession } from '../lib/api'
 import { Avatar, ErrorBox, PasswordInput, Modal, Confirm } from '../components/Controls'
 import { roles, type Activity } from '../../shared/models'
 import { useAction, useResource, useWorkspace, useWrite } from './context'
-import { Log } from './PatientPage'
+import { Log } from './ActivityLog'
 
 function SessionControls() {
   const { identity } = useWorkspace()

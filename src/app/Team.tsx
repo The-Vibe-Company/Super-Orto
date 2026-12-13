@@ -1,5 +1,5 @@
+import { useInvitations } from './useCabinet'
 import { useState, type FormEvent } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -28,14 +28,6 @@ const access = {
     'Accueil, planning, tâches, coordonnées, notes administratives et saisie des règlements. Les notes cliniques, objectifs et plans de traitement restent privés.',
 }
 export const inviteUrl = (id: string) => window.location.origin + '/invitation/' + id
-export function useInvitations(verified: boolean) {
-  return useQuery({
-    queryKey: ['invitations'],
-    queryFn: () => api<IncomingInvitation[]>('/invitations'),
-    enabled: verified,
-    refetchInterval: 60000,
-  })
-}
 export function AcceptInvite({
   invite,
   onDecline,

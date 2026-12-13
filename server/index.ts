@@ -37,6 +37,7 @@ import { briefingRouter } from './routes/briefing.ts'
 import { planningRouter } from './routes/planning.ts'
 import { patientsRouter } from './routes/patients.ts'
 import { resolve } from 'node:path'
+import { readFile } from 'node:fs/promises'
 
 await migrate(prepareAuth)
 listenForActivity()
@@ -116,6 +117,19 @@ app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Cette page est introuvable.' })
 })
 app.use('/assets', express.static('dist/assets', { maxAge: '1y', immutable: true }))
+app.use('/assets', (_req, res) => {
+  res.status(404).set('Cache-Control', 'no-store').end()
+})
+// Start the active picture source alongside the application on the home page only.
+let landing: string | undefined
+app.get(['/', '/index.html'], async (_req, res) => {
+  landing ??= (await readFile('dist/index.html', 'utf8')).replace(
+    '</head>',
+    '<link rel="preload" as="image" fetchpriority="high" href="/panorama.webp" media="(min-width: 791px)">' +
+      '<link rel="preload" as="image" fetchpriority="high" href="/aligneur.webp" media="(width < 791px)"></head>',
+  )
+  res.set('Cache-Control', 'no-cache').type('html').send(landing)
+})
 app.use(express.static('dist', { index: false, maxAge: '1h' }))
 app.get('/{*path}', (_req, res) => {
   res.set('Cache-Control', 'no-cache').sendFile(resolve('dist/index.html'))

@@ -1,3 +1,4 @@
+import { useNear } from '../lib/useNear'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -71,6 +72,7 @@ export function Landing() {
     const target = document.getElementById(location.hash.slice(1))
     if (target) target.scrollIntoView({ behavior: 'instant' })
   }, [])
+  const [closing, near] = useNear<HTMLElement>()
   const [menu, setMenu] = useState(false)
   const [step, setStep] = useState(8)
   const [feature, setFeature] = useState(1)
@@ -190,7 +192,7 @@ export function Landing() {
           ))}
         </div>
       </section>
-      <section className="end-cta">
+      <section ref={closing} className={near ? 'end-cta near' : 'end-cta'}>
         <h2>
           À vous de <em>jouer.</em>
         </h2>

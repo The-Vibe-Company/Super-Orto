@@ -1111,9 +1111,12 @@
   font-size: 14px;
 }
 .end-cta {
-  background: #001660 url('/reflets.webp') center / cover no-repeat;
+  background: #001660 center / cover no-repeat;
   color: #fff;
   padding: 110px 24px;
+}
+.end-cta.near {
+  background-image: url('/reflets.webp');
 }
 .end-cta h2 {
   margin-bottom: 18px;

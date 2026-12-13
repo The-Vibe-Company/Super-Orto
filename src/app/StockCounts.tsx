@@ -19,7 +19,6 @@ import { stockTarget } from '../lib/stockRoute'
 import { Empty, ErrorBox, Modal, Working } from '../components/Controls'
 import { useAction, useLiveResource, useWorkspace, useWrite } from './context'
 import { downloadReport } from './Reports'
-import '../styles/stock-counts.css'
 
 export function matchesSupply(s: Supply, input: string) {
   if (!input.trim()) return true

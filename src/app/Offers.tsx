@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, Suspense, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Ban,
@@ -37,7 +37,8 @@ import {
 import { Confirm, Empty, ErrorBox, Modal, Working } from '../components/Controls'
 import { useAction, useLiveResource, useWorkspace, useWrite } from './context'
 import { useTasks, useVisits } from './usePlanning'
-import { FamilyShare, useFamilyDesk } from './Families'
+import { useFamilyDesk } from './useCabinet'
+import { FamilyShare } from './screens'
 import { PatientPicker } from './PatientPicker'
 import '../styles/offers.css'
 
@@ -437,7 +438,9 @@ export function OfferModal({
         )}
         <ErrorBox error={error || linkError} />
         {add && p && (
-          <FamilyShare patient={p} onCreated={(l) => setLink(l.id)} onClose={() => show(false)} />
+          <Suspense fallback={<Working />}>
+            <FamilyShare patient={p} onCreated={(l) => setLink(l.id)} onClose={() => show(false)} />
+          </Suspense>
         )}
       </form>
     </Modal>

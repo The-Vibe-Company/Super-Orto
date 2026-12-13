@@ -1,3 +1,4 @@
+import { useInventory, useLab } from './useCabinet'
 import { useRef, useState, type FormEvent } from 'react'
 import { Check, CircleOff, Download, FileUp, Paperclip, Pencil, ReceiptText, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -8,8 +9,6 @@ import { sizeLabel, uploadSize } from '../../shared/media'
 import { api } from '../lib/api'
 import { Modal, ErrorBox, Confirm } from '../components/Controls'
 import { useAction, useWorkspace, useWrite } from './context'
-import { useInventory } from './Inventory'
-import { useLab } from './Lab'
 
 function PaymentFields() {
   return (

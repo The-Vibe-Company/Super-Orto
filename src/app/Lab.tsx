@@ -1,3 +1,7 @@
+import '../styles/mini-room.css'
+import '../styles/deposits.css'
+import '../styles/stock-counts.css'
+import { useLab } from './useCabinet'
 import { LabJournal, LabSummary } from './LabDesk'
 import { useSectionView } from './context'
 import { useState, type FormEvent } from 'react'
@@ -29,17 +33,13 @@ import {
 } from '../../shared/operations'
 import { isSkipped, timeText, type Visit } from '../../shared/planning'
 import { Avatar, Empty, ErrorBox, Modal, Working } from '../components/Controls'
-import { useAction, useLiveResource, useWorkspace, useWrite } from './context'
+import { useAction, useWorkspace, useWrite } from './context'
 import { PatientPicker } from './PatientPicker'
 import { useVisits } from './usePlanning'
 import { downloadReport } from './Reports'
 import { TaskForm } from './Tasks'
 import '../styles/operations.css'
 
-export function useLab() {
-  const resource = useLiveResource<LabOrder[]>('/lab')
-  return { ...resource, orders: resource.data || [] }
-}
 const statusTone: Record<LabState, string> = {
   planned: 'status-scheduled',
   ordered: 'status-seated',
@@ -408,26 +408,6 @@ function LabCard({
       )}
     </article>
   )
-}
-export function VisitLab({ visit, onClose }: { visit: Visit; onClose: () => void }) {
-  const { orders } = useLab()
-  const relevant = orders.filter((o) => o.visitId === visit.id && labOpen(o))
-  return relevant.length ? (
-    <div className="visit-lab">
-      {relevant.map((o) => (
-        <Link
-          onClick={onClose}
-          className={o.status === 'received' ? 'inline-icon' : 'warning-line'}
-          key={o.id}
-          to={'/app/patients/' + o.patientId + '?onglet=laboratoire'}
-        >
-          <PackageCheck size={17} />
-          {o.product} · {labStates[o.status]}
-          <ArrowRight size={15} />
-        </Link>
-      ))}
-    </div>
-  ) : null
 }
 export function Lab({ patient }: { patient?: PatientSummary }) {
   const { orders, error, isPending } = useLab()
