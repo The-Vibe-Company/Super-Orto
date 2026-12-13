@@ -1046,6 +1046,7 @@
     }
   }
 }
+.prism-pocket,
 .prism-deploy {
   position: absolute;
   z-index: 2;
@@ -1069,6 +1070,8 @@
     0 6px 26px #0110304a;
   backdrop-filter: blur(16px);
 }
+.prism-pocket:hover,
+.prism-pocket:focus-visible,
 .prism-deploy:hover,
 .prism-deploy:focus-visible {
   border-color: #b1f3ff;
@@ -1253,6 +1256,7 @@
     left: 6%;
     right: auto;
   }
+  .prism-pocket,
   .prism-deploy {
     right: 6%;
     bottom: calc(var(--deck) + (100% - var(--deck)) * 0.115);
@@ -1262,6 +1266,7 @@
   .prism-hint.adjusting {
     left: 50%;
   }
+  .prism-pocket,
   .prism-deploy {
     right: 5.5%;
     bottom: calc(var(--deck) + (100% - var(--deck)) * 0.082);
@@ -1319,5 +1324,62 @@
   .prism-immersion {
     margin-left: 3px;
     min-width: 37px;
+  }
+}
+
+.prism-pocket {
+  left: 0;
+  right: auto;
+}
+.prism-pocket i {
+  display: block;
+  width: 21px;
+  height: 14px;
+  position: relative;
+  transform: rotate(-13deg);
+  border-radius: 3px;
+  background: linear-gradient(
+    134deg,
+    #80f3ff 5%,
+    #3978e3 37%,
+    #b4c5ff 49%,
+    #efbaff 53%,
+    #644fcd 66%,
+    #8bc2fc 99%
+  );
+  box-shadow:
+    0 0 14px #51caff7d,
+    inset 0 0 0 1px #ddedffc2;
+  transition: transform 0.28s;
+}
+.prism-pocket i:before {
+  content: '';
+  position: absolute;
+  inset: 2px 3px auto auto;
+  width: 7px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.6px solid #fff9;
+}
+.prism-pocket:hover i {
+  transform: rotate(5deg) scale(1.09);
+}
+@media (max-width: 780px), (max-aspect-ratio: 4/5) and (max-width: 1024px) {
+  .prism-pocket {
+    left: 6%;
+  }
+}
+@media (max-width: 580px) {
+  .prism-pocket {
+    left: 5.5%;
+  }
+  .prism-pocket i {
+    width: 18px;
+    height: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prism-pocket i {
+    transition: none;
   }
 }

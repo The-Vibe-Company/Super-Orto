@@ -24,6 +24,7 @@ const GuidePage = lazy(() => import('./pages/GuidePage'))
 const ProjectionPage = lazy(() => import('./pages/ProjectionPage'))
 const PavilionPage = lazy(() => import('./pages/PavilionPage'))
 const MiniaturePage = lazy(() => import('./pages/MiniaturePage'))
+const CardPage = lazy(() => import('./pages/CardPage'))
 const FilmPage = lazy(() => import('./pages/FilmPage'))
 const ImmersionPage = lazy(() => import('./pages/ImmersionPage'))
 const DemoPage = lazy(() => import('./pages/DemoPage'))
@@ -56,6 +57,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="/couleurs" element={<ColourPage />} />
               <Route path="/cabinet-3d" element={<PavilionPage />} />
               <Route path="/miniature" element={<MiniaturePage />} />
+              <Route path="/carte" element={<CardPage />} />
               <Route path="/presentation" element={<ProjectionPage />} />
               <Route path="/film" element={<FilmPage key="film" />} />
               <Route path="/bande-annonce" element={<FilmPage key="bande-annonce" short />} />

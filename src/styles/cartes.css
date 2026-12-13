@@ -1,0 +1,782 @@
+.oc-studio {
+  --oc-text: #f9fbff;
+  --oc-muted: #cbd9f5;
+  --oc-fill: #e2eeff0c;
+  --oc-border: 1px solid #e8f4ff3b;
+  --oc-inset: clamp(35px, 5vw, 117px);
+  --oc-header: clamp(86px, 11svh, 136px);
+  --oc-controls: clamp(126px, 16.9svh, 204px);
+  isolation: isolate;
+  position: relative;
+  overflow: clip;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--oc-header) minmax(auto, 1fr) auto;
+  background:
+    radial-gradient(
+      ellipse at 63% 54%,
+      color-mix(in srgb, var(--oc-tone) 56%, transparent),
+      transparent 66%
+    ),
+    radial-gradient(ellipse at 34% 50%, #132966, transparent 58%), #040920;
+  color: var(--oc-text);
+  font:
+    500 15px/1.26 'DM Sans Variable',
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+.oc-studio::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 52% 43% at 50% 49%, var(--oc-tone), transparent);
+  opacity: 0.32;
+}
+.oc-water {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.44s ease;
+  z-index: -1;
+}
+.oc-studio[data-state='live'] .oc-water {
+  opacity: 1;
+}
+.oc-studio :focus-visible {
+  outline: 3px solid #8ceeff;
+  outline-offset: 4px;
+}
+.oc-head,
+.oc-head > div,
+.oc-head button,
+.oc-prev-next,
+.oc-prev-next > button,
+.oc-buttons,
+.oc-acts,
+.oc-acts > button,
+.oc-palette,
+.oc-palette > button,
+.oc-notice,
+.oc-notice > span,
+.oc-caption,
+.oc-notice > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.oc-head {
+  padding: 0 var(--oc-inset);
+  justify-content: space-between;
+  z-index: 2;
+}
+.oc-head h1 {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font:
+    580 16px/1 'DM Sans Variable',
+    sans-serif;
+  letter-spacing: -0.023em;
+  color: #e5edfc;
+}
+.oc-head .brand,
+.oc-head .brand-mark {
+  color: inherit;
+}
+.oc-head .brand {
+  font-size: 27px;
+}
+.oc-head .brand-mark {
+  width: 41px;
+}
+.oc-head button,
+.oc-acts > button,
+.oc-prev-next > button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: var(--oc-border);
+  background: var(--oc-fill);
+  color: var(--oc-text);
+  transition:
+    background 0.19s,
+    border-color 0.19s,
+    box-shadow 0.19s,
+    transform 0.28s;
+}
+.oc-head button:hover,
+.oc-acts > button:hover,
+.oc-prev-next > button:hover {
+  background: #edf5ff20;
+  border-color: #ebeefc9c;
+}
+.oc-head button.oc-copy {
+  position: relative;
+  width: auto;
+  padding-inline: 20px;
+  border-radius: 99px;
+  font-size: 14px;
+}
+.oc-copy b {
+  position: absolute;
+  white-space: nowrap;
+  top: calc(100% + 10px);
+  right: 0;
+  font: inherit;
+  background: #f7fdff;
+  color: #06122b;
+  padding: 9px 16px;
+  border-radius: 13px;
+}
+.oc-centre {
+  display: grid;
+  place-items: center;
+  position: relative;
+  padding-block: 12px;
+}
+.oc-turn {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: min(73%, calc((100svh - var(--oc-controls) - var(--oc-header) - 25px) * 1.23), 1190px);
+  min-width: min(400px, 71%);
+  aspect-ratio: 85/55;
+  background: none;
+  border-radius: 5%/8%;
+  z-index: 1;
+  outline-offset: 8px;
+}
+.oc-turn canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 40px 90px -24px #00082dbd;
+  border-radius: 4.7%/7.2%;
+  transform: perspective(1520px) rotateX(-6deg) rotateY(-7deg) rotateZ(-5deg);
+  border: 1px solid #d5eaff82;
+}
+.oc-studio[data-state='loading'] .oc-turn canvas {
+  box-shadow: none;
+  border-color: transparent;
+}
+.oc-studio[data-face='verso'] .oc-turn canvas {
+  transform: none;
+}
+.oc-studio[data-state='live'] .oc-turn canvas {
+  display: none;
+}
+.oc-studio[data-state='live'] .oc-turn {
+  cursor: grab;
+  touch-action: pinch-zoom;
+}
+.oc-studio[data-state='live'] .oc-turn:active {
+  cursor: grabbing;
+}
+.oc-prev-next {
+  position: absolute;
+  width: 100%;
+  pointer-events: none;
+  padding-inline: var(--oc-inset);
+  justify-content: space-between;
+}
+.oc-prev-next > button {
+  width: 52px;
+  height: 52px;
+  pointer-events: auto;
+}
+.oc-prev-next > button:hover {
+  transform: scale(1.09);
+}
+.oc-bottom {
+  position: relative;
+  z-index: 2;
+  min-height: var(--oc-controls);
+  padding: 0 var(--oc-inset) 28px;
+  display: grid;
+  align-content: space-between;
+  gap: 18px;
+}
+.oc-notice {
+  margin: 0 auto;
+  width: fit-content;
+  color: var(--oc-muted);
+  font-size: 14px;
+  min-height: 38px;
+  text-shadow: 0 1px 9px #041436;
+  letter-spacing: -0.018em;
+}
+.oc-notice > button {
+  border: var(--oc-border);
+  background: #102148ac;
+  padding: 8px 17px;
+  border-radius: 88px;
+  color: #fff;
+  min-height: 40px;
+}
+.oc-notice > button:hover {
+  background: #273c73;
+}
+.oc-buttons {
+  justify-content: space-between;
+  position: relative;
+  min-height: 53px;
+}
+.oc-palette {
+  gap: 4px;
+}
+.oc-palette > button {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  position: relative;
+}
+.oc-palette > button i {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: block;
+  background:
+    radial-gradient(circle at 30% 26%, #fff 0%, #a7f5ff 6%, transparent 23%),
+    radial-gradient(circle at 40% 40%, #376bfa 3%, #112c8c 43%, #256ce9 60%, #9ee5ff 71%, #0d46cc 78%);
+  box-shadow:
+    inset 0 0 0 1.5px #ffffff72,
+    0 6px 15px #00112a6e;
+  transition: transform 0.26s;
+}
+.oc-palette > button:nth-child(2) i {
+  background: radial-gradient(
+    circle at 34% 20%,
+    white 11%,
+    #f3edff 29%,
+    #b5cef7 59%,
+    #c9b9ff 72%,
+    #fcfcff 92%
+  );
+}
+.oc-palette > button:nth-child(3) i {
+  background:
+    radial-gradient(circle at 66% 80%, #60fff577, transparent 49%),
+    repeating-radial-gradient(circle at -45% -50%, #97fff436 0 0.7px, transparent 1px 2.6px),
+    linear-gradient(167deg, #158ead, #145457 58%, #83f5ed);
+}
+.oc-palette > button:nth-child(4) i {
+  background:
+    radial-gradient(circle at 46% 52%, white 3%, transparent 22%),
+    radial-gradient(circle at 79% 50%, #cb4c9e6b, transparent 52%),
+    linear-gradient(142deg, #fb96e2, #3a1c66 42%, #faa4d8 50%, #491b63 56%, #50e0ff 93%);
+}
+.oc-palette > button:hover i {
+  transform: scale(1.14);
+}
+.oc-palette > button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.6px solid currentColor;
+}
+.oc-caption {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 17px;
+}
+.oc-prev-next .oc-caption {
+  display: none;
+}
+.oc-caption em {
+  font: italic 400 43px/1 var(--serif);
+  letter-spacing: -0.032em;
+}
+.oc-caption span {
+  color: #d6e0fd;
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.oc-acts > button {
+  height: 48px;
+  width: auto;
+  min-width: 48px;
+  border-radius: 80px;
+  padding-inline: 20px;
+}
+.oc-acts .oc-play {
+  padding-inline: 0;
+}
+.oc-acts .oc-export {
+  color: #08122e;
+  background: #f8fbff;
+  font-weight: 690;
+}
+.oc-acts .oc-export:hover {
+  background: white;
+  box-shadow: 0 1px 29px #bde9ff47;
+}
+.oc-dialog {
+  width: min(465px, calc(100vw - 28px));
+  max-width: none;
+  max-height: 91svh;
+  border: 0;
+  border-radius: 26px;
+  padding: 27px;
+  color: #101838;
+  background: #fcfdff;
+  box-shadow: 0 22px 110px #0005;
+  font-size: 15px;
+  letter-spacing: -0.016em;
+}
+.oc-dialog::backdrop {
+  background: #000824ac;
+  backdrop-filter: blur(11px);
+}
+.oc-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.oc-dialog h2 {
+  font-size: 23px;
+}
+.oc-dialog button {
+  background: #eef1fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 65px;
+  flex-shrink: 0;
+}
+.oc-dialog button:hover {
+  background: #e2eafe;
+}
+.oc-dialog p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #425274;
+  margin-top: 16px;
+}
+.oc-dialog p[role='alert'] {
+  color: #a63611;
+}
+.oc-dialog input {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  border: 1px solid #b0bcd9;
+  border-radius: 10px;
+}
+.oc-formats {
+  display: grid;
+  gap: 9px;
+  margin-top: 21px;
+}
+.oc-formats button {
+  border-radius: 16px;
+  justify-content: start;
+  padding: 17px;
+  gap: 14px;
+  height: auto;
+  width: 100%;
+  text-align: left;
+}
+.oc-formats button > svg {
+  color: #154cdc;
+}
+.oc-formats button > svg:last-child {
+  margin-left: auto;
+}
+.oc-formats span {
+  display: grid;
+  gap: 4px;
+}
+.oc-formats small {
+  color: #4a5a7c;
+  font-size: 13px;
+  line-height: 1.33;
+}
+.oc-code {
+  width: min(496px, calc(100vw - 24px));
+}
+.oc-code canvas {
+  display: block;
+  width: min(100%, 54svh);
+  height: auto;
+  margin: 18px auto 0;
+}
+.oc-code p {
+  text-align: center;
+}
+.oc-code a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: #102556;
+  color: #fff;
+  border-radius: 68px;
+  padding: 14px;
+  margin-top: 18px;
+}
+@media (max-width: 1180px) {
+  .oc-studio {
+    --oc-inset: 3.85vw;
+  }
+  .oc-acts > button {
+    padding-inline: 15px;
+    min-width: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+  .oc-acts .oc-play {
+    padding-inline: 0;
+  }
+  .oc-caption {
+    left: 46.5%;
+    gap: 12px;
+  }
+  .oc-palette {
+    gap: 0;
+  }
+  .oc-palette > button {
+    width: 48px;
+    height: 48px;
+  }
+}
+@media (max-width: 920px) {
+  .oc-studio {
+    --oc-header: 84px;
+    --oc-controls: 154px;
+  }
+  .oc-head .brand {
+    font-size: 23px;
+  }
+  .oc-head .brand-mark {
+    width: 34px;
+  }
+  .oc-caption {
+    left: 42%;
+  }
+  .oc-caption em {
+    font-size: 37px;
+  }
+  .oc-caption span {
+    display: none;
+  }
+  .oc-prev-next {
+    padding-inline: 2.6vw;
+  }
+  .oc-prev-next > button {
+    width: 44px;
+    height: 44px;
+  }
+  .oc-acts {
+    gap: 7px;
+  }
+  .oc-acts > button {
+    padding-inline: 13px;
+    font-size: 13px;
+    gap: 7px;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .oc-studio {
+    --oc-header: 74px;
+    --oc-controls: 217px;
+    --oc-inset: 5vw;
+  }
+  .oc-head .brand {
+    gap: 6px;
+    font-size: 21px;
+  }
+  .oc-head .brand-mark {
+    width: 32px;
+  }
+  .oc-head button,
+  .oc-head button.oc-copy {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+  }
+  .oc-head h1 {
+    font-size: 15px;
+  }
+  .oc-copy span {
+    display: none;
+  }
+  .oc-centre {
+    min-height: 0;
+    align-content: center;
+    padding-block: 6px 26px;
+    gap: clamp(34px, 6.1vw, 66px);
+  }
+  .oc-turn {
+    width: min(88%, 820px, calc((100svh - var(--oc-header) - var(--oc-controls) - 122px) * 1.48));
+    min-width: min(275px, 86%);
+  }
+  .oc-prev-next {
+    position: static;
+    order: -1;
+    justify-content: space-between;
+    padding-inline: var(--oc-inset);
+  }
+  .oc-prev-next > button {
+    width: 44px;
+    height: 44px;
+  }
+  .oc-buttons .oc-caption {
+    display: none;
+  }
+  .oc-prev-next .oc-caption {
+    display: flex;
+    position: static;
+    transform: none;
+    flex-direction: column;
+    gap: 7px;
+    pointer-events: none;
+  }
+  .oc-caption span {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.13em;
+  }
+  .oc-caption em {
+    font-size: 37px;
+    white-space: nowrap;
+  }
+  .oc-bottom {
+    padding-bottom: max(25px, env(safe-area-inset-bottom));
+    gap: 13px;
+    align-content: center;
+  }
+  .oc-buttons {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .oc-palette {
+    gap: 5px;
+  }
+  .oc-acts > button {
+    font-size: 15px;
+    height: 48px;
+    padding-inline: 20px;
+    gap: 9px;
+  }
+  .oc-acts .oc-play {
+    padding-inline: 0;
+    min-width: 48px;
+  }
+  .oc-notice {
+    font-size: 13px;
+  }
+}
+@media (max-width: 550px) {
+  .oc-head h1 {
+    position: absolute;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(100%);
+  }
+  .oc-acts > button {
+    padding-inline: 16px;
+    font-size: 14px;
+  }
+  .oc-dialog {
+    padding: 21px;
+  }
+  .oc-dialog h2 {
+    font-size: 21px;
+  }
+  .oc-formats button {
+    padding: 16px 13px;
+    gap: 12px;
+  }
+}
+@media (max-width: 371px) {
+  .oc-acts > button {
+    padding-inline: 12px;
+    font-size: 13px;
+    gap: 6px;
+    min-width: 42px;
+    height: 44px;
+  }
+  .oc-acts .oc-play {
+    min-width: 42px;
+  }
+  .oc-acts > button > svg {
+    width: 15px;
+  }
+  .oc-notice {
+    font-size: 12px;
+  }
+  .oc-acts {
+    gap: 6px;
+  }
+}
+@media (min-width: 761px) and (max-height: 692px) {
+  .oc-studio {
+    --oc-controls: 111px;
+    --oc-header: 74px;
+  }
+  .oc-bottom {
+    padding-bottom: 16px;
+    gap: 5px;
+  }
+}
+@media (max-height: 694px) and (max-width: 760px) {
+  .oc-studio {
+    --oc-header: 62px;
+    --oc-controls: 173px;
+  }
+  .oc-centre {
+    gap: 26px;
+    padding-block: 5px 16px;
+  }
+  .oc-bottom {
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+    gap: 7px;
+  }
+  .oc-buttons {
+    gap: 9px;
+  }
+  .oc-caption em {
+    font-size: 30px;
+  }
+  .oc-prev-next .oc-caption {
+    gap: 4px;
+  }
+}
+@media (max-height: 555px) and (min-aspect-ratio: 4/3), (max-height: 510px) {
+  .oc-studio {
+    --oc-inset: 3vw;
+    --oc-header: 57px;
+    --oc-controls: 68px;
+  }
+  .oc-head .brand {
+    font-size: 20px;
+    gap: 6px;
+  }
+  .oc-head .brand-mark {
+    width: 30px;
+  }
+  .oc-head button,
+  .oc-head button.oc-copy {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+  .oc-head .oc-copy span {
+    display: none;
+  }
+  .oc-head h1 {
+    display: none;
+  }
+  .oc-centre {
+    min-height: 0;
+    padding: 0;
+  }
+  .oc-turn {
+    width: min(55vw, calc((100svh - 120px) * 1.21));
+    min-width: 170px;
+    margin: 0;
+  }
+  .oc-prev-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    padding-inline: var(--oc-inset);
+  }
+  .oc-caption,
+  .oc-prev-next .oc-caption {
+    display: none;
+  }
+  .oc-notice {
+    position: absolute;
+    bottom: calc(100% + 15px);
+    right: var(--oc-inset);
+  }
+  .oc-notice > span {
+    display: none;
+  }
+  .oc-notice > button {
+    font-size: 0;
+    width: 44px;
+    height: 44px;
+    gap: 0;
+    padding: 10px;
+  }
+  .oc-bottom {
+    padding-bottom: 10px;
+    gap: 0;
+  }
+  .oc-buttons {
+    flex-direction: row;
+    gap: 10px;
+  }
+  .oc-palette {
+    gap: 0;
+  }
+  .oc-palette > button,
+  .oc-acts > button,
+  .oc-acts .oc-play {
+    height: 42px;
+    min-width: 42px;
+  }
+  .oc-palette > button {
+    width: 42px;
+  }
+  .oc-palette > button i {
+    width: 27px;
+    height: 27px;
+  }
+  .oc-palette > button[aria-pressed='true']:after {
+    width: 36px;
+    height: 36px;
+  }
+  .oc-acts > button {
+    font-size: 13px;
+    gap: 7px;
+    padding-inline: 14px;
+  }
+}
+@media (max-height: 510px) and (max-width: 555px) {
+  .oc-acts > button {
+    font-size: 0;
+    gap: 0;
+    padding: 0;
+    width: 42px;
+  }
+  .oc-acts {
+    gap: 4px;
+  }
+  .oc-palette > button {
+    width: 37px;
+    min-width: 37px;
+  }
+  .oc-buttons {
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oc-water,
+  .oc-studio button,
+  .oc-palette i {
+    transition: none !important;
+  }
+  .oc-turn canvas {
+    transform: none;
+  }
+}

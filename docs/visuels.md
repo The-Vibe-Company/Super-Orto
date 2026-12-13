@@ -400,3 +400,12 @@ Avec le serveur de développement actif et Chromium installé, la [génération]
 ```sh
 node scripts/galerie.mjs
 ```
+## La carte 3D
+
+Depuis la [sculpture](https://super-orto-production.up.railway.app/), choisir « Carte 3D ». La matière suit la navigation entre l’accueil et la carte. Le lien public de la [carte Nébuleuse](https://super-orto-production.up.railway.app/carte?matiere=nebuleuse) sélectionne la finition. Avec `&face=dos`, la carte présente le QR code qui mène à [l’essai sans inscription](https://super-orto-production.up.railway.app/demo). Flèches gauche et droite pour la matière, haut et bas pour la face. Un clic retourne la carte. Un glissement court l’incline et un mouvement plus large peut la retourner.
+
+Le [profil](../src/cartes/profile.ts) suit un contour de 85 × 55 mm avec une tranche arrondie. La gravure, les courbes et le marquage sont dessinés par [le moteur de composition](../src/cartes/press.ts). Le [rendu](../src/cartes/draw.ts) réutilise la géométrie et les volumes de la vitrine dans une seconde caméra. La lumière se déplace sur les caractères et les courbes. Le reflet sur l’eau est obtenu par intersection du rayon réfléchi avec le plan de la carte. Le code au dos est imprimé sans reflet. Le navigateur en mode économe attend un choix explicite avant d’activer le relief.
+
+Le fichier PNG de 1 419 × 1 842 pixels réunit les deux côtés. Les deux PDF reprennent les faces de 1 700 × 1 100 pixels et leurs repères de coupe. Sur papier A4 à 100 %, couper le long des repères gris. Pour la version en cinq exemplaires, plier sur l’axe bleu, faces imprimées vers l’extérieur. Pour dix exemplaires, imprimer en recto verso sur le bord long. Les deux formats se vérifient par lecture du QR code sur une épreuve avant tirage. Les exports utilisent des vues fixes, y compris sans WebGL.
+
+Les [quatre illustrations de partage](../public/cartes/) ne contiennent que le recto générique. Pour les régénérer, lancer `npm run dev`, puis `node scripts/cartes.mjs` dans un second terminal avec Chromium et WebGL 2 disponibles.

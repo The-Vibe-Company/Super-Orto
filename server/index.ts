@@ -1,7 +1,8 @@
 import { householdRouter } from './routes/households.ts'
 import { purgeScenes, relayPublic } from './routes/relay.ts'
 import { arrival, preview } from '../shared/azur.ts'
-import { crystalPose, finishes } from '../shared/crystal.ts'
+import { crystalPose, finishes, materials } from '../shared/crystal.ts'
+import { collection } from '../shared/invitation.ts'
 import { questionnaireRouter, formPublic } from './routes/forms.ts'
 import { liaisonRouter } from './routes/liaison.ts'
 import { liveRouter, listenForActivity, stopActivity } from './live.ts'
@@ -221,6 +222,29 @@ app.get('/couleurs', async (_req, res) => {
       '$1Super Orto · Arcade illustrée en 3D avec des élastiques turquoise, bleus, violets et roses',
     )
   res.set('Cache-Control', 'no-cache').type('html').send(palette)
+})
+const invitations = new Map<string, string>()
+app.get('/carte', async (req, res) => {
+  const { edition } = collection(req.url.slice(req.path.length))
+  let page = invitations.get(edition)
+  if (!page) {
+    const design = materials[finishes.indexOf(edition)]
+    page = shareCard(
+      await readFile('dist/index.html', 'utf8'),
+      'Super Orto · La carte ' + design,
+      'Inclinez la carte 3D, changez de matière et retournez-la pour essayer le logiciel dans un cabinet fictif.',
+    )
+      .replace(
+        /(<meta property="og:image" content=")[^"]+/,
+        '$1' + appUrl + '/cartes/' + edition + '.jpg',
+      )
+      .replace(
+        /(<meta property="og:image:alt" content=")[^"]+/,
+        '$1La carte ' + design + ' de Super Orto au-dessus de l’eau.',
+      )
+    invitations.set(edition, page)
+  }
+  res.set('Cache-Control', 'no-cache').type('html').send(page)
 })
 // Only 12 fixed combinations can enter this cache, including on malformed URLs.
 const cabinetCards = new Map<string, string>()

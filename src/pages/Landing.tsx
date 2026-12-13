@@ -289,6 +289,7 @@ export function Landing() {
               Le film
             </Link>
             <Link to="/presentation">Présentation</Link>
+            <Link to="/carte">Carte 3D</Link>
           </nav>
           <a className="rise" aria-label="Retour en haut" href="#haut">
             <ArrowUp size={18} />

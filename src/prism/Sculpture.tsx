@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Pause, Play, Rotate3D, RotateCcw, Orbit, LoaderCircle, Link2, Check, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { crystalPath, crystalPose, finishes, materials } from '../../shared/crystal'
+import { invitationPath } from '../../shared/invitation'
 import type { Scene } from './Signature'
 import type { SculptureView, LayerState } from './experience'
 import { useNear } from '../lib/useNear'
@@ -9,6 +10,7 @@ import { useNear } from '../lib/useNear'
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)')
 
 export function Sculpture({ report }: { report: (scene: Scene) => void }) {
+  const navigate = useNavigate()
   const [ref, near] = useNear<HTMLDivElement>(40)
   const canvas = useRef<HTMLCanvasElement>(null)
   const view = useRef<SculptureView | null>(null)
@@ -41,14 +43,16 @@ export function Sculpture({ report }: { report: (scene: Scene) => void }) {
       ? '/lamelles/' + finishes[material] + '-' + step + '.webp'
       : '/' + finishes[still ? material : (arrival?.finish ?? 0)] + '.webp'
   const animate = auto && phase !== 'fallback'
+  const card = invitationPath(finishes[material], false)
+  function pose() {
+    return crystalPath({
+      finish: material,
+      opening: step ?? 0,
+      ...(supported && view.current ? view.current.angle() : { yaw: 0, pitch: 0 }),
+    })
+  }
   async function share() {
-    const address =
-      location.origin +
-      crystalPath({
-        finish: material,
-        opening: step ?? 0,
-        ...(supported && view.current ? view.current.angle() : { yaw: 0, pitch: 0 }),
-      })
+    const address = location.origin + pose()
     try {
       await navigator.clipboard.writeText(address)
       mark(true)
@@ -164,6 +168,20 @@ export function Sculpture({ report }: { report: (scene: Scene) => void }) {
       </div>
       {(supported || still) && (
         <>
+          <Link
+            className="prism-pocket"
+            to={card}
+            aria-label="Ouvrir la carte 3D"
+            onClick={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)
+                return
+              event.preventDefault()
+              navigate(card, { state: { sculpture: pose().split('=')[1] } })
+            }}
+          >
+            <i aria-hidden="true" />
+            Carte 3D
+          </Link>
           <button
             type="button"
             className="prism-deploy"

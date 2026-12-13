@@ -16,7 +16,7 @@ try {
     .nightfall .land-header{position:absolute;top:82px;left:6.7%;height:auto;width:auto}
     .land-header .brand{font-size:34px}
     .land-header .brand-mark{width:53px}
-    .land-header nav,.land-header .land-nav-actions,.hero-actions,.prism-tools,.prism-hint,.prism-deploy,.discover,.hero-copy p{display:none!important}
+    .land-header nav,.land-header .land-nav-actions,.hero-actions,.prism-tools,.prism-hint,.prism-deploy,.prism-pocket,.discover,.hero-copy p{display:none!important}
     .overline{font-size:15px;margin-bottom:26px}
     .hero h1{font-size:94px}
     .hero-copy{padding:90px 0 0}

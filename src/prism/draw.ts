@@ -51,7 +51,7 @@ export function rotation({ x, y, z }: Angle) {
   ]
 }
 
-export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = true) {
+export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = true, targetSide?: number) {
   const gl = canvas.getContext('webgl2', {
     alpha: true,
     antialias: true,
@@ -117,7 +117,7 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
       alternate?: (pose: Pose, lightweight: boolean, shader?: string) => void,
     ) {
       gl.deleteSync(submitted)
-      gl.viewport(0, 0, canvas.width, canvas.height)
+      gl.viewport(0, 0, targetSide ?? canvas.width, targetSide ?? canvas.height)
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
       const matrix = rotation(pose.angles)
       const space = pose.finish === 3 || (pose.previous === 3 && pose.reveal < 1) ? sky : undefined
@@ -134,7 +134,7 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
       if (sparkle && pose.finish !== 2) {
         gl.useProgram(lights)
         gl.uniformMatrix3fv(matLight, false, matrix)
-        gl.uniform1f(diameter, canvas.width)
+        gl.uniform1f(diameter, targetSide ?? canvas.width)
         gl.uniform1f(time, pose.clock)
         gl.uniform1f(magnification, pose.zoom)
         gl.disable(gl.DEPTH_TEST)

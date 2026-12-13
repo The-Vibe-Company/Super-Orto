@@ -135,6 +135,7 @@ test('Un partage reprend la matière, le réglage et la rotation uniquement. Les
         '.prism-tools button',
         '.prism-immersion',
         '.prism-deploy',
+        '.prism-pocket',
       ]
       return [...document.querySelectorAll(keys.join(','))]
         .filter((el) => {
