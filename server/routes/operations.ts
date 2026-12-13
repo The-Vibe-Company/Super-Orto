@@ -8,6 +8,8 @@ import {
   labSchema,
   labStates,
   movementSchema,
+  countSchema,
+  countNumber,
   stockSchema,
   type LabInput,
   type StockInput,
@@ -203,4 +205,64 @@ operationsRouter.post('/inventory/:id/movements', async (req, res) => {
     await audit(db, req.ctx, delta > 0 ? 'Entrée de stock' : 'Sortie de stock', patientId)
   })
   res.status(201).json({ ok: true })
+})
+
+operationsRouter.get('/inventory/counts', async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT c.id,c.number,c.memo,c.created_at AS "createdAt",u.name AS author,
+ json_agg(i.snapshot || jsonb_build_object('id',i.supply_id,'actual',i.actual,'expected',i.expected) ORDER BY i.snapshot->>'label',i.supply_id) AS entries
+ FROM inventory_counts c JOIN counted_supplies i ON i.clinic_id=c.clinic_id AND i.count_id=c.id
+ LEFT JOIN "user" u ON u.id=c.author_id WHERE c.clinic_id=$1 GROUP BY c.id,u.name ORDER BY c.number DESC`,
+    [req.ctx.clinicId],
+  )
+  res.json(rows)
+})
+operationsRouter.post('/inventory/counts', async (req, res) => {
+  const { entries, memo } = countSchema.parse(req.body)
+  const { clinicId } = req.ctx
+  const result = await transaction(async (db) => {
+    await scheduleLock(db, clinicId)
+    const {
+      rows: [record],
+    } = await db.query(
+      `WITH serial AS (UPDATE clinics SET next_count=next_count+1 WHERE id=$1 RETURNING next_count-1 AS n)
+  INSERT INTO inventory_counts(clinic_id,number,memo,author_id) SELECT $1,n,$2,$3 FROM serial RETURNING id,number`,
+      [clinicId, memo, req.actor.id],
+    )
+    const batch = JSON.stringify(entries)
+    const rows = await db.query(
+      `WITH incoming AS (SELECT * FROM jsonb_to_recordset($3::jsonb) AS a(id uuid, version int, actual int)),
+  locked AS (
+   SELECT s.id,s.details,s.quantity,i.actual FROM supplies s JOIN incoming i ON s.id=i.id AND s.version=i.version
+   WHERE s.clinic_id=$1 AND NOT s.archived ORDER BY s.id FOR UPDATE OF s
+  )
+  INSERT INTO counted_supplies(clinic_id,count_id,supply_id,snapshot,expected,actual)
+  SELECT $1,$2,id,details,quantity,actual FROM locked`,
+      [clinicId, record.id, batch],
+    )
+    if (rows.rowCount !== entries.length)
+      throw new HttpError(
+        409,
+        'Au moins un lot a changé depuis le début du comptage. Vérifiez le stock et recommencez. Aucun ajustement n’a été enregistré.',
+      )
+    const changed = await db.query(
+      `UPDATE supplies s SET quantity=i.actual,version=s.version+1 FROM counted_supplies i
+   WHERE i.clinic_id=$1 AND i.count_id=$2 AND i.clinic_id=s.clinic_id AND i.supply_id=s.id AND i.expected<>i.actual`,
+      [clinicId, record.id],
+    )
+    const code = countNumber(record.number)
+    await db.query(
+      `INSERT INTO stock_entries(clinic_id,supply_id,author_id,delta,balance,memo,snapshot)
+  SELECT $1,supply_id,$3,actual-expected,actual,$4,snapshot FROM counted_supplies
+  WHERE clinic_id=$1 AND count_id=$2 AND actual<>expected`,
+      [clinicId, record.id, req.actor.id, 'Comptage ' + code + (memo ? ' · ' + memo : '')],
+    )
+    await audit(
+      db,
+      req.ctx,
+      'Comptage ' + code + ' · ' + entries.length + ' lot(s), ' + changed.rowCount + ' écart(s)',
+    )
+    return { ...record, changed: changed.rowCount }
+  })
+  res.status(201).json(result)
 })

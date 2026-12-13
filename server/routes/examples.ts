@@ -540,6 +540,10 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
     }),
   )
   await db.query('DELETE FROM supplies WHERE clinic_id=$1 AND is_example', [clinicId])
+  await db.query(
+    'DELETE FROM inventory_counts c WHERE c.clinic_id=$1 AND NOT EXISTS(SELECT 1 FROM counted_supplies i WHERE i.clinic_id=$1 AND i.count_id=c.id)',
+    [clinicId],
+  )
   for (const [label, lot, location, minimum, qty, expiry, unit] of [
     ['Boîtes de rangement', 'BR-150', 'Accueil', 12, 9, 0, 'unités'],
     ['Gants taille M', 'GM-442', 'Réserve', 5, 18, 240, 'boîtes'],
@@ -608,6 +612,10 @@ examplesRouter.delete('/examples', async (req, res) => {
       [req.ctx.clinicId],
     )
     await db.query('DELETE FROM supplies WHERE clinic_id=$1 AND is_example', [req.ctx.clinicId])
+    await db.query(
+      'DELETE FROM inventory_counts c WHERE c.clinic_id=$1 AND NOT EXISTS(SELECT 1 FROM counted_supplies i WHERE i.clinic_id=$1 AND i.count_id=c.id)',
+      [req.ctx.clinicId],
+    )
     await db.query('DELETE FROM expenses WHERE clinic_id=$1 AND is_example', [req.ctx.clinicId])
     await audit(db, req.ctx, 'Exemples retirés')
   })

@@ -1,8 +1,12 @@
 import { useSectionView } from './context'
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { CountEditor, SupplyLabels, Counts, matchesSupply } from './StockCounts'
+import { stockTarget } from '../lib/stockRoute'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   Archive,
+  ClipboardList,
+  QrCode,
   ArchiveRestore,
   ArrowDownLeft,
   ArrowUpRight,
@@ -17,7 +21,13 @@ import {
   ShoppingCart,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { supplyWarnings, type Inventory, type StockMovement, type Supply } from '../../shared/operations'
+import {
+  lotCode,
+  supplyWarnings,
+  type Inventory,
+  type StockMovement,
+  type Supply,
+} from '../../shared/operations'
 import { formatDay, today } from '../../shared/dates'
 import { patientName, plain } from '../../shared/models'
 import { Confirm, Empty, ErrorBox, Modal, Working } from '../components/Controls'
@@ -384,7 +394,12 @@ function SupplyRow({ item: s, history }: { item: Supply; history: StockMovement[
 export function Stock() {
   const { data, error, isPending } = useInventory()
   const { clinic } = useWorkspace()
-  const [tab, setTab] = useSectionView(['active', 'low', 'all', 'archived']),
+  const [params, setParams] = useSearchParams()
+  const target = stockTarget(params)
+  const [tool, show] = useState<'labels' | 'count'>()
+  const [warning, narrow] = useState('')
+  const [shelf, restrict] = useState('')
+  const [view, setView] = useSectionView(['active', 'low', 'all', 'archived', 'counts']),
     [term, setTerm] = useState(''),
     [add, setAdd] = useState(false)
   if (isPending) return <Working />
@@ -393,11 +408,40 @@ export function Stock() {
   const active = supplies.filter((s) => !s.archived),
     low = active.filter((s) => supplyWarnings(s).length),
     archived = supplies.filter((s) => s.archived)
-  const results = (
-    tab === 'all' ? supplies : tab === 'archived' ? archived : tab === 'low' ? low : active
-  ).filter((s) =>
-    plain([s.label, s.supplier, s.code, s.lot, s.location].join(' ')).includes(plain(term)),
+  const targetItem = target?.clinic === clinic.id ? supplies.find((s) => s.id === target.id) : undefined
+  const tab = target ? (targetItem?.archived ? 'archived' : 'active') : view
+  function setTab(key: string) {
+    if (target) setParams(key === 'active' ? {} : { vue: key }, { replace: true })
+    else setView(key)
+    setTerm('')
+    restrict('')
+    narrow('')
+  }
+  const runningLow = active.filter((s) => s.quantity <= s.minimum)
+  const expiring = low.filter((s) =>
+    supplyWarnings(s).some((w) => w === 'Date dépassée' || w === 'Échéance sous 30 jours'),
   )
+  const scope =
+    tab === 'all'
+      ? supplies
+      : tab === 'archived'
+        ? archived
+        : tab === 'low'
+          ? warning === 'dates'
+            ? expiring
+            : warning === 'threshold'
+              ? runningLow
+              : low
+          : active
+  const shelves = [...new Set(scope.map((s) => s.location).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, 'fr'),
+  )
+  const results = target
+    ? targetItem
+      ? [targetItem]
+      : []
+    : scope.filter((s) => matchesSupply(s, term) && (!shelf || s.location === shelf))
+  const countable = tab === 'low' || tab === 'active' ? results : active
   const ids = new Set(results.map((s) => s.id))
   function exportFile() {
     const table = [
@@ -434,7 +478,7 @@ export function Stock() {
           <p>Inventaire par lot, seuils, péremptions et mouvements.</p>
         </div>
         <div className="button-row">
-          {clinic.role === 'owner' && !!results.length && tab !== 'all' && (
+          {clinic.role === 'owner' && !!results.length && !['all', 'counts'].includes(tab) && (
             <button className="btn light" onClick={exportFile}>
               <Download size={16} />
               Exporter
@@ -446,60 +490,184 @@ export function Stock() {
           </button>
         </div>
       </div>
-      <section className="panel">
-        <div className="tab-row">
-          {[
-            ['active', 'Inventaire', active.length],
-            ['low', 'Alertes', low.length],
-            ['all', 'Mouvements', history.length],
-            ['archived', 'Archives', archived.length],
-          ].map(([k, label, n]) => (
-            <button
-              key={k}
-              aria-pressed={tab === k}
-              onClick={() => {
-                setTerm('')
-                setTab(String(k))
-              }}
-            >
-              {label}
-              <span>{n}</span>
+      <div className="stock-studio">
+        {target ? (
+          <div className="panel scanned-supply">
+            <QrCode size={20} />
+            <p>
+              {targetItem ? 'Étiquette · ' + lotCode(targetItem) : 'Lot introuvable dans ce cabinet.'}
+            </p>
+            <button className="link" onClick={() => setTab('active')}>
+              Voir tout le stock
             </button>
-          ))}
-        </div>
-        <div className="list-filters">
-          <label className="search-field">
-            <Search size={16} />
-            <input
-              aria-label="Chercher un lot"
-              type="search"
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
-              placeholder="Produit, référence, fournisseur, lot…"
-            />
-          </label>
-        </div>
-        <div className="stock-body">
-          {tab === 'all' ? (
-            <MovementRows
-              history={history.filter(
-                (m) =>
-                  ids.has(m.supplyId) ||
-                  plain(
-                    [m.snapshot.label, m.snapshot.lot, m.snapshot.supplier, m.snapshot.code].join(' '),
-                  ).includes(plain(term)),
+          </div>
+        ) : (
+          <div className="ops-snapshot">
+            <div className="panel ops-feature">
+              <i className="mini-room supplies" aria-hidden="true" />
+              <div>
+                <small>Réserve du cabinet</small>
+                <strong>
+                  {active.length} lot{active.length > 1 ? 's' : ''} suivi{active.length > 1 ? 's' : ''}
+                </strong>
+                <div className="button-row">
+                  <button
+                    className="btn light sm"
+                    disabled={!countable.length}
+                    onClick={() => show('count')}
+                  >
+                    <ClipboardList size={15} />
+                    Compter
+                  </button>
+                  <button
+                    className="btn light sm"
+                    disabled={!countable.length}
+                    onClick={() => show('labels')}
+                  >
+                    <QrCode size={15} />
+                    Étiquettes
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div className="panel ops-stats">
+              <button
+                onClick={() => {
+                  setTab('low')
+                  narrow('threshold')
+                }}
+              >
+                <span>Au seuil ou moins</span>
+                <strong>{runningLow.length}</strong>
+                <small>{runningLow.filter((s) => !s.quantity).length} en rupture</small>
+              </button>
+              <button
+                onClick={() => {
+                  setTab('low')
+                  narrow('dates')
+                }}
+              >
+                <span>Dates à vérifier</span>
+                <strong>{expiring.length}</strong>
+                <small>D’ici 30 jours</small>
+              </button>
+              <button onClick={() => setTab('all')}>
+                <span>Mouvements</span>
+                <strong>{history.length}</strong>
+                <small>Tout l’historique</small>
+              </button>
+            </div>
+          </div>
+        )}
+        <section className="panel">
+          <div className="tab-row">
+            {[
+              ['active', 'Inventaire', active.length],
+              ['low', 'Alertes', low.length],
+              ['all', 'Mouvements', history.length],
+              ['counts', 'Comptages', -1],
+              ['archived', 'Archives', archived.length],
+            ].map(([k, label, n]) => (
+              <button
+                key={k}
+                aria-pressed={tab === k}
+                onClick={() => {
+                  setTerm('')
+                  setTab(String(k))
+                }}
+              >
+                {label}
+                {n !== -1 && <span>{n}</span>}
+              </button>
+            ))}
+          </div>
+          {tab !== 'counts' && !target && (
+            <div className="list-filters">
+              <label className="search-field">
+                <Search size={16} />
+                <input
+                  aria-label="Chercher un lot"
+                  type="search"
+                  value={term}
+                  onChange={(e) => setTerm(e.target.value)}
+                  placeholder="Produit, lot, fournisseur ou QR…"
+                />
+              </label>
+              {tab === 'low' && (
+                <select
+                  value={warning}
+                  onChange={(e) => {
+                    narrow(e.target.value)
+                    restrict('')
+                  }}
+                  aria-label="Type d’alerte"
+                >
+                  <option value="">Toutes les alertes</option>
+                  <option value="threshold">Quantité faible</option>
+                  <option value="dates">Dates à vérifier</option>
+                </select>
               )}
-            />
-          ) : results.length ? (
-            results.map((s) => <SupplyRow key={s.id} item={s} history={history} />)
-          ) : (
-            <Empty icon={Boxes} title={tab === 'low' ? 'Pas d’alerte' : 'Aucun lot dans cette vue'}>
-              Les lots au seuil minimum ou à moins de 30 jours de leur date de péremption sont signalés
-              ici.
-            </Empty>
+              {!!shelves.length && tab !== 'all' && (
+                <select
+                  value={shelf}
+                  onChange={(e) => restrict(e.target.value)}
+                  aria-label="Filtrer par emplacement"
+                >
+                  <option value="">Tous les emplacements</option>
+                  {shelves.map((key) => (
+                    <option key={key}>{key}</option>
+                  ))}
+                </select>
+              )}
+            </div>
           )}
-        </div>
-      </section>
+          <div className="stock-body">
+            {tab === 'counts' ? (
+              <Counts />
+            ) : tab === 'all' ? (
+              <MovementRows
+                history={history.filter(
+                  (m) =>
+                    ids.has(m.supplyId) ||
+                    plain(
+                      [m.snapshot.label, m.snapshot.lot, m.snapshot.supplier, m.snapshot.code].join(' '),
+                    ).includes(plain(term)),
+                )}
+              />
+            ) : results.length ? (
+              results.map((s) => <SupplyRow key={s.id} item={s} history={history} />)
+            ) : (
+              <Empty icon={Boxes} title={tab === 'low' ? 'Pas d’alerte' : 'Aucun lot dans cette vue'}>
+                Les lots au seuil minimum ou à moins de 30 jours de leur date de péremption sont signalés
+                ici.
+              </Empty>
+            )}
+          </div>
+        </section>
+        {targetItem && !targetItem.archived && (
+          <div className="button-row scanned-tools">
+            <button className="btn light" onClick={() => show('labels')}>
+              <QrCode size={15} />
+              Étiquette PDF
+            </button>
+            <button className="btn light" onClick={() => show('count')}>
+              <ClipboardList size={15} />
+              Compter ce lot
+            </button>
+          </div>
+        )}
+      </div>
+      {tool === 'count' && (
+        <CountEditor
+          items={countable}
+          onClose={() => show(undefined)}
+          onSaved={() => {
+            show(undefined)
+            setTab('counts')
+          }}
+        />
+      )}
+      {tool === 'labels' && <SupplyLabels items={countable} onClose={() => show(undefined)} />}
       {add && <SupplyForm onClose={() => setAdd(false)} />}
     </>
   )

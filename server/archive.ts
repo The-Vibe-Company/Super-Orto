@@ -143,7 +143,8 @@ const datasets: Dataset[] = [
   { source: 'events', fields: 'id::text,actor_id,patient_id,action,created_at', one: patient },
   {
     source: 'clinics',
-    fields: 'id,name,settings,next_number,next_quote,next_payment,next_deposit,version,created_at',
+    fields:
+      'id,name,settings,next_number,next_quote,next_payment,next_deposit,next_count,version,created_at',
     where: 'id=$1',
   },
   {
@@ -157,6 +158,12 @@ const datasets: Dataset[] = [
     spreadsheet: true,
   },
   { source: 'deposit_items', fields: 'deposit_id,receipt_id,released', spreadsheet: true },
+  { source: 'inventory_counts', fields: 'id,number,memo,author_id,created_at', spreadsheet: true },
+  {
+    source: 'counted_supplies',
+    fields: 'count_id,supply_id,snapshot,expected,actual',
+    spreadsheet: true,
+  },
   { source: 'supplies', fields: 'id,details,quantity,version,archived,is_example' },
   {
     source: 'cash_closures',

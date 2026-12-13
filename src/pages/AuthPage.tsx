@@ -1,3 +1,4 @@
+import { stockTarget } from '../lib/stockRoute'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle, MailCheck } from 'lucide-react'
@@ -46,7 +47,8 @@ export default function AuthPage({ mode }: { mode: Mode }) {
     : screens[mode]
   const ref = params.get('invitation')
   const invite = ref && /^[a-f0-9-]{36}$/i.test(ref) ? ref : null
-  const suffix = invite ? '?invitation=' + encodeURIComponent(invite) : ''
+  const lot = stockTarget(params)
+  const suffix = invite ? '?invitation=' + encodeURIComponent(invite) : (lot?.query ?? '')
   useEffect(() => {
     document.title = title + ' · Super Orto'
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -102,7 +104,10 @@ export default function AuthPage({ mode }: { mode: Mode }) {
         channel.postMessage('signed-in')
         channel.close()
         sessionStorage.removeItem('clinic')
-        navigate(invite ? '/invitation/' + encodeURIComponent(invite) : '/app', { replace: true })
+        navigate(
+          invite ? '/invitation/' + encodeURIComponent(invite) : lot ? '/app/stock' + lot.query : '/app',
+          { replace: true },
+        )
       } else if (reset) {
         await api('/auth/reset-password', 'POST', { token: params.get('token'), newPassword: password })
         setDone(true)

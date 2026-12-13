@@ -112,3 +112,34 @@ export function supplyWarnings(s: Supply, day = today()) {
   }
   return warnings
 }
+
+export const countSchema = z
+  .object({
+    memo: text(300),
+    entries: z
+      .array(
+        z
+          .object({ id: idSchema, version: versionSchema, actual: z.number().int().min(0).max(1000000) })
+          .strict(),
+      )
+      .min(1)
+      .max(500)
+      .refine((rows) => new Set(rows.map((r) => r.id)).size === rows.length),
+  })
+  .strict()
+export type CountLine = StockInput & { id: string; expected: number; actual: number }
+export type InventoryCount = {
+  id: string
+  number: number
+  memo: string
+  createdAt: string
+  author: string | null
+  entries: CountLine[]
+}
+export const countNumber = (n: number) => 'I-' + String(n).padStart(5, '0')
+export function lotCode(s: Pick<Supply, 'id'>) {
+  return 'SO-' + s.id.slice(0, 8).toUpperCase()
+}
+export function stockLink(id: string, clinicId: string) {
+  return '/app/stock?lot=' + id + '&cabinet=' + clinicId
+}

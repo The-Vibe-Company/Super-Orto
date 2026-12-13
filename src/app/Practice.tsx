@@ -1,3 +1,4 @@
+import { stockTarget } from '../lib/stockRoute'
 import { useAppearance } from './Appearance'
 import { Liaison, LiaisonButton } from './Liaison'
 import { Sync } from './Sync'
@@ -458,6 +459,8 @@ function Failure({ error }: { error: Error | null }) {
   )
 }
 export default function Practice() {
+  const route = useLocation()
+  const lot = route.pathname === '/app/stock' ? stockTarget(new URLSearchParams(route.search)) : null
   const identity = useQuery({
     queryKey: ['me'],
     queryFn: () => api<Identity>('/me'),
@@ -485,12 +488,21 @@ export default function Practice() {
       window.removeEventListener('pageshow', restore)
     }
   }, [identity.data?.user.demoUntil])
+  const scanned = identity.data?.clinics.find((c) => c.id === lot?.clinic)?.id
+  useEffect(() => {
+    if (scanned) sessionStorage.setItem('clinic', scanned)
+  }, [scanned])
   if (identity.error instanceof ApiError && identity.error.status === 401)
-    return <Navigate to={identity.data?.user.demoUntil ? '/demo' : '/connexion'} replace />
+    return (
+      <Navigate
+        to={identity.data?.user.demoUntil ? '/demo' : '/connexion' + (lot?.query ?? '')}
+        replace
+      />
+    )
   if (identity.error) return <Failure error={identity.error} />
   if (!identity.data) return <Working label="Connexion au cabinet…" />
   const clinic =
-    identity.data.clinics.find((c) => c.id === sessionStorage.getItem('clinic')) ??
+    identity.data.clinics.find((c) => c.id === (scanned ?? sessionStorage.getItem('clinic'))) ??
     identity.data.clinics[0]
   return (
     <Cabinet

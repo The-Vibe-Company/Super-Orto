@@ -1,3 +1,4 @@
+import { lotCode, stockLink, type Supply } from '../../shared/operations'
 import { PDFDocument, PageSizes, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 import fontkit from '@pdf-lib/fontkit'
 import regularUrl from '@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff?url'
@@ -229,4 +230,66 @@ export async function makeReport(report: Report) {
   }
   const data = await doc.save()
   return new Blob([new Uint8Array(data)], { type: 'application/pdf' })
+}
+
+export async function makeLabels(clinic: Clinic, items: Supply[]) {
+  const qr = await import('qrcode')
+  const doc = await PDFDocument.create()
+  doc.registerFontkit(fontkit)
+  doc.setTitle('Étiquettes de stock')
+  doc.setAuthor(clinic.name)
+  doc.setCreator('Super Orto')
+  const [font, bold] = await Promise.all(
+    [regularUrl, boldUrl].map(async (url) => doc.embedFont(await read(url), { subset: true })),
+  )
+  const allowed = new Set(font.getCharacterSet())
+  const w = (width - 48) / 3,
+    h = (height - 48) / 8
+  let page: PDFPage
+  for (const [i, s] of items.entries()) {
+    if (i % 24 === 0) page = doc.addPage(PageSizes.A4)
+    const x = 24 + (i % 3) * w,
+      y = height - 24 - (Math.floor((i % 24) / 3) + 1) * h
+    page!.drawRectangle({ x, y, width: w, height: h, borderWidth: 0.6, borderColor: line })
+    const url = location.origin + stockLink(s.id, clinic.id)
+    const png = await doc.embedPng(
+      await qr.toDataURL(url, { errorCorrectionLevel: 'M', margin: 4, scale: 6 }),
+    )
+    page!.drawImage(png, { x: x + 2, y: y + (h - 78) / 2, width: 78, height: 78 })
+    function put(
+      value: string,
+      offset: number,
+      face: PDFFont = font,
+      color = ink,
+      size = 8.5,
+      maxLines = 1,
+    ) {
+      const text = Array.from(value.normalize('NFC'))
+        .filter((c) => allowed.has(c.codePointAt(0)!))
+        .join('')
+        .replace(/\s+/g, ' ')
+      const lines = wrap(text, face, size, w - 88)
+      lines.slice(0, maxLines).forEach((raw, index) => {
+        let line = raw
+        if (index === maxLines - 1 && lines.length > maxLines) {
+          while (line.length && face.widthOfTextAtSize(line + '…', size) > w - 88)
+            line = line.slice(0, -1)
+          line += '…'
+        }
+        page.drawText(line, {
+          x: x + 82,
+          y: y + h - offset - index * (size + 2),
+          font: face,
+          color,
+          size,
+        })
+      })
+    }
+    put(lotCode(s), 16, bold, blue, 8)
+    put(s.label, 30, bold, ink, 9.5, 2)
+    put('Lot ' + (s.lot || '—'), 56)
+    put(s.code || s.supplier, 68, font, muted, 8)
+    put(s.expiry ? 'Date · ' + formatDay(s.expiry) : 'Super Orto', 83, bold, muted, 8)
+  }
+  return new Blob([new Uint8Array(await doc.save())], { type: 'application/pdf' })
 }
