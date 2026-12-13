@@ -210,3 +210,28 @@ export function illustration() {
   }
   return model
 }
+
+// Decorative relief for the showcase. Its source is always the fourteen
+// hand-drawn crowns above. No imported model or measurements enter this path.
+export function decorativeRelief() {
+  const shells = teeth.map((tooth) => {
+    const shape = crown(tooth)
+    shape.rotateY(tooth.angle)
+    shape.rotateX(tooth.index < 2 ? -0.08 : -0.015)
+    shape.translate(tooth.center.x, 0, tooth.center.z)
+    const points = shape.getAttribute('position').array as Float32Array<ArrayBuffer>
+    const outline = {
+      x: tooth.center.x,
+      z: tooth.center.z,
+      twist: tooth.angle,
+      width: tooth.width,
+      depth: tooth.depth,
+    }
+    shape.dispose()
+    return { points, ...outline }
+  })
+  const source = crown(teeth[0])
+  const indices = source.index!.array as Uint16Array<ArrayBuffer>
+  source.dispose()
+  return { shells, indices }
+}

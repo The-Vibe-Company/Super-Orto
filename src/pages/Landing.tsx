@@ -152,7 +152,7 @@ export function Landing() {
         </main>
       </div>
       <CabinetPreview />
-      <section id="outils" className="features-grid land-width">
+      <section aria-label="Outils du cabinet" id="outils" className="features-grid land-width">
         <article className="feature-family">
           <div className="feature-intro">
             <h2>
@@ -189,7 +189,7 @@ export function Landing() {
       </section>
       <DayTour step={step} setStep={setStep} />
       <ImagingDemo />
-      <section id="faq" className="faq land-width">
+      <section aria-label="Questions fréquentes" id="faq" className="faq land-width">
         <div>
           <span className="land-label">Questions fréquentes</span>
           <h2>
@@ -213,7 +213,11 @@ export function Landing() {
         </div>
       </section>
       <div className="night-end">
-        <section ref={closing} className={near ? 'end-cta near' : 'end-cta'}>
+        <section
+          aria-label="Essayer Super Orto"
+          ref={closing}
+          className={near ? 'end-cta near' : 'end-cta'}
+        >
           <div className="land-width">
             <img
               src={near ? '/sourire.webp?v=2' : undefined}

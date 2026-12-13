@@ -1,5 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Box, Camera, Hand, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react'
+import {
+  ArrowDownToLine,
+  ArrowUpToLine,
+  Box,
+  Camera,
+  Hand,
+  LoaderCircle,
+  Minus,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+} from 'lucide-react'
 import type { createScene, Direction, Finish } from '../model/scene'
 import { ErrorBox, Working } from './Controls'
 import '../styles/model.css'
@@ -28,11 +40,13 @@ type Controller = ReturnType<typeof createScene>
 export function ModelView({
   url,
   embedded = false,
+  withTray = false,
   overlay,
   onReady,
 }: {
   url?: string
   embedded?: boolean
+  withTray?: boolean
   overlay?: ReactNode
   onReady?: (ready: boolean) => void
 }) {
@@ -44,14 +58,74 @@ export function ModelView({
   const [selected, select] = useState<number | null>(null)
   const [surface, setSurface] = useState<Finish>('colour')
   const [retry, setRetry] = useState(0)
+  const [tray, setTray] = useState(false)
+  const [loading, prepare] = useState(false)
+  const [layerError, warn] = useState('')
+  const [percentage, position] = useState(0)
+  const animation = useRef(0)
+  function stop() {
+    if (animation.current) cancelAnimationFrame(animation.current)
+    animation.current = 0
+  }
+  function apply(value: number) {
+    position(value)
+    controller.current?.place(value / 100)
+  }
+  function glide(goal: number) {
+    stop()
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || percentage === goal) {
+      apply(goal)
+      return
+    }
+    const start = performance.now()
+    const duration = Math.max(270, Math.abs(percentage - goal) * 10)
+    const move = (time: number) => {
+      const progress = Math.min(1, Math.max(0, (time - start) / duration))
+      apply(percentage + (goal - percentage) * progress * progress * (3 - 2 * progress))
+      if (progress < 1) animation.current = requestAnimationFrame(move)
+      else animation.current = 0
+    }
+    animation.current = requestAnimationFrame(move)
+  }
+  async function toggleTray(active: boolean) {
+    const scene = controller.current
+    if (!scene || url) return
+    stop()
+    warn('')
+    if (!active) {
+      scene.place(null)
+      setTray(false)
+      return
+    }
+    prepare(true)
+    try {
+      await scene.showTray()
+      if (controller.current === scene) {
+        position(0)
+        setTray(true)
+      }
+    } catch {
+      if (controller.current === scene) warn('L’aligneur de démonstration n’a pas pu être chargé.')
+    } finally {
+      if (controller.current === scene) prepare(false)
+    }
+  }
   useEffect(() => {
     let cancelled = false
-    const stop = new AbortController()
+    const request = new AbortController()
+    setTray(false)
+    prepare(false)
+    setCount(0)
+    setError('')
+    setPlaying(false)
+    setSurface('colour')
+    select(null)
+    warn('')
     async function mount() {
       try {
         const data = url
           ? await fetch(url, {
-              signal: stop.signal,
+              signal: request.signal,
               cache: 'no-store',
               credentials: 'same-origin',
             }).then(async (r) => {
@@ -70,6 +144,7 @@ export function ModelView({
         )
         controller.current = scene
         setCount(scene.triangles)
+        if (withTray && !url) void toggleTray(true)
       } catch (error) {
         if (!cancelled)
           setError(error instanceof Error ? error.message : 'Le modèle n’a pas pu être affiché.')
@@ -78,11 +153,12 @@ export function ModelView({
     void mount()
     return () => {
       cancelled = true
-      stop.abort()
+      stop()
+      request.abort()
       controller.current?.dispose()
       controller.current = null
     }
-  }, [url, retry, embedded])
+  }, [url, retry, embedded, withTray])
   function play(start: boolean) {
     setPlaying(start)
     controller.current?.spin(start)
@@ -98,13 +174,20 @@ export function ModelView({
   const ready = count > 0 && !error
   const locked = !!overlay
   useLayoutEffect(() => {
-    if (locked) play(false)
+    if (locked) {
+      stop()
+      play(false)
+    }
   }, [locked])
   useEffect(() => {
-    onReady?.(ready)
-  }, [ready, onReady])
+    onReady?.(ready && !loading)
+  }, [ready, onReady, loading])
   return (
-    <section className={'model-view' + (embedded ? ' embedded' : '')} aria-label="Explorateur 3D">
+    <section
+      className={'model-view' + (embedded ? ' embedded' : '')}
+      aria-label="Explorateur 3D"
+      data-tray={tray || undefined}
+    >
       <div className="model-scene">
         <div ref={host} inert={locked} className="model-render" />
         {error ? (
@@ -113,11 +196,6 @@ export function ModelView({
             <button
               className="btn light sm"
               onClick={() => {
-                setCount(0)
-                setError('')
-                setPlaying(false)
-                setSurface('colour')
-                select(null)
                 setRetry((n) => n + 1)
               }}
             >
@@ -164,15 +242,47 @@ export function ModelView({
                 <RotateCcw size={17} />
               </button>
             </div>
-            <button
-              disabled={locked}
-              className="model-spin"
-              aria-pressed={playing}
-              onClick={() => play(!playing)}
-            >
-              {playing ? <Pause size={15} /> : <Play size={15} />}
-              {playing ? 'Pause' : 'Rotation'}
-            </button>
+            <div className="model-toggles" inert={locked}>
+              <button
+                disabled={locked}
+                className="model-spin"
+                aria-pressed={playing}
+                onClick={() => play(!playing)}
+              >
+                {playing ? <Pause size={15} /> : <Play size={15} />}
+                {playing ? 'Pause' : 'Rotation'}
+              </button>
+              {!url && (
+                <button
+                  className="tray-toggle"
+                  type="button"
+                  aria-label="Aligneur 3D"
+                  aria-pressed={tray}
+                  title={tray ? 'Masquer l’aligneur' : 'Afficher l’aligneur de démonstration'}
+                  onClick={() => void toggleTray(!tray)}
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <LoaderCircle className="spin" size={16} />
+                  ) : (
+                    <svg
+                      width="18"
+                      height="16"
+                      viewBox="0 0 24 20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M2 4Q2 1 4.3 1.5Q6 1.5 6.3 5.2C6.5 9.5 8.5 13.3 12 13.3S17.5 9.5 17.7 5.2Q18 1.5 19.7 1.5Q22 1 22 4C22 14.5 17 18.5 12 18.5S2 14.5 2 4Z" />
+                      <path d="m8 12-1.6 3.9m5.6-2.6v5.1m3.9-6.4 1.6 3.9" />
+                    </svg>
+                  )}
+                  Aligneur
+                </button>
+              )}
+            </div>
             {!embedded && (
               <button
                 className="model-camera"
@@ -187,6 +297,50 @@ export function ModelView({
           </>
         )}
       </div>
+      {layerError && <ErrorBox error={layerError} />}
+      {ready && tray && (
+        <div className="tray-position" inert={locked}>
+          <button
+            type="button"
+            onClick={() => glide(0)}
+            aria-label="Écarter l’aligneur"
+            aria-pressed={percentage === 0}
+          >
+            <ArrowDownToLine size={15} />
+            Écarter
+          </button>
+          <input
+            type="range"
+            style={{ '--tray-position': percentage + '%' } as CSSProperties}
+            min="0"
+            max="100"
+            step="1"
+            value={Math.round(percentage)}
+            aria-label="Position de l’aligneur"
+            aria-valuetext={
+              percentage === 0
+                ? 'Écarté'
+                : percentage === 100
+                  ? 'En place'
+                  : Math.round(percentage) + ' %'
+            }
+            onPointerDown={stop}
+            onChange={(e) => {
+              stop()
+              apply(Number(e.target.value))
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => glide(100)}
+            aria-label="Placer l’aligneur"
+            aria-pressed={percentage === 100}
+          >
+            <ArrowUpToLine size={15} />
+            Placer
+          </button>
+        </div>
+      )}
       {ready && (
         <div className="model-access" inert={locked}>
           <div className="model-views">
@@ -229,10 +383,14 @@ export function ModelView({
                 ? 'Faites glisser le modèle ou sélectionnez une dent.'
                 : 'Glissez pour tourner · Pincez ou utilisez la molette pour zoomer'}
           </span>
-          {!embedded && <span>{count.toLocaleString('fr-FR')} triangles</span>}
+          {!embedded && (
+            <span>
+              {count.toLocaleString('fr-FR')} triangles{tray ? ' · Arcade seule' : ''}
+            </span>
+          )}
           {!embedded && !url && (
             <button className="link" onClick={() => controller.current?.sample()}>
-              Télécharger l’exemple STL
+              {tray ? 'Télécharger l’arcade seule en STL' : 'Télécharger l’exemple STL'}
             </button>
           )}
         </div>

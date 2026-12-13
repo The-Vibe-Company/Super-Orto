@@ -12,7 +12,12 @@ export function ImagingDemo() {
   const [photo, photos] = useState(false)
   return (
     <div className="imaging-room">
-      <section className="imaging-demo land-width" id="imagerie" ref={section}>
+      <section
+        className="imaging-demo land-width"
+        id="imagerie"
+        aria-label="Imagerie interactive"
+        ref={section}
+      >
         <div>
           <span className="land-label">L’imagerie interactive</span>
           <h2>
@@ -21,8 +26,8 @@ export function ImagingDemo() {
             <em>sous tous les angles.</em>
           </h2>
           <p>
-            Montrez à une famille ce que vous voyez. Faites tourner une arcade en 3D ou faites glisser le
-            curseur pour comparer deux clichés.
+            Faites tourner l’arcade en 3D et déplacez son aligneur avec le curseur. Passez aux photos
+            pour comparer les deux vues.
           </p>
           <div className="imaging-switch" role="group" aria-label="Choisir la démonstration d’imagerie">
             <button aria-pressed={!photo} onClick={() => photos(false)}>
@@ -48,7 +53,7 @@ export function ImagingDemo() {
               initial="slider"
             />
           ) : approaching ? (
-            <ModelView embedded />
+            <ModelView embedded withTray />
           ) : (
             <div className="model-scene" />
           )}

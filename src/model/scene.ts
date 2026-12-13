@@ -21,6 +21,7 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { parseStl } from '../../shared/stl'
 import { illustration } from './arcade'
+import { makeTray } from './tray'
 import { download } from '../lib/download'
 
 const directions = {
@@ -102,6 +103,9 @@ export function createScene(
   if (!data) model.scale.y *= -1
   model.position.copy(sphere.center).multiply(model.scale).negate()
   scene.add(model)
+  const centerY = model.position.y
+  let tray: Awaited<ReturnType<typeof makeTray>> | undefined
+  let expanded = false
   const meshes = model.children as Painted[]
   let triangles = 0
   for (const m of meshes)
@@ -111,7 +115,7 @@ export function createScene(
   sun.position.set(-5, data ? 9 : -9, 7)
   const edge = new DirectionalLight('#c2e3ff', 1.5)
   edge.position.set(6, data ? 4 : -4, -5)
-  const fill = new DirectionalLight('#fff6ed', 0.7)
+  const fill = new DirectionalLight('#fff6ed', data ? 0.7 : 1.04)
   fill.position.set(5, data ? -2 : 4, 7)
   scene.add(sky, sun, edge, fill)
   let finish: Finish = 'colour',
@@ -148,7 +152,11 @@ export function createScene(
     const width = Math.max(1, host.clientWidth),
       height = Math.max(1, host.clientHeight)
     const aspect = width / height
-    const frame = data ? 39 * Math.max(1, 1 / aspect) : Math.max(27.5, 39.8 / aspect)
+    const frame = data
+      ? 39 * Math.max(1, 1 / aspect)
+      : expanded
+        ? Math.max(31.5, 42.4 / aspect)
+        : Math.max(27.5, 39.8 / aspect)
     camera.left = -frame * aspect
     camera.right = frame * aspect
     camera.top = frame
@@ -160,8 +168,17 @@ export function createScene(
   function view(direction: Direction) {
     controls.target.set(0, 0, 0)
     camera.position.fromArray(directions[direction]).normalize().multiplyScalar(148)
-    if (!data && direction === 'oblique') camera.position.y *= -1
-    camera.zoom = data ? 1.02 : direction === 'front' || direction === 'back' ? 1.14 : 1
+    if (!data && direction === 'oblique') {
+      camera.position.y *= -1
+      if (expanded) camera.position.set(0.5, -0.32, 1).normalize().multiplyScalar(148)
+    }
+    camera.zoom = data
+      ? 1.02
+      : expanded
+        ? 0.98
+        : direction === 'front' || direction === 'back'
+          ? 1.14
+          : 1
     camera.updateProjectionMatrix()
     controls.update()
     render()
@@ -170,6 +187,37 @@ export function createScene(
     camera.zoom = Math.min(controls.maxZoom, Math.max(controls.minZoom, camera.zoom * multiplier))
     camera.updateProjectionMatrix()
     render()
+  }
+  function place(amount: number | null) {
+    if (data || !tray || disposed) return
+    const active = amount !== null
+    const progress = Math.min(1, Math.max(0, amount ?? 1))
+    const offset = (1 - progress) * 11.8 * factor
+    model.position.y = centerY + offset
+    tray.object.position.y = centerY - offset
+    tray.change(progress)
+    tray.object.visible = active
+    const reset = expanded !== active
+    expanded = active
+    if (reset) {
+      if (active) view('oblique')
+      resize()
+    } else render()
+  }
+  async function showTray() {
+    if (data || disposed) return
+    if (!tray) {
+      const built = await makeTray()
+      if (disposed || tray) {
+        built.dispose()
+        return
+      }
+      tray = built
+      tray.object.scale.copy(model.scale)
+      tray.object.position.copy(model.position)
+      scene.add(tray.object)
+    }
+    place(0)
   }
   function select(n: number | null) {
     tooth = n
@@ -225,6 +273,8 @@ export function createScene(
   observer.observe(host)
   return {
     triangles,
+    showTray,
+    place,
     zoom,
     view,
     select,
@@ -237,6 +287,7 @@ export function createScene(
       if (data) return
       const root = new Group()
       const copy = model.clone()
+      copy.position.y = centerY
       copy.scale.y = Math.abs(copy.scale.y)
       root.add(copy)
       root.rotation.x = Math.PI / 2
@@ -268,6 +319,7 @@ export function createScene(
         m.geometry.dispose()
         m.material.dispose()
       }
+      tray?.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
       canvas.remove()

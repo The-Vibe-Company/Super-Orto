@@ -434,6 +434,22 @@ const book: Guide[] = [
     story: 'imagerie',
   },
   {
+    id: 'aligneur',
+    title: 'Faire glisser un aligneur sur l’arcade',
+    area: 'Photos et 3D',
+    tags: 'aligneur translucide transparent gouttière démo simulation 3d placer écarter position',
+    access: 'clinical',
+    steps: [
+      'Dans les documents, choisissez « Démo 3D », puis « Aligneur ». Cette option existe aussi dans la présentation avec l’arcade de démonstration.',
+      'Faites glisser le curseur pour rapprocher les deux objets, ou touchez « Placer » et « Écarter » pour montrer tout le mouvement.',
+      'Tournez la vue pour montrer un détail. En consultation, choisissez « Expliquer » pour figer la scène et entourer ce détail.',
+    ],
+    tip: 'Cette illustration utilise toujours la même arcade fictive. Elle ne s’applique jamais aux fichiers importés. Le téléchargement STL conserve uniquement l’arcade.',
+    to: '/app/patients/:id?onglet=documents&vue=3d',
+    cta: 'Essayer avec l’arcade de démonstration',
+    story: 'imagerie',
+  },
+  {
     id: 'presentation',
     title: 'Présenter un suivi au fauteuil',
     area: 'Photos et 3D',
