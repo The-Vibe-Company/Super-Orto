@@ -149,7 +149,7 @@ export function findOptions(
     const relevant = visits.filter((v) => v.day === day && !isSkipped(v))
     const start = Math.max(settings.open * 60, a.earliest, day === firstDay ? time + 1 : 0)
     const stop = Math.min(settings.close * 60, a.latest)
-    const periods = periodsOn(settings, day)
+    const periods = periodsOn(settings, day, a.practitionerId)
     let half = -1
     for (
       let minute = Math.ceil(start / 5) * 5;

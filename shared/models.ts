@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { LastCall } from './calls.ts'
-import { weekBounds, weekSchema } from './hours.ts'
+import { weekBounds, weekSchema, type Presence } from './hours.ts'
 import { today } from './dates.ts'
 
 export const roles = { owner: 'Responsable', practitioner: 'Praticien', assistant: 'Assistant' } as const
@@ -40,7 +40,8 @@ export const clinicSettingsSchema = z
   })
   .transform((data) => (data.week ? { ...data, ...weekBounds(data.week), lunch: false } : data))
   .refine((data) => data.close > data.open, { message: 'Vérifiez les horaires du cabinet.' })
-export type Settings = z.output<typeof clinicSettingsSchema>
+// Personal hours are hydrated from clinic membership. General settings edits never write them.
+export type Settings = z.output<typeof clinicSettingsSchema> & { staff?: Presence[] }
 export const stages = {
   consultation: 'Premier bilan',
   observation: 'Surveillance',

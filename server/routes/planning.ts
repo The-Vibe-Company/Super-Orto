@@ -1,3 +1,4 @@
+import { withStaff, requirePresence } from '../hours.ts'
 import { callSeconds, callActive } from '../../shared/reception.ts'
 import { taskRefSchema, type TaskRef } from '../../shared/offers.ts'
 import { Router } from 'express'
@@ -29,6 +30,10 @@ export async function scheduleLock(db: PoolClient, clinicId: string) {
   const { rows } = await db.query('SELECT settings FROM clinics WHERE id=$1 FOR UPDATE', [clinicId])
   if (!rows[0]) throw absent()
   return clinicSettingsSchema.parse(rows[0].settings)
+}
+export async function calendarLock(db: PoolClient, clinicId: string) {
+  const settings = await scheduleLock(db, clinicId)
+  return withStaff(db, clinicId, settings)
 }
 export async function member(
   db: PoolClient,
@@ -113,7 +118,7 @@ planningRouter.post('/visits', async (req, res) => {
     .parse(req.body)
   const { clinicId } = req.ctx
   const visits = await transaction(async (db) => {
-    const settings = await scheduleLock(db, clinicId)
+    const settings = await calendarLock(db, clinicId)
     if (slot.chair > settings.chairs) throw new HttpError(422, 'Fauteuil indisponible.')
     if (slot.patientId) await activePatient(db, clinicId, slot.patientId)
     await member(db, clinicId, slot.practitionerId, true)
@@ -122,7 +127,9 @@ planningRouter.post('/visits', async (req, res) => {
       const day = at(slot.day)
         .plus({ weeks: i * interval })
         .toISODate()!
-      result.push(await insertVisit(db, clinicId, visitSchema.parse({ ...slot, day })))
+      const visit = visitSchema.parse({ ...slot, day })
+      requirePresence(settings, visit)
+      result.push(await insertVisit(db, clinicId, visit))
     }
     if (task) {
       await finishWaiting(db, clinicId, slot.patientId, task)
@@ -149,7 +156,7 @@ planningRouter.put('/visits/:id', async (req, res) => {
     .parse(req.body)
   const { clinicId } = req.ctx
   const updated = await transaction(async (db) => {
-    const settings = await scheduleLock(db, clinicId)
+    const settings = await calendarLock(db, clinicId)
     if (slot.chair > settings.chairs) throw new HttpError(422, 'Fauteuil indisponible.')
     if (slot.patientId) await activePatient(db, clinicId, slot.patientId)
     await member(db, clinicId, slot.practitionerId, true)
@@ -162,6 +169,7 @@ planningRouter.put('/visits/:id', async (req, res) => {
       if (result.rows[0].minute === slot.minute && result.rows[0].day === slot.day)
         throw new HttpError(422, 'Choisissez un nouveau jour ou un nouvel horaire.')
     }
+    requirePresence(settings, slot)
     await assertFree(db, clinicId, slot, id)
     const { rows } = await db.query(
       `UPDATE visits SET closure_id=NULL,practitioner_id=$3,day=$4,minute=$5,length=$6,chair=$7,kind=$8,remark=$9,
@@ -201,7 +209,7 @@ planningRouter.patch('/visits/:id/status', async (req, res) => {
   const { status, version } = z.object({ status: statusSchema, version: versionSchema }).parse(req.body)
   const { clinicId } = req.ctx
   const result = await transaction(async (db) => {
-    await scheduleLock(db, clinicId)
+    const settings = await calendarLock(db, clinicId)
     const v = (
       await db.query<Visit>(`SELECT ${fields} FROM visits WHERE clinic_id=$1 AND id=$2 FOR UPDATE`, [
         clinicId,
@@ -213,7 +221,11 @@ planningRouter.patch('/visits/:id/status', async (req, res) => {
     if (!v.patientId && status !== 'cancelled' && status !== 'scheduled')
       throw new HttpError(422, 'Statut indisponible pour une plage bloquée.')
     if (v.patientId) await activePatient(db, clinicId, v.patientId)
-    if (!['missed', 'cancelled'].includes(status)) await assertFree(db, clinicId, v, id)
+    if (!['missed', 'cancelled'].includes(status)) {
+      if (['cancelled', 'missed', 'done'].includes(v.status) && status !== 'done')
+        requirePresence(settings, v)
+      await assertFree(db, clinicId, v, id)
+    }
     if (['seated', 'waiting'].includes(status) && v.day !== today())
       throw new HttpError(422, 'Ce rendez-vous n’est pas prévu aujourd’hui.')
     if (status === 'seated') await assertChairReady(db, clinicId, id)

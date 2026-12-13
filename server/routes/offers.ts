@@ -1,10 +1,18 @@
+import { withStaff } from '../hours.ts'
 import { Router } from 'express'
 import { z } from 'zod'
 import type { PoolClient } from 'pg'
 import { pool, transaction } from '../db.ts'
 import { audit, conflict, HttpError } from '../http.ts'
 import { activePatient } from './patients.ts'
-import { assertFree, finishWaiting, insertVisit, member, scheduleLock } from './planning.ts'
+import {
+  assertFree,
+  finishWaiting,
+  insertVisit,
+  member,
+  calendarLock,
+  scheduleLock,
+} from './planning.ts'
 import { familyLog, grant, type Grant } from './familyGrant.ts'
 import { familyKey, stillFuture } from '../../shared/family.ts'
 import { clinicSettingsSchema, idSchema, type Settings } from '../../shared/models.ts'
@@ -43,7 +51,7 @@ export async function publicChoices(db: PoolClient, l: Grant): Promise<PublicOff
     [l.clinicId],
   )
   const members = new Set(users.rows.map((r) => r.user_id))
-  const s = clinicSettingsSchema.parse(l.settings)
+  const s = await withStaff(db, l.clinicId, clinicSettingsSchema.parse(l.settings))
   return rows.map(({ id, ref, expiresAt, choices }) => ({
     id,
     ref,
@@ -69,7 +77,7 @@ offersRouter.post('/offers', async (req, res) => {
   const { clinicId } = req.ctx
   const { patientId, task, choices, linkId, hours } = data
   const result = await transaction(async (db) => {
-    const s = await scheduleLock(db, clinicId)
+    const s = await calendarLock(db, clinicId)
     await activePatient(db, clinicId, patientId)
     const {
       rows: [link],
@@ -185,7 +193,11 @@ bookingRouter.post('/choose', async (req, res) => {
       return
     }
     const slot = current.choices[index]
-    if (!slot || slot.patientId !== patientId || !possible(slot, clinicSettingsSchema.parse(l.settings)))
+    if (
+      !slot ||
+      slot.patientId !== patientId ||
+      !possible(slot, await withStaff(db, clinicId, clinicSettingsSchema.parse(l.settings)))
+    )
       throw gone()
     try {
       await member(db, clinicId, slot.practitionerId, true)

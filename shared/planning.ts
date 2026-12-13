@@ -138,7 +138,7 @@ export const isFree = (a: Slot, b: Slot & Pick<Visit, 'status'>) =>
     (!a.patientId || a.patientId !== b.patientId) &&
     (!a.practitionerId || a.practitionerId !== b.practitionerId))
 export function inOpeningHours(slot: Slot, s: Settings) {
-  return covers(periodsOn(s, slot.day), slot.minute, slot.minute + slot.length)
+  return covers(periodsOn(s, slot.day, slot.practitionerId), slot.minute, slot.minute + slot.length)
 }
 export type SlotFilters = {
   weekdays?: number[]
@@ -187,7 +187,7 @@ export function suggestSlots(
       continue
     const dates = count > 1 ? seriesDays(day, count, interval) : [day]
     if (dates.at(-1)! > '2100-12-31') break
-    const available = dates.map((date) => periodsOn(s, date))
+    const available = dates.map((date) => periodsOn(s, date, slot.practitionerId))
     const relevant = dates.flatMap((date) => days.get(date) ?? [])
     let found = 0
     const min = Math.max(

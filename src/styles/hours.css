@@ -503,3 +503,52 @@
     padding: 6px;
   }
 }
+.hours-actions {
+  justify-content: flex-end;
+}
+.hours-actions.active {
+  position: sticky;
+  z-index: 4;
+  bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 17px;
+  border: 1px solid #d5e4fa;
+  background: #fffffffa;
+  box-shadow:
+    0 6px 24px #1234641c,
+    0 1px 3px #162c4d09;
+}
+.hours-actions > .link {
+  margin-right: auto;
+  font-size: 13px;
+  font-weight: 650;
+}
+@container timetable (max-width:680px) {
+  .hours-actions.active {
+    gap: 6px;
+    bottom: 8px;
+    padding: 8px;
+  }
+  .hours-actions .btn {
+    padding: 8px 10px;
+    justify-content: center;
+    flex: 1 0 42%;
+    min-width: 0;
+    font-size: 12px;
+    min-height: 43px;
+    white-space: normal;
+    line-height: 1.28;
+  }
+  .hours-actions > .link {
+    width: 100%;
+    margin: 0 auto;
+    padding: 5px;
+  }
+  .hours-page .hours-save {
+    scroll-margin-bottom: 115px;
+  }
+  .hours-page input,
+  .hours-page button {
+    scroll-margin-bottom: 120px;
+  }
+}

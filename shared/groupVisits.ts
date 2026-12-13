@@ -126,12 +126,15 @@ export function groupDays(
     if (day > '2100-12-31') break
     if (!settings.workdays.includes(date.weekday) || (search.weekday && search.weekday !== date.weekday))
       continue
-    const periods = periodsOn(settings, day)
+    const periods = (parallel ? members : members.slice(0, 1)).map((m) => ({
+      times: periodsOn(settings, day, m.practitionerId),
+      length: parallel ? m.length : duration,
+    }))
     const list = busy.get(day) ?? []
     const earliest = day === firstDay ? Math.max(start, Math.ceil((time + 1) / 5) * 5) : start
     const options: Slot[][] = []
     for (let minute = earliest; minute + duration <= end; minute += 5) {
-      if (!covers(periods, minute, minute + duration)) continue
+      if (!periods.every((p) => covers(p.times, minute, minute + p.length))) continue
       const slots = fit(members, parallel, chairs, day, minute, list)
       if (slots) options.push(slots)
     }

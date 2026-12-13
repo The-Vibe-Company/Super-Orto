@@ -50,8 +50,14 @@ export function weekdayPeriods(settings: Settings, weekday: number): Period[] {
   if (settings.week) return settings.week[weekday - 1] ?? []
   return settings.workdays.includes(weekday) ? basicPeriods(settings) : []
 }
-export function periodsOn(settings: Settings, day: string): Period[] {
-  return weekdayPeriods(settings, at(day).weekday)
+export function periodsOn(settings: Settings, day: string, person?: string | null): Period[] {
+  const weekday = at(day).weekday
+  const office = weekdayPeriods(settings, weekday)
+  const staff = findSchedule(settings, person)
+  if (!office.length || !staff) return office
+  const own = staff.week ? intersection(office, staff.week[weekday - 1] ?? []) : office
+  const away = absencesOn(staff, day).sort((a, b) => a.start - b.start)
+  return away.length ? own.flatMap((period) => gaps(away, period.start, period.end)) : own
 }
 export const covers = (periods: Period[], start: number, end: number) =>
   periods.some((p) => start >= p.start && end <= p.end)
@@ -95,7 +101,72 @@ export function displacedBy<T extends ScheduledItem>(
       return false
     const to = v.minute + v.length
     return (
-      covers(periodsOn(before, v.day), v.minute, to) && !covers(periodsOn(after, v.day), v.minute, to)
+      (duringAbsence(after, v) && !duringAbsence(before, v)) ||
+      (covers(periodsOn(before, v.day, v.practitionerId), v.minute, to) &&
+        !covers(periodsOn(after, v.day, v.practitionerId), v.minute, to))
     )
   })
+}
+
+const date = z.iso.date().refine((s) => s >= '1900-01-01' && s <= '2100-12-31')
+export const absenceSchema = z
+  .object({
+    id: z.uuid(),
+    from: date,
+    until: date,
+    start: z.number().int().min(360).max(1310).multipleOf(5),
+    end: z.number().int().min(370).max(1320).multipleOf(5),
+  })
+  .strict()
+  .refine(
+    ({ from, until }) => until >= from && Date.parse(until) - Date.parse(from) < 366 * 86400000,
+    'Choisissez une période de 1 à 366 jours.',
+  )
+  .refine((s) => s.end - s.start >= 10, 'Une absence doit durer au moins dix minutes.')
+export type Absence = z.output<typeof absenceSchema>
+export function intersectAbsences(a: Absence, b: Absence) {
+  return a.from <= b.until && b.from <= a.until && a.start < b.end && b.start < a.end
+}
+export const staffHoursSchema = z
+  .object({
+    week: weekSchema.nullable(),
+    absences: z.array(absenceSchema).max(120, 'Conservez au maximum 120 absences par membre.'),
+  })
+  .strict()
+  .refine(
+    ({ absences }) =>
+      absences.every((a, i) =>
+        absences.slice(0, i).every((b) => a.id !== b.id && !intersectAbsences(a, b)),
+      ),
+    'Deux absences se superposent.',
+  )
+export type StaffHours = z.output<typeof staffHoursSchema>
+export type Presence = StaffHours & { userId: string }
+export const findSchedule = (s: Settings, person?: string | null) =>
+  person ? s.staff?.find((m) => m.userId === person) : undefined
+export function replaceSchedule(s: Settings, entry: Presence): Settings {
+  const staff = (s.staff ?? []).filter((m) => m.userId !== entry.userId)
+  if (entry.week || entry.absences.length) staff.push(entry)
+  return { ...s, staff }
+}
+export function absencesOn(staff: StaffHours | undefined, day: string) {
+  return (staff?.absences || []).filter((a) => a.from <= day && a.until >= day)
+}
+export function duringAbsence(
+  s: Settings,
+  slot: Pick<ScheduledItem, 'practitionerId' | 'day' | 'minute' | 'length'>,
+) {
+  return absencesOn(findSchedule(s, slot.practitionerId), slot.day).some(
+    (a) => slot.minute < a.end && slot.minute + slot.length > a.start,
+  )
+}
+export function intersection(a: Period[], b: Period[]): Period[] {
+  const result: Period[] = []
+  for (const p of a)
+    for (const q of b) {
+      const start = Math.max(p.start, q.start),
+        end = Math.min(p.end, q.end)
+      if (start < end) result.push({ start, end })
+    }
+  return result
 }

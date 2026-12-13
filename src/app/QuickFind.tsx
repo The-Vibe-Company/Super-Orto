@@ -129,6 +129,11 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
       go: link('/app/familles/premiere-visite'),
     },
     { label: 'Liste d’attente', icon: Clock3, go: link('/app/taches?vue=waiting') },
+    {
+      label: 'Présences et absences de l’équipe',
+      icon: UsersRound,
+      go: link('/app/horaires?vue=equipe'),
+    },
     { label: 'Horaires d’ouverture du cabinet', icon: Clock3, go: link('/app/horaires') },
     { label: 'Patients du jour', icon: UsersRound, go: link('/app/patients?groupe=jour') },
     { label: 'Questionnaires', icon: ClipboardList, go: link('/app/familles?vue=forms') },

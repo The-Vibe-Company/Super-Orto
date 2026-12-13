@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
+  CalendarRange,
   Check,
   Copy,
   Mail,
@@ -356,12 +357,18 @@ export function Team() {
             <UsersRound size={18} />
             Équipe du cabinet
           </h2>
-          {admin && verified && (
-            <button className="btn" onClick={() => setAdd(true)}>
-              <UserPlus size={16} />
-              Inviter un collègue
-            </button>
-          )}
+          <div className="button-row">
+            <Link to="/app/horaires?vue=equipe" className="btn light">
+              <CalendarRange size={16} />
+              Présences
+            </Link>
+            {admin && verified && (
+              <button className="btn" onClick={() => setAdd(true)}>
+                <UserPlus size={16} />
+                Inviter un collègue
+              </button>
+            )}
+          </div>
         </div>
         {!verified && (
           <p className="warning-line">

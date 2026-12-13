@@ -9,7 +9,7 @@ import { pool, transaction } from '../db.ts'
 import { closeHouseholdLinks, lockedHousehold } from '../households.ts'
 import { audit, HttpError } from '../http.ts'
 import { activePatient } from './patients.ts'
-import { scheduleLock, insertVisit, member } from './planning.ts'
+import { calendarLock, scheduleLock, insertVisit, member } from './planning.ts'
 
 export const householdRouter = Router({ mergeParams: true })
 async function attach(db: PoolClient, clinicId: string, id: string, members: string[]) {
@@ -102,7 +102,7 @@ householdRouter.post('/households/:id/visits', async (req, res) => {
   const { slots, mode, version } = groupSchema.parse(req.body)
   const { clinicId } = req.ctx
   const visits = await transaction(async (db) => {
-    const settings = await scheduleLock(db, clinicId)
+    const settings = await calendarLock(db, clinicId)
     await lockedHousehold(
       db,
       clinicId,

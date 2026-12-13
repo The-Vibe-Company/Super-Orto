@@ -172,7 +172,9 @@ export function Agenda() {
               settings.workdays.includes(at(d).weekday) || d === day || shown.some((v) => v.day === d),
           )
           .map((d) => ({ day: d, visits: shown.filter((v) => v.day === d) }))
-  const openings = columns.map((c) => periodsOn(settings, c.day))
+  const openings = columns.map((c) =>
+    periodsOn(settings, c.day, c.provider === undefined ? who : c.provider),
+  )
   const patient = (v: Visit) => v.patientId && people.get(v.patientId)
   const title = (v: Visit, mask = options.mask) => {
     const p = patient(v)

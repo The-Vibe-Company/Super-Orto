@@ -1,3 +1,4 @@
+import { duringAbsence } from '../../shared/hours'
 import { SlotSearch } from './SlotSearch'
 import type { TaskRef } from '../../shared/offers'
 import { MessagesSquare } from 'lucide-react'
@@ -102,8 +103,11 @@ export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFor
   )
   const validTime = Number.isFinite(values.minute)
   const tooLate = values.minute + values.length > 1320
+  const absence = !block && [...series].find((day) => duringAbsence(settings, { ...values, day }))
+  const unusual = validTime && [...series].find((day) => !inOpeningHours({ ...values, day }, settings))
   function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (absence || overlap || tooLate) return
     if (!block && !values.patientId) {
       setError('Sélectionnez un patient.')
       return
@@ -140,7 +144,7 @@ export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFor
           <button
             className="btn"
             form="visit-form"
-            disabled={busy || !!overlap || tooLate}
+            disabled={busy || !!overlap || tooLate || !!absence}
             type="submit"
           >
             <Check size={17} />
@@ -270,25 +274,28 @@ export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFor
             )}
           </div>
         )}
-        {overlap || tooLate ? (
+        {overlap || tooLate || absence ? (
           <div className="full">
             <ErrorBox
               error={
-                overlap
-                  ? 'Créneau déjà pris le ' +
-                    formatDay(overlap.day) +
-                    ' pour ce fauteuil, ce patient ou ce praticien.'
-                  : 'Le créneau doit se terminer à 22 h au plus tard.'
+                absence
+                  ? 'Absence du praticien le ' +
+                    formatDay(absence) +
+                    '. Choisissez un autre créneau ou un autre praticien.'
+                  : overlap
+                    ? 'Créneau déjà pris le ' +
+                      formatDay(overlap.day) +
+                      ' pour ce fauteuil, ce patient ou ce praticien.'
+                    : 'Le créneau doit se terminer à 22 h au plus tard.'
               }
             />
           </div>
         ) : (
-          values.day &&
-          validTime &&
-          !inOpeningHours(values, settings) && (
+          unusual && (
             <p className="warning-line full">
               <Clock3 size={16} />
-              Créneau en dehors des horaires habituels du cabinet.
+              Créneau du {formatDay(unusual)} en dehors des horaires habituels{' '}
+              {values.practitionerId ? 'du cabinet ou du praticien' : 'du cabinet'}.
             </p>
           )
         )}

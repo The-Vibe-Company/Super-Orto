@@ -173,7 +173,7 @@ const datasets: Dataset[] = [
   },
   {
     source: 'clinic_members',
-    fields: 'user_id,role,joined_at,(SELECT name FROM "user" WHERE id=user_id) AS name',
+    fields: 'user_id,role,joined_at,schedule,(SELECT name FROM "user" WHERE id=user_id) AS name',
   },
   {
     source: 'deposits',

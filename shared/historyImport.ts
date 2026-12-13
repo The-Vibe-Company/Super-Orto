@@ -150,7 +150,9 @@ export function calendarReview(visits: Occupied[], settings: Settings) {
       return 'Le créneau n’est pas terminé. Vérifiez le statut.'
     if (slot.chair > settings.chairs) return 'Ce fauteuil n’existe pas dans le cabinet'
     if (!past && status !== 'cancelled' && !inOpeningHours(slot, settings))
-      return 'Créneau en dehors des horaires du cabinet'
+      return slot.practitionerId
+        ? 'Créneau hors disponibilités du cabinet ou du praticien'
+        : 'Créneau en dehors des horaires du cabinet'
     for (const v of byDay.get(slot.day) ?? []) {
       const where = v.line ? ' à la ligne ' + v.line : ' dans l’agenda'
       if (

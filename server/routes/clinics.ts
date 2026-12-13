@@ -6,8 +6,9 @@ import { z } from 'zod'
 import { pool, transaction } from '../db.ts'
 import { audit, conflict, requireOwner } from '../http.ts'
 import { mailAvailable } from '../mail.ts'
-import { displacedBy, type ScheduledItem } from '../../shared/hours.ts'
-import { clinicSettingsSchema, idSchema, versionSchema } from '../../shared/models.ts'
+import { replaceSchedule, staffHoursSchema } from '../../shared/hours.ts'
+import { attachStaff, withStaff, verifyHours, preserveSchema, changesText } from '../hours.ts'
+import { clinicSettingsSchema, versionSchema } from '../../shared/models.ts'
 
 export const accountRouter = Router()
 function deviceLabel(agent: string) {
@@ -99,7 +100,7 @@ clinicRouter.get('/', async (req, res) => {
   const [detail, members] = await Promise.all([
     pool.query('SELECT name,version,settings FROM clinics WHERE id=$1', [id]),
     pool.query(
-      `SELECT u.id,u.name, CASE WHEN u."isAnonymous" THEN '' ELSE u.email END AS email,m.role FROM clinic_members m JOIN "user" u ON u.id=m.user_id
+      `SELECT u.id,u.name, CASE WHEN u."isAnonymous" THEN '' ELSE u.email END AS email,m.role,m.schedule FROM clinic_members m JOIN "user" u ON u.id=m.user_id
       WHERE clinic_id=$1 ORDER BY joined_at`,
       [id],
     ),
@@ -109,9 +110,9 @@ clinicRouter.get('/', async (req, res) => {
     id,
     name,
     version,
-    settings: clinicSettingsSchema.parse(settings),
+    settings: attachStaff(clinicSettingsSchema.parse(settings), members.rows),
     role: req.ctx.role,
-    members: members.rows,
+    members: members.rows.map(({ schedule: _, ...member }) => member),
   })
 })
 clinicRouter.patch('/', async (req, res) => {
@@ -121,10 +122,7 @@ clinicRouter.patch('/', async (req, res) => {
       name: z.string().trim().min(1).max(100),
       version: versionSchema,
       settings: clinicSettingsSchema,
-      preserve: z
-        .array(z.object({ id: idSchema, version: versionSchema }).strict())
-        .max(20000)
-        .default([]),
+      preserve: preserveSchema,
     })
     .parse(req.body)
   await transaction(async (db) => {
@@ -139,25 +137,15 @@ clinicRouter.patch('/', async (req, res) => {
     const timing = (s: typeof previous) =>
       JSON.stringify(s.week ?? [s.workdays, s.open, s.close, s.lunch])
     if (timing(previous) !== timing(settings)) {
-      const day = today()
-      const { rows } = await db.query<ScheduledItem>(
-        `SELECT id,version,status,patient_id AS "patientId",practitioner_id AS "practitionerId",to_char(day,'YYYY-MM-DD') AS day,minute,length
-        FROM visits WHERE clinic_id=$1 AND patient_id IS NOT NULL AND day>=$2 AND status IN ('scheduled','confirmed','waiting','seated') FOR SHARE`,
-        [req.ctx.clinicId, day],
-      )
-      const affected = displacedBy(rows, previous, settings, day)
-      const confirmed = new Map(preserve.map((item) => [item.id, item.version]))
-      if (affected.length !== preserve.length || affected.some((v) => confirmed.get(v.id) !== v.version))
-        throw new HttpError(
-          409,
-          'Des rendez-vous sont concernés par les nouveaux horaires. Actualisez le planning et vérifiez les créneaux avant de valider.',
-        )
-      await audit(
+      const before = await withStaff(db, req.ctx.clinicId, previous)
+      const n = await verifyHours(
         db,
-        req.ctx,
-        'Horaires du cabinet modifiés' +
-          (affected.length ? ' · ' + affected.length + ' rendez-vous conservé(s) hors horaires' : ''),
+        req.ctx.clinicId,
+        before,
+        { ...settings, staff: before.staff },
+        preserve,
       )
+      await audit(db, req.ctx, 'Horaires du cabinet modifiés' + changesText(n))
     }
     const update = await db.query(
       'UPDATE clinics SET name=$1,settings=$2,version=version+1 WHERE id=$3 AND version=$4',
@@ -174,6 +162,44 @@ clinicRouter.patch('/', async (req, res) => {
         'Un fauteuil à retirer a encore des rendez-vous. Déplacez-les avant de réduire le nombre de fauteuils.',
       )
     await audit(db, req.ctx, 'Paramètres du cabinet modifiés')
+  })
+  res.json({ ok: true })
+})
+clinicRouter.put('/work-schedules', async (req, res) => {
+  requireOwner(req)
+  const { version, userId, schedule, preserve } = z
+    .object({
+      version: versionSchema,
+      userId: z.string().min(1).max(128),
+      schedule: staffHoursSchema,
+      preserve: preserveSchema,
+    })
+    .strict()
+    .parse(req.body)
+  const { clinicId } = req.ctx
+  await transaction(async (db) => {
+    const {
+      rows: [current],
+    } = await db.query('SELECT settings FROM clinics WHERE id=$1 AND version=$2 FOR UPDATE', [
+      clinicId,
+      version,
+    ])
+    if (!current) throw conflict()
+    const member = await db.query(
+      'SELECT user_id FROM clinic_members WHERE clinic_id=$1 AND user_id=$2 FOR UPDATE',
+      [clinicId, userId],
+    )
+    if (!member.rowCount) throw conflict()
+    const before = await withStaff(db, clinicId, clinicSettingsSchema.parse(current.settings))
+    const after = replaceSchedule(before, { userId, ...schedule })
+    const n = await verifyHours(db, clinicId, before, after, preserve, userId)
+    await db.query('UPDATE clinic_members SET schedule=$3 WHERE clinic_id=$1 AND user_id=$2', [
+      clinicId,
+      userId,
+      schedule.week || schedule.absences.length ? schedule : null,
+    ])
+    await db.query('UPDATE clinics SET version=version+1 WHERE id=$1', [clinicId])
+    await audit(db, req.ctx, 'Présences de l’équipe modifiées' + changesText(n))
   })
   res.json({ ok: true })
 })

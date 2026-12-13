@@ -1,4 +1,5 @@
-import { today } from '../shared/dates'
+import { randomUUID } from 'node:crypto'
+import { now, today } from '../shared/dates'
 import { expect, test } from '@playwright/test'
 import { join } from 'node:path'
 import { readFile, rm } from 'node:fs/promises'
@@ -54,6 +55,8 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     expect(detail.patient.plan).toBe('')
     expect(detail.patient.alert).toBe('')
     expect((await guest.api.get(root + '/activity')).status()).toBe(403)
+    expect((await guest.api.put(root + '/work-schedules', { data: {} })).status()).toBe(403)
+    expect((await guest.api.patch(root, { data: {} })).status()).toBe(403)
     expect((await guest.api.get(root + '/transfer/runs')).status()).toBe(403)
     for (const action of ['index', 'import', 'export', 'import/visits', 'import/notes'])
       expect((await guest.api.post(root + '/transfer/' + action, { data: {} })).status()).toBe(403)
@@ -227,6 +230,33 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     expect((await guest.api.get(root + '/deposits')).status()).toBe(403)
     expect((await guest.api.get(root + '/purchases')).status()).toBe(200)
     expect((await guest.api.post(root + '/expenses', { data: {} })).status()).toBe(403)
+    const clinic = await (await api.get(root)).json()
+    const date = now().plus({ weeks: 20 }).toISODate()!
+    const away = { id: randomUUID(), from: date, until: date, start: 360, end: 1320 }
+    const schedule = { version: clinic.version, userId: who, schedule: { week: null, absences: [away] } }
+    expect((await api.put(root + '/work-schedules', { data: schedule })).status()).toBe(200)
+    const slot = {
+      patientId: person.id,
+      practitionerId: who,
+      day: date,
+      minute: 600,
+      chair: 1,
+      kind: 'Contrôle',
+      length: 30,
+    }
+    expect((await guest.api.post(root + '/visits', { data: { slot } })).status()).toBe(409)
+    expect(
+      (
+        await guest.api.post(root + '/visits', {
+          data: {
+            slot: {
+              ...slot,
+              practitionerId: clinic.members.find((u: { role: string }) => u.role === 'owner').id,
+            },
+          },
+        })
+      ).status(),
+    ).toBe(201)
     expect(
       (
         await api.patch(root + '/members', {
@@ -235,6 +265,7 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
       ).status(),
     ).toBe(200)
     expect((await guest.api.get(dossier)).status()).toBe(404)
+    expect((await (await api.get(root)).json()).settings.staff).toBeUndefined()
   } finally {
     await removeTestAccount(guest)
     await removeTestAccount(owner)

@@ -136,7 +136,7 @@ export function offeredSlots(
     if (!c.weekdays.includes(date.weekday) || !s.workdays.includes(date.weekday)) continue
     const day = date.toISODate()!
     const reserved = busy.filter((b) => b.day === day)
-    for (const period of periodsOn(s, day)) {
+    for (const period of periodsOn(s, day, c.practitionerId)) {
       const startMinute = Math.max(min, period.start)
       for (let minute = startMinute; minute + c.length <= Math.min(max, period.end); minute += 15) {
         const end = minute + c.length

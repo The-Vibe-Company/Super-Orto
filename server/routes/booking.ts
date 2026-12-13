@@ -1,3 +1,4 @@
+import { withStaff } from '../hours.ts'
 import { randomBytes } from 'node:crypto'
 import { Router, json } from 'express'
 import { rateLimit } from 'express-rate-limit'
@@ -21,7 +22,7 @@ import {
   type PublicDesk,
 } from '../../shared/booking.ts'
 import { activePatient, insertPatient } from './patients.ts'
-import { insertVisit, member, scheduleLock } from './planning.ts'
+import { insertVisit, member, calendarLock, scheduleLock } from './planning.ts'
 import { digest } from './familyGrant.ts'
 
 export const bookingPublic = Router()
@@ -63,7 +64,7 @@ bookingRouter.put('/booking', async (req, res) => {
   const { version, settings, published, renew } = publicationSchema.parse(req.body)
   const { clinicId } = req.ctx
   const result = await transaction(async (db) => {
-    const calendar = await scheduleLock(db, clinicId)
+    const calendar = await calendarLock(db, clinicId)
     if (published) {
       await member(db, clinicId, settings.practitionerId, true)
       if (!offeredSlots(settings, calendar, []).length)
@@ -102,7 +103,7 @@ bookingRouter.patch('/booking/:id', async (req, res) => {
   const id = idSchema.parse(req.params.id)
   const input = decisionSchema.parse(req.body)
   const result = await transaction(async (db) => {
-    const settings = await scheduleLock(db, clinicId)
+    const settings = await calendarLock(db, clinicId)
     const {
       rows: [b],
     } = await db.query<BookingRequest>(
@@ -189,7 +190,7 @@ async function available(db: PoolClient, slug: string, lock = false) {
   )
   if (!row) throw unavailable()
   const config = portalSchema.parse(row.settings)
-  const calendar = clinicSettingsSchema.parse(row.calendar)
+  const calendar = await withStaff(db, row.id, clinicSettingsSchema.parse(row.calendar))
   const first = today()
   const { rows: busy } = await db.query(
     `SELECT to_char(day,'YYYY-MM-DD') AS day,minute,length FROM visits

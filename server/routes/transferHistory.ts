@@ -14,7 +14,7 @@ import {
   type Occupied,
 } from '../../shared/historyImport.ts'
 import { beginImport } from './transfer.ts'
-import { scheduleLock } from './planning.ts'
+import { calendarLock, scheduleLock } from './planning.ts'
 
 export const transferHistoryRouter = Router({ mergeParams: true })
 const lineError = (line: number, message: string) =>
@@ -105,13 +105,11 @@ transferHistoryRouter.post('/transfer/import/notes', async (req, res) => {
     return { importId, count: rows.length }
   })
   if (result.duplicateLines) {
-    res
-      .status(409)
-      .json({
-        error:
-          'Certaines notes sont déjà présentes. Rien n’a été enregistré. Vérifiez les lignes signalées.',
-        duplicateLines: result.duplicateLines,
-      })
+    res.status(409).json({
+      error:
+        'Certaines notes sont déjà présentes. Rien n’a été enregistré. Vérifiez les lignes signalées.',
+      duplicateLines: result.duplicateLines,
+    })
     return
   }
   res.status(201).json(result)
@@ -121,7 +119,7 @@ transferHistoryRouter.post('/transfer/import/visits', async (req, res) => {
   const { rows } = visitsUpload.parse(req.body)
   const { clinicId } = req.ctx
   const result = await transaction(async (db) => {
-    const settings = await scheduleLock(db, clinicId)
+    const settings = await calendarLock(db, clinicId)
     await checkPeople(db, clinicId, rows)
     const staff = await db.query(
       "SELECT user_id FROM clinic_members WHERE clinic_id=$1 AND role IN ('owner','practitioner') FOR SHARE",

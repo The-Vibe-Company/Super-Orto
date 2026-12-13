@@ -397,7 +397,7 @@ function RequestCard({
     const end = Math.min(clinic.settings.close * 60, r.preference === 'am' ? 720 : 1320)
     const date = at(target)
     if (clinic.settings.workdays.includes(date.weekday)) {
-      const periods = periodsOn(clinic.settings, target)
+      const periods = periodsOn(clinic.settings, target, v.practitionerId)
       for (let minute = start; minute + v.length <= end; minute += 5) {
         if (!covers(periods, minute, minute + v.length)) continue
         if (target === v.day && v.minute === minute) continue
