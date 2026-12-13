@@ -236,6 +236,15 @@ financeRouter.post('/quotes/:id/payments/:paymentId/reverse', async (req, res) =
     )
     const original = rows[0]
     if (!original) throw conflict()
+    const attached = await db.query(
+      'SELECT 1 FROM deposit_items WHERE clinic_id=$1 AND receipt_id=$2 AND NOT released',
+      [clinicId, paymentId],
+    )
+    if (attached.rowCount)
+      throw new HttpError(
+        409,
+        'Cette écriture figure dans une remise. Le responsable doit d’abord annuler la remise concernée.',
+      )
     const entry = await recordPayment(
       db,
       clinicId,

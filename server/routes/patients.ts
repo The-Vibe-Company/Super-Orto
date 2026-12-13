@@ -19,6 +19,18 @@ import {
 
 // The demo lets owners remove data. Reopen affected days explicitly so an old cash summary cannot outlive its receipts.
 export async function reopenAfterDeletion(db: PoolClient, ctx: Request['ctx'], patientId?: string) {
+  const cleared = await db.query(
+    `DELETE FROM deposits d WHERE d.clinic_id=$1 AND EXISTS(
+    SELECT 1 FROM deposit_items i
+      JOIN receipts r ON r.id=i.receipt_id AND r.clinic_id=i.clinic_id
+      JOIN patients p ON p.clinic_id=r.clinic_id AND p.id=r.patient_id
+      WHERE i.clinic_id=$1 AND i.deposit_id=d.id AND
+        (CASE WHEN $2::uuid IS NULL THEN p.is_example ELSE r.patient_id=$2 END)
+  )`,
+    [ctx.clinicId, patientId ?? null],
+  )
+  if (cleared.rowCount)
+    await audit(db, ctx, 'Remises de démonstration retirées après effacement · ' + cleared.rowCount)
   const reopened = await db.query(
     `UPDATE cash_closures c SET reopened_at=now()
     WHERE c.clinic_id=$1 AND c.reopened_at IS NULL AND EXISTS (

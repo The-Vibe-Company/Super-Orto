@@ -1,0 +1,181 @@
+.deposits-page {
+  container: deposits / inline-size;
+  padding-top: 12px;
+}
+.deposit-ready {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+  margin: 17px 0;
+}
+.deposit-ready button {
+  background: linear-gradient(112deg, #eef5ff, #f8fbff);
+  padding: 18px;
+  border: 1px solid #e1ebfb;
+  border-radius: 17px;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+.deposit-ready button:hover {
+  border-color: #a6c4fc;
+}
+.deposit-ready button span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #1752be;
+  font-weight: 600;
+  font-size: 13px;
+  margin: 0 0 7px;
+}
+.deposit-ready button svg:last-child {
+  margin-left: auto;
+}
+.deposit-ready button b,
+.deposit-review b {
+  font: 740 23px/1.1 var(--display);
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+.deposit-ready button small,
+.deposit-row small,
+.deposit-select small,
+.deposit-review small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+  line-height: 1.35;
+}
+.deposit-row {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.5fr) 0.68fr 0.8fr 0.75fr 16px;
+  gap: 12px;
+  font-size: 14px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+}
+.deposit-row > span:first-child,
+.deposit-select span,
+.deposit-review {
+  overflow-wrap: anywhere;
+}
+.deposit-row > span:nth-last-child(2) {
+  text-align: right;
+}
+.deposit-row > svg {
+  color: #7d94b2;
+}
+.deposit-row:hover b {
+  color: var(--blue);
+}
+.deposit-row > span:nth-child(2) {
+  font-size: 13px;
+  color: var(--muted);
+}
+.badge.deposit-pending {
+  background: #e8f2ff;
+  color: #1853be;
+}
+.badge.deposit-matched {
+  background: #def7ee;
+  color: #086655;
+}
+.badge.deposit-disputed {
+  background: #ffe9e8;
+  color: #ad3633;
+}
+.badge.deposit-cancelled {
+  background: #f0f3f8;
+  color: #586b83;
+}
+.deposit-select .link {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.deposit-select label,
+.deposit-review {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 560;
+}
+.deposit-select label {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.deposit-select input {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  accent-color: var(--blue);
+}
+.deposit-select label span {
+  margin-right: auto;
+}
+.deposit-review {
+  background: #f4f8ff;
+  border-radius: 16px;
+  padding: 17px;
+  flex-wrap: wrap;
+}
+.deposit-net {
+  margin-right: auto;
+  font-size: 14px;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+}
+@container deposits (max-width:730px) {
+  .deposit-row {
+    grid-template-columns: minmax(0, 1fr) 120px minmax(100px, 0.5fr) 16px;
+  }
+  .deposit-row > span:nth-child(2) {
+    display: none;
+  }
+}
+@container deposits (max-width:520px) {
+  .deposit-ready {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .deposit-ready button {
+    padding: 12px;
+    gap: 4px;
+  }
+  .deposit-ready button span {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .deposit-ready button svg:last-child {
+    display: none;
+  }
+  .deposit-ready button b {
+    font-size: 18px;
+  }
+  .deposit-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    font-size: 13px;
+  }
+  .deposit-row > span:first-child {
+    grid-column: span 2;
+  }
+  .deposit-row > svg {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  .deposit-select label {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .deposit-net {
+    font-size: 13px;
+  }
+}

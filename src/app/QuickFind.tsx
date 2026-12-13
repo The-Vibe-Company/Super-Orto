@@ -157,6 +157,11 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
       : []),
     ...(clinic.role === 'owner'
       ? [
+          {
+            label: 'Remises et rapprochements bancaires',
+            icon: Wallet,
+            go: link('/app/finances?vue=deposits'),
+          },
           { label: 'Trésorerie', icon: Wallet, go: link('/app/finances?vue=treasury') },
           {
             label: 'Récupérer mes données · Export ZIP',

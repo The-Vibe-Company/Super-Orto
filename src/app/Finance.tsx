@@ -1,4 +1,5 @@
 import { PatientStatement, Statements } from './Statements'
+import { Deposits } from './Deposits'
 import { Fees } from './Fees'
 import { Treasury } from './Treasury'
 import { useEffect, useRef, useState } from 'react'
@@ -56,6 +57,7 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
           ['cash', 'Caisse'],
         ]
       : []),
+    ...(!patient && clinic.role === 'owner' ? [['deposits', 'Remises']] : []),
     ...(!patient && clinic.role !== 'assistant' ? [['catalogue', 'Catalogue']] : []),
     ...(!patient && clinic.role === 'owner' ? [['treasury', 'Trésorerie']] : []),
   ]
@@ -191,7 +193,9 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
           ))}
         </div>
         <div className="finance-body">
-          {tab === 'accounts' ? (
+          {tab === 'deposits' ? (
+            <Deposits ledger={ledger} />
+          ) : tab === 'accounts' ? (
             <Statements lines={lines} onSelect={select} />
           ) : tab === 'catalogue' ? (
             <Fees onUse={setAdd} />
