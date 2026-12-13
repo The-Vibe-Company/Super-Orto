@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { timeText } from '../../shared/planning'
 import { contains, focusPart, type Rounds } from './rounds'
 
-type Props = { board: Rounds; minute: number; jump: (minute: number) => void }
-function Chairs({ board, minute, jump }: Props) {
+type Props = { board: Rounds; minute: number; jump: (minute: number) => void; pair?: boolean }
+function Chairs({ board, minute, jump, pair }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
   const [still, fallback] = useState(false)
   const { chairs, visits } = board
@@ -42,7 +42,7 @@ function Chairs({ board, minute, jump }: Props) {
   return (
     <div className="station-line" data-count={chairs.length} data-render={still ? 'still' : 'studio'}>
       {!still && <canvas ref={ref} aria-hidden="true" />}
-      {chairs.map((chair) => {
+      {(pair ? [1, 2] : chairs).map((chair) => {
         const target = focusPart(board, chair, minute)
         const busy = visits.find(
           (v) => v.chair === chair && v.minute <= minute && minute < v.minute + v.length,
@@ -65,6 +65,7 @@ function Chairs({ board, minute, jump }: Props) {
           <button
             className="station"
             key={chair}
+            hidden={chair > chairs.length}
             type="button"
             disabled={!target}
             onClick={() => target && jump(target.start)}
@@ -92,5 +93,5 @@ function Chairs({ board, minute, jump }: Props) {
   )
 }
 export default function Seats(props: Props) {
-  return <Chairs key={props.board.chairs.length} {...props} />
+  return <Chairs key={props.pair ? 'pair' : props.board.chairs.length} {...props} />
 }

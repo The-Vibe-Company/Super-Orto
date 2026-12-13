@@ -69,6 +69,37 @@ export const stories: Record<Topic['slug'], Story> = {
       ],
     ],
   },
+  passages: {
+    title: ['Un praticien,', 'deux fauteuils.'],
+    description:
+      'Jade et Zoé ont rendez-vous à la même heure. Le praticien commence avec Jade, rejoint Zoé, puis revient au premier fauteuil.',
+    parts: [
+      [
+        'Le passage de 9 h 10',
+        'Lancez la lecture ou choisissez une heure pour voir à quel fauteuil le praticien est attendu.',
+        35,
+        36,
+        76,
+        19,
+      ],
+      [
+        'Un fauteuil reste réservé',
+        'Le socle s’allume pendant le passage. Le premier fauteuil reste réservé à Jade même lorsque le praticien est avec Zoé.',
+        64,
+        43,
+        69,
+        48,
+      ],
+      [
+        'La journée en détail',
+        'Sélectionnez un passage sur la frise. La couleur vive marque le passage, le fond clair la séance complète.',
+        48,
+        77,
+        46,
+        78,
+      ],
+    ],
+  },
   disponibilites: {
     title: ['Sept jours,', 'une place.'],
     description:
@@ -363,7 +394,7 @@ export const stories: Record<Topic['slug'], Story> = {
       ],
       [
         'Des visites groupées',
-        'Choisissez l’ordre, la durée et les motifs. Les visites peuvent se suivre ou commencer ensemble sur deux fauteuils avec des passages décalés.',
+        'Choisissez l’ordre, la durée et les motifs. Les visites peuvent se suivre ou commencer ensemble sur deux fauteuils.',
         49,
         56,
         28,

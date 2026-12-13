@@ -100,7 +100,7 @@ test('Sans animation ou en économie de données, la transition ne se charge pas
   expect(requests).toEqual([])
 })
 
-test('Si le deuxième contexte WebGL manque, la sculpture et les cinq onglets restent accessibles', async ({
+test('Si le deuxième contexte WebGL manque, la sculpture et les six onglets restent accessibles', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -126,7 +126,7 @@ test('Si le deuxième contexte WebGL manque, la sculpture et les cinq onglets re
   await button(page, 'Nacre').click()
   await expect(page.locator('.sculpture')).toHaveAttribute('data-state', 'interactive')
   const choices = page.getByRole('group', { name: 'Écrans du cabinet' }).getByRole('button')
-  await expect(choices).toHaveCount(5)
+  await expect(choices).toHaveCount(6)
   await choices.last().click()
   await expect(page.locator('.window-capture')).toHaveAttribute('href', '/fonctionnalites/bilan')
   expect(errors).toEqual([])

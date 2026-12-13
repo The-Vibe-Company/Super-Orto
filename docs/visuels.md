@@ -258,7 +258,7 @@ Les [programmes graphiques](../src/immersion/draw.ts) dessinent les points et le
 
 ### Le cabinet en 3D
 
-La [visite du Cabinet Azur](https://super-orto-production.up.railway.app/cabinet-3d) est une maquette interactive originale. Les [quatre pièces](../src/maquette/places.ts) donnent accès aux seize parcours de démonstration. La vue de [la salle de soins au coucher du soleil](https://super-orto-production.up.railway.app/cabinet-3d?piece=soins&heure=soir) illustre le partage. Seuls la pièce et le choix jour ou soir sont transmis dans le lien.
+La [visite du Cabinet Azur](https://super-orto-production.up.railway.app/cabinet-3d) est une maquette interactive originale. Les [quatre pièces](../src/maquette/places.ts) donnent accès aux dix-sept parcours de démonstration. La vue de [la salle de soins au coucher du soleil](https://super-orto-production.up.railway.app/cabinet-3d?piece=soins&heure=soir) illustre le partage. Seuls la pièce et le choix jour ou soir sont transmis dans le lien.
 
 La [géométrie](../scripts/maquette/geometry.mjs), les [arcades et le parquet](../scripts/maquette/structure.mjs), [le mobilier de réception](../scripts/maquette/reception.mjs), [le fauteuil](../scripts/maquette/chair.mjs), [l’atelier](../scripts/maquette/lab.mjs) et les [objets](../scripts/maquette/props.mjs) sont dessinés par programme. Le [calcul de lumière](../scripts/maquette/bake.cpp) échantillonne les ombres et l’éclairage indirect dans les deux ambiances. La [réduction de géométrie](../scripts/maquette/reduce.mjs) tient compte des couleurs des deux éclairages pour préserver les ombres. Les coordonnées, normales, matières et couleurs quantifiées sont [regroupées](../scripts/maquette/pack.mjs) dans une ressource versionnée.
 
@@ -281,9 +281,11 @@ npx playwright test tests/pavilion.spec.ts
 
 Les six emplacements possibles partagent une surface WebGL 2. À chaque changement de passage, le socle s’allume et le fauteuil s’oriente vers le praticien. Les boutons, les libellés, la liste et la frise sont en HTML. Ils restent utilisables au clavier, en économie de données ou sans accélération graphique. Les mouvements se suspendent hors du cadre et respectent la préférence de réduction des animations.
 
+Sur [la page d’accueil](https://super-orto-production.up.railway.app/#fauteuils), choisir « Fauteuils 3D » dans la démonstration du cabinet. Les passages et la frise sont ceux du logiciel. L’exemple fixe propose deux organisations des neuf mêmes séances. Le changement de configuration déplace les fauteuils dans la scène et garde le même instant du passage en cours. Les deux configurations utilisent le même modèle, chargé une seule fois à l’ouverture de l’onglet. Les portraits de Jade et Zoé viennent de la planche d’illustrations du cabinet fictif.
+
 ### Présentation en ligne et hors connexion
 
-La [présentation du cabinet Azur](https://super-orto-production.up.railway.app/presentation) fonctionne au clavier ou à la souris. Utiliser les flèches pour passer d’une scène à l’autre, S pour le sommaire, L pour la boucle muette et F pour le plein écran si le navigateur le permet. La touche Fin ouvre l’invitation par QR code. La boucle des 26 scènes dure un peu plus de cinq minutes. Une intervention sur un repère permet de s’arrêter pour expliquer l’écran.
+La [présentation du cabinet Azur](https://super-orto-production.up.railway.app/presentation) fonctionne au clavier ou à la souris. Utiliser les flèches pour passer d’une scène à l’autre, S pour le sommaire, L pour la boucle muette et F pour le plein écran si le navigateur le permet. La touche Fin ouvre l’invitation par QR code. La boucle des 27 scènes dure environ cinq minutes et demie. Dans le sommaire, les flèches déplacent la sélection. Les touches Début et Fin rejoignent la première et la dernière scène. Appuyer sur Entrée pour ouvrir la scène choisie. Une intervention sur un repère permet de s’arrêter pour expliquer l’écran.
 
 Dans la [galerie de la présentation](https://super-orto-production.up.railway.app/presentation#galerie), toucher une bulle ou utiliser les flèches quand les objets ont le focus. Espace change la vue. L’objet central donne accès à un écran lié, « Retour à la galerie » permet de retrouver la vue choisie. Le [cristal](https://super-orto-production.up.railway.app/presentation#cristal) se déplie au curseur, tourne au glisser et reprend les trois matières de la vitrine. La touche Début ou Fin agit sur le réglage quand le curseur ou la sculpture ont le focus.
 
@@ -319,7 +321,7 @@ La séquence dure environ 2,7 secondes. Le moteur cesse de dessiner une fois la 
 
 ### Une semaine ou tout le dossier
 
-Les [créneaux disponibles](https://super-orto-production.up.railway.app/presentation#disponibilites) se découvrent à la réception. La [chronologie](https://super-orto-production.up.railway.app/presentation#chronologie) se trouve en salle de soins. Chaque pièce donne accès à quatre écrans du logiciel. Les 48 repères ont des coordonnées distinctes pour le téléphone et l’ordinateur. Pour régénérer les deux séries de captures, lancer `node scripts/guide.mjs disponibilites chronologie` avec le serveur local en marche.
+Les [créneaux disponibles](https://super-orto-production.up.railway.app/presentation#disponibilites) se découvrent à la réception. La [chronologie](https://super-orto-production.up.railway.app/presentation#chronologie) se trouve en salle de soins. Depuis la réception, choisir « Suivre les passages » pour retrouver l’exemple en 3D. Les 51 repères ont des coordonnées distinctes pour le téléphone et l’ordinateur. Pour régénérer ces captures, lancer `node scripts/guide.mjs disponibilites chronologie passages` avec le serveur local en marche.
 
 ### Vue d’arcade sans WebGL
 

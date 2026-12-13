@@ -24,13 +24,15 @@ type Props = {
   follow?: () => void
   live?: boolean
   name?: (id: string) => string
+  heading?: 'h2' | 'h4'
+  pair?: boolean
 }
 export function duration(minutes: number) {
   const h = Math.floor(minutes / 60),
     m = minutes % 60
   return h ? h + ' h' + (m ? ' ' + String(m).padStart(2, '0') : '') : m + ' min'
 }
-export function RouteBoard({ board, minute, jump, now, follow, live, name }: Props) {
+export function RouteBoard({ board, minute, jump, now, follow, live, name, heading, pair }: Props) {
   const { sequence, start, end } = board
   const { current, previous, next, index } = stepAt(board, minute)
   const [playing, play] = useState(false)
@@ -210,7 +212,7 @@ export function RouteBoard({ board, minute, jump, now, follow, live, name }: Pro
               )}
             </div>
           </div>
-          <Seats board={board} minute={minute} jump={move} />
+          <Seats board={board} minute={minute} jump={move} pair={pair} />
         </div>
         <div className="round-range" style={{ '--progress': progress + '%' } as CSSProperties}>
           <span>{timeText(start)}</span>
@@ -244,7 +246,7 @@ export function RouteBoard({ board, minute, jump, now, follow, live, name }: Pro
           </strong>
         )}
       </div>
-      <Tracks board={board} minute={minute} jump={move} name={name} />
+      <Tracks board={board} minute={minute} jump={move} name={name} heading={heading} />
     </section>
   )
 }

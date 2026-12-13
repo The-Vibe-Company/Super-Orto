@@ -10,9 +10,10 @@ type Props = {
   minute: number
   jump: (minute: number) => void
   name?: (id: string) => string
+  heading?: 'h2' | 'h4'
 }
 
-export default function Tracks({ board, minute, jump, name }: Props) {
+export default function Tracks({ board, minute, jump, name, heading: Heading = 'h2' }: Props) {
   const [detail, zoom] = useState(false)
   const plot = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(390)
@@ -75,10 +76,10 @@ export default function Tracks({ board, minute, jump, name }: Props) {
   return (
     <section className="round-chart">
       <div className="round-chart-title">
-        <h2>
+        <Heading className="round-subtitle">
           <ScanLine size={17} />
           Au fil de la journée
-        </h2>
+        </Heading>
         <div>
           <button type="button" aria-pressed={!detail} onClick={() => zoom(false)}>
             Journée

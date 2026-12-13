@@ -343,3 +343,55 @@ test('Projection · les illustrations de secours restent réglables sans WebGL',
   await fit(page)
   await audit(page)
 })
+test('Sommaire compact, choix au clavier et parcours des fauteuils', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/presentation#passages')
+  await slide(page, 'passages')
+  const menu = page.getByRole('dialog', { name: 'Sommaire' })
+  const selected = menu.locator('nav [aria-current=step]')
+  const buttons = menu.locator('nav button')
+  await page.keyboard.press('s')
+  await expect(selected).toBeFocused()
+  await expect(selected).toContainText('Passages')
+  await page.keyboard.press('End')
+  await expect(buttons.last()).toBeFocused()
+  await expect(buttons.last()).toBeInViewport()
+  await page.keyboard.press('Home')
+  await page.keyboard.press('ArrowDown')
+  await expect(buttons.nth(2)).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(buttons.nth(3)).toBeFocused()
+  await page.keyboard.press('Enter')
+  await slide(page, 'piece-reception')
+  const go = button(page, 'Suivre les passages')
+  await expect(go).toBeInViewport({ ratio: 0.97 })
+  await go.click()
+  await slide(page, 'passages')
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [641, 780],
+    [768, 1024],
+    [844, 390],
+    [1064, 720],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.keyboard.press('s')
+    await expect(selected).toBeFocused()
+    await expect(selected).toBeInViewport()
+    await page.evaluate(() => document.fonts.ready)
+    expect(
+      await menu
+        .locator('nav')
+        .evaluate((box) =>
+          [box, ...box.querySelectorAll('button')]
+            .filter((e) => e.scrollWidth - e.clientWidth > 1)
+            .map((e) => e.tagName + ':' + e.textContent?.slice(0, 20)),
+        ),
+    ).toEqual([])
+    await page.keyboard.press('Escape')
+    await expect(menu).toHaveCount(0)
+    await noOverflow(page)
+  }
+})

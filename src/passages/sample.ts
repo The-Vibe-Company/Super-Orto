@@ -8,11 +8,11 @@ const day = '2026-03-23'
 const host: Member = { id: 'illustration', role: 'owner', name: 'Camille', email: '' }
 export const guests = ['Jade', 'Zoé', 'Inès', 'Louise', 'Hugo', 'Léo', 'Alba', 'Aïda', 'Tom', 'Axel']
 export const practiceName = (key: string) => guests[Number(key.slice(1))] ?? 'Exemple'
-export function illustratedDay() {
+export function illustratedDay(chairs: 1 | 2 = 2) {
   const settings = {
     open: 9,
-    close: 12,
-    chairs: 2,
+    close: chairs === 1 ? 14 : 12,
+    chairs,
     workdays: [1],
     lunch: false,
     allowCheckIn: false,
@@ -55,5 +55,15 @@ export function illustratedDay() {
   add(115, 20, 1)
   add(125, 35, 2, [{ start: 10, end: 30 }])
   add(150, 30, 1, [{ start: 5, end: 30 }])
+  // Keep the same people and practitioner time, but put the chair reservations
+  // end to end to demonstrate the alternative in the public preview.
+  if (chairs === 1) {
+    let minute = 540
+    for (const visit of slots) {
+      visit.chair = 1
+      visit.minute = minute
+      minute += visit.length
+    }
+  }
   return roundsFor(slots, day, host.id, [host], settings)
 }

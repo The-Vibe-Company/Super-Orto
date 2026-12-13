@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
   ArrowUpRight,
+  Armchair,
   CalendarDays,
   ChartNoAxesCombined,
   CirclePlay,
@@ -11,6 +12,7 @@ import {
   WalletCards,
 } from 'lucide-react'
 import { Showcase } from './Showcase'
+const TwoChairs = lazy(() => import('../passages/TwoChairs'))
 
 const previews = [
   {
@@ -19,6 +21,13 @@ const previews = [
     screen: 'agenda',
     alt: 'Une semaine au cabinet',
     caption: 'Cliquez sur le rendez-vous de Jade Martin pour signaler son arrivée.',
+  },
+  {
+    icon: Armchair,
+    label: 'Fauteuils',
+    screen: 'passages',
+    alt: 'Vue des passages du praticien sur un ou deux fauteuils',
+    caption: 'Lancez la lecture et comparez la journée sur un ou deux fauteuils.',
   },
   {
     icon: PanelsTopLeft,
@@ -50,10 +59,20 @@ const previews = [
   },
 ] as const
 
+const activePreview = () =>
+  location.hash === '#fauteuils' ? previews.findIndex((v) => v.screen === 'passages') : 0
 export function CabinetPreview() {
-  const [index, select] = useState(0)
+  const [index, select] = useState(activePreview)
   const [step, advance] = useState(0)
   const screen = previews[index]
+  const chairs = screen.screen === 'passages'
+  useEffect(() => {
+    const focus = () => {
+      if (['#cabinet', '#fauteuils'].includes(location.hash)) select(activePreview())
+    }
+    window.addEventListener('hashchange', focus)
+    return () => window.removeEventListener('hashchange', focus)
+  }, [])
   const interim =
     step === 1
       ? 'Jade est en salle d’attente. Sélectionnez son nom pour la prendre en charge.'
@@ -85,15 +104,22 @@ export function CabinetPreview() {
         <h2 id="preview-title">
           Le cabinet <em>en action.</em>
         </h2>
-        <div role="group" aria-label="Écrans du cabinet" className="screen-switch">
+        <div role="group" id="fauteuils" aria-label="Écrans du cabinet" className="screen-switch">
           {previews.map(({ icon: Icon, label, screen }, i) => (
             <button key={screen} aria-pressed={i === index} onClick={() => select(i)}>
-              <Icon size={16} /> {label}
+              {screen !== 'passages' && <Icon size={16} />}
+              {label}
+              {screen === 'passages' && (
+                <span className="chair-gem">
+                  <Icon size={16} />
+                  <small>3D</small>
+                </span>
+              )}
             </button>
           ))}
         </div>
       </div>
-      <div className="window-wrap">
+      <div className="window-wrap" data-screen={screen.screen}>
         <div className="window-bar">
           <span className="window-lights" aria-hidden="true">
             <i />
@@ -108,21 +134,40 @@ export function CabinetPreview() {
         <div hidden={index !== 0}>
           <Showcase onJade={advance} />
         </div>
-        {index > 0 && (
-          <Link to={'/fonctionnalites/' + screen.screen} className="window-capture" key={screen.screen}>
-            <picture>
-              <source media="(max-width: 640px)" srcSet={'/visite/' + screen.screen + '-mobile.webp'} />
-              <img
-                alt={screen.alt}
-                width={1440}
-                height={960}
-                src={'/visite/' + screen.screen + '.webp'}
-              />
-            </picture>
-            <span>
-              Explorer cet écran <ArrowUpRight size={19} />
-            </span>
-          </Link>
+        {chairs ? (
+          <Suspense
+            fallback={
+              <div className="duo-loading" role="status">
+                Ouverture des fauteuils…
+              </div>
+            }
+          >
+            <TwoChairs />
+          </Suspense>
+        ) : (
+          index > 0 && (
+            <Link
+              to={'/fonctionnalites/' + screen.screen}
+              className="window-capture"
+              key={screen.screen}
+            >
+              <picture>
+                <source
+                  media="(max-width: 640px)"
+                  srcSet={'/visite/' + screen.screen + '-mobile.webp'}
+                />
+                <img
+                  alt={screen.alt}
+                  width={1440}
+                  height={960}
+                  src={'/visite/' + screen.screen + '.webp'}
+                />
+              </picture>
+              <span>
+                Explorer cet écran <ArrowUpRight size={19} />
+              </span>
+            </Link>
+          )
         )}
       </div>
       <div className="preview-more">

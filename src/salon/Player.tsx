@@ -40,6 +40,7 @@ function Sheet({ title, children, close }: { title: string; children: ReactNode;
   useEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
+    dialog.querySelector<HTMLElement>('.sh-catalog [aria-current=step]')?.focus()
     return () => dialog.close()
   }, [])
   return (
@@ -516,7 +517,29 @@ export default function Player({ edition }: { edition: Edition }) {
             Choisissez une scène ou avancez avec les flèches du clavier. Toutes les données présentées
             sont fictives.
           </p>
-          <nav className="sh-catalog" aria-label="Scènes de la présentation">
+          <nav
+            className="sh-catalog"
+            aria-label="Scènes de la présentation"
+            onKeyDown={(e) => {
+              if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+              const buttons = Array.from(e.currentTarget.querySelectorAll('button'))
+              const here = buttons.findIndex((b) => b === e.target)
+              if (here === -1) return
+              const columns = buttons.filter((b) => b.offsetTop === buttons[0].offsetTop).length
+              const target = {
+                ArrowRight: here + 1,
+                ArrowLeft: here - 1,
+                ArrowDown: here + columns,
+                ArrowUp: here - columns,
+                Home: 0,
+                End: buttons.length - 1,
+              }
+              if (!Object.hasOwn(target, e.key)) return
+              e.preventDefault()
+              const next = target[e.key as keyof typeof target]
+              buttons[Math.max(0, Math.min(buttons.length - 1, next))].focus()
+            }}
+          >
             {sequence.map((s, i) => (
               <button
                 key={s.id}

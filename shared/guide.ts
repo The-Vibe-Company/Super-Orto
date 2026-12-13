@@ -7,6 +7,7 @@ export const topics = [
   { slug: 'journee', label: 'Ma journée', group: 'Au quotidien', path: 'aujourdhui' },
   { slug: 'agenda', label: 'Agenda', group: 'Au quotidien', path: 'agenda?vue=jour' },
   { slug: 'disponibilites', label: 'Disponibilités', group: 'Au quotidien', path: 'disponibilites' },
+  { slug: 'passages', label: 'Passages', group: 'Au quotidien', path: 'passages?exemple=1' },
   { slug: 'accueil', label: 'Salle d’attente', group: 'Au quotidien', path: 'accueil' },
   { slug: 'equipe', label: 'Tâches', group: 'Au quotidien', path: 'taches' },
   { slug: 'dossier', label: 'Dossier patient', group: 'Au fauteuil', path: 'patients/:example' },

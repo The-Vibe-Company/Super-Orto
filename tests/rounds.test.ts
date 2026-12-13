@@ -118,3 +118,24 @@ test('Les fauteuils réutilisent un seul modèle compact, de tous les côtés', 
   assert.equal(mesh.indices.length % 3, 0)
   assert.ok(mesh.indices.every((n) => n < mesh.attributes.byteLength / 18))
 })
+test('L’essai public conserve les neuf séances et toutes les durées sur un ou deux fauteuils', () => {
+  const single = illustratedDay(1)
+  const pair = illustratedDay(2)
+  assert.equal(single.chairs.length, 1)
+  assert.equal(single.chairMinutes, pair.chairMinutes)
+  assert.equal(single.practitionerMinutes, pair.practitionerMinutes)
+  assert.equal(single.sequence.length, pair.sequence.length)
+  assert.deepEqual(
+    single.assigned.map(({ patientId, length, passages }) => ({ patientId, length, passages })),
+    pair.assigned.map(({ patientId, length, passages }) => ({ patientId, length, passages })),
+  )
+  assert.equal(single.sequence.at(-1)?.end, 805)
+  assert.equal(pair.sequence.at(-1)?.end, 720)
+  let t = 540
+  for (const [i, v] of single.visits.entries()) {
+    assert.equal(v.chair, 1)
+    assert.equal(v.minute, t)
+    assert.ok(single.visits.slice(0, i).every((other) => isFree(v, other)))
+    t += v.length
+  }
+})

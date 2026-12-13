@@ -93,6 +93,8 @@ export function displaySeats(canvas: HTMLCanvasElement, mesh: PavilionMesh) {
       release()
       gl.deleteProgram(model)
       gl.deleteProgram(disc)
+      if (!canvas.isConnected && !gl.isContextLost())
+        gl.getExtension('WEBGL_lose_context')?.loseContext()
     },
   }
 }
@@ -119,6 +121,9 @@ export function animateSeats(
     previous = 0,
     hot = -1
   let boxes: Box[] = []
+  let from: Box[] = []
+  let targets: Box[] = []
+  let began = 0
   const angles = nodes.map(() => -1.22),
     strength = nodes.map(() => 0.14)
   const tickets = nodes.map((_, i) => i)
@@ -126,7 +131,7 @@ export function animateSeats(
   function request() {
     if (!raf && visible && !document.hidden && !stopped) raf = requestAnimationFrame(frame)
   }
-  function measure() {
+  function measure(stamp: number) {
     const rect = canvas.getBoundingClientRect()
     const ratio = Math.min(
       2.2,
@@ -139,28 +144,58 @@ export function animateSeats(
       canvas.width = Math.max(1, w)
       canvas.height = Math.max(1, h)
     }
-    boxes = nodes.map((node) => {
+    const positions = nodes.map((node) => {
       const box = node.getBoundingClientRect(),
         size = Math.round(Math.min(box.width, box.height) * ratio)
+      if (!size) return { size: 0, x: Math.round(w * 0.88), y: Math.round(h * 0.31) }
       return {
         size,
         x: Math.round((box.x - rect.x + box.width * 0.5) * ratio - 0.5 * size),
         y: Math.round((rect.bottom - box.y - box.height * 0.5) * ratio - 0.5 * size),
       }
     })
+    // The comparison keeps both stations on one canvas. Only interpolate
+    // a change in chair count. On resize the model must track its label.
+    const changing = targets.length && targets.some((b, i) => !!b.size !== !!positions[i].size)
+    if (changing && !reduce.matches && boxes.length) {
+      began = stamp
+      from = boxes
+    } else if (
+      positions.some((p, i) => {
+        const current = targets[i]
+        return !current || p.size !== current.size || p.x !== current.x || p.y !== current.y
+      })
+    ) {
+      from = []
+    }
+    targets = positions
     dirty = false
   }
   function frame(stamp: number) {
     raf = 0
     if (!visible || document.hidden || stopped) return
-    if (dirty) measure()
+    if (dirty) measure(stamp)
     let moving = false
+    if (from.length && !reduce.matches && stamp - began < 420) {
+      const t = (stamp - began) / 420
+      const alpha = t * t * (3 - 2 * t)
+      const mix = (a: number, b: number) => Math.round(a + (b - a) * alpha)
+      boxes = targets.map((p, i) => ({
+        x: mix(from[i].x, p.x),
+        y: mix(from[i].y, p.y),
+        size: mix(from[i].size, p.size),
+      }))
+      moving = true
+    } else {
+      from = []
+      boxes = targets
+    }
     const factor = reduce.matches ? 1 : 1 - Math.exp(-Math.min(stamp - previous || 17, 75) / 102)
     previous = stamp
     for (const i of tickets) {
       const focus = nodes[i].dataset.lamp
       const target = focus === 'active' ? 1 : focus === 'busy' ? 0.44 : 0.106
-      const yaw = hot === i ? -0.34 : focus === 'active' ? -0.823 : -1.22
+      const yaw = !targets[i].size ? 0.41 : hot === i ? -0.34 : focus === 'active' ? -0.823 : -1.22
       const angleDelta = yaw - angles[i],
         lightDelta = target - strength[i]
       angles[i] += angleDelta * (Math.abs(angleDelta) < 0.003 ? 1 : factor)

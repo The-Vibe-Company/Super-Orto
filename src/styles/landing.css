@@ -1811,3 +1811,53 @@
     padding-inline: 2px;
   }
 }
+/* Direct access to the two-chair example without adding another page to the scroll. */
+.screen-switch .chair-gem {
+  order: -1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #a3eaff;
+}
+.chair-gem small {
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 840;
+  letter-spacing: -0.03em;
+  border: 1px solid #c8d6ff60;
+  color: #dbf3ff;
+  background: linear-gradient(115deg, #0751c1, #753fbb);
+  border-radius: 6px;
+  padding: 3px 4px;
+  box-shadow: 0 0 16px #2f99ffc2;
+}
+.screen-switch button[aria-pressed='true'] .chair-gem {
+  color: #1454e4;
+}
+.window-wrap[data-screen='passages'] {
+  animation: none;
+}
+.duo-loading {
+  min-height: 540px;
+  display: grid;
+  place-items: center;
+  color: #d5ecff;
+  background: #0b2056;
+  border-radius: 20px;
+}
+@media (min-width: 721px) and (max-width: 855px) {
+  .screen-switch button {
+    padding-inline: 9px;
+    gap: 6px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 530px) {
+  .screen-switch .chair-gem {
+    gap: 2px;
+  }
+  .chair-gem small {
+    padding: 2px 3px;
+    font-size: 8px;
+  }
+}

@@ -178,7 +178,7 @@ const book: Guide[] = [
     tip: 'Le patient et le fauteuil restent réservés du début à la fin. Le responsable peut enregistrer les passages dans les motifs. L’ordre de passage indique les horaires planifiés, même si les arrivées sont décalées.',
     to: '/app/passages',
     cta: 'Voir les passages',
-    story: 'disponibilites',
+    story: 'passages',
   },
   {
     id: 'departs',

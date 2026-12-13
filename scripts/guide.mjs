@@ -58,6 +58,20 @@ try {
               }),
             )
       }
+      if (t.slug === 'passages') {
+        await page.getByRole('button', { name: 'Passage suivant' }).click()
+        await page.locator('.station-line canvas[data-pose=still]').waitFor({ timeout: 8000 })
+        await page.evaluate(() => document.fonts.ready)
+        if (mobile)
+          await page
+            .locator('.round-board')
+            .evaluate((e) =>
+              window.scrollTo({
+                top: e.getBoundingClientRect().top + scrollY - 87,
+                behavior: 'instant',
+              }),
+            )
+      }
       if (t.slug === 'schema') {
         await page.locator('.oto[data-state=ready] canvas').waitFor({ timeout: 8000 })
         await page.evaluate(() => document.fonts.ready)

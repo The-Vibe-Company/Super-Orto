@@ -23,6 +23,7 @@ export const rooms = [
     actions: [
       ['agenda', 'Planifier un rendez-vous'],
       ['disponibilites', 'Trouver un créneau'],
+      ['passages', 'Suivre les passages'],
       ['finances', 'Préparer un devis'],
       ['journee', 'Voir ma journée'],
     ],

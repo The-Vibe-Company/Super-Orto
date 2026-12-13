@@ -78,7 +78,9 @@ Pour essayer le raccourci, créer « Suivi numérique » avec une durée de 35 m
 
 ### Organiser les passages du praticien
 
-Ouvrir [l’exemple à deux fauteuils](https://super-orto-production.up.railway.app/app/passages?exemple=1) après connexion ou choisir « Agenda → Passages → Essayer sur deux fauteuils » dans la démo. Lancer la lecture à 9 h. Le praticien passe de Jade à Zoé à 9 h 10 et revient auprès de Jade à 9 h 30. L’exemple utilise des horaires fictifs et ne modifie aucun dossier.
+Comparer [un ou deux fauteuils sans compte](https://super-orto-production.up.railway.app/#fauteuils). La première des neuf séances commence à 9 h. Sur un seul fauteuil, elles se suivent jusqu’à 13 h 25. Avec deux fauteuils et des passages décalés, elles finissent à midi. Le temps praticien cumulé reste de 2 h 55 dans les deux cas. Ces durées sont celles de la seule démonstration.
+
+Ouvrir directement [la démo des passages](https://super-orto-production.up.railway.app/demo?module=passages), [l’exemple à deux fauteuils](https://super-orto-production.up.railway.app/app/passages?exemple=1) après connexion ou choisir « Agenda → Passages → Essayer sur deux fauteuils » dans la démo. Lancer la lecture à 9 h. Le praticien passe de Jade à Zoé à 9 h 10 et revient auprès de Jade à 9 h 30. L’exemple utilise des horaires fictifs et ne modifie aucun dossier.
 
 Pour préparer la journée du cabinet, quitter l’exemple, choisir la date et le praticien, puis sélectionner un fauteuil, un passage ou une heure sur la frise. Les couleurs vives indiquent le temps praticien. Les aplats clairs couvrent la réservation entière. Le zoom resserre la frise autour de l’heure choisie. « Maintenant » reprend le suivi de l’horloge pendant la journée en cours. Les présences et arrivées constatées se consultent en salle d’attente.
 
