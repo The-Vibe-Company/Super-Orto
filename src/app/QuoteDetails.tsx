@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import {
   euros,
   paymentNumber,
+  bundleNumber,
   quoteNumber,
   quoteStates,
   quoteTransitions,
@@ -76,7 +77,12 @@ export function QuoteDetails({
       ? [
           {
             heading: no + ' · ' + q.title,
-            text: 'Versement du ' + formatDay(payment.date) + ' · ' + payment.payer,
+            text:
+              'Versement du ' +
+              formatDay(payment.date) +
+              ' · ' +
+              payment.payer +
+              (payment.bundleId ? ' · ' + bundleNumber(payment.bundleId) : ''),
           },
           { text: payment.method + ' · ' + euros(payment.amount), highlight: true },
           {
@@ -257,6 +263,7 @@ export function QuoteDetails({
                   <small>
                     {formatDay(r.date)} · {r.payer} · {r.author || 'Compte supprimé'}
                   </small>
+                  {r.bundleId && <small>Règlement groupé · {bundleNumber(r.bundleId)}</small>}
                   {!!r.memo && <small>{r.memo}</small>}
                 </span>
                 <b>{euros(r.amount)}</b>

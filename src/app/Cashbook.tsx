@@ -8,6 +8,7 @@ import {
   parseMoney,
   paymentMethods,
   paymentNumber,
+  bundleNumber,
   quoteNumber,
   type Ledger,
   type Payment,
@@ -140,6 +141,7 @@ export function Cashbook({ ledger, onSelect }: { ledger: Ledger; onSelect: (id: 
         'Montant EUR',
         'Auteur',
         'Note de saisie',
+        'Groupe',
       ],
       ...lines.map(({ entry, quote, person, record, r }) => [
         formatDay(date),
@@ -152,6 +154,7 @@ export function Cashbook({ ledger, onSelect }: { ledger: Ledger; onSelect: (id: 
         moneyInput(r.amount),
         r.author || '',
         r.memo,
+        r.bundleId ? bundleNumber(r.bundleId) : '',
       ]),
     ]
     download(csv(table), 'text/csv;charset=utf-8', filename + '.csv')
@@ -289,6 +292,7 @@ export function Cashbook({ ledger, onSelect }: { ledger: Ledger; onSelect: (id: 
               {person}
               <small>
                 {entry} · {quote} · {r.method} · {r.payer}
+                {r.bundleId ? ' · ' + bundleNumber(r.bundleId) : ''}
               </small>
             </span>
             <b className={r.amount < 0 ? 'late' : ''}>{euros(r.amount)}</b>

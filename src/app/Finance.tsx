@@ -1,6 +1,7 @@
+import { PatientStatement, Statements } from './Statements'
 import { Fees } from './Fees'
 import { Treasury } from './Treasury'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   ArrowUpRight,
@@ -49,11 +50,25 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
     ['quotes', 'Devis'],
     ['dues', 'Échéances'],
     ['late', 'En retard'],
-    ...(!patient ? [['cash', 'Caisse']] : []),
+    ...(!patient
+      ? [
+          ['accounts', 'Comptes'],
+          ['cash', 'Caisse'],
+        ]
+      : []),
     ...(!patient && clinic.role !== 'assistant' ? [['catalogue', 'Catalogue']] : []),
     ...(!patient && clinic.role === 'owner' ? [['treasury', 'Trésorerie']] : []),
   ]
   const tab = tabs.find(([key]) => key === params.get('vue'))?.[0] || 'quotes'
+  const strip = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const nav = strip.current
+    const target = nav?.querySelector<HTMLButtonElement>('[aria-pressed=true]')
+    if (!nav || !target || nav.scrollWidth <= nav.clientWidth) return
+    const d = target.getBoundingClientRect().left - nav.getBoundingClientRect().left
+    if (d < 0 || d + target.offsetWidth > nav.clientWidth)
+      nav.scrollLeft += d - (nav.clientWidth - target.offsetWidth) / 2
+  }, [tab])
   const [add, setAdd] = useState<boolean | FeePlan>(false),
     [selected, select] = useState('')
   const [task, setTask] = useState<AccountLine>()
@@ -132,7 +147,10 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
           {patient ? <h2>Devis et règlements</h2> : <h1>Finances</h1>}
           <p className="hint">Suivi manuel des montants fictifs. Aucun débit bancaire.</p>
         </div>
-        {create}
+        <div className="button-row">
+          {patient && <PatientStatement person={patient} lines={lines} onSelect={select} />}
+          {create}
+        </div>
       </div>
       <div className="finance-snapshot">
         <div className="money-overview">
@@ -165,7 +183,7 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
         </div>
       </div>
       <section className="panel">
-        <div className="tab-row finance-tabs">
+        <div ref={strip} className="tab-row finance-tabs">
           {tabs.map(([key, title]) => (
             <button key={key} aria-pressed={tab === key} onClick={() => view(key)}>
               {title}
@@ -173,7 +191,9 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
           ))}
         </div>
         <div className="finance-body">
-          {tab === 'catalogue' ? (
+          {tab === 'accounts' ? (
+            <Statements lines={lines} onSelect={select} />
+          ) : tab === 'catalogue' ? (
             <Fees onUse={setAdd} />
           ) : tab === 'treasury' ? (
             <Treasury ledger={ledger} />

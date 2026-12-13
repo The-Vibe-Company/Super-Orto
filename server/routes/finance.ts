@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { Router } from 'express'
 import { z } from 'zod'
 import type { PoolClient } from 'pg'
@@ -9,6 +10,8 @@ import {
   changeQuoteSchema,
   closureSchema,
   paymentSchema,
+  groupPaymentSchema,
+  bundleNumber,
   quoteNumber,
   quoteSchema,
   quoteTemplateSchema,
@@ -29,7 +32,7 @@ export const financeRouter = Router({ mergeParams: true })
 const fields = `id,number,patient_id AS "patientId",title,items,schedule,comment,status,version,
   to_char(issued_on,'YYYY-MM-DD') AS date,created_at AS "createdAt"`
 const receiptFields = `r.id,r.number,r.quote_id AS "quoteId",r.patient_id AS "patientId",
-  r.amount,r.method,r.payer,r.memo,r.reversal_of AS "reversalOf",u.name AS author,
+  r.bundle_id AS "bundleId",r.amount,r.method,r.payer,r.memo,r.reversal_of AS "reversalOf",u.name AS author,
   to_char(r.paid_on,'YYYY-MM-DD') AS date,r.created_at AS "createdAt"`
 const receiptFrom = ' FROM receipts r LEFT JOIN "user" u ON u.id=r.author_id '
 financeRouter.get('/finance', async (req, res) => {
@@ -165,6 +168,7 @@ export async function recordPayment(
   q: Quote,
   input: Omit<PaymentInput, 'version'>,
   reversal: string | null = null,
+  bundleId: string | null = null,
 ) {
   if (q.status !== 'accepted')
     throw new HttpError(409, 'Seul un devis accepté peut recevoir un règlement.')
@@ -183,8 +187,8 @@ export async function recordPayment(
     throw new HttpError(409, 'Montant incompatible avec le solde du devis.')
   const result = await db.query(
     `WITH serial AS (UPDATE clinics SET next_payment=next_payment+1 WHERE id=$1 RETURNING next_payment-1 AS n)
-    INSERT INTO receipts(clinic_id,patient_id,quote_id,author_id,paid_on,amount,method,payer,memo,reversal_of,number)
-    SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,n FROM serial RETURNING id,number`,
+    INSERT INTO receipts(clinic_id,patient_id,quote_id,author_id,paid_on,amount,method,payer,memo,reversal_of,bundle_id,number)
+    SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,n FROM serial RETURNING id,number`,
     [
       clinicId,
       q.patientId,
@@ -196,6 +200,7 @@ export async function recordPayment(
       input.payer,
       input.memo,
       reversal,
+      bundleId,
     ],
   )
   await db.query('UPDATE quotes SET version=version+1 WHERE clinic_id=$1 AND id=$2', [clinicId, q.id])
@@ -340,4 +345,35 @@ financeRouter.patch('/quote-templates/:id', async (req, res) => {
     return rows[0]
   })
   res.json(result)
+})
+
+financeRouter.post('/cash/split', async (req, res) => {
+  const { clinicId } = req.ctx
+  const { parts, ...input } = groupPaymentSchema.parse(req.body)
+  const result = await transaction(async (db) => {
+    await scheduleLock(db, clinicId)
+    const bundleId = randomUUID()
+    const receipts = []
+    for (const part of parts) {
+      const q = await lockQuote(db, clinicId, part.quoteId, part.version)
+      const record = await recordPayment(
+        db,
+        clinicId,
+        req.actor.id,
+        q,
+        { ...input, amount: part.amount },
+        null,
+        bundleId,
+      )
+      await audit(
+        db,
+        req.ctx,
+        'Règlement groupé ' + bundleNumber(bundleId) + ' · ' + quoteNumber(q.number),
+        q.patientId,
+      )
+      receipts.push({ quoteId: q.id, number: record.number, amount: part.amount })
+    }
+    return { bundleId, receipts }
+  })
+  res.status(201).json(result)
 })

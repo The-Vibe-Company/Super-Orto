@@ -91,6 +91,7 @@ export type Payment = Omit<PaymentInput, 'version'> & {
   quoteId: string
   patientId: string
   number: number
+  bundleId?: string | null
   reversalOf: string | null
   author: string | null
   createdAt: string
@@ -218,3 +219,21 @@ export const quoteTemplateSchema = z
   })
 export type FeePlan = z.output<typeof quoteTemplateSchema>
 export type QuoteTemplate = { id: string; spec: FeePlan; version: number; archived: boolean }
+
+const partSchema = z.object({ quoteId: idSchema, amount: cents, version: versionSchema }).strict()
+export const groupPaymentSchema = paymentSchema
+  .omit({ version: true })
+  .extend({
+    parts: z.array(partSchema).min(1).max(40),
+  })
+  .strict()
+  .refine((d) => new Set(d.parts.map((p) => p.quoteId)).size === d.parts.length, {
+    message: 'Un devis ne peut apparaître qu’une seule fois.',
+  })
+  .refine((d) => d.parts.reduce((sum, p) => sum + p.amount, 0) === d.amount, {
+    message: 'La répartition doit correspondre au montant reçu.',
+  })
+export type GroupPayment = z.output<typeof groupPaymentSchema>
+export function bundleNumber(id: string) {
+  return 'G-' + id.slice(0, 8).toUpperCase()
+}

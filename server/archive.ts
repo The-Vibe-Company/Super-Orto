@@ -75,7 +75,7 @@ const datasets: Dataset[] = [
   {
     source: 'receipts',
     fields:
-      'id,patient_id,quote_id,number,author_id,paid_on,amount,method,payer,memo,reversal_of,created_at',
+      'id,patient_id,quote_id,number,author_id,paid_on,amount,method,payer,memo,reversal_of,bundle_id,created_at',
     one: patient,
     spreadsheet: true,
   },
