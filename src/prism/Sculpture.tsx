@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play, Rotate3D, RotateCcw, Orbit } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import type { Scene } from './Signature'
 import type { SculptureView } from './experience'
 import { useNear } from '../lib/useNear'
 
@@ -11,7 +12,7 @@ const materials = [
 ] as const
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)')
 
-export function Sculpture() {
+export function Sculpture({ report }: { report: (scene: Scene) => void }) {
   const [ref, near] = useNear<HTMLDivElement>(40)
   const canvas = useRef<HTMLCanvasElement>(null)
   const view = useRef<SculptureView | null>(null)
@@ -20,6 +21,7 @@ export function Sculpture() {
   const [auto, play] = useState(() => !reduce().matches)
   const supported = phase === 'interactive'
   const animate = auto && phase !== 'fallback'
+  useEffect(() => report({ finish: material, playing: animate }), [animate, material, report])
 
   useEffect(() => {
     if (!near) return

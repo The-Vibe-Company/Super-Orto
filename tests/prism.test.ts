@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { sculpture } from '../src/prism/sculpture.ts'
+import { smile, signatureVolume } from '../src/prism/smile.ts'
 import { launchPoints, rootEnds } from '../src/prism/anchors.ts'
 
 test('Sculpture de la vitrine · maillage fermé, normales unitaires et volume sans valeur manquante', () => {
@@ -25,7 +26,15 @@ test('Sculpture de la vitrine · maillage fermé, normales unitaires et volume s
 
 test('Les rendus de secours et la signature conservent leur éclairage sur fond transparent', async () => {
   const { default: sharp } = await import('sharp')
-  for (const name of ['cristal', 'cristal-mini', 'nacre', 'empreinte', 'sourire']) {
+  for (const name of [
+    'cristal',
+    'cristal-mini',
+    'nacre',
+    'empreinte',
+    'sourire',
+    'sourire-nacre',
+    'sourire-empreinte',
+  ]) {
     const { channels } = await sharp('public/' + name + '.webp')
       .resize(240)
       .stats()
@@ -53,4 +62,13 @@ test('Les deux rubans suivent les racines projetées y compris après un demi-to
     launchPoints(tips, identity, 400, 0.5),
     normal.map((p) => p.map((c) => c / 4)),
   )
+})
+
+test('Les deux arcs de la signature gardent leur surface et leurs normales avec le volume réduit', () => {
+  const full = sculpture(smile)
+  const tight = sculpture(smile, signatureVolume)
+  assert.ok(tight.field.length * 6 < full.field.length)
+  assert.deepEqual(tight.faces, full.faces)
+  assert.deepEqual(tight.positions, full.positions)
+  assert.deepEqual(tight.normals, full.normals)
 })

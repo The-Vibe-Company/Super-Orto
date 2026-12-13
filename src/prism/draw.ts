@@ -109,7 +109,7 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
     pending() {
       return submitted !== null && gl.clientWaitSync(submitted, 0, 0) === gl.TIMEOUT_EXPIRED
     },
-    render(pose: Pose, lightweight = false) {
+    render(pose: Pose, lightweight = false, finishFrame?: (turn: number[]) => void) {
       gl.deleteSync(submitted)
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
@@ -137,6 +137,7 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
         gl.disable(gl.BLEND)
         gl.enable(gl.DEPTH_TEST)
       }
+      finishFrame?.(matrix)
       submitted = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
     },
     dispose() {

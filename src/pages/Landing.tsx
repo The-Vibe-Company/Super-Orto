@@ -6,6 +6,7 @@ import { Play, ArrowRight, ArrowUpRight, Menu, Plus, ArrowDown, ArrowUp, X } fro
 import { Brand } from '../components/Brand'
 import { DayTour } from '../components/DayTour'
 import { Sculpture } from '../prism/Sculpture'
+import { Signature, type Scene } from '../prism/Signature'
 import { AlignerTracker } from '../components/Aligner'
 import { SearchDemo } from '../components/SearchDemo'
 import { CabinetPreview } from '../components/CabinetPreview'
@@ -25,19 +26,19 @@ const questions = [
     'Cliquez sur « Voir la démo » pour ouvrir un cabinet fictif pendant deux heures, sans inscription. Pour retrouver votre travail d’un jour à l’autre, créez un compte séparé. Les dossiers de la démo ne sont pas transférés.',
   ],
   [
-    'Que peut faire une famille depuis son téléphone ?',
+    'Que peut faire une famille depuis son téléphone ?',
     'Avec le lien temporaire ou le QR code du cabinet, elle retrouve les rendez-vous de la fratrie, confirme sa venue, demande un changement ou choisit parmi les horaires proposés. Les notes et documents restent au cabinet.',
   ],
   [
-    'Comment suivre la gestion du cabinet ?',
+    'Comment suivre la gestion du cabinet ?',
     'Suivez les devis, les échéances et les encaissements, vérifiez les commandes du laboratoire et anticipez les ruptures de stock. Le bilan d’activité se filtre par période et par praticien.',
   ],
   [
-    'Faut-il installer une application ?',
+    'Faut-il installer une application ?',
     'Super Orto s’ouvre dans votre navigateur sur ordinateur, tablette ou téléphone. Une connexion à Internet suffit.',
   ],
   [
-    'Puis-je utiliser de vrais dossiers ?',
+    'Puis-je utiliser de vrais dossiers ?',
     'Cette version est réservée aux essais avec des patients fictifs. L’hébergement de données de santé réelles n’a pas été validé. La démonstration n’est connectée à aucun service de l’Assurance Maladie.',
   ],
 ]
@@ -48,7 +49,8 @@ export function Landing() {
     const target = document.getElementById(location.hash.slice(1))
     if (target) target.scrollIntoView({ behavior: 'instant' })
   }, [])
-  const [closing, near] = useNear<HTMLElement>()
+  const [closing, near] = useNear<HTMLElement>(480)
+  const [scene, setScene] = useState<Scene>({ finish: 0, playing: true })
   const [menu, setMenu] = useState(false)
   const keyboardMenu = useRef(false)
   useEffect(() => {
@@ -145,7 +147,7 @@ export function Landing() {
               </Link>
             </div>
           </div>
-          <Sculpture />
+          <Sculpture report={setScene} />
           <a className="discover" href="#cabinet">
             <span>
               <ArrowDown size={18} />
@@ -224,18 +226,13 @@ export function Landing() {
       </section>
       <div className="night-end">
         <section
+          id="signature"
           aria-label="Essayer Super Orto"
           ref={closing}
           className={near ? 'end-cta near' : 'end-cta'}
         >
           <div className="land-width">
-            <img
-              src={near ? '/sourire.webp?v=2' : undefined}
-              alt=""
-              className="glass-mark"
-              width="1280"
-              height="1280"
-            />
+            <Signature near={near} scene={scene} />
             <div className="end-invite">
               <h2>
                 À votre <em>tour.</em>
@@ -256,17 +253,22 @@ export function Landing() {
           </div>
         </section>
         <footer className="land-width">
-          <Brand small />
-          <span>© {new Date().getFullYear()} Super Orto</span>
-          <Link to="/fonctionnalites">Fonctionnalités</Link>
-          <Link to="/film" state={{ play: true }}>
-            Le film
-          </Link>
-          <Link to="/presentation">Présentation</Link>
-          <Link to="/cabinet-3d">Le cabinet en 3D</Link>
-          <Link to="/consultation">En consultation</Link>
-          <Link to="/connexion">Connexion</Link>
-          <a href="#faq">FAQ</a>
+          <div className="foot-brand">
+            <Brand small />
+            <span>© {new Date().getFullYear()} Super Orto</span>
+          </div>
+          <nav aria-label="Découvrir Super Orto">
+            <Link to="/fonctionnalites">Fonctionnalités</Link>
+            <Link to="/consultation">En consultation</Link>
+            <a href="#faq">FAQ</a>
+            <Link to="/connexion">Connexion</Link>
+            <Link to="/cabinet-3d">Le cabinet en 3D</Link>
+            <Link to="/immersion?vue=2000.0.0.0.0">Sculptures 3D</Link>
+            <Link to="/film" state={{ play: true }}>
+              Le film
+            </Link>
+            <Link to="/presentation">Présentation</Link>
+          </nav>
           <a className="rise" aria-label="Retour en haut" href="#haut">
             <ArrowUp size={18} />
           </a>

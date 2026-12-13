@@ -59,11 +59,9 @@ function sculpt(x: number, y: number, z: number) {
 }
 
 export type Sculpture = ReturnType<typeof sculpture>
-export function sculpture(shape = sculpt) {
-  const width = 90,
-    height = 116,
-    depth = 76,
-    spacing = 0.026
+export function sculpture(shape = sculpt, volume: readonly [number, number, number] = [90, 116, 76]) {
+  const [width, height, depth] = volume
+  const spacing = 0.026
   const count = width * height * depth
   const field = new Float32Array(count)
   const origin = [width, height, depth].map((n) => (-(n - 1) * spacing) / 2)

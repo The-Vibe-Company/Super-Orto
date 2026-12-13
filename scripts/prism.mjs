@@ -27,22 +27,31 @@ try {
       return still()
     })
     render.dispose()
-    const { smile } = await import('/src/prism/smile.ts')
-    const emblem = prism(canvas, sculpture(smile), false)
-    emblem.render({ ...initial, angles: { x: 0.16, y: -0.39, z: -0.28 }, zoom: 1.415 })
-    images.push(still())
+    const { smile, signatureVolume, signaturePose } = await import('/src/prism/smile.ts')
+    const emblem = prism(canvas, sculpture(smile, signatureVolume), false)
+    for (const finish of [0, 1, 2]) {
+      emblem.render({ ...initial, ...signaturePose, finish })
+      images.push(still())
+    }
     emblem.dispose()
     return images
   })
-  for (const [index, name] of ['cristal', 'nacre', 'empreinte', 'sourire'].entries()) {
+  for (const [index, name] of [
+    'cristal',
+    'nacre',
+    'empreinte',
+    'sourire',
+    'sourire-nacre',
+    'sourire-empreinte',
+  ].entries()) {
     const image = sharp(Buffer.from(images[index], 'base64'))
-    const sizes = name === 'cristal' ? [1280, 790] : [name === 'sourire' ? 1024 : 1280]
+    const sizes = name === 'cristal' ? [1280, 790] : [name.startsWith('sourire') ? 1024 : 1280]
     for (const size of sizes) {
       const asset = name + (size === 790 ? '-mini' : '')
       const output = await image
         .clone()
         .resize(size)
-        .webp({ quality: name === 'empreinte' ? 91 : 88, alphaQuality: 94, effort: 6 })
+        .webp({ quality: name.endsWith('empreinte') ? 91 : 88, alphaQuality: 94, effort: 6 })
         .toFile('public/' + asset + '.webp')
       console.log(asset, output.size)
     }
