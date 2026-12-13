@@ -10,6 +10,7 @@ import {
   Download,
   FilePenLine,
   Mail,
+  MailPlus,
   MapPin,
   Phone,
   Plus,
@@ -158,6 +159,14 @@ function ContactCard({
         {!!c.notes && <p>{c.notes}</p>}
         {!c.practice && !c.email && !address && !c.phone && !c.notes && <p>Coordonnées à compléter.</p>}
       </div>
+      {!archived && clinic.role !== 'assistant' && (
+        <div className="contact-letter">
+          <Link className="btn light sm" to={'/app/correspondants/courriers?nouveau=' + c.id}>
+            <MailPlus size={15} />
+            Rédiger un courrier
+          </Link>
+        </div>
+      )}
       <div className="contact-cases">
         <header>
           <h3>
@@ -232,7 +241,7 @@ function ContactCard({
 }
 
 export function Directory() {
-  const { patients } = useWorkspace()
+  const { patients, clinic } = useWorkspace()
   const { data: list = [], error, isPending } = useResource<Contact[]>('/directory')
   const [params, setParams] = useSearchParams()
   const id = params.get('fiche')
@@ -299,6 +308,12 @@ export function Directory() {
           </p>
         </div>
         <div className="button-row">
+          {clinic.role !== 'assistant' && (
+            <Link className="btn light" to="/app/correspondants/courriers">
+              <Mail size={16} />
+              Courriers
+            </Link>
+          )}
           <button className="btn light" disabled={!view.length} onClick={exportCSV}>
             <Download size={15} />
             CSV

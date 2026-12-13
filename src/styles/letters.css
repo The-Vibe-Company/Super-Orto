@@ -1,0 +1,223 @@
+.contact-letter {
+  padding: 0 26px 22px;
+}
+.letter-local {
+  margin-bottom: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.letter-local h2 {
+  margin-bottom: 6px;
+}
+.letter-list {
+  overflow: hidden;
+}
+.letter-filters,
+.letter-row,
+.letter-info,
+.letter-model,
+.letter-proof header,
+.letter-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.letter-filters {
+  padding: 16px 21px;
+}
+.letter-filters label {
+  flex: 1;
+}
+.letter-filters select {
+  max-width: 225px;
+  font-size: 14px;
+}
+.letter-row {
+  width: 100%;
+  padding: 17px 22px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.letter-row > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+.letter-row:hover {
+  background: #f8fbff;
+}
+.letter-row:hover b {
+  color: #1454cc;
+}
+.letter-row time {
+  min-width: 105px;
+  color: var(--body);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.letter-row > svg {
+  color: #7387a1;
+}
+.letter-row .badge {
+  min-width: 119px;
+  justify-content: center;
+}
+.letter-row small,
+.letter-model small {
+  display: block;
+  color: var(--body);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.letter-tags {
+  background: #f3f7ff;
+  border: 1px solid #e6effc;
+  border-radius: 12px;
+  padding: 12px;
+}
+.letter-tags > p {
+  font-size: 13px;
+  color: #425c7f;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.letter-tags > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.letter-tags button {
+  font-size: 12px;
+  border-radius: 8px;
+  color: #1850be;
+  background: white;
+  border: 1px solid #cfe0ff;
+  padding: 6px 9px;
+  font-weight: 550;
+}
+.letter-tags button:hover {
+  border-color: var(--blue);
+}
+.letter-contact {
+  align-items: flex-end;
+  gap: 8px;
+}
+.letter-contact label {
+  min-width: 0;
+  flex: 1;
+}
+.letter-model {
+  border: 1px solid var(--line);
+  padding: 13px 15px;
+  border-radius: 13px;
+}
+.letter-model:hover {
+  background: #f8fbff;
+  border-color: #c8dbfc;
+}
+.letter-model > button:first-child {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.letter-model > svg {
+  color: #6e829d;
+}
+.letter-info {
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.letter-info .link {
+  overflow-wrap: anywhere;
+}
+.letter-proof {
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--blue);
+  border-radius: 3px;
+  box-shadow: 0 6px 22px #143b6d0c;
+  padding: clamp(18px, 4vw, 36px);
+  line-height: 1.75;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.letter-proof header {
+  font-family: var(--display);
+  align-items: flex-start;
+}
+.letter-proof header span {
+  font-size: 13px;
+  color: var(--body);
+  white-space: nowrap;
+}
+.letter-proof .letter-recipient {
+  margin: 28px 0 24px auto;
+  width: 55%;
+  font-size: 13px;
+  color: var(--body);
+}
+.letter-proof h3 {
+  margin: 24px 0 18px;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+.letter-proof > strong {
+  display: block;
+  margin-top: 20px;
+}
+.letter-events {
+  display: grid;
+  gap: 6px;
+  color: var(--body);
+  font-size: 13px;
+}
+.letter-events > p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.letter-events:empty {
+  display: none;
+}
+@media (max-width: 780px) {
+  .contact-letter {
+    padding-inline: 17px;
+  }
+  .letter-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+    gap: 9px;
+  }
+  .letter-filters select {
+    max-width: none;
+  }
+  .letter-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 16px;
+  }
+  .letter-row .stat-symbol,
+  .letter-row > svg {
+    display: none;
+  }
+  .letter-row > span:nth-child(2) {
+    grid-column: 1/-1;
+  }
+  .letter-row .badge {
+    min-width: 0;
+  }
+  .letter-local .btn {
+    font-size: 13px;
+    padding: 9px 13px;
+  }
+  .letter-proof .letter-recipient {
+    width: 75%;
+  }
+}

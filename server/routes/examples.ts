@@ -1,3 +1,4 @@
+import { makeEnvelope } from './letters.ts'
 import { contactSchema, lookup } from '../../shared/directory.ts'
 import { insertContact } from './directory.ts'
 import { addExpenseSchema } from '../../shared/expenses.ts'
@@ -255,6 +256,34 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
         'Appel',
         date(-20 - i),
       ],
+    )
+  }
+  for (const [i, state] of [
+    [1, 'draft'],
+    [2, 'ready'],
+    [4, 'delivered'],
+  ] as const) {
+    const patient = people[i]
+    const contactId = patient.referrerId!
+    const body =
+      'Bonjour,\n\nJe vous remercie de m’avoir adressé ' +
+      patient.firstName +
+      ' ' +
+      patient.lastName +
+      '. Je reste disponible pour un échange afin de coordonner nos prochains rendez-vous.\n\nBien cordialement,'
+    const info = await makeEnvelope(db, ctx, {
+      patientId: patient.id,
+      contactId,
+      subject: 'Suivi de ' + patient.firstName + ' ' + patient.lastName,
+      body,
+      date: date(-7),
+      replyBy: date(state === 'delivered' ? -1 : 10),
+    })
+    await db.query(
+      `INSERT INTO letters(clinic_id,patient_id,contact_id,status,info,approved_at,approved_by,delivered_at)
+      VALUES($1,$2,$3,$4,$5,CASE WHEN $4<>'draft' THEN now()-interval '6 days' END,
+      CASE WHEN $4<>'draft' THEN $6 END,CASE WHEN $4='delivered' THEN now()-interval '5 days' END)`,
+      [clinicId, patient.id, contactId, state, info, ctx.user.name],
     )
   }
   for (const [index, state] of [
@@ -535,7 +564,7 @@ examplesRouter.delete('/examples', async (req, res) => {
     await db.query('DELETE FROM patients WHERE clinic_id=$1 AND is_example', [req.ctx.clinicId])
     await db.query(
       `DELETE FROM correspondents c WHERE c.clinic_id=$1 AND c.is_example
-      AND NOT EXISTS(SELECT 1 FROM patients p WHERE p.clinic_id=c.clinic_id AND p.referrer_id=c.id)`,
+      AND NOT EXISTS(SELECT 1 FROM patients p WHERE p.clinic_id=c.clinic_id AND p.referrer_id=c.id) AND NOT EXISTS(SELECT 1 FROM letters l WHERE l.clinic_id=c.clinic_id AND l.contact_id=c.id)`,
       [req.ctx.clinicId],
     )
     await db.query('DELETE FROM supplies WHERE clinic_id=$1 AND is_example', [req.ctx.clinicId])

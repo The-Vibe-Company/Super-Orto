@@ -1,3 +1,4 @@
+import { Letters } from './Letters'
 import { Directory } from './Directory'
 import { BookUser } from 'lucide-react'
 import { OnlineBookings } from './OnlineBookings'
@@ -325,6 +326,7 @@ function Shell() {
             <Route path="taches" element={<Tasks />} />
             <Route path="familles" element={<Families />} />
             <Route path="familles/premiere-visite" element={<OnlineBookings />} />
+            <Route path="correspondants/courriers" element={<Letters />} />
             <Route path="correspondants" element={<Directory />} />
             <Route path="finances" element={<Finance />} />
             <Route path="accords" element={<CoveragePanel />} />

@@ -10,6 +10,7 @@ import {
   History,
   LayoutGrid,
   MessagesSquare,
+  Mail,
   NotebookPen,
   ScanLine,
   Truck,
@@ -25,6 +26,7 @@ export const sections = [
   { id: 'schema', title: 'Schéma dentaire', icon: ScanLine },
   { id: 'rdv', title: 'Rendez-vous', icon: CalendarCheck2 },
   { id: 'documents', title: 'Documents', icon: Files },
+  { id: 'courriers', title: 'Courriers', icon: Mail },
   { id: 'finances', title: 'Finances', icon: Wallet },
   { id: 'accords', title: 'Accords', icon: FileCheck2 },
   { id: 'laboratoire', title: 'Laboratoire', icon: Truck },
@@ -33,7 +35,7 @@ export const sections = [
   { id: 'historique', title: 'Historique', icon: History },
 ]
 export const availableSections = (role: Role) =>
-  sections.filter((s) => role !== 'assistant' || !['schema', 'parcours'].includes(s.id))
+  sections.filter((s) => role !== 'assistant' || !['schema', 'parcours', 'courriers'].includes(s.id))
 export function PatientSections({
   tab,
   change,

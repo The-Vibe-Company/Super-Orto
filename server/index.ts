@@ -1,3 +1,4 @@
+import { letterRouter } from './routes/letters.ts'
 import { directoryRouter } from './routes/directory.ts'
 import { receptionRouter, receptionPublic } from './routes/reception.ts'
 import { closuresRouter } from './routes/closures.ts'
@@ -86,6 +87,7 @@ app.use(
   closuresRouter,
   receptionRouter,
   directoryRouter,
+  letterRouter,
   examplesRouter,
 )
 app.use('/api', (_req, res) => {

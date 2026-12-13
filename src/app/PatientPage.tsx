@@ -1,3 +1,4 @@
+import { Letters } from './Letters'
 import { Treatment } from './Treatment'
 import { PatientSections, availableSections } from './PatientSections'
 import { Families } from './Families'
@@ -459,6 +460,7 @@ export function PatientPage() {
           actions={<ReportButton dossier={data} />}
         />
       )}
+      {tab === 'courriers' && <Letters key={p.id} patient={p} />}
       {tab === 'parcours' && <Treatment key={p.id} patient={p} />}
       {tab === 'rdv' && <PatientVisits patient={p} />}
       {tab === 'famille' && <Families key={p.id} patient={p} />}
