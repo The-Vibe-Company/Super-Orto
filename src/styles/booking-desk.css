@@ -1,0 +1,171 @@
+.book-week {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+  min-width: 0;
+}
+.book-week legend {
+  font-size: 14px;
+  font-weight: 595;
+  margin-bottom: 9px;
+  padding: 0;
+}
+.book-week button {
+  min-height: 43px;
+  font-size: 14px;
+  font-weight: 610;
+  background: var(--faint);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--body);
+}
+.book-week button[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: #a9c7ff;
+  color: #1152ce;
+}
+.booking-link {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+}
+.booking-desk .booking-link h2 {
+  margin-bottom: 3px;
+}
+.booking-link > p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--body);
+}
+.booking-link > .link,
+.possible-matches button,
+.request-foot .link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.booking-link .danger-link {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  width: 100%;
+  margin-top: 5px;
+}
+.booking-link .booking-code {
+  width: min(190px, 100%);
+  align-self: center;
+}
+.booking-link .booking-code + .link {
+  align-self: center;
+}
+.booking-link input[readonly] {
+  font-size: 13px;
+}
+.booking-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--green);
+  font-weight: 640;
+  background: #e6f9f0;
+  padding: 8px 11px;
+  border-radius: 10px;
+}
+.booking-live i {
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: #128163;
+}
+.desk-person {
+  display: grid;
+  gap: 5px;
+  background: var(--faint);
+  border-radius: 14px;
+  padding: 16px 18px;
+  font-size: 14px;
+  color: var(--body);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.desk-person b {
+  font-weight: 660;
+  font-size: 16px;
+  color: var(--ink);
+}
+.desk-person p {
+  color: #1854c5;
+  font-weight: 580;
+}
+.possible-matches {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  background: #fff2e4;
+  color: #783909;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 19px;
+}
+.possible-matches button {
+  font-weight: 650;
+}
+.request-item {
+  padding: 23px;
+}
+.request-item + .request-item {
+  border-top: 1px solid var(--line);
+}
+.request-item .person > div {
+  min-width: 0;
+}
+.request-item .person b {
+  font-size: 16px;
+  font-weight: 665;
+}
+.request-item .person small {
+  margin-top: 3px;
+  font-size: 13px;
+}
+.requested-time,
+.request-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.requested-time {
+  margin: 18px 0;
+  color: #15396b;
+  font-size: 14px;
+  font-weight: 600;
+}
+.requested-time svg {
+  color: var(--blue);
+}
+.request-foot {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: var(--body);
+  font-size: 13px;
+}
+@media (max-width: 680px) {
+  .request-item {
+    padding: 18px;
+  }
+  .book-week {
+    gap: 4px;
+  }
+  .book-week button {
+    font-size: 12px;
+    min-height: 38px;
+  }
+  .booking-link {
+    gap: 13px;
+  }
+}

@@ -1,3 +1,4 @@
+import { OnlineBookings } from './OnlineBookings'
 import { useWalkthrough, EndTrial, TrialBar } from './Discovery'
 import { MessagesSquare } from 'lucide-react'
 import { Families } from './Families'
@@ -91,6 +92,11 @@ function QuickFind({ onClose, onAdd }: { onClose: () => void; onAdd: (type: stri
     { label: 'Nouveau patient', icon: UserPlus, go: newPatient },
     { label: 'Nouveau rendez-vous', icon: CalendarPlus, go: () => onAdd('visit') },
     { label: 'Nouvelle tâche', icon: ListPlus, go: () => onAdd('task') },
+    {
+      label: 'Premières visites en ligne',
+      icon: CalendarPlus,
+      go: () => navigate('/app/familles/premiere-visite'),
+    },
     ...navigation.map((n) => ({ ...n, go: () => navigate(n.to) })),
   ].filter((a) => !text || a.label.toLowerCase().includes(text.toLowerCase()))
   const choices = [
@@ -315,6 +321,7 @@ function Shell() {
             <Route path="accueil" element={<WaitingRoom />} />
             <Route path="taches" element={<Tasks />} />
             <Route path="familles" element={<Families />} />
+            <Route path="familles/premiere-visite" element={<OnlineBookings />} />
             <Route path="finances" element={<Finance />} />
             <Route path="accords" element={<CoveragePanel />} />
             <Route path="laboratoire" element={<Lab />} />

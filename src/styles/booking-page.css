@@ -1,0 +1,369 @@
+.book-page {
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 86% 6%, #dceeff 0, transparent 58%),
+    linear-gradient(150deg, #fff, #f3f9ff 60%, #e6f4ff);
+  overflow-wrap: anywhere;
+  padding: 0 clamp(20px, 5vw, 74px) 25px;
+}
+.book-page > header,
+.book-page > header > span,
+.book-step,
+.book-month,
+.book-month > div,
+.book-range h3,
+.book-clinic section div,
+.book-chosen,
+.book-autofill,
+.book-private,
+.book-step button.link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.book-page > header {
+  height: 95px;
+  max-width: 1220px;
+  margin: auto;
+  justify-content: space-between;
+}
+.book-page > header > span {
+  font-size: 13px;
+  color: #1956ad;
+  font-weight: 600;
+  background: #ffffff9a;
+  border: 1px solid #fff;
+  padding: 9px 14px;
+  border-radius: 99px;
+}
+.book-page > main {
+  max-width: 970px;
+  margin: 48px auto 80px;
+  min-height: 53vh;
+}
+.book-page h1 {
+  font-size: clamp(43px, 5.1vw, 69px);
+  letter-spacing: -0.071em;
+  font-weight: 690;
+  line-height: 1;
+  margin-bottom: 40px;
+  text-wrap: balance;
+}
+.book-page h1 em {
+  font: italic 1.17em/0.94 var(--serif);
+  color: var(--blue);
+  letter-spacing: -0.045em;
+}
+.book-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.35fr);
+  gap: 29px;
+  align-items: start;
+}
+.book-clinic,
+.book-box {
+  border-radius: 27px;
+  background: #fff;
+  border: 1px solid #dfeaf9;
+  box-shadow: 0 12px 50px #133d7710;
+  overflow: hidden;
+}
+.book-clinic > img {
+  width: 100%;
+  aspect-ratio: 1.55;
+  object-fit: cover;
+  object-position: 50% 59%;
+}
+.book-clinic section {
+  padding: 26px;
+}
+.book-clinic h2 {
+  margin-bottom: 20px;
+  font-size: 23px;
+}
+.book-clinic section div {
+  font-size: 15px;
+  line-height: 1.55;
+  color: #304669;
+  margin-top: 12px;
+}
+.book-clinic section div svg {
+  color: var(--blue);
+}
+.book-clinic section p {
+  margin-top: 19px;
+  font-size: 14px;
+  color: var(--body);
+  line-height: 1.6;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  white-space: pre-wrap;
+}
+.book-box {
+  padding: clamp(23px, 3vw, 39px);
+  min-width: 0;
+}
+.book-step {
+  min-height: 35px;
+  color: #1758d6;
+  font-size: 14px;
+  font-weight: 625;
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+.book-step .icon-btn,
+.book-step button.link {
+  margin-left: auto;
+}
+.book-step > span {
+  display: grid;
+  place-items: center;
+  min-width: 31px;
+  height: 31px;
+  border-radius: 12px;
+  background: var(--tint);
+  font-size: 13px;
+  font-weight: 690;
+}
+.book-box h2 {
+  font-size: clamp(24px, 2.1vw, 31px);
+  letter-spacing: -0.055em;
+  font-weight: 730;
+}
+.book-box > p {
+  font-size: 14px;
+  color: var(--body);
+  line-height: 1.5;
+  margin: 10px 0;
+}
+.book-month {
+  justify-content: space-between;
+  margin: 26px 0 15px;
+}
+.book-month b {
+  font-weight: 655;
+  letter-spacing: -0.025em;
+}
+.book-month button {
+  border-radius: 11px;
+  width: 33px;
+  height: 33px;
+  border: 1px solid var(--line);
+}
+.book-days,
+.book-range > div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+.book-days button {
+  background: #f5f8fd;
+  border-radius: 16px;
+  padding: 12px 1px;
+  color: #3b5a7b;
+  font-size: 13px;
+  font-weight: 550;
+  transition: 0.18s ease;
+}
+.book-days button b {
+  display: block;
+  font: 735 23px/1.35 var(--display);
+  letter-spacing: -0.04em;
+}
+.book-days button small {
+  font-size: 12px;
+}
+.book-days button:hover {
+  background: #e5efff;
+}
+.book-days button[aria-pressed='true'] {
+  background: var(--blue);
+  color: white;
+  box-shadow: 0 5px 13px #145ef32e;
+}
+.book-range {
+  margin-top: 24px;
+}
+.book-range h3 {
+  font-size: 14px;
+  color: var(--body);
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.book-range > div {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.book-range button {
+  color: #124fbf;
+  background: #fff;
+  border-radius: 13px;
+  border: 1px solid #cee2fa;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  transition: 0.2s ease;
+}
+.book-range button:hover {
+  background: var(--tint);
+  border-color: #518bfa;
+  transform: translateY(-2px);
+}
+.book-chosen,
+.book-notice {
+  border-radius: 14px;
+  padding: 15px;
+  margin-top: 19px;
+  background: #eef5ff;
+  color: #1852a9;
+  font-size: 14px;
+  font-weight: 580;
+  line-height: 1.5;
+}
+.book-autofill {
+  font-size: 14px;
+  justify-self: start;
+  margin-top: 20px;
+}
+.book-page > footer {
+  text-align: center;
+  color: #4b6584;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.book-message {
+  max-width: 595px;
+  margin: auto;
+}
+.book-message h1 {
+  font-size: clamp(32px, 3.8vw, 46px);
+  margin: 18px 0 26px;
+  letter-spacing: -0.06em;
+  line-height: 1.07;
+}
+.book-message p {
+  margin: 20px 0;
+  line-height: 1.7;
+  font-size: 15px;
+}
+.book-message .button-row {
+  margin-top: 20px;
+}
+.book-message .book-private {
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 0;
+}
+.book-message .error-box {
+  margin: 15px 0;
+}
+@media (max-width: 800px) {
+  .book-grid {
+    gap: 18px;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  }
+  .book-page {
+    padding-inline: 4vw;
+  }
+  .book-clinic section {
+    padding: 19px;
+  }
+  .book-box {
+    padding: 22px;
+  }
+}
+@media (max-width: 690px) {
+  .book-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .book-page > main {
+    margin: 28px auto 45px;
+    max-width: 520px;
+  }
+  .book-page > header {
+    height: 72px;
+  }
+  .book-page h1 {
+    margin-bottom: 26px;
+    font-size: clamp(38px, 9vw, 54px);
+  }
+  .book-page > header > span {
+    font-size: 12px;
+    gap: 6px;
+    padding: 8px 11px;
+  }
+  .book-clinic {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    padding: 15px;
+    border-radius: 20px;
+  }
+  .book-clinic img {
+    display: block;
+    width: 24%;
+    border-radius: 13px;
+    aspect-ratio: 0.86;
+  }
+  .book-clinic section {
+    padding: 0;
+    min-width: 0;
+  }
+  .book-clinic h2 {
+    font-size: 18px;
+    margin: 0;
+  }
+  .book-clinic section div,
+  .book-clinic section p {
+    margin-top: 5px;
+    font-size: 13px;
+  }
+  .book-clinic section p {
+    padding: 0;
+    border: 0;
+  }
+  .book-clinic section div svg {
+    width: 14px;
+  }
+  .book-days {
+    gap: 6px;
+  }
+  .book-days button {
+    border-radius: 13px;
+    padding: 10px 0;
+  }
+  .book-box {
+    padding: 19px;
+    border-radius: 21px;
+  }
+  .book-range > div {
+    gap: 6px;
+  }
+  .book-range button {
+    font-size: 14px;
+  }
+  .book-message h1 {
+    font-size: 34px;
+  }
+  .book-page .brand-small {
+    font-size: 20px;
+    gap: 6px;
+  }
+}
+@media (max-width: 365px) {
+  .book-page > header > span svg {
+    display: none;
+  }
+  .book-page .brand-small {
+    font-size: 18px;
+  }
+  .book-range button {
+    font-size: 13px;
+  }
+  .book-box {
+    padding: 15px;
+  }
+  .book-clinic img {
+    display: none;
+  }
+}

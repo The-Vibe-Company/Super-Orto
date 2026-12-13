@@ -1,3 +1,4 @@
+import { waitingOnline } from './booking.ts'
 import { digest, unavailable, grant, familyLog, type Grant } from './familyGrant.ts'
 import { publicChoices } from './offers.ts'
 import { randomBytes } from 'node:crypto'
@@ -66,7 +67,8 @@ familyRouter.get('/families/count', async (req, res) => {
     "SELECT count(*)::int AS count FROM family_requests WHERE clinic_id=$1 AND state='pending'",
     [req.ctx.clinicId],
   )
-  res.json(rows[0])
+  const first = await waitingOnline(req.ctx.clinicId)
+  res.json({ count: rows[0].count + first, first })
 })
 familyRouter.get('/families', async (req, res) => {
   const { clinicId } = req.ctx

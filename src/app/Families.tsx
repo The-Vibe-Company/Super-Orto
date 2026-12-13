@@ -1,3 +1,4 @@
+import { FirstVisitsLink } from './OnlineBookings'
 import { OfferList, useOffers } from './Offers'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -513,6 +514,7 @@ export function Families({ patient }: { patient?: PatientSummary }) {
           >
             <RefreshCw size={17} className={loading ? 'spin' : ''} />
           </button>
+          {!patient && <FirstVisitsLink />}
           {!patient?.archivedAt && (
             <button className="btn" onClick={() => open(true)}>
               <QrCode size={17} />

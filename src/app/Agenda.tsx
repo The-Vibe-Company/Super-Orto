@@ -2,6 +2,7 @@ import { CancellationMatch } from './Offers'
 import { useState, type DragEvent } from 'react'
 import {
   CalendarDays,
+  Globe,
   CalendarPlus,
   Check,
   ChevronLeft,
@@ -12,7 +13,7 @@ import {
   Plus,
   UserRound,
 } from 'lucide-react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams, Link } from 'react-router-dom'
 import { at, capitalize, formatDay, today } from '../../shared/dates'
 import {
   isSkipped,
@@ -163,6 +164,14 @@ export function Agenda() {
           </p>
         </div>
         <div className="button-row">
+          <Link
+            className="btn light"
+            to="/app/familles/premiere-visite"
+            title="Premières visites en ligne"
+          >
+            <Globe size={16} />
+            En ligne
+          </Link>
           <button
             className="btn light"
             onClick={() => setDraft({ kind: 'Indisponibilité', day, chair: chair || 1 })}

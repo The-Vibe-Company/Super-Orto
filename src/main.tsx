@@ -10,6 +10,10 @@ import './styles/base.css'
 import { Landing } from './pages/Landing'
 import { queries } from './lib/api'
 
+const BookingPage = lazy(() => import('./pages/BookingPage'))
+const BookingStatus = lazy(() =>
+  import('./pages/BookingPage').then((m) => ({ default: m.BookingStatus })),
+)
 const DemoPage = lazy(() => import('./pages/DemoPage'))
 const AuthPage = lazy(() => import('./pages/AuthPage'))
 const FamilyPage = lazy(() => import('./pages/FamilyPage'))
@@ -34,6 +38,8 @@ createRoot(document.getElementById('root')!).render(
               <Route key={path} path={path} element={<AuthPage key={mode} mode={mode} />} />
             ))}
             <Route path="/demo" element={<DemoPage />} />
+            <Route path="/rdv/:slug" element={<BookingPage />} />
+            <Route path="/demande" element={<BookingStatus />} />
             <Route path="/famille" element={<FamilyPage />} />
             <Route path="/invitation/:id" element={<InvitePage />} />
             <Route path="/app/*" element={<Practice />} />
