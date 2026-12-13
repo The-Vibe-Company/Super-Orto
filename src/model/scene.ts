@@ -22,6 +22,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { parseStl } from '../../shared/stl'
 import { illustration } from './arcade'
 import { makeTray } from './tray'
+import { canvasRenderer } from './canvas/renderer'
 import { download } from '../lib/download'
 
 const directions = {
@@ -53,6 +54,31 @@ function imported(data: Uint8Array) {
   )
   return group
 }
+function display(onError: () => void, accelerated = true) {
+  if (accelerated) {
+    const canvas = document.createElement('canvas')
+    try {
+      const context = canvas.getContext('webgl2', {
+        alpha: true,
+        antialias: true,
+        preserveDrawingBuffer: false,
+        powerPreference: 'low-power',
+      })
+      if (context) {
+        const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true })
+        renderer.setClearColor(0x000000, 0)
+        renderer.toneMapping = NeutralToneMapping
+        renderer.toneMappingExposure = 1.03
+        canvas.dataset.engine = 'webgl'
+        return { canvas, renderer }
+      }
+    } catch {
+      // The context may exist even when the graphics backend cannot initialise.
+    }
+  }
+  const canvas = document.createElement('canvas')
+  return { canvas, renderer: canvasRenderer(canvas, onError) }
+}
 export function createScene(
   host: HTMLDivElement,
   data: Uint8Array | undefined,
@@ -61,34 +87,21 @@ export function createScene(
   { embedded = false, panel, onPose }: ViewOptions = {},
 ) {
   const model = data ? imported(data) : illustration()
-  const canvas = document.createElement('canvas')
-  const context = canvas.getContext('webgl2', {
-    alpha: true,
-    antialias: true,
-    preserveDrawingBuffer: false,
-    powerPreference: 'low-power',
-  })
-  if (!context)
-    throw new Error(
-      embedded
-        ? 'La 3D est indisponible sur cet appareil. Essayez la comparaison de photos.'
-        : 'Cet appareil ne propose pas WebGL 2. Le fichier original reste téléchargeable.',
+  let { canvas, renderer } = display(onError)
+  function attach() {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    canvas.setAttribute(
+      'aria-label',
+      panel
+        ? 'Modèle ' + panel + ' en trois dimensions. Faites glisser pour tourner.'
+        : embedded
+          ? 'Arcade illustrative en trois dimensions. Faites glisser pour tourner ou utilisez les vues prédéfinies.'
+          : 'Vue 3D. Faites glisser pour tourner, utilisez la molette ou pincez pour agrandir.',
     )
-  const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-  renderer.setClearColor(0x000000, 0)
-  renderer.toneMapping = NeutralToneMapping
-  renderer.toneMappingExposure = 1.03
-  canvas.setAttribute(
-    'aria-label',
-    panel
-      ? 'Modèle ' + panel + ' en trois dimensions. Faites glisser pour tourner.'
-      : embedded
-        ? 'Arcade illustrative en trois dimensions. Faites glisser pour tourner ou utilisez les vues prédéfinies.'
-        : 'Vue 3D. Faites glisser pour tourner, utilisez la molette ou pincez pour agrandir.',
-  )
-  canvas.setAttribute('role', 'img')
-  host.replaceChildren(canvas)
+    canvas.setAttribute('role', 'img')
+    host.replaceChildren(canvas)
+  }
+  attach()
   const scene = new Scene()
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.01, 1000)
   const controls = new OrbitControls(camera, canvas)
@@ -133,6 +146,10 @@ export function createScene(
     visible = true
   function render() {
     if (!disposed) renderer.render(scene, camera)
+  }
+  function capture() {
+    if ('capture' in renderer) renderer.capture(scene, camera)
+    else render()
   }
   function update() {
     for (const m of meshes) {
@@ -296,11 +313,36 @@ export function createScene(
   const observer = new ResizeObserver(resize)
   function lost(event: Event) {
     event.preventDefault()
-    if (!disposed) onError()
+    if (disposed || canvas.dataset.engine !== 'webgl') return
+    try {
+      // Keep the existing camera, selection, model, layer and linked view.
+      const next = display(onError, false)
+      unbind()
+      controls.disconnect()
+      start = null
+      renderer.dispose()
+      canvas = next.canvas
+      renderer = next.renderer
+      attach()
+      controls.connect(canvas)
+      if (embedded || panel) canvas.style.touchAction = 'pan-y'
+      bind()
+      resize()
+    } catch {
+      onError()
+    }
   }
-  canvas.addEventListener('pointerdown', down)
-  canvas.addEventListener('pointerup', release)
-  canvas.addEventListener('webglcontextlost', lost)
+  function bind() {
+    canvas.addEventListener('pointerdown', down)
+    canvas.addEventListener('pointerup', release)
+    canvas.addEventListener('webglcontextlost', lost)
+  }
+  function unbind() {
+    canvas.removeEventListener('pointerdown', down)
+    canvas.removeEventListener('pointerup', release)
+    canvas.removeEventListener('webglcontextlost', lost)
+  }
+  bind()
   controls.addEventListener('change', changed)
   view('oblique')
   resize()
@@ -323,6 +365,7 @@ export function createScene(
       try {
         renderer.setPixelRatio(1)
         size(width, height)
+        if ('capture' in renderer) renderer.capture(scene, camera)
         ctx.drawImage(canvas, left, top, width, height)
       } finally {
         renderer.setPixelRatio(density)
@@ -353,22 +396,23 @@ export function createScene(
     },
     save() {
       const old = scene.background
-      scene.background = new Color('#eaf3ff')
-      render()
-      canvas.toBlob((blob) => {
-        if (blob) download(blob, 'image/png', 'super-orto-vue-3d.png')
-      })
-      scene.background = old
-      render()
+      try {
+        scene.background = new Color('#eaf3ff')
+        capture()
+        canvas.toBlob((blob) => {
+          if (blob) download(blob, 'image/png', 'super-orto-vue-3d.png')
+        })
+      } finally {
+        scene.background = old
+        render()
+      }
     },
     dispose() {
       disposed = true
       if (frame) cancelAnimationFrame(frame)
       observer.disconnect()
       viewport.disconnect()
-      canvas.removeEventListener('pointerdown', down)
-      canvas.removeEventListener('pointerup', release)
-      canvas.removeEventListener('webglcontextlost', lost)
+      unbind()
       controls.removeEventListener('change', changed)
       controls.dispose()
       for (const m of meshes) {
@@ -377,7 +421,7 @@ export function createScene(
       }
       tray?.dispose()
       renderer.dispose()
-      renderer.forceContextLoss()
+      if ('forceContextLoss' in renderer) renderer.forceContextLoss()
       canvas.remove()
     },
   }
