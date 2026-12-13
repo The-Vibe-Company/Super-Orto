@@ -1,3 +1,6 @@
+import { TaskBoard, TaskNav } from './TaskBoard'
+import { occurrences, rhythms, type Cadence } from '../../shared/worklist'
+import { Repeat2 } from 'lucide-react'
 import { CallBanner, CallDesk } from './Calls'
 import { AvailabilityFields, availabilityLabel, OfferModal } from './Offers'
 import { standardAvailability, findOptions, openings } from '../../shared/offers'
@@ -40,14 +43,39 @@ type TaskDraft = {
   title?: string
   dueOn?: string
 }
-export function TaskForm({ draft, onClose }: { draft: TaskDraft; onClose: () => void }) {
-  const task = draft.task
+export function TaskForm({
+  draft,
+  onClose,
+  onSaved,
+}: {
+  draft: TaskDraft
+  onClose: () => void
+  onSaved?: (category: string) => void
+}) {
+  const [task] = useState(draft.task)
+  const { tasks } = useTasks()
+  const [series, reviewSeries] = useState<Task[]>()
+  const [cadence, cycle] = useState<Cadence | ''>('')
+  const [count, repeat] = useState('4')
+  const [from, changeDay] = useState(task?.dueOn || draft.dueOn || today())
   const { clinic } = useWorkspace()
   const { busy, run, error } = useAction()
   const write = useWrite()
   const [patientId, choose] = useState<string | null>(draft.patientId || task?.patientId || null)
   const [remove, setRemove] = useState(false)
   const [type, setType] = useState<string>(task?.category ?? draft.category ?? 'À faire')
+  const frequency = type !== 'Liste d’attente' && !task && cadence
+  const days =
+    frequency && from && Number(count) >= 2 && Number(count) <= 52
+      ? occurrences(from, frequency, Number(count))
+      : []
+  const remaining = task?.seriesId
+    ? tasks
+        .filter(
+          (t) => t.seriesId === task.seriesId && t.seriesPosition! >= task.seriesPosition! && !t.doneAt,
+        )
+        .sort((a, b) => a.seriesPosition! - b.seriesPosition!)
+    : []
   const [availability, setAvailability] = useState(
     () =>
       task?.availability || {
@@ -74,8 +102,13 @@ export function TaskForm({ draft, onClose }: { draft: TaskDraft; onClose: () => 
     }
     void run(async () => {
       if (task) await write('/tasks/' + task.id, 'PUT', { version: task.version, task: data })
+      else if (frequency)
+        await write('/task-series', 'POST', { task: data, cadence: frequency, count: Number(count) })
       else await write('/tasks', 'POST', data)
-      toast.success(task ? 'Tâche mise à jour' : 'Tâche ajoutée')
+      toast.success(
+        task ? 'Tâche mise à jour' : frequency ? count + ' tâches planifiées' : 'Tâche ajoutée',
+      )
+      onSaved?.(String(category))
       onClose()
     })
   }
@@ -126,9 +159,11 @@ export function TaskForm({ draft, onClose }: { draft: TaskDraft; onClose: () => 
         <label className="field">
           Catégorie
           <select name="category" value={type} onChange={(e) => setType(e.target.value)}>
-            {taskCategories.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
+            {taskCategories
+              .filter((c) => !task?.seriesId || c !== 'Liste d’attente')
+              .map((c) => (
+                <option key={c}>{c}</option>
+              ))}
           </select>
         </label>
         <label className="field">
@@ -136,7 +171,8 @@ export function TaskForm({ draft, onClose }: { draft: TaskDraft; onClose: () => 
           <input
             type="date"
             name="dueOn"
-            defaultValue={task?.dueOn || draft.dueOn || today()}
+            value={from}
+            onChange={(e) => changeDay(e.target.value)}
             required
             min="1900-01-01"
             max="2100-12-31"
@@ -153,7 +189,69 @@ export function TaskForm({ draft, onClose }: { draft: TaskDraft; onClose: () => 
             ))}
           </select>
         </label>
-        <PatientPicker value={patientId} choose={choose} optional={type !== 'Liste d’attente'} />
+        {(!task?.seriesId || patientId) && (
+          <PatientPicker
+            value={patientId}
+            choose={choose}
+            disabled={!!task?.seriesId}
+            optional={type !== 'Liste d’attente'}
+          />
+        )}
+        {!task && type !== 'Liste d’attente' && (
+          <>
+            <label className={'field' + (frequency ? '' : ' full')}>
+              Répétition
+              <select value={cadence} onChange={(e) => cycle(e.target.value as Cadence | '')}>
+                <option value="">Une seule fois</option>
+                {Object.entries(rhythms).map(([k, label]) => (
+                  <option key={k} value={k}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {frequency && (
+              <>
+                <label className="field">
+                  Nombre de tâches
+                  <input
+                    type="number"
+                    min={2}
+                    max={52}
+                    required
+                    value={count}
+                    onChange={(e) => repeat(e.target.value)}
+                  />
+                </label>
+                {!!days.length && (
+                  <p className="task-run full">
+                    <Repeat2 size={16} />{' '}
+                    <span>
+                      Du {formatDay(days[0])} au {formatDay(days.at(-1)!)} · {days.length} dates, y
+                      compris les jours de fermeture.
+                    </span>
+                  </p>
+                )}
+              </>
+            )}
+          </>
+        )}
+        {task?.seriesId && task.cadence && (
+          <div className="task-run full">
+            <Repeat2 size={16} />
+            <div>
+              <b>
+                {rhythms[task.cadence]} · {task.seriesPosition} sur {task.seriesLength}
+              </b>
+              <p>Les modifications concernent cette tâche uniquement.</p>
+              {!!remaining.length && (
+                <button type="button" className="danger-link" onClick={() => reviewSeries(remaining)}>
+                  Arrêter la série à partir d’ici
+                </button>
+              )}
+            </div>
+          </div>
+        )}
         {type === 'Liste d’attente' && (
           <>
             <AvailabilityFields value={availability} onChange={setAvailability} />
@@ -175,6 +273,35 @@ export function TaskForm({ draft, onClose }: { draft: TaskDraft; onClose: () => 
           <ErrorBox error={error} />
         </div>
       </form>
+      {task && series && (
+        <Confirm
+          title="Arrêter cette série ?"
+          label="Arrêter la série"
+          danger
+          onClose={() => reviewSeries(undefined)}
+          onConfirm={async () => {
+            await write('/task-series', 'DELETE', {
+              seriesId: task.seriesId,
+              position: task.seriesPosition,
+              remaining: series.map((t) => ({ id: t.id, version: t.version })),
+            })
+            onClose()
+            toast.success('Série interrompue')
+          }}
+        >
+          <p>
+            Les tâches non terminées à partir de cette occurrence seront supprimées. Les précédentes et
+            celles déjà terminées seront conservées.
+          </p>
+          <ul className="series-removal">
+            {series.map((t) => (
+              <li key={t.id}>
+                {formatDay(t.dueOn)} · {t.title}
+              </li>
+            ))}
+          </ul>
+        </Confirm>
+      )}
       {task && remove && (
         <Confirm
           title="Supprimer la tâche ?"
@@ -250,6 +377,13 @@ export function TaskRow({ task: t, compact = false }: { task: Task; compact?: bo
           {!compact && (
             <>
               <span>{t.category}</span>
+              {!!t.cadence && (
+                <span className="inline-icon">
+                  <Repeat2 size={13} />
+                  {t.seriesPosition}/{t.seriesLength}
+                </span>
+              )}
+              {t.startedAt && !t.doneAt && <span className="badge blue">En cours</span>}
               <span>{member?.name || 'Équipe'}</span>
             </>
           )}
@@ -360,10 +494,11 @@ export function Tasks() {
   const { tasks, error, isPending } = useTasks()
   const { visits } = useVisits()
   const [params, setParams] = useSearchParams()
-  const tab = params.get('vue') || 'todo'
+  const tab = params.get('vue') || 'board'
   const [mine, setMine] = useState(false),
     [filter, setFilter] = useState('')
   const [adding, setAdding] = useState(false)
+  const [task, setTask] = useState<Task>()
   const pending = recalls(patients, visits)
   const paused = recalls(patients, visits, today(), undefined, true)
   const view = tasks.filter(
@@ -387,84 +522,84 @@ export function Tasks() {
         </button>
       </div>
       {tab === 'recall' && <CallBanner due={pending} paused={paused} />}
-      <section className="panel">
-        <div className="tab-row">
-          {[
-            ['todo', 'À faire', tasks.filter((t) => !t.doneAt).length],
-            ['recall', 'À rappeler', pending.length],
-            [
-              'waiting',
-              'Liste d’attente',
-              tasks.filter((t) => !t.doneAt && t.category === 'Liste d’attente').length,
-            ],
-            ['finished', 'Terminées', tasks.filter((t) => !!t.doneAt).length],
-          ].map(([key, title, n]) => (
-            <button
-              key={key}
-              aria-pressed={tab === key}
-              onClick={() => {
-                setParams({ vue: String(key) })
-                setFilter('')
-                setMine(false)
-              }}
-            >
-              {title}
-              <span>{n}</span>
-            </button>
-          ))}
-        </div>
-        <div className="tasks-body">
-          {tab === 'recall' ? (
-            <CallDesk due={pending} paused={paused} />
-          ) : (
-            <>
-              <div className="list-filters">
-                {tab !== 'waiting' && (
-                  <select
-                    aria-label="Filtrer par catégorie"
-                    value={filter}
-                    onChange={(e) => setFilter(e.target.value)}
+      <TaskNav
+        tab={tab}
+        tasks={tasks}
+        pending={pending.length}
+        select={(key) => {
+          setParams({ vue: key })
+          setFilter('')
+          setMine(false)
+        }}
+      />
+      {tab === 'board' ? (
+        isPending ? (
+          <Working />
+        ) : error ? (
+          <ErrorBox error={error} />
+        ) : (
+          <TaskBoard tasks={tasks} edit={setTask} />
+        )
+      ) : (
+        <section className="panel task-listing">
+          <div className="tasks-body">
+            {tab === 'recall' ? (
+              <CallDesk due={pending} paused={paused} />
+            ) : (
+              <>
+                <div className="list-filters">
+                  {tab !== 'waiting' && (
+                    <select
+                      aria-label="Filtrer par catégorie"
+                      value={filter}
+                      onChange={(e) => setFilter(e.target.value)}
+                    >
+                      <option value="">Toutes les catégories</option>
+                      {taskCategories.map((c) => (
+                        <option key={c}>{c}</option>
+                      ))}
+                    </select>
+                  )}
+                  <label className="check-line">
+                    <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />
+                    Mes tâches
+                  </label>
+                </div>
+                {isPending ? (
+                  <Working />
+                ) : error ? (
+                  <ErrorBox error={error} />
+                ) : list.length ? (
+                  list.map((t) => <TaskRow key={t.id} task={t} />)
+                ) : (
+                  <Empty
+                    icon={ClipboardCheck}
+                    title={
+                      tab === 'waiting'
+                        ? 'Liste d’attente vide'
+                        : tab === 'finished'
+                          ? 'Aucune tâche terminée'
+                          : 'Rien à faire ici'
+                    }
                   >
-                    <option value="">Toutes les catégories</option>
-                    {taskCategories.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
+                    {tab === 'waiting'
+                      ? 'Ajoutez une tâche de catégorie « Liste d’attente » avec un patient pour lui proposer un créneau dès qu’il se libère.'
+                      : 'Modifiez les filtres ou créez une tâche pour l’équipe.'}
+                  </Empty>
                 )}
-                <label className="check-line">
-                  <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />
-                  Mes tâches
-                </label>
-              </div>
-              {isPending ? (
-                <Working />
-              ) : error ? (
-                <ErrorBox error={error} />
-              ) : list.length ? (
-                list.map((t) => <TaskRow key={t.id} task={t} />)
-              ) : (
-                <Empty
-                  icon={ClipboardCheck}
-                  title={
-                    tab === 'waiting'
-                      ? 'Liste d’attente vide'
-                      : tab === 'finished'
-                        ? 'Aucune tâche terminée'
-                        : 'Rien à faire ici'
-                  }
-                >
-                  {tab === 'waiting'
-                    ? 'Ajoutez une tâche de catégorie « Liste d’attente » avec un patient pour lui proposer un créneau dès qu’il se libère.'
-                    : 'Modifiez les filtres ou créez une tâche pour l’équipe.'}
-                </Empty>
-              )}
-            </>
-          )}
-        </div>
-      </section>
+              </>
+            )}
+          </div>
+        </section>
+      )}
+      {task && <TaskForm draft={{ task }} onClose={() => setTask(undefined)} />}
       {adding && (
         <TaskForm
           draft={{ category: tab === 'waiting' ? 'Liste d’attente' : undefined }}
+          onSaved={(category) => {
+            if (category === 'Liste d’attente') setParams({ vue: 'waiting' })
+            else if (!['board', 'todo'].includes(tab)) setParams({ vue: 'board' })
+          }}
           onClose={() => setAdding(false)}
         />
       )}

@@ -23,7 +23,8 @@ export const planningRouter = Router({ mergeParams: true })
 const fields = `id,patient_id AS "patientId",practitioner_id AS "practitionerId",to_char(day,'YYYY-MM-DD') AS day,
  ticket,called_at AS "calledAt",family_arrival AS "familyArrival",closure_id AS "closureId",minute,length,chair,kind,remark,status,version,arrived_at AS "arrivedAt",started_at AS "startedAt",ended_at AS "endedAt"`
 const taskFields = `id,patient_id AS "patientId",assignee_id AS "assigneeId",title,category,detail,urgent,availability,
-to_char(due_on,'YYYY-MM-DD') AS "dueOn",done_at AS "doneAt",version`
+to_char(due_on,'YYYY-MM-DD') AS "dueOn",done_at AS "doneAt",version,started_at AS "startedAt",
+series_id AS "seriesId",series_position AS "seriesPosition",series_length AS "seriesLength",cadence`
 export async function scheduleLock(db: PoolClient, clinicId: string) {
   const { rows } = await db.query('SELECT settings FROM clinics WHERE id=$1 FOR UPDATE', [clinicId])
   if (!rows[0]) throw absent()
@@ -282,7 +283,8 @@ planningRouter.put('/tasks/:id', async (req, res) => {
     if (t.availability) await member(db, clinicId, t.availability.practitionerId, true)
     const { rows } = await db.query(
       `UPDATE tasks SET patient_id=$3,assignee_id=$4,title=$5,category=$6,due_on=$7,urgent=$8,detail=$9,availability=$11,version=version+1
-      WHERE clinic_id=$1 AND id=$2 AND version=$10 RETURNING ${taskFields}`,
+      WHERE clinic_id=$1 AND id=$2 AND version=$10
+      AND (series_id IS NULL OR ($6<>'Liste d’attente' AND patient_id IS NOT DISTINCT FROM $3)) RETURNING ${taskFields}`,
       [
         clinicId,
         id,

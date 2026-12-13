@@ -574,8 +574,10 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
     [12, 'Proposer un créneau après 16 h', 'Liste d’attente', 0],
     [0, 'Préparer le compte rendu du bilan', 'Courrier', 1],
     [4, 'Compléter les coordonnées du responsable', 'Administratif', 3],
+    [1, 'Réceptionner le dispositif', 'Laboratoire', 0],
+    [9, 'Préparer le dossier de première visite', 'Administratif', 1],
   ] as const) {
-    await insertTask(
+    const inserted = await insertTask(
       db,
       clinicId,
       taskSchema.parse({
@@ -591,6 +593,11 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
         assigneeId: offset === 0 ? ctx.user.id : null,
       }),
     )
+    if (index === 3 || index === 0 || index === 1 || index === 9)
+      await db.query(
+        'UPDATE tasks SET started_at=now(),done_at=CASE WHEN $3 THEN now() END,assignee_id=$4 WHERE clinic_id=$1 AND id=$2',
+        [clinicId, inserted.id, index === 1 || index === 9, ctx.user.id],
+      )
   }
   await audit(db, ctx, 'Exemples chargés le ' + today())
 }

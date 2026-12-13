@@ -45,7 +45,7 @@ const datasets: Dataset[] = [
   {
     source: 'tasks',
     fields:
-      'id,patient_id,assignee_id,title,category,detail,urgent,due_on,created_at,done_at,version,availability',
+      'id,patient_id,assignee_id,title,category,detail,urgent,due_on,created_at,done_at,version,availability,started_at,series_id,series_position,series_length,cadence',
     one: patient,
     spreadsheet: true,
   },

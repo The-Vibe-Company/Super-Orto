@@ -29,6 +29,7 @@ import { clinicalRouter } from './routes/clinical.ts'
 import { transferRouter } from './routes/transfer.ts'
 import { teamRouter, invitationsRouter } from './routes/team.ts'
 import { examplesRouter } from './routes/examples.ts'
+import { worklistRouter } from './routes/worklist.ts'
 import { callsRouter } from './routes/calls.ts'
 import { briefingRouter } from './routes/briefing.ts'
 import { planningRouter } from './routes/planning.ts'
@@ -98,6 +99,7 @@ app.use(
   planningRouter,
   briefingRouter,
   callsRouter,
+  worklistRouter,
   closuresRouter,
   receptionRouter,
   directoryRouter,

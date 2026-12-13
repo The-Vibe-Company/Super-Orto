@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { Cadence } from './worklist.ts'
 import { at, now, today } from './dates.ts'
 import { idSchema, type PatientSummary, type Settings } from './models.ts'
 
@@ -101,7 +102,16 @@ export const taskSchema = z
     message: 'Associez un patient à cette demande de rendez-vous.',
   })
 export type TaskInput = z.output<typeof taskSchema>
-export type Task = TaskInput & { id: string; version: number; doneAt: string | null }
+export type Task = TaskInput & {
+  id: string
+  version: number
+  doneAt: string | null
+  startedAt?: string | null
+  seriesId?: string | null
+  seriesPosition?: number | null
+  seriesLength?: number | null
+  cadence?: Cadence | null
+}
 export const timeText = (minute: number) =>
   String(Math.floor(minute / 60)).padStart(2, '0') + ':' + String(minute % 60).padStart(2, '0')
 export const timeValue = (value: string) => {
