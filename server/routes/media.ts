@@ -92,7 +92,8 @@ export async function insertFile(
   )
   return result.rows[0]
 }
-const quota = 'SELECT COALESCE(sum(size),0)::int AS usage FROM patient_files WHERE clinic_id=$1'
+export const quota = `SELECT ((SELECT COALESCE(sum(size),0) FROM patient_files WHERE clinic_id=$1)
+    +(SELECT COALESCE(sum(size),0) FROM expense_files WHERE clinic_id=$1))::int AS usage`
 mediaRouter.get(root, async (req, res) => {
   const { clinicId, role } = req.ctx
   const [list, sizes] = await Promise.all([
@@ -106,7 +107,7 @@ mediaRouter.get(root, async (req, res) => {
   ])
   res.json({ files: list.rows, usage: sizes.rows[0].usage })
 })
-const uploadLimit = rateLimit({
+export const uploadLimit = rateLimit({
   windowMs: 60000,
   limit: 40,
   keyGenerator: (req) => req.actor.id,

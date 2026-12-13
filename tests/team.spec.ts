@@ -53,6 +53,7 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     expect(detail.patient.plan).toBe('')
     expect(detail.patient.alert).toBe('')
     expect((await guest.api.get(root + '/activity')).status()).toBe(403)
+    expect((await guest.api.get(root + '/expenses')).status()).toBe(403)
     expect((await guest.api.get(root + '/care')).status()).toBe(403)
     expect((await guest.api.get(dossier + '/care')).status()).toBe(403)
     expect((await guest.api.post(dossier + '/care', { data: {} })).status()).toBe(403)
@@ -72,6 +73,8 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
       ).status(),
     ).toBe(200)
     expect((await (await guest.api.get(dossier)).json()).patient.plan).toBe(profile.plan)
+    expect((await guest.api.get(root + '/expenses')).status()).toBe(403)
+    expect((await guest.api.post(root + '/expenses', { data: {} })).status()).toBe(403)
     expect(
       (
         await api.patch(root + '/members', {

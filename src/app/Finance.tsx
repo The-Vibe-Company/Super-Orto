@@ -1,3 +1,4 @@
+import { Treasury } from './Treasury'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
@@ -41,7 +42,14 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
   const { ledger, isPending, error } = useFinance(patient?.id)
   const [params, setParams] = useSearchParams()
   const people = new Map(patients.map((p) => [p.id, p]))
-  const tab = params.get('vue') || 'quotes'
+  const tabs = [
+    ['quotes', 'Devis'],
+    ['dues', 'Échéances'],
+    ['late', 'En retard'],
+    ...(!patient ? [['cash', 'Caisse']] : []),
+    ...(!patient && clinic.role === 'owner' ? [['treasury', 'Trésorerie']] : []),
+  ]
+  const tab = tabs.find(([key]) => key === params.get('vue'))?.[0] || 'quotes'
   const [add, setAdd] = useState(false),
     [selected, select] = useState('')
   const [task, setTask] = useState<AccountLine>()
@@ -117,20 +125,17 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
         ))}
       </div>
       <section className="panel">
-        <div className="tab-row">
-          {[
-            ['quotes', 'Devis'],
-            ['dues', 'Échéances'],
-            ['late', 'En retard'],
-            ...(!patient ? [['cash', 'Caisse']] : []),
-          ].map(([key, title]) => (
+        <div className="tab-row finance-tabs">
+          {tabs.map(([key, title]) => (
             <button key={key} aria-pressed={tab === key} onClick={() => view(key)}>
               {title}
             </button>
           ))}
         </div>
         <div className="finance-body">
-          {tab === 'cash' && !patient ? (
+          {tab === 'treasury' ? (
+            <Treasury ledger={ledger} />
+          ) : tab === 'cash' && !patient ? (
             <Cashbook ledger={ledger} onSelect={select} />
           ) : (
             <>

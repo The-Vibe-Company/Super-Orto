@@ -1,3 +1,4 @@
+import { expenseRouter } from './routes/expenses.ts'
 import { treatmentRouter } from './routes/treatment.ts'
 import { offersRouter, bookingRouter } from './routes/offers.ts'
 import { familyRouter, familyPublic } from './routes/family.ts'
@@ -67,6 +68,7 @@ app.use(
   treatmentRouter,
   mediaRouter,
   financeRouter,
+  expenseRouter,
   coverageRouter,
   operationsRouter,
   routineRouter,

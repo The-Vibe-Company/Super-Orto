@@ -1,3 +1,5 @@
+import { addExpenseSchema } from '../../shared/expenses.ts'
+import { insertExpenses } from './expenses.ts'
 import { randomUUID } from 'node:crypto'
 import { logProgress, insertCare } from './treatment.ts'
 import type { PoolClient } from 'pg'
@@ -267,6 +269,32 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
       })
     }
   }
+  for (const [supplier, title, category, amount, dayOffset, paid] of [
+    ['Atelier Azur', 'Modèles de démonstration', 'Laboratoire', 14375, -9, true],
+    ['Fournitures Démo', 'Petit matériel', 'Fournitures', 8250, -5, true],
+    ['Azur Services', 'Entretien du fauteuil', 'Services', 7500, -2, false],
+    ['Cabinet fictif', 'Logiciel du cabinet', 'Abonnements', 5900, 4, false],
+    ['Fournitures Démo', 'Réassort du stock', 'Fournitures', 18450, 13, false],
+    ['Atelier Azur', 'Travaux du mois précédent', 'Laboratoire', 18200, -37, true],
+  ] as const) {
+    await insertExpenses(
+      db,
+      ctx,
+      addExpenseSchema.parse({
+        expense: {
+          supplier,
+          title,
+          category,
+          amount,
+          dueOn: date(dayOffset),
+          memo: 'Exemple fictif, sans valeur tarifaire.',
+        },
+        count: category === 'Abonnements' ? 6 : 1,
+        payment: paid ? { paidOn: date(dayOffset), method: 'Virement' } : null,
+      }),
+      true,
+    )
+  }
   const blocked = (
     await db.query(
       `SELECT DISTINCT to_char(day,'YYYY-MM-DD') AS day FROM visits WHERE clinic_id=$1 AND day BETWEEN $2 AND $3`,
@@ -456,6 +484,7 @@ examplesRouter.delete('/examples', async (req, res) => {
     await reopenAfterDeletion(db, req.ctx)
     await db.query('DELETE FROM patients WHERE clinic_id=$1 AND is_example', [req.ctx.clinicId])
     await db.query('DELETE FROM supplies WHERE clinic_id=$1 AND is_example', [req.ctx.clinicId])
+    await db.query('DELETE FROM expenses WHERE clinic_id=$1 AND is_example', [req.ctx.clinicId])
     await audit(db, req.ctx, 'Exemples retirés')
   })
   res.json({ ok: true })
