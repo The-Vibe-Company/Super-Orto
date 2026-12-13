@@ -2,6 +2,8 @@ import { test, expect, type Page } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
 import { pathToFileURL } from 'node:url'
 import { readFile } from 'node:fs/promises'
+import { strFromU8, unzipSync } from 'fflate'
+import { PDFDocument } from 'pdf-lib'
 import { button, noOverflow } from './fixture'
 import { collection } from '../src/galerie/collection'
 import { sequence } from '../src/salon/sequence'
@@ -93,6 +95,78 @@ test('Projection · du film aux pièces et aux écrans commentés, sans requête
   await fit(page)
   expect(errors).toEqual([])
   expect(internal).toEqual([])
+})
+test('Projection · emporter les dix fichiers ou la fiche A4 seule sur petit écran', async ({
+  page,
+  request,
+}, info) => {
+  test.setTimeout(90000)
+  const downloads: string[] = []
+  page.on('request', (req) => {
+    const path = new URL(req.url()).pathname
+    if (path.startsWith('/super-orto-') && /\.(pdf|html|zip)$/.test(path)) downloads.push(path)
+  })
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/presentation#agenda')
+  await button(page, 'Emporter la présentation hors ligne').click()
+  const dialog = page.getByRole('dialog', { name: 'La visite à emporter' })
+  await expect(dialog.getByRole('link')).toHaveCount(3)
+  await page.evaluate(() => document.fonts.ready)
+  await audit(page)
+  await noOverflow(page)
+  expect(await dialog.evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThan(2)
+  expect(downloads).toEqual([])
+  const guide = dialog.getByRole('link', { name: /Télécharger la fiche/ })
+  await expect(guide).toBeInViewport({ ratio: 0.98 })
+  await expect(guide).toHaveAttribute('download', 'Super-Orto-visite.pdf')
+  const pdf = await request.get('/super-orto-visite.pdf')
+  expect(pdf.headers()['content-type']).toContain('application/pdf')
+  const paper = await pdf.body()
+  expect(paper.byteLength).toBeLessThan(1_200_000)
+  const pages = await PDFDocument.load(paper)
+  expect(pages.getPageCount()).toBe(2)
+  for (const p of pages.getPages()) {
+    expect(Math.round((p.getWidth() * 25.4) / 72)).toBe(210)
+    expect(Math.round((p.getHeight() * 25.4) / 72)).toBe(297)
+  }
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByRole('link', { name: /Tout télécharger/ }).click(),
+  ])
+  expect(file.suggestedFilename()).toBe('Super-Orto-kit.zip')
+  const path = info.outputPath(file.suggestedFilename())
+  await file.saveAs(path)
+  const zipped = await readFile(path)
+  expect(zipped.byteLength).toBeLessThan(45_000_000)
+  const files = unzipSync(zipped)
+  const names = [
+    'LISEZ-MOI.txt',
+    'Super-Orto.html',
+    'Super-Orto-visite.pdf',
+    'Super-Orto-3D.mp4',
+    'Super-Orto-3D-vertical.mp4',
+    'Super-Orto-3D.vtt',
+    'Super-Orto-3D-vertical.vtt',
+    'Super-Orto-carte-nebuleuse.png',
+    'Super-Orto-carte-nebuleuse-a-plier.pdf',
+    'Super-Orto-carte-nebuleuse-recto-verso.pdf',
+  ]
+  expect(
+    Object.keys(files)
+      .filter((name) => !name.endsWith('/'))
+      .sort(),
+  ).toEqual(names.map((name) => 'Super-Orto/' + name).sort())
+  const get = (name: string) => files['Super-Orto/' + name]
+  expect(paper.equals(get('Super-Orto-visite.pdf'))).toBe(true)
+  expect(strFromU8(get('LISEZ-MOI.txt'))).toContain('Super-Orto.html')
+  const html = get('Super-Orto.html')
+  expect(strFromU8(html.subarray(0, 15))).toBe('<!doctype html>')
+  expect(html.byteLength).toBeGreaterThan(12_000_000)
+  for (const side of ['', '-vertical']) {
+    const movie = 'Super-Orto-3D' + side
+    expect(get(movie + '.mp4').byteLength).toBeGreaterThan(7_000_000)
+    expect(strFromU8(get(movie + '.vtt'))).toContain('WEBVTT')
+  }
 })
 test('Projection · le fichier téléchargé se rouvre entièrement hors connexion, 3D, film et code QR compris', async ({
   page,

@@ -8,6 +8,8 @@ Super Orto est une application web en français pour essayer la gestion d’un c
 
 ## Découvrir en cinq minutes
 
+Pour une démonstration sur place, [télécharger le dossier complet de 42 Mo](https://super-orto-production.up.railway.app/super-orto-kit.zip). Décompresser le ZIP et ouvrir `Super-Orto.html` dans le navigateur d’un ordinateur. Le dossier contient aussi la bande-annonce dans les deux orientations, ses sous-titres, l’image de la carte Nébuleuse et deux planches à imprimer. La [fiche A4 de deux pages](https://super-orto-production.up.railway.app/super-orto-visite.pdf) permet de lancer la démo libre ou un des trois parcours avec un code QR.
+
 Pour donner le lien à quelqu’un, [ouvrir la carte 3D](https://super-orto-production.up.railway.app/carte?matiere=nebuleuse), la retourner et scanner le QR code. Il ouvre la démo publique. Le bouton « Télécharger » propose l’image et deux formats d’impression. Dans le logiciel, [la carte des premières visites](https://super-orto-production.up.railway.app/app/familles/premiere-visite) ouvre les disponibilités de la page publiée par le cabinet.
 
 1. Faire pivoter le [cristal](https://super-orto-production.up.railway.app/), passer en [Nébuleuse](https://super-orto-production.up.railway.app/?sculpture=nebuleuse.0) avec la quatrième bille, choisir « Déployer » et régler l’ouverture des [onze lamelles](https://super-orto-production.up.railway.app/?sculpture=cristal.100). Ouvrir la [galerie 3D](https://super-orto-production.up.railway.app/galerie), puis visiter [la salle de soins au coucher du soleil](https://super-orto-production.up.railway.app/cabinet-3d?piece=soins&heure=soir).
@@ -69,7 +71,8 @@ Le projet utilise Chromium système s’il se trouve à `/usr/bin/chromium`. Sin
 | --- | --- |
 | `npm run check` et `npm run check:tests` | Typage de l’application et des scénarios |
 | `npm test` | Règles de gestion, conversions, géométrie et parcours purs |
-| `npm run build` | Typage, compilation Vite et fabrication de la présentation hors connexion |
+| `npm run build` | Typage, compilation Vite, présentation hors connexion et dossier de démonstration |
+| `npm run build:fiche` | Régénération locale de la fiche A4 avec Chromium, sans connexion au cabinet |
 | `npm run test:e2e` | Parcours en navigateur sur le serveur de développement. Playwright le démarre au besoin. |
 | `npm run test:release` | Construction de l’image Docker et parcours contre un PostgreSQL temporaire distinct. Les conteneurs de test sont retirés à la fin. |
 | `npm run test:mail` | Vérification d’adresse, invitation et droits, réinitialisation et arrivée d’une famille. Les e-mails sont interceptés localement. Ces parcours sont ignorés par la suite ordinaire. |

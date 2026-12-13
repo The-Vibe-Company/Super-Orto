@@ -6,6 +6,7 @@ import { mkdir } from 'node:fs/promises'
 import sharp from 'sharp'
 import { finishes } from '../shared/crystal.ts'
 import { invitationPath } from '../shared/invitation.ts'
+import { publicSite } from './kit.mjs'
 
 const browser = await chromium.launch({
   executablePath: existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined,
@@ -18,8 +19,33 @@ try {
     reducedMotion: 'reduce',
     deviceScaleFactor: 2,
   })
-  for (const edition of finishes) {
+  const supports = process.argv[2] === 'supports'
+  for (const edition of supports ? ['nebuleuse'] : finishes) {
     await page.goto('http://127.0.0.1:5179' + invitationPath(edition, false))
+    if (supports) {
+      // Use the exact same print pipeline as a visitor. Never print a booking URL.
+      await mkdir('scripts/supports', { recursive: true })
+      for (const format of ['image', 'fold', 'duplex']) {
+        const [file] = await Promise.all([
+          page.waitForEvent('download'),
+          page.evaluate(
+            async ({ edition, publicSite, format }) => {
+              const { engrave } = await import('/src/cartes/press.ts')
+              const { printInfo } = await import('/src/cartes/editions.ts')
+              const { save } = await import('/src/cartes/export.ts')
+              const card = await engrave(printInfo(edition, { kind: 'demo' }, publicSite))
+              await save(card, format)
+            },
+            { edition, publicSite, format },
+          ),
+        ])
+        const name = file.suggestedFilename()
+        if (!name.startsWith('Super-Orto-carte-nebuleuse')) throw new Error('Carte inattendue')
+        await file.saveAs('scripts/supports/' + name)
+        console.log(name)
+      }
+      continue
+    }
     const artwork = await page.evaluate(async (edition) => {
       const { cover } = await import('/src/cartes/press.ts')
       const { printInfo } = await import('/src/cartes/editions.ts')

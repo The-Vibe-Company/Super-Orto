@@ -7,12 +7,13 @@ import { topics } from '../shared/guide.ts'
 import { rooms, poster } from '../src/maquette/places.ts'
 import { collection, stillFor } from '../src/galerie/collection.ts'
 import { finishes } from '../shared/crystal.ts'
+import { makeKit, publicSite } from './kit.mjs'
 
 // The Vite development server sets NODE_ENV=development for child processes.
 // Match React's production JSX runtime for both local and deployed downloads.
 process.env.NODE_ENV = 'production'
 const { build } = await import('vite')
-const demo = 'https://super-orto-production.up.railway.app/demo'
+const demo = publicSite + '/demo'
 const qr = await QRCode.toDataURL(demo, {
   width: 588,
   margin: 4,
@@ -172,6 +173,7 @@ const html =
 await mkdir(dir, { recursive: true })
 const saved = path.join(dir, 'super-orto-presentation.html')
 await writeFile(saved, html)
+await makeKit(dir, html)
 console.log(
   'Présentation autonome · ' +
     saved +

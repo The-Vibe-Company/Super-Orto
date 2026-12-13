@@ -1,0 +1,41 @@
+Super Orto   /   Une journée au cabinet Azur
+https://super-orto-production.up.railway.app/
+
+POUR COMMENCER
+
+Décompressez le dossier, puis ouvrez Super-Orto.html dans le navigateur
+d’un ordinateur. Une fois le fichier ouvert, la présentation fonctionne
+sans Internet. Le logiciel, les liens Web et les codes QR ont besoin du réseau.
+
+Utilisez les flèches pour passer d’une scène à la suivante.
+S ouvre le sommaire. L lance ou arrête la boucle sans son.
+F active le plein écran si votre navigateur le permet.
+La touche Fin affiche le code QR de la démo.
+
+POUR UNE RENCONTRE AU CABINET
+
+1. Lancez Super-Orto-3D.mp4. La bande-annonce dure 16 secondes.
+   La version verticale est prévue pour un téléphone.
+   Les fichiers VTT contiennent les sous-titres français.
+
+2. Montrez la présentation, puis laissez la personne choisir un parcours
+   au verso de Super-Orto-visite.pdf. Chaque code ouvre une visite guidée
+   avec des dossiers fictifs. L’essai sans inscription dure deux heures.
+
+3. Pour jouer la réception et la famille sur deux écrans, ouvrez
+   https://super-orto-production.up.railway.app/#famille sur un ordinateur.
+   Cliquez sur « Jouer à deux ». Scannez le code au dos du téléphone 3D
+   avec votre mobile. Choisissez « Jouer la famille ».
+
+POUR LAISSER UNE CARTE
+
+Envoyez l’image PNG ou imprimez une planche sur papier A4 à 100 %.
+Le fichier « a-plier » donne cinq cartes à découper et à plier au trait bleu.
+Le fichier « recto-verso » donne dix cartes avec retournement sur le bord long.
+Le code ouvre https://super-orto-production.up.railway.app/demo.
+
+DÉMONSTRATION
+
+Utilisez uniquement des personnes et des documents fictifs.
+Les données de la démo temporaire restent séparées de votre compte.
+La télétransmission à l’Assurance Maladie n’est pas activée.

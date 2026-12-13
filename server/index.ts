@@ -289,6 +289,10 @@ app.get('/super-orto-presentation.html', (_req, res) => {
   res.set('X-Robots-Tag', 'noindex').attachment('Super-Orto.html')
   res.sendFile(resolve('dist/super-orto-presentation.html'), { maxAge: '1h' })
 })
+app.get('/super-orto-kit.zip', (_req, res) => {
+  res.set('X-Robots-Tag', 'noindex').attachment('Super-Orto-kit.zip')
+  res.sendFile(resolve('dist/super-orto-kit.zip'), { maxAge: '1h' })
+})
 let immersion: string | undefined
 app.get('/immersion', async (_req, res) => {
   immersion ??= shareCard(

@@ -18,25 +18,31 @@ export default defineConfig({
           next()
         })
         // Build on demand in development. Production serves the file prepared in Docker.
-        let building: Promise<Buffer> | undefined
-        server.middlewares.use('/super-orto-presentation.html', async (_req, res, next) => {
-          try {
-            building ??= promisify(execFile)(process.execPath, [
-              'scripts/portable.mjs',
-              'tmp/presentation-dev',
-            ])
-              .then(() => readFile('tmp/presentation-dev/super-orto-presentation.html'))
-              .finally(() => {
+        let building: Promise<unknown> | undefined
+        const output = 'tmp/presentation-dev'
+        for (const [file, name, mime] of [
+          ['super-orto-presentation.html', 'Super-Orto.html', 'text/html; charset=utf-8'],
+          ['super-orto-kit.zip', 'Super-Orto-kit.zip', 'application/zip'],
+        ]) {
+          server.middlewares.use('/' + file, async (_req, res, next) => {
+            try {
+              building ??= promisify(execFile)(process.execPath, [
+                'scripts/portable.mjs',
+                output,
+              ]).finally(() => {
                 building = undefined
               })
-            const bytes = await building
-            res.setHeader('Content-Type', 'text/html; charset=utf-8')
-            res.setHeader('Content-Disposition', 'attachment; filename="Super-Orto.html"')
-            res.end(bytes)
-          } catch (error) {
-            next(error)
-          }
-        })
+              await building
+              const bytes = await readFile(output + '/' + file)
+              res.setHeader('Content-Type', mime)
+              res.setHeader('Content-Disposition', 'attachment; filename="' + name + '"')
+              res.setHeader('Content-Length', bytes.length)
+              res.end(bytes)
+            } catch (error) {
+              next(error)
+            }
+          })
+        }
       },
     },
   ],

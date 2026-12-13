@@ -90,7 +90,6 @@
 .sh-ticket strong,
 .sh-ticket span,
 .sh-sheet-top,
-.sh-benefits li,
 .sh-catalog button,
 .sh-quiet,
 .sh-cta,
@@ -843,7 +842,7 @@
   text-align: left;
   overscroll-behavior: contain;
 }
-.sh-sheet:has(.sh-benefits) {
+.sh-sheet:has(.sh-downloads) {
   width: min(94vw, 540px);
 }
 .sh-sheet:focus-within {
@@ -940,26 +939,151 @@
   font-size: 13px;
   line-height: 1.1;
 }
-.sh-benefits {
-  list-style: none;
-  padding: 0;
+
+.sh-downloads {
+  margin: 20px 0 16px;
   display: grid;
-  gap: 11px;
-  margin: 0 0 24px;
+  gap: 10px;
 }
-.sh-benefits li {
+.sh-downloads a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 17px;
+  font-size: 14px;
+  line-height: 1.43;
+  letter-spacing: -0.014em;
+  transition:
+    box-shadow 0.16s ease,
+    border-color 0.16s ease;
+}
+.sh-downloads a:is(:hover, :focus-visible) {
+  border-color: #4b79da;
+  box-shadow: 0 6px 25px #0e4db221;
+}
+.sh-downloads strong {
+  display: block;
+  font-size: 16px;
+  color: #0d2147;
+  font-weight: 710;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  margin-bottom: 4px;
+}
+.sh-downloads .sh-complete {
+  background:
+    radial-gradient(ellipse 52% 105% at 91% 26%, #612968, transparent),
+    radial-gradient(ellipse 53% 109% at 78% 104%, #103792, transparent), #070e26;
+  padding: 22px;
+  color: #d5e1fb;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.sh-complete span {
+  max-width: 65%;
+}
+.sh-complete img {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: -1;
+  width: 37%;
+  max-height: 114%;
+  object-fit: contain;
+}
+.sh-complete small {
+  color: #afdbff;
+  font-size: 10px;
+  text-transform: uppercase;
+  font-weight: 720;
+  letter-spacing: 0.11em;
+}
+.sh-complete strong {
+  display: flex;
+  align-items: center;
+  color: white;
+  font-family: var(--display);
+  font-size: 22px;
+  letter-spacing: -0.052em;
   gap: 12px;
-  line-height: 1.5;
-  align-items: flex-start;
-  font-size: 15px;
+  margin: 5px 0 8px;
 }
-.sh-benefits li svg {
-  margin-top: 3px;
-  color: #0b55c8;
+.sh-piece {
+  padding: 15px 20px;
+  color: #405578;
+  border: 1px solid #d5e0f3;
 }
-.sh-sheet .sh-cta {
-  font-size: 15px;
-  min-height: 47px;
+.sh-piece svg {
+  color: #1e54cc;
+  flex: none;
+}
+.sh-piece svg:last-child {
+  margin-left: auto;
+}
+.sh-sheet:has(.sh-downloads) p {
+  margin: 0;
+  font-size: 13px;
+}
+.sh-sheet:has(.sh-downloads) p b {
+  white-space: nowrap;
+}
+@media (max-width: 510px) {
+  .sh-downloads a {
+    font-size: 13px;
+    gap: 11px;
+  }
+  .sh-downloads .sh-complete {
+    padding: 16px;
+  }
+  .sh-complete span {
+    max-width: 73%;
+  }
+  .sh-complete img {
+    width: 30%;
+  }
+  .sh-complete strong {
+    font-size: 19px;
+    gap: 8px;
+  }
+  .sh-complete small {
+    font-size: 9px;
+    letter-spacing: 0.065em;
+  }
+  .sh-piece {
+    padding: 13px;
+  }
+  .sh-piece svg:first-child {
+    display: none;
+  }
+  .sh-piece strong {
+    font-size: 15px;
+  }
+}
+@media (max-width: 360px) {
+  .sh-complete span {
+    max-width: 79%;
+  }
+  .sh-complete img {
+    width: 25%;
+  }
+  .sh-complete strong {
+    font-size: 17px;
+  }
+  .sh-complete strong svg {
+    display: none;
+  }
+  .sh-downloads a {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .sh-piece {
+    padding: 11px;
+  }
+  .sh-piece strong {
+    font-size: 14px;
+  }
 }
 @keyframes sh-run {
   from {
@@ -1409,15 +1533,6 @@
   .sh-sheet section {
     padding: 17px;
   }
-  .sh-sheet p,
-  .sh-benefits li {
-    font-size: 14px;
-  }
-  .sh-sheet .sh-cta {
-    font-size: 14px;
-    padding-inline: 12px;
-    min-height: 47px;
-  }
   .sh-sheet {
     width: calc(100vw - 28px);
     border-radius: 18px;
@@ -1520,13 +1635,6 @@
   }
   .sh-catalog button span {
     font-size: 10px;
-  }
-  .sh-sheet .sh-cta {
-    font-size: 13px;
-    padding-inline: 8px;
-    gap: 7px;
-    white-space: normal;
-    text-align: center;
   }
   .sh-screen[data-size='phone'] .sh-device button {
     font-size: 11px;

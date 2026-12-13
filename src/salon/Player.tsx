@@ -5,8 +5,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   Box,
-  Check,
-  CirclePlay,
+  FileText,
+  Presentation,
   Clapperboard,
   Download,
   Grid2X2,
@@ -575,31 +575,39 @@ export default function Player({ edition }: { edition: Edition }) {
           </div>
         </Sheet>
       )}
-      {sheet === 'download' && (
+      {edition.online && sheet === 'download' && (
         <Sheet title="La visite à emporter" close={close}>
+          <div className="sh-downloads">
+            <a className="sh-complete" href="/super-orto-kit.zip" download="Super-Orto-kit.zip">
+              <img src="/nebuleuse-mini.webp" alt="" />
+              <span>
+                <small>Dossier complet · ZIP · 42 Mo</small>
+                <strong>
+                  Tout télécharger <Download size={18} />
+                </strong>
+                Présentation, fiche, cartes à imprimer et bande-annonce en portrait et paysage.
+              </span>
+            </a>
+            <a className="sh-piece" href="/super-orto-presentation.html" download="Super-Orto.html">
+              <Presentation size={22} />
+              <span>
+                <strong>Télécharger la présentation</strong>
+                {sequence.length} scènes · HTML hors ligne · 23 Mo
+              </span>
+              <Download size={18} />
+            </a>
+            <a className="sh-piece" href="/super-orto-visite.pdf" download="Super-Orto-visite.pdf">
+              <FileText size={22} />
+              <span>
+                <strong>Télécharger la fiche de visite</strong>2 pages A4 · 4 codes QR · PDF · 918 ko
+              </span>
+              <Download size={18} />
+            </a>
+          </div>
           <p>
-            Un seul fichier HTML à ouvrir dans le navigateur de votre ordinateur. Retrouvez le film, les
-            quatre pièces, la galerie 3D, le cristal et{' '}
-            {sequence.filter((s) => s.kind === 'software').length} écrans commentés.
+            Après décompression, ouvrez <b>Super-Orto.html</b> sur ordinateur. Les liens et codes QR
+            nécessitent Internet. Aucun dossier de votre cabinet n’est inclus.
           </p>
-          <ul className="sh-benefits">
-            <li>
-              <Check size={17} />
-              Projection sans Wi-Fi, en plein écran ou en boucle.
-            </li>
-            <li>
-              <Check size={17} />
-              Exemples fictifs uniquement. Aucun dossier de votre cabinet.
-            </li>
-            <li>
-              <CirclePlay size={17} />
-              Seule la démo accessible par code QR nécessite Internet.
-            </li>
-          </ul>
-          <a className="sh-cta" href="/super-orto-presentation.html" download="Super-Orto.html">
-            <Download size={18} />
-            Télécharger la présentation
-          </a>
         </Sheet>
       )}
     </main>
