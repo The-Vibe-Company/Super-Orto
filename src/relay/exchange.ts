@@ -1,5 +1,13 @@
 import type { RelayScene } from '../../shared/relay'
 
+// Firefox can keep :focus-visible off when Enter follows a pointer click.
+// The click itself tells us how the button was activated. The two tabs keep focus.
+export function relayFocus({ target, detail }: { target: EventTarget; detail: number }) {
+  if (!(target instanceof Element) || !target.closest('.relay-desk button,.relay-paper button'))
+    return undefined
+  return detail === 0
+}
+
 // Draw only on a change of state. Both anchors are read from the current layout,
 // including the screen's projected tilt and the stacked view on a narrow phone.
 export function exchange(article: HTMLElement, previous: RelayScene, scene: RelayScene) {

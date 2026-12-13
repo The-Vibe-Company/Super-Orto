@@ -446,6 +446,8 @@
   }
 }
 .relay-bay {
+  --relay-faces: url('/portraits.webp');
+  --relay-villa: url('/adresse.webp');
   grid-column: 1 / -1;
   width: 100%;
   border-radius: 32px;

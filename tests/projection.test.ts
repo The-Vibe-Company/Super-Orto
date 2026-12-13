@@ -6,10 +6,10 @@ import { rooms } from '../src/maquette/places.ts'
 import { findSlide, sequence, seconds, roomSlide, turn } from '../src/salon/sequence.ts'
 
 test('Le parcours projeté réunit tous les modules publics, chaque pièce et une seule invitation', () => {
-  assert.equal(sequence.length, 6 + rooms.length + topics.length)
+  assert.equal(sequence.length, 7 + rooms.length + topics.length)
   assert.deepEqual(
-    sequence.slice(-3).map((scene) => scene.id),
-    ['galerie', 'cristal', 'invitation'],
+    sequence.slice(-4).map((scene) => scene.id),
+    ['telephone', 'galerie', 'cristal', 'invitation'],
   )
   assert.equal(new Set(sequence.map((s) => s.id)).size, sequence.length)
   assert.deepEqual(

@@ -1,4 +1,6 @@
 .duo-page {
+  --relay-faces: url('/portraits.webp');
+  --relay-villa: url('/adresse.webp');
   display: flex;
   flex-direction: column;
   min-height: 100svh;

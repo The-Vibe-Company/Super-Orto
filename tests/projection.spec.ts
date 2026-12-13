@@ -156,6 +156,22 @@ test('Projection · le fichier téléchargé se rouvre entièrement hors connexi
         await button(other, 'Passer au soir').click()
         await button(other, 'Passer au jour').click()
       }
+      if (s.kind === 'phone') {
+        await button(other, 'Zoé').click()
+        await button(other, '17:30').click()
+        await button(other, 'Changer d’horaire').click()
+        await button(other, '16:30').click()
+        await button(other, 'Confirmer la réservation').click()
+        await expect(other.locator('.relay-receipt')).toContainText('16:30')
+        await button(other, 'Passer au jour J').click()
+        await button(other, 'Signaler mon arrivée').click()
+        await button(other, 'Oui, je suis sur place').click()
+        await button(other, 'Appeler Zoé au fauteuil 2').click()
+        await expect(other.locator('.sh-phone-heading')).toContainText(
+          'A02 · Zoé rejoint le fauteuil 2.',
+        )
+        await expect(other.locator('.relay-number')).toContainText('Fauteuil 2')
+      }
       if (s.kind === 'gallery') {
         await ready(other)
         const sky = other.locator('.sh-sky')
@@ -212,6 +228,59 @@ test('Projection · le fichier téléchargé se rouvre entièrement hors connexi
   } finally {
     await independent.close()
   }
+})
+test('Projection · le téléphone en autonomie suit la boucle, puis la main et le clavier', async ({
+  page,
+}) => {
+  const api: string[] = []
+  page.on('request', (req) => {
+    if (new URL(req.url()).pathname.startsWith('/api/')) api.push(req.url())
+  })
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      value: function (kind: string, ...options: unknown[]) {
+        return kind.startsWith('webgl') ? null : Reflect.apply(get, this, [kind, ...options])
+      },
+    })
+  })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/presentation#telephone')
+  await slide(page, 'telephone')
+  await expect(page.locator('.hand-stage')).toHaveAttribute('data-shell', 'plain')
+  await audit(page)
+  await page.keyboard.press('l')
+  const desk = page.locator('.relay-desk')
+  await expect(desk).toHaveAttribute('data-step', 'confirmed', { timeout: 6200 })
+  await button(page, 'Retourner le téléphone').press('ArrowRight')
+  await expect(button(page, 'Lire en boucle sans son')).toBeVisible()
+  await slide(page, 'telephone')
+  await button(page, 'Voir l’écran des rendez-vous').click()
+  await page.setViewportSize({ width: 320, height: 568 })
+  await fit(page)
+  await button(page, 'Passer au jour J').click()
+  await button(page, 'Signaler mon arrivée').click()
+  await button(page, 'Retour').click()
+  await button(page, 'Signaler mon arrivée').click()
+  await button(page, 'Oui, je suis sur place').press('Enter')
+  const call = button(page, 'Appeler Jade au fauteuil 1')
+  await expect(call).toBeFocused()
+  await call.press('Enter')
+  await expect(page.locator('.relay-number')).toContainText('Fauteuil 1')
+  await button(page, 'Voir le rendez-vous de Zoé').click()
+  await page.setViewportSize({ width: 667, height: 375 })
+  await fit(page)
+  await button(page, '17:30').click()
+  await button(page, 'Confirmer la réservation').click()
+  await expect(desk).toContainText('17:30')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await fit(page)
+  await button(page, 'Recommencer la scène famille').click()
+  await expect(desk).toHaveAttribute('data-step', 'asked')
+  await expect(desk).toContainText('Jade')
+  await button(page, 'Scène suivante').click()
+  await slide(page, 'galerie')
+  expect(api).toEqual([])
 })
 test('Projection · les quatre pièces restent disponibles en images avec WebGL désactivé sur téléphone', async ({
   page,

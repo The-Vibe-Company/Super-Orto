@@ -57,6 +57,9 @@ async function picture(file, size) {
     .toBuffer()
   files[file] = 'data:image/webp;base64,' + data.toString('base64')
 }
+await picture('/adresse.webp', 392)
+await picture('/portraits.webp', 448)
+await picture('/famille.webp', 760)
 for (const { key } of collection)
   for (const second of [false, true]) await picture(stillFor(key, second), 636)
 for (const finish of finishes) {

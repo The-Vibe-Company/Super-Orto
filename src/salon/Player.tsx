@@ -21,6 +21,7 @@ import {
   QrCode,
   RotateCcw,
   Sparkles,
+  Smartphone,
   X,
 } from 'lucide-react'
 import { Mark } from '../components/Mark'
@@ -31,6 +32,7 @@ import { Cabinet, Opening } from './Stage'
 import { Screen } from './Screen'
 import { Collection } from './Collection'
 import { Crystal } from './Crystal'
+import { FamilyShow } from './Phone'
 import type { Choice } from '../galerie/collection'
 import './show.css'
 import './finale.css'
@@ -70,6 +72,7 @@ function Sheet({ title, children, close }: { title: string; children: ReactNode;
 }
 
 function emblem(scene: Slide) {
+  if (scene.kind === 'phone') return <Smartphone size={16} />
   if (scene.kind === 'gallery') return <Orbit size={16} />
   if (scene.kind === 'crystal') return <Gem size={16} />
   const Icon =
@@ -306,7 +309,7 @@ export default function Player({ edition }: { edition: Edition }) {
     const timer = setTimeout(() => warn(''), 4000)
     return () => clearTimeout(timer)
   }, [warning])
-  useEffect(() => {
+  useLayoutEffect(() => {
     function key(e: KeyboardEvent) {
       if (
         e.altKey ||
@@ -400,6 +403,7 @@ export default function Player({ edition }: { edition: Edition }) {
         }}
       >
         {scene.kind === 'intro' && <Opening edition={edition} visit={visit} />}
+        {scene.kind === 'phone' && <FamilyShow edition={edition} automatic={live} stop={stop} />}
         {scene.kind === 'gallery' && (
           <Collection
             edition={edition}

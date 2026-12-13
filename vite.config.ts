@@ -41,7 +41,8 @@ export default defineConfig({
   optimizeDeps: { include: ['pdf-lib', '@pdf-lib/fontkit'] },
   cacheDir: process.env.SO_MAIL_SPOOL ? 'node_modules/.vite-mail' : undefined,
   server: {
-    watch: { ignored: ['**/tmp/presentation-dev/**'] },
+    // Saving a downloaded presentation in the test results must not reload the open app.
+    watch: { ignored: ['**/tmp/**', '**/test-results/**'] },
     port: Number(process.env.SO_DEV_PORT || 5179),
     strictPort: true,
     proxy: { '/api': 'http://127.0.0.1:' + (process.env.PORT || 3109) },

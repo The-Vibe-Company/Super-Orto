@@ -164,7 +164,7 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: #afdfff url('/portraits.webp') left top / 400% 400%;
+  background: #afdfff var(--relay-faces) left top / 400% 400%;
 }
 .relay-photo[data-child='1'] {
   background-position: right bottom;
@@ -444,7 +444,7 @@
   background:
     linear-gradient(#edf8fff7 5%, #f4fbffe6 35%, #dceeff33 73%, transparent),
     linear-gradient(107deg, #edfaffed 0%, #edfaff91 41%, transparent 80%),
-    url('/adresse.webp') center 53% / cover;
+    var(--relay-villa) center 53% / cover;
 }
 .relay-welcome b {
   display: flex;

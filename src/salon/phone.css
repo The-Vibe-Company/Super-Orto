@@ -1,0 +1,365 @@
+.salon[data-scene='phone'] {
+  --ink: #0a1f40;
+  --blue: #145ef3;
+  --sh-text: #201c2b;
+  --sh-accent: #ac4219;
+  --sh-action: #873212;
+  --sh-copy: #583e31;
+  --sh-border: #ab4c2133;
+  --sh-dim: #f4c299;
+  background:
+    radial-gradient(ellipse at 42% 76%, #ffc798b8, transparent 58%),
+    linear-gradient(116deg, #fffef7 15%, #ffecd3 68%, #ffccaf);
+}
+.sh-phone {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  isolation: isolate;
+}
+.sh-cove {
+  position: absolute;
+  max-width: none;
+  inset: 0 auto 0 42%;
+  z-index: -1;
+  width: 82%;
+  height: 100%;
+  object-fit: cover;
+  mask-image:
+    linear-gradient(to right, transparent 2%, black 39%),
+    linear-gradient(transparent, black 16%, black 84%, transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+.sh-link {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  column-gap: 3%;
+  grid-template-areas: '. phone .' 'heading phone .' 'desk phone .' '. phone .';
+  grid-template-columns: 37% 37% 1fr;
+  grid-template-rows: 1fr auto auto 1fr;
+  padding-left: 3.3%;
+  --hand-height: 100cqh;
+}
+.sh-phone .relay-desk {
+  align-self: start;
+  width: min(100%, 390px);
+  margin: clamp(18px, 4.4cqh, 38px) 0 0;
+  color: #11284b;
+}
+.sh-phone .hand-turn {
+  color: #11284b;
+  right: auto;
+  left: 100%;
+  bottom: 8%;
+}
+.sh-phone-heading {
+  grid-area: heading;
+}
+.sh-phone-heading > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #873213;
+  font-size: clamp(11px, 1.02cqw, 15px);
+  letter-spacing: 0.13em;
+  font-weight: 690;
+  text-transform: uppercase;
+}
+.sh-phone .sh-phone-heading h1 {
+  font:
+    530 clamp(45px, min(7.5cqw, 15.2cqh), 135px)/1.04 'DM Sans Variable',
+    sans-serif;
+  letter-spacing: -0.071em;
+  margin: clamp(12px, 3cqh, 28px) 0 clamp(14px, 3cqh, 24px);
+  white-space: nowrap;
+}
+.sh-phone .sh-phone-heading h1 em {
+  color: #b64112;
+  font: italic 400 1.16em/0.96 var(--serif);
+  letter-spacing: -0.036em;
+}
+.sh-phone-heading p {
+  margin: 0;
+  font-size: clamp(16px, min(1.86cqw, 4.25cqh), 32px);
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  min-height: 2.7em;
+  max-width: 32ch;
+  color: #563d31;
+  text-wrap: pretty;
+}
+.sh-phone .hand-model .brand-mark {
+  width: 23px;
+  color: #145ef3;
+}
+.sh-phone .hand-model .hand-rear > .brand-mark {
+  width: 68px;
+  color: white;
+}
+@container (max-width:885px) {
+  .sh-link {
+    grid-template-columns: 46% 45% auto;
+    padding-left: 1%;
+    column-gap: 2%;
+  }
+  .sh-cove {
+    left: 56%;
+    width: 73%;
+  }
+  .sh-phone .hand-turn {
+    left: auto;
+    right: -11%;
+    bottom: 3%;
+  }
+  .sh-phone .relay-desk {
+    padding: 0 12px 12px;
+  }
+  .sh-phone .relay-desk-top {
+    height: 43px;
+  }
+  .sh-phone .relay-receipt {
+    gap: 7px;
+    min-height: 64px;
+  }
+  .sh-phone .relay-receipt strong {
+    font-size: 14px;
+  }
+  .sh-phone .relay-receipt small {
+    font-size: 12px;
+  }
+  .sh-phone .relay-receipt .relay-photo {
+    width: 31px;
+    height: 31px;
+  }
+  .sh-phone .relay-receipt > b {
+    font-size: 11px;
+    padding: 5px 7px;
+    max-width: 97px;
+  }
+  .sh-phone .relay-hint,
+  .sh-phone .relay-next {
+    font-size: 13px;
+    min-height: 39px;
+  }
+}
+@container (max-width:559px) and (min-height:410px) {
+  .sh-link {
+    grid-template-areas: 'heading' 'phone' 'desk';
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    justify-items: center;
+    padding: 0;
+    --hand-height: 100%;
+  }
+  .sh-cove {
+    inset: 10% -12% auto;
+    width: 124%;
+    height: 84%;
+    mask-image: linear-gradient(transparent 0%, black 26%, black 63%, transparent 94%);
+  }
+  .sh-phone-heading {
+    text-align: center;
+    align-self: start;
+  }
+  .sh-phone-heading > span {
+    display: none;
+  }
+  .sh-phone .sh-phone-heading h1 {
+    font-size: clamp(34px, 6.1cqh, 60px);
+    margin: 0 0 9px;
+  }
+  .sh-phone-heading p {
+    font-size: clamp(14px, 2.2cqh, 17px);
+    margin: auto;
+    min-height: 0;
+  }
+  .sh-phone .hand-stage {
+    width: 100%;
+    min-height: 0;
+  }
+  .sh-phone .hand-turn {
+    right: 0;
+    bottom: 2%;
+    font-size: 0;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    gap: 0;
+  }
+  .sh-phone .relay-desk {
+    margin: 0;
+    width: min(365px, 98%);
+    min-height: 0;
+  }
+  .sh-phone .relay-receipt {
+    min-height: 57px;
+  }
+  .sh-phone .relay-desk-top {
+    height: 37px;
+  }
+  .sh-phone .relay-next,
+  .sh-phone .relay-hint {
+    min-height: 36px;
+    font-size: 12px;
+  }
+}
+@container (max-height:419px) and (min-width:560px) {
+  .sh-phone .relay-desk {
+    margin-top: 13px;
+    max-width: 322px;
+  }
+  .sh-phone .relay-receipt {
+    min-height: 60px;
+  }
+  .sh-phone .sh-phone-heading h1 {
+    font-size: clamp(36px, 12cqh, 53px);
+    margin: 0 0 9px;
+  }
+  .sh-phone-heading p {
+    font-size: 15px;
+    line-height: 1.25;
+    min-height: 0;
+  }
+  .sh-phone-heading > span {
+    display: none;
+  }
+  .sh-phone .hand-turn {
+    right: -7%;
+    left: auto;
+    bottom: 7px;
+  }
+}
+@container (max-height:384px) or ((max-width:559px) and (max-height:616px)) {
+  .sh-phone .hand-stage {
+    overflow: hidden;
+    border-radius: 21px;
+  }
+  .sh-phone .hand-model {
+    --phone-scale: 0.85 !important;
+    top: 50%;
+  }
+  .sh-phone .hand-turn {
+    bottom: 3%;
+    right: 2%;
+    font-size: 0;
+    gap: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+  .sh-phone .relay-screen {
+    justify-content: center;
+  }
+  .sh-phone .relay-people {
+    padding-block: 7px;
+  }
+  .sh-phone .relay-welcome,
+  .sh-phone .relay-footnote {
+    display: none;
+  }
+  .sh-phone .relay-paper {
+    min-height: 153px;
+    padding: 12px;
+  }
+  .sh-phone .relay-date {
+    margin: 8px 0;
+  }
+  .sh-phone .relay-number > strong {
+    font-size: 48px;
+  }
+}
+@container (max-width:559px) and (min-height:410px) and (max-height:616px) {
+  .sh-phone .sh-phone-heading h1 {
+    display: none;
+  }
+  .sh-phone-heading p {
+    min-height: 2.65em;
+    display: grid;
+    place-items: center;
+  }
+  .sh-phone-heading {
+    margin-bottom: 4px;
+  }
+  .sh-phone .relay-desk {
+    margin-top: 8px;
+    padding-bottom: 8px;
+  }
+  .sh-phone .hand-stage {
+    width: 93%;
+  }
+}
+@container (max-height:305px) {
+  .sh-phone .sh-phone-heading h1 {
+    display: none;
+  }
+  .sh-phone-heading p {
+    font-size: 14px;
+  }
+  .sh-phone .relay-desk {
+    margin-top: 8px;
+  }
+  .sh-phone .hand-model {
+    --phone-scale: 0.76 !important;
+  }
+  .sh-phone .hand-turn {
+    top: 3%;
+    right: 1%;
+    bottom: auto;
+    width: 31px;
+    height: 31px;
+  }
+}
+@container (max-width:599px) and (max-height:409px) {
+  .sh-link {
+    grid-template-columns: 49% 49% auto;
+    column-gap: 1%;
+    padding: 0;
+  }
+  .sh-phone .relay-receipt .relay-photo {
+    display: none;
+  }
+  .sh-phone .relay-desk {
+    padding: 0 9px 9px;
+  }
+  .sh-phone .relay-desk-top {
+    height: 37px;
+  }
+  .sh-phone .relay-receipt > b {
+    max-width: 76px;
+    font-size: 10px;
+  }
+  .sh-phone .relay-desk-top > span {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .sh-phone .relay-receipt {
+    min-height: 55px;
+  }
+  .sh-phone .relay-next,
+  .sh-phone .relay-hint {
+    min-height: 34px;
+    font-size: 12px;
+  }
+  .sh-phone .sh-phone-heading h1 {
+    font-size: 30px;
+  }
+  .sh-phone-heading > span {
+    display: none;
+  }
+}
+@container (min-width:886px) and (max-height:475px) {
+  .sh-phone .relay-desk {
+    margin-top: 12px;
+  }
+  .sh-phone .hand-turn {
+    font-size: 0;
+    width: 39px;
+    height: 39px;
+    gap: 0;
+    padding: 0;
+    right: 2%;
+    left: auto;
+  }
+}

@@ -1,11 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { BatteryFull, Maximize, Move3D, Rotate3D, Signal, Wifi } from 'lucide-react'
 import { Mark } from '../components/Mark'
 import { details, FamilyScreen, type SceneProps } from './FamilyScreen'
 import { phone } from './phone'
-import { QR, LargeCode } from './Invite'
 
-export function Handset({ code, paired, ...props }: SceneProps & { code?: string; paired: boolean }) {
+type Invitation = { code: string; image: ReactNode; enlarge: (close: () => void) => ReactNode }
+
+export function Handset({
+  invitation,
+  paired = false,
+  ...props
+}: SceneProps & { invitation?: Invitation; paired?: boolean }) {
+  const code = invitation?.code
   const stage = useRef<HTMLDivElement>(null)
   const controls = useRef<ReturnType<typeof phone>>(undefined)
   const [back, face] = useState(false)
@@ -67,7 +73,7 @@ export function Handset({ code, paired, ...props }: SceneProps & { code?: string
               aria-label="Afficher le code en grand"
               onClick={() => expand(true)}
             >
-              <QR code={code} />
+              {invitation?.image}
             </button>
           ) : (
             <Mark />
@@ -101,7 +107,7 @@ export function Handset({ code, paired, ...props }: SceneProps & { code?: string
           {back ? 'Voir l’écran' : 'Retourner'}
         </button>
       )}
-      {code && large && <LargeCode code={code} close={() => expand(false)} />}
+      {invitation && large && invitation.enlarge(() => expand(false))}
     </div>
   )
 }
