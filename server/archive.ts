@@ -21,13 +21,14 @@ const thread = 'discussion_id IN (SELECT id FROM discussions WHERE clinic_id=$1 
 const datasets: Dataset[] = [
   {
     source: 'patients',
-    fields: 'id,number,profile,version,is_example,archived_at,created_at,updated_at,referrer_id',
+    fields:
+      'id,number,source_ref,import_id,profile,version,is_example,archived_at,created_at,updated_at,referrer_id',
     one: 'id=$2',
   },
   {
     source: 'visits',
     fields:
-      'id,patient_id,practitioner_id,day,minute,length,chair,kind,remark,status,arrived_at,started_at,ended_at,version,created_at,updated_at,ticket,called_at,family_arrival,closure_id',
+      'id,patient_id,practitioner_id,day,minute,length,chair,kind,remark,status,arrived_at,started_at,ended_at,version,created_at,updated_at,ticket,called_at,family_arrival,closure_id,import_id',
     one: patient,
     spreadsheet: true,
   },
@@ -51,7 +52,7 @@ const datasets: Dataset[] = [
   },
   {
     source: 'notes',
-    fields: 'id,patient_id,author_id,title,body,category,date,created_at',
+    fields: 'id,patient_id,author_id,title,body,category,date,created_at,source_author,import_id',
     one: patient,
     spreadsheet: true,
   },
@@ -211,6 +212,7 @@ const datasets: Dataset[] = [
   { source: 'note_templates', fields: 'id,name,title,category,body,created_at' },
   { source: 'form_templates', fields: 'id,spec,version' },
   { source: 'quote_templates', fields: 'id,spec,version,archived,updated_at' },
+  { source: 'import_runs', fields: 'id,kind,created_by,created_at,total' },
   { source: 'households', fields: 'id,details,version,created_at,updated_at' },
   { source: 'family_links', fields: 'id,household_id,created_by,created_at,expires_at,revoked_at' },
   { source: 'booking_pages', fields: 'published,settings,version,expires_at,updated_at' },
@@ -302,7 +304,9 @@ async function streamTable(
     if (!spreadsheet) await send((n ? ',\n' : '\n') + records.map((v) => JSON.stringify(v)).join(',\n'))
     else {
       const data = profile
-        ? profileRows(records.map((r) => ({ ...r, archived: !!r.archived_at }))).slice(1)
+        ? profileRows(
+            records.map((r) => ({ ...r, sourceRef: r.source_ref, archived: !!r.archived_at })),
+          ).slice(1)
         : records.map((r) =>
             fields.map((f) =>
               typeof r[f] === 'object' && r[f] !== null ? JSON.stringify(r[f]) : String(r[f] ?? ''),

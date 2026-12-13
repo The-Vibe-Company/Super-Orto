@@ -103,7 +103,7 @@ type EventInfo = {
 type Milestone = Pick<MilestoneInput, 'kind' | 'step' | 'title' | 'memo'> & { initialDay?: string }
 type Delivery = Pick<DeliveryInput, 'kind' | 'first' | 'last' | 'arch' | 'lot' | 'memo'>
 export type ChangeSource =
-  'Fiche de séance' | 'Progression' | 'Dossier' | 'Étape validée' | 'Début du suivi'
+  'Import CSV' | 'Fiche de séance' | 'Progression' | 'Dossier' | 'Étape validée' | 'Début du suivi'
 type Progress = {
   kind: 'progress'
   source: ChangeSource

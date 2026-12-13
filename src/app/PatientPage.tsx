@@ -335,6 +335,7 @@ function PatientRecord({ id }: { id: string }) {
             <h1>{patientName(p)}</h1>
             <p>
               <span>{reference(p.number)}</span>
+              {p.sourceRef && <span>Ancienne réf. {p.sourceRef}</span>}
               {p.birthDate && (
                 <span>
                   {formatDay(p.birthDate)} · {age(p.birthDate)}

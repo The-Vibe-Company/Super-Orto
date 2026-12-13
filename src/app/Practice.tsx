@@ -18,7 +18,7 @@ import { Stock } from './Inventory'
 import { CoveragePanel } from './Coverage'
 import { Finance } from './Finance'
 import { useQuery } from '@tanstack/react-query'
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useState, lazy, Suspense } from 'react'
 import { NavLink, Navigate, Route, Routes, Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
@@ -66,6 +66,8 @@ import '../styles/studio.css'
 import '../styles/dashboard.css'
 import '../styles/patient-studio.css'
 
+const Migration = lazy(() => import('./Migration'))
+
 const navigation = [
   { group: 'Au quotidien', icon: LayoutDashboard, label: 'Aujourd’hui', to: '/app/aujourdhui' },
   { icon: CalendarDays, label: 'Agenda', to: '/app/agenda' },
@@ -104,11 +106,13 @@ function Shell() {
   const navigate = useNavigate()
   useEffect(() => {
     document.title =
-      (location.pathname === '/app/briefing'
-        ? 'Briefing d’équipe'
-        : location.pathname === '/app/liaison'
-          ? 'Cahier de liaison'
-          : (navigation.find((i) => location.pathname.startsWith(i.to))?.label ?? 'Mon cabinet')) +
+      (location.pathname === '/app/reprise'
+        ? 'Assistant de reprise'
+        : location.pathname === '/app/briefing'
+          ? 'Briefing d’équipe'
+          : location.pathname === '/app/liaison'
+            ? 'Cahier de liaison'
+            : (navigation.find((i) => location.pathname.startsWith(i.to))?.label ?? 'Mon cabinet')) +
       ' · Super Orto'
     window.scrollTo({ top: 0, behavior: 'instant' })
     setMobile(false)
@@ -301,6 +305,16 @@ function Shell() {
             <Route path="activite" element={<Insights />} />
             <Route path="patients" element={<Patients />} />
             <Route path="patients/:id" element={<PatientPage />} />
+            {clinic.role === 'owner' && (
+              <Route
+                path="reprise"
+                element={
+                  <Suspense fallback={<Working />}>
+                    <Migration />
+                  </Suspense>
+                }
+              />
+            )}
             <Route path="parametres" element={<Preferences />} />
             <Route path="*" element={<Navigate to="/app" replace />} />
           </Routes>

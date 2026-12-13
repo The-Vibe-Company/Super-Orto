@@ -104,6 +104,8 @@ export const profileSchema = z
   })
 export type Profile = z.output<typeof profileSchema>
 export type Patient = Profile & {
+  sourceRef?: string | null
+  importId?: string | null
   referrerId?: string | null
   id: string
   number: number
@@ -115,6 +117,8 @@ export type Patient = Profile & {
 }
 export type PatientSummary = Pick<
   Patient,
+  | 'sourceRef'
+  | 'importId'
   | 'referrerId'
   | 'id'
   | 'number'
@@ -187,6 +191,7 @@ export function matchesPatient(p: PatientSummary, query: string) {
       p.guardianPhone,
       p.city,
       reference(p.number),
+      p.sourceRef ?? '',
       p.birthDate,
       p.birthDate.split('-').reverse().join('/'),
     ].join(' '),

@@ -54,6 +54,12 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     expect(detail.patient.plan).toBe('')
     expect(detail.patient.alert).toBe('')
     expect((await guest.api.get(root + '/activity')).status()).toBe(403)
+    expect((await guest.api.get(root + '/transfer/runs')).status()).toBe(403)
+    for (const action of ['index', 'import', 'export'])
+      expect((await guest.api.post(root + '/transfer/' + action, { data: {} })).status()).toBe(403)
+    expect(
+      (await guest.api.patch(root + '/transfer/reference/' + detail.patient.id, { data: {} })).status(),
+    ).toBe(403)
     expect((await guest.api.get(root + '/transfer/summary')).status()).toBe(403)
     expect(
       (

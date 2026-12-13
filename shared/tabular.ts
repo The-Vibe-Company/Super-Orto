@@ -29,7 +29,12 @@ export const columns = {
   portrait: 'Illustration du dossier',
 } as const satisfies Record<keyof Profile, string>
 export const keys = Object.keys(columns) as (keyof Profile)[]
-export type ExportProfile = { profile: Profile; number: number; archived: boolean }
+export type ExportProfile = {
+  profile: Profile
+  number: number
+  archived: boolean
+  sourceRef?: string | null
+}
 export function csv(rows: (string | number)[][]) {
   return (
     '\ufeff' +
@@ -38,9 +43,10 @@ export function csv(rows: (string | number)[][]) {
 }
 export function profileRows(rows: ExportProfile[]) {
   return [
-    ['N° de dossier', ...keys.map((k) => columns[k]), 'Archivé'],
+    ['N° de dossier', 'Référence d’origine', ...keys.map((k) => columns[k]), 'Archivé'],
     ...rows.map((r) => [
       r.number,
+      r.sourceRef ?? '',
       ...keys.map((k) => (k === 'stage' ? stages[r.profile.stage] : r.profile[k])),
       r.archived ? 'Oui' : 'Non',
     ]),

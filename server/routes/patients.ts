@@ -46,7 +46,7 @@ export async function reopenAfterDeletion(db: PoolClient, ctx: Request['ctx'], p
     await audit(db, ctx, 'Caisses de démonstration rouvertes après effacement · ' + reopened.rowCount)
 }
 export const patientsRouter = Router({ mergeParams: true })
-const fields = `id,number,profile,version,referrer_id AS "referrerId",is_example AS "isExample",archived_at AS "archivedAt",
+const fields = `id,number,source_ref AS "sourceRef",import_id AS "importId",profile,version,referrer_id AS "referrerId",is_example AS "isExample",archived_at AS "archivedAt",
   created_at AS "createdAt",updated_at AS "updatedAt"`
 const hidden = ['alert', 'plan', 'goals'] as const
 const clinicalKeys = [
@@ -88,7 +88,7 @@ export async function insertPatient(
 }
 patientsRouter.get('/patients', async (req, res) => {
   const { rows } = await pool.query(
-    `SELECT id,number,version,referrer_id AS "referrerId",is_example AS "isExample",archived_at AS "archivedAt",
+    `SELECT id,number,source_ref AS "sourceRef",import_id AS "importId",version,referrer_id AS "referrerId",is_example AS "isExample",archived_at AS "archivedAt",
     created_at AS "createdAt",updated_at AS "updatedAt",
     COALESCE((profile->>'portrait')::int,0) AS portrait,
     profile->>'firstName' AS "firstName",profile->>'lastName' AS "lastName",

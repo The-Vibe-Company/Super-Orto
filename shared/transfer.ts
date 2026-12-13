@@ -2,10 +2,42 @@ import { z } from 'zod'
 import { plain, profileSchema, samePatient, type Profile } from './models.ts'
 
 export const importMaximum = 500
+export const sourceRefSchema = z
+  .string()
+  .trim()
+  .max(64)
+  .regex(/^(?:[a-zA-Z0-9][a-zA-Z0-9 ._/-]*)?$/)
+  .transform((v) => v.toUpperCase())
+export const importKinds = { profiles: 'Dossiers', notes: 'Notes', visits: 'Rendez-vous' } as const
+export type ImportKind = keyof typeof importKinds
+export type ImportRun = {
+  id: string
+  createdAt: string
+  author: string | null
+  kind: ImportKind
+  total: number
+  remaining: number
+}
 export const importSchema = z
-  .object({ demoOnly: z.literal(true), profiles: z.array(profileSchema).min(1).max(importMaximum) })
+  .object({
+    demoOnly: z.literal(true),
+    profiles: z.array(profileSchema).min(1).max(importMaximum),
+    references: z.array(sourceRefSchema).max(importMaximum).optional(),
+  })
   .strict()
-export type PatientKey = Pick<Profile, 'firstName' | 'lastName' | 'birthDate'>
+  .refine(({ profiles, references }) => !references || references.length === profiles.length, {
+    message: 'Chaque référence doit correspondre à un dossier.',
+  })
+  .refine(
+    ({ references }) => {
+      const values = references?.filter(Boolean) ?? []
+      return new Set(values).size === values.length
+    },
+    { message: 'Deux dossiers utilisent la même référence d’origine.' },
+  )
+export type PatientKey = Pick<Profile, 'firstName' | 'lastName' | 'birthDate'> & {
+  sourceRef?: string | null
+}
 export function patientIndex(rows: PatientKey[]) {
   const seen = new Map<string, PatientKey[]>()
   function check(item: PatientKey) {

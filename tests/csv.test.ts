@@ -38,3 +38,29 @@ test('Aller-retour des fiches, numéros internationaux et cellules interprétabl
   assert.match(text, /'\+33 0/)
   assert.deepEqual(reviewSheet(parseSheet(text), []).profiles, [profile])
 })
+
+test('Les anciens numéros sont uniques, normalisés et conservés lors d’un export', () => {
+  const text =
+    'N° de dossier;Prénom;Nom\n  ab-01/2;Lou;Test\nAB-01/2;Léa;Test\nأ-1;Louise;Test\n00072;Noé;Exemple\n;Isa;Test'
+  const result = reviewSheet(parseSheet(text), [])
+  assert.deepEqual(result.references, ['00072', ''])
+  assert.deepEqual(
+    result.problems.map((r) => r.line),
+    [2, 3, 4],
+  )
+  assert.match(result.problems[0].error, /plusieurs fois/)
+  assert.match(result.problems[2].error, /invalide/)
+  const duplicate = reviewSheet(parseSheet(text), [
+    { firstName: 'Autre', lastName: 'Exemple', birthDate: '', sourceRef: '00072' },
+  ])
+  assert.deepEqual(duplicate.references, [''])
+  const copy = exportProfiles(
+    result.profiles.map((profile, i) => ({
+      profile,
+      archived: false,
+      number: i + 1,
+      sourceRef: result.references[i],
+    })),
+  )
+  assert.deepEqual(reviewSheet(parseSheet(copy), []).references, ['00072', ''])
+})

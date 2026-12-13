@@ -297,10 +297,15 @@ export function DataArchive() {
           <p>
             Vérifiez les colonnes et les doublons avant d’ajouter jusqu’à 500 dossiers par fichier CSV.
           </p>
-          <button type="button" className="btn light sm" onClick={() => open(true)}>
-            Préparer un import
-            <ArrowRight size={16} />
-          </button>
+          <div className="button-row">
+            <Link className="btn sm" to="/app/reprise">
+              Assistant de reprise
+            </Link>
+            <button type="button" className="btn light sm" onClick={() => open(true)}>
+              Préparer un import
+              <ArrowRight size={16} />
+            </button>
+          </div>
         </section>
         <section className="panel pad data-explain">
           <h2>

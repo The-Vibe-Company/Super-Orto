@@ -166,6 +166,7 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
             icon: Wallet,
             go: link('/app/finances?vue=deposits'),
           },
+          { label: 'Assistant de reprise · Import CSV', icon: Database, go: link('/app/reprise') },
           { label: 'Trésorerie', icon: Wallet, go: link('/app/finances?vue=treasury') },
           {
             label: 'Récupérer mes données · Export ZIP',
