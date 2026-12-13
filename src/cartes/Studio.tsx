@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { finishes, materials } from '../../shared/crystal'
 import { invitationPath, type Edition } from '../../shared/invitation'
-import { Brand } from '../components/Brand'
+import { Brand, Mark } from '../components/Brand'
 import { useThemeColor } from '../lib/useThemeColor'
 import { engrave, type Printed, width, height } from './press'
 import { printInfo, type Purpose } from './editions'
@@ -149,7 +149,14 @@ export function Studio({ edition, back, purpose, select, close }: Props) {
     >
       <canvas className="oc-water" aria-hidden="true" ref={canvas} />
       <header className="oc-head">
-        <Brand />
+        {practice ? (
+          <span className="brand">
+            <Mark />
+            <span>Super Orto</span>
+          </span>
+        ) : (
+          <Brand />
+        )}
         <h1>{practice ? 'Première visite' : 'La carte 3D'}</h1>
         <div>
           <Copy link={address} practice={practice} />

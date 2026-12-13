@@ -31,12 +31,13 @@ import {
   type SlotDisplay,
 } from '../../shared/booking'
 import { familyKey } from '../../shared/family'
+import { finishes } from '../../shared/crystal'
 import { atMinute, at, capitalize, formatDay, today } from '../../shared/dates'
 import { timeText } from '../../shared/planning'
 import { calendarFile } from '../lib/calendarFile'
 import { api, ApiError, queries } from '../lib/api'
 import { useAction } from '../app/context'
-import { Brand } from '../components/Brand'
+import { Brand, Mark } from '../components/Brand'
 import { Confirm, ErrorBox, Working } from '../components/Controls'
 import '../styles/booking-page.css'
 
@@ -59,12 +60,30 @@ function Frame({ children }: { children: ReactNode }) {
     </div>
   )
 }
-function ClinicCard({ desk }: { desk: PublicDesk }) {
+function ClinicCard({ desk, cover }: { desk: PublicDesk; cover: NonNullable<PublicDesk['cover']> }) {
+  const decorated = cover !== 'accueil'
   return (
     <aside className="book-clinic">
-      <img src="/accueil.webp" alt="" />
+      {decorated ? (
+        <div className="book-cover">
+          <img src={'/cartes/' + cover + '.webp'} alt="" />
+          <div>
+            <span>
+              <Mark />
+              Orthodontie
+            </span>
+            <h2
+              data-name={desk.label.length > 42 ? 'long' : desk.label.length > 23 ? 'medium' : 'short'}
+            >
+              {desk.label}
+            </h2>
+          </div>
+        </div>
+      ) : (
+        <img src="/accueil.webp" alt="" />
+      )}
       <section>
-        <h2>{desk.label}</h2>
+        {!decorated && <h2>{desk.label}</h2>}
         {desk.place && (
           <div>
             <MapPin size={17} />
@@ -80,25 +99,62 @@ function ClinicCard({ desk }: { desk: PublicDesk }) {
     </aside>
   )
 }
+type Moment = 'am' | 'late' | 'any'
+type Filters = { picked: string; moment: Moment; weekday: 0 | 3 | 6 }
+const wholeWeek: Filters = { picked: '', moment: 'any', weekday: 0 }
+const blank = { firstName: '', lastName: '', birthDate: '', email: '', example: false }
+const sample = {
+  firstName: 'Cléo',
+  lastName: 'Rivière',
+  birthDate: '2012-02-13',
+  email: 'cleo@example.com',
+  example: true,
+}
+type FormFields = typeof blank
+
 function SlotSelector({
   desk,
   onPick,
   onRefresh,
   pending,
+  filters,
+  update,
 }: {
   desk: PublicDesk
+  filters: Filters
+  update: (filters: Filters) => void
   onPick: (s: SlotDisplay) => void
   onRefresh: () => void
   pending: boolean
 }) {
-  const available = [...new Set(desk.slots.map((s) => s.day))]
-  const [picked, select] = useState('')
+  const { picked, weekday, moment } = filters
+  const days = [...new Set(desk.slots.map((s) => s.day))]
+  const numbers = new Map(days.map((day) => [day, at(day).weekday]))
+  const filtered = desk.slots.filter(
+    (s) =>
+      (!weekday || numbers.get(s.day) === weekday) &&
+      (moment === 'any' || (moment === 'am' ? s.minute < 720 : s.minute >= 960)),
+  )
+  const available = [...new Set(filtered.map((s) => s.day))]
+  const select = (picked: string) => update({ ...filters, picked })
+  const daysOfWeek = [...numbers.values()]
+  const periods = [
+    { id: 'am', name: 'Matin', present: desk.slots.some((s) => s.minute < 720) },
+    { id: 'late', name: 'Dès 16 h', present: desk.slots.some((s) => s.minute >= 960) },
+  ] as const
+  const weekdays = [
+    { day: 3, name: 'Mercredi' },
+    { day: 6, name: 'Samedi' },
+  ] as const
+  const shortcuts = periods.filter((p) => p.present || moment === p.id)
+  const focused = weekdays.filter((d) => daysOfWeek.includes(d.day) || weekday === d.day)
+  const filtering = weekday !== 0 || moment !== 'any'
   const day = available.includes(picked) ? picked : available[0]
   const index = Math.max(0, available.indexOf(day))
   const count = 5
   const offset = Math.floor(index / count) * count
   const choices = available.slice(offset, offset + count)
-  const slots = desk.slots.filter((s) => s.day === day)
+  const slots = filtered.filter((s) => s.day === day)
   return (
     <>
       <div className="book-step">
@@ -115,8 +171,53 @@ function SlotSelector({
       </div>
       <h2>Choisissez un horaire</h2>
       <p>Heure de Paris · Confirmation par le cabinet</p>
+      {desk.slots.length > 0 && (shortcuts.length > 0 || focused.length > 0) && (
+        <div className="book-filters" role="group" aria-label="Filtrer les disponibilités">
+          {shortcuts.map(({ id, name }) => (
+            <button
+              type="button"
+              key={id}
+              aria-pressed={moment === id}
+              onClick={() => update({ ...filters, moment: moment === id ? 'any' : id })}
+            >
+              {name}
+            </button>
+          ))}
+          {focused.map(({ day: d, name }) => (
+            <button
+              type="button"
+              key={d}
+              aria-pressed={weekday === d}
+              onClick={() => update({ ...filters, weekday: weekday === d ? 0 : d })}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+      <span className="sr-only" aria-live="polite">
+        {day
+          ? filtered.length +
+            (filtered.length > 1 ? ' horaires sur ' : ' horaire sur ') +
+            available.length +
+            (available.length > 1 ? ' jours. ' : ' jour. ') +
+            formatDay(day, 'cccc d LLLL yyyy') +
+            '.'
+          : ''}
+      </span>
       {!day ? (
-        <div className="book-notice">Le cabinet ne propose pas de créneau en ligne pour le moment.</div>
+        <div className="book-notice" role="status">
+          {filtering && desk.slots.length ? (
+            <>
+              Aucun horaire ne correspond à ces préférences.
+              <button className="link" onClick={() => update(wholeWeek)}>
+                Voir tous les horaires
+              </button>
+            </>
+          ) : (
+            'Le cabinet ne propose pas de créneau en ligne pour le moment.'
+          )}
+        </div>
       ) : (
         <>
           <div className="book-month">
@@ -144,13 +245,14 @@ function SlotSelector({
             {choices.map((d) => (
               <button
                 key={d}
-                aria-label={formatDay(d, 'cccc d LLLL yyyy')}
+                title={formatDay(d, 'cccc d LLLL yyyy')}
                 aria-pressed={day === d}
                 onClick={() => select(d)}
               >
                 {capitalize(formatDay(d, 'ccc').replace('.', ''))}
                 <b>{formatDay(d, 'd')}</b>
                 <small>{formatDay(d, 'LLL')}</small>
+                <span className="sr-only"> {formatDay(d, 'yyyy')}</span>
               </button>
             ))}
           </div>
@@ -186,18 +288,27 @@ function SlotSelector({
 }
 
 function RequestSlot({
+  draft,
+  change,
   slot,
   back,
   slug,
   version,
 }: {
+  draft: FormFields
+  change: (value: FormFields) => void
   slot: SlotDisplay
   back: () => void
   slug: string
   version: number
 }) {
   const navigate = useNavigate()
-  const [example, fill] = useState(false)
+  const { example } = draft
+  const input = (key: Exclude<keyof FormFields, 'example'>) => ({
+    value: draft[key],
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+      change({ ...draft, [key]: event.target.value }),
+  })
   const { busy, run, error } = useAction()
   const [conflict, missing] = useState(false)
   async function send(ev: FormEvent<HTMLFormElement>) {
@@ -237,29 +348,21 @@ function RequestSlot({
         {capitalize(slotText(slot))} · {slot.length} min
       </div>
       <form className="form-grid" onSubmit={send} key={String(example)}>
-        <button className="link full book-autofill" type="button" onClick={() => fill(!example)}>
+        <button
+          className="link full book-autofill"
+          type="button"
+          onClick={() => change(example ? blank : sample)}
+        >
           <Sparkles size={16} />
           {example ? 'Vider les champs' : 'Utiliser un exemple'}
         </button>
         <label className="field">
           Prénom fictif
-          <input
-            required
-            name="firstName"
-            autoComplete="off"
-            maxLength={60}
-            defaultValue={example ? 'Cléo' : ''}
-          />
+          <input required name="firstName" autoComplete="off" maxLength={60} {...input('firstName')} />
         </label>
         <label className="field">
           Nom fictif
-          <input
-            required
-            name="lastName"
-            autoComplete="off"
-            maxLength={60}
-            defaultValue={example ? 'Rivière' : ''}
-          />
+          <input required name="lastName" autoComplete="off" maxLength={60} {...input('lastName')} />
         </label>
         <label className="field full">
           Adresse fictive en @example.com
@@ -270,18 +373,12 @@ function RequestSlot({
             maxLength={85}
             placeholder="cleo@example.com"
             autoComplete="off"
-            defaultValue={example ? 'cleo@example.com' : ''}
+            {...input('email')}
           />
         </label>
         <label className="field full">
           Date de naissance fictive (facultatif)
-          <input
-            type="date"
-            min="1900-01-01"
-            max={today()}
-            name="birthDate"
-            defaultValue={example ? '2012-02-13' : ''}
-          />
+          <input type="date" min="1900-01-01" max={today()} name="birthDate" {...input('birthDate')} />
         </label>
         <label className="check-line full">
           <input type="checkbox" required />
@@ -308,6 +405,12 @@ function RequestSlot({
 }
 
 function Booking({ slug }: { slug: string }) {
+  const { search } = useLocation()
+  const style = new URLSearchParams(search).get('matiere')
+  // Kept only in this page's memory. Changing a time must not erase the
+  // fictional application, nor carry over confirmation of the previous choice.
+  const [filters, update] = useState(wholeWeek)
+  const [draft, change] = useState(blank)
   const [chosen, pick] = useState<{ slot: SlotDisplay; version: number }>()
   const { isFetching, error, data, refetch } = useQuery({
     queryKey: ['booking', slug],
@@ -329,16 +432,19 @@ function Booking({ slug }: { slug: string }) {
       </div>
     )
   if (!data) return <Working />
+  const cover = finishes.find((name) => name === style) ?? data.cover ?? 'accueil'
   return (
     <>
       <h1>
         Premier <em>rendez-vous.</em>
       </h1>
-      <div className="book-grid">
-        <ClinicCard desk={data} />
+      <div className="book-grid" data-cover={cover}>
+        <ClinicCard desk={data} cover={cover} />
         <section id="book-slot" className="book-box">
           {chosen ? (
             <RequestSlot
+              draft={draft}
+              change={change}
               slot={chosen.slot}
               version={chosen.version}
               slug={slug}
@@ -349,10 +455,15 @@ function Booking({ slug }: { slug: string }) {
             />
           ) : (
             <SlotSelector
+              filters={filters}
+              update={update}
               desk={data}
               pending={isFetching}
               onRefresh={() => void refetch()}
-              onPick={(s) => pick({ slot: s, version: data.version })}
+              onPick={(s) => {
+                update({ ...filters, picked: s.day })
+                pick({ slot: s, version: data.version })
+              }}
             />
           )}
         </section>

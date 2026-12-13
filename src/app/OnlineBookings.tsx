@@ -27,10 +27,12 @@ import {
   type BookingDesk,
 } from '../../shared/booking'
 import { capitalize, formatDay } from '../../shared/dates'
+import { finishes, materials } from '../../shared/crystal'
 import { patientName, reference, samePatient } from '../../shared/models'
 import { Avatar, Confirm, Empty, ErrorBox, Modal, Working } from '../components/Controls'
 import { useAction, useLiveResource, useWorkspace, useWrite } from './context'
 import { PatientPicker } from './PatientPicker'
+import { BookingInvitation } from './BookingInvitation'
 import '../styles/booking-desk.css'
 
 const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
@@ -80,12 +82,16 @@ function PageForm({ page, onClose }: { page: BookingPage | null; onClose: () => 
   const write = useWrite()
   const [week, choose] = useState(s?.weekdays || clinic.settings.workdays)
   const [renew, rotate] = useState(false)
+  const [cover, setCover] = useState<NonNullable<BookingPage['settings']['cover']>>(
+    s?.cover ?? (s ? 'accueil' : 'cristal'),
+  )
   function submit(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault()
     const f = Object.fromEntries(new FormData(ev.currentTarget))
     void run(async () => {
       const proposal = portalSchema.safeParse({
         ...f,
+        cover,
         chair: Number(f.chair),
         length: Number(f.length),
         weekdays: week,
@@ -121,7 +127,7 @@ function PageForm({ page, onClose }: { page: BookingPage | null; onClose: () => 
     >
       <form className="form-grid" onSubmit={submit} id="online-settings">
         <p className="hint full">
-          Les trois premiers champs et les horaires libres seront visibles par les visiteurs du lien.
+          Les visiteurs verront le nom, le lieu, le message, le visuel choisi et les créneaux libres.
           L’équipe valide chaque demande.
         </p>
         <label className="field">
@@ -150,6 +156,20 @@ function PageForm({ page, onClose }: { page: BookingPage | null; onClose: () => 
             defaultValue={s?.introduction}
           />
         </label>
+        <fieldset className="book-theme full">
+          <legend>Visuel de la page</legend>
+          {(['accueil', ...finishes] as const).map((theme, i) => (
+            <button
+              key={theme}
+              type="button"
+              aria-pressed={cover === theme}
+              onClick={() => setCover(theme)}
+            >
+              <img src={theme === 'accueil' ? '/accueil.webp' : '/cartes/' + theme + '.webp'} alt="" />
+              {i ? materials[i - 1] : 'Accueil'}
+            </button>
+          ))}
+        </fieldset>
         <Resources practitioner={s?.practitionerId || identity.user.id} chair={s?.chair || 1} />
         <label className="field">
           Durée de visite
@@ -211,7 +231,7 @@ function PageForm({ page, onClose }: { page: BookingPage | null; onClose: () => 
         {initial && (
           <label className="check-line full">
             <input type="checkbox" checked={renew} onChange={(ev) => rotate(ev.target.checked)} />
-            Générer une nouvelle adresse et invalider l’ancienne
+            Générer une nouvelle adresse et invalider l’ancienne, y compris les cartes déjà imprimées
           </label>
         )}
         <label className="check-line full">
@@ -273,6 +293,7 @@ function PageCard({ page, edit }: { page: BookingPage | null; edit: () => void }
             <i />
             Ouverte · {page.settings.length} minutes
           </b>
+          <BookingInvitation page={page} />
           {code && (
             <a
               className="booking-code"
@@ -337,8 +358,8 @@ function PageCard({ page, edit }: { page: BookingPage | null; edit: () => void }
                 toast.success('Page désactivée')
               }}
             >
-              Les nouvelles demandes seront bloquées. Les visites déjà demandées et leurs liens de suivi
-              resteront disponibles.
+              Le lien, les cartes et leurs QR codes ne permettront plus de déposer de demande. Les
+              visites déjà demandées et leurs liens de suivi resteront disponibles.
             </Confirm>
           )}
         </>
@@ -590,7 +611,7 @@ export function OnlineBookings() {
           {!list.length && (
             <Empty icon={Inbox} title={history ? 'Aucune demande traitée' : 'Aucune demande en attente'}>
               {data.page?.published
-                ? 'Partagez la page de rendez-vous ou son QR code. Les demandes valides apparaîtront ici.'
+                ? 'Partagez le lien ou imprimez une carte 3D. Les demandes de première visite apparaîtront ici.'
                 : owner
                   ? 'Activez votre page pour recevoir les premières demandes en ligne.'
                   : 'Le responsable du cabinet peut ouvrir une page de prise de rendez-vous.'}

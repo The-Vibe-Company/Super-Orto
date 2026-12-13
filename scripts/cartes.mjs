@@ -20,6 +20,19 @@ try {
   })
   for (const edition of finishes) {
     await page.goto('http://127.0.0.1:5179' + invitationPath(edition, false))
+    const artwork = await page.evaluate(async (edition) => {
+      const { cover } = await import('/src/cartes/press.ts')
+      const { printInfo } = await import('/src/cartes/editions.ts')
+      const canvas = await cover(printInfo(edition, { kind: 'demo' }, location.origin))
+      return canvas.toDataURL().split(',')[1]
+    }, edition)
+    const { size } = await sharp(Buffer.from(artwork, 'base64'))
+      .extract({ left: 24, top: 24, width: 1652, height: 1052 })
+      .resize(964)
+      .webp({ quality: 90, effort: 6 })
+      .toFile('public/cartes/' + edition + '.webp')
+    console.log(edition + ' · Visuel de réservation', size)
+    if (process.argv[2] === 'couvertures') continue
     await page.waitForSelector('.oc-studio[data-state="live"]')
     await page.addStyleTag({
       content: `

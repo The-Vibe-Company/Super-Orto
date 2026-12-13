@@ -156,7 +156,15 @@ function headline(ctx: Ctx, info: PrintInfo, die = false) {
     ink(ctx, 'bien aligné.', 97, 699, italic(177), -6.2, metal, 733)
   }
   const y = 971
-  ink(ctx, practice ? 'PREMIÈRE VISITE' : 'LOGICIEL D’ORTHODONTIE', 105, y, face(32, 680), 5.45, soft)
+  ink(
+    ctx,
+    practice ? 'PREMIÈRE VISITE  ·  DÉMO' : 'LOGICIEL D’ORTHODONTIE',
+    105,
+    y,
+    face(32, 680),
+    5.45,
+    soft,
+  )
   ctx.strokeStyle = metal
   ctx.lineWidth = 2.3
   ctx.beginPath()
@@ -223,9 +231,21 @@ export async function engrave(info: PrintInfo) {
   // A static export must work without WebGL, including after a graphics reset.
   const proof = sheet()
   proof.drawImage(front.canvas, 0, 0)
+  await addJewel(proof, info)
+  return { info, front: front.canvas, back: back.canvas, relief: relief.canvas, proof: proof.canvas }
+}
+async function addJewel(proof: Ctx, info: PrintInfo) {
   const image = new Image()
   image.src = '/' + info.edition + '.webp'
   await image.decode()
   proof.drawImage(image, lens.x - lens.size * 0.5, lens.y - lens.size * 0.5, lens.size, lens.size)
-  return { info, front: front.canvas, back: back.canvas, relief: relief.canvas, proof: proof.canvas }
+}
+
+// Generated at design time. The booking page gets a small cover and renders
+// the practice's public label as live text, with no QR library or 3D worker.
+export async function cover(info: PrintInfo) {
+  const proof = sheet()
+  field(proof, info, false)
+  await addJewel(proof, info)
+  return proof.canvas
 }

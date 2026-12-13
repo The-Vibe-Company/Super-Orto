@@ -169,3 +169,150 @@
     gap: 13px;
   }
 }
+.book-theme {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+  gap: 8px;
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+}
+.book-theme legend {
+  font-weight: 620;
+  font-size: 14px;
+  letter-spacing: -0.014em;
+  padding: 0;
+  margin-bottom: 8px;
+}
+.book-theme button {
+  border: 1.5px solid var(--line);
+  border-radius: 13px;
+  padding: 4px 4px 8px;
+  display: grid;
+  gap: 6px;
+  color: var(--body);
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.book-theme button:hover {
+  background: #f6f9ff;
+}
+.book-theme button[aria-pressed='true'] {
+  color: #1149ba;
+  background: #e8f2ff;
+  box-shadow: inset 0 0 0 0.7px #205bee;
+  border-color: #205bee;
+}
+.book-theme img {
+  border-radius: 9px;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.76;
+  object-fit: cover;
+  object-position: 70% 50%;
+}
+.booking-link > .book-invite {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 12px;
+  min-height: 78px;
+  width: 100%;
+  align-items: center;
+  color: #f7fdff;
+  text-align: left;
+  padding: 15px 14px;
+  font-size: 14px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 23% 101%, #224bc3, transparent 71%),
+    linear-gradient(125deg, #0d193a, #06132c 65%, #112961);
+  overflow: hidden;
+}
+.book-invite i {
+  display: block;
+  width: 25%;
+  max-width: 87px;
+  min-width: 55px;
+  aspect-ratio: 85/55;
+  position: relative;
+  flex-shrink: 0;
+  order: 1;
+}
+.book-invite i img {
+  width: 190%;
+  max-width: none;
+  mix-blend-mode: screen;
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  mask-image: radial-gradient(ellipse, #000 48%, transparent 73%);
+  transition: transform 0.28s;
+}
+.book-invite:hover i img {
+  transform: translate(-50%, -50%) scale(1.075) rotate(4deg);
+}
+.book-invite span {
+  display: grid;
+  gap: 4px;
+  position: relative;
+  z-index: 1;
+  margin-right: auto;
+}
+.book-invite b {
+  font-size: 15px;
+  letter-spacing: -0.032em;
+}
+.book-invite small {
+  font-size: 12px;
+  color: #d9e7ff;
+  letter-spacing: 0;
+}
+.book-full {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  padding: 0;
+  background: #040920;
+  color: white;
+}
+.book-full::backdrop {
+  background: #040920;
+}
+body:has(.book-full[open]) {
+  overflow: hidden;
+}
+.book-full .book-wait {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 35px;
+}
+.book-full .oc-studio {
+  min-height: 100%;
+}
+@media (max-width: 610px) {
+  .book-theme {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .book-theme button {
+    font-size: 11.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-invite i img {
+    transition: none;
+  }
+}

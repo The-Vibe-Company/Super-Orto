@@ -1,4 +1,5 @@
 import { periodsOn } from './hours.ts'
+import { finishes } from './crystal.ts'
 import { z } from 'zod'
 import { at, today } from './dates.ts'
 import { currentMinute, timeText } from './planning.ts'
@@ -16,6 +17,7 @@ export const portalSchema = z
     label: z.string().trim().min(1, 'Donnez un nom public au cabinet.').max(80),
     place: short(200),
     introduction: short(420),
+    cover: z.enum(['accueil', ...finishes]).optional(),
     chair: z.number().int().min(1).max(6),
     practitionerId: z.string().min(1).max(128),
     weekdays: z.array(z.number().int().min(1).max(7)).min(1, 'Sélectionnez un jour d’ouverture.').max(7),
@@ -108,7 +110,10 @@ export type BookingRequest = SlotDisplay & {
   version: number
 }
 export type BookingDesk = { page: BookingPage | null; requests: BookingRequest[] }
-export type PublicDesk = Pick<PortalSettings, 'label' | 'place' | 'introduction' | 'length'> & {
+export type PublicDesk = Pick<
+  PortalSettings,
+  'label' | 'place' | 'introduction' | 'length' | 'cover'
+> & {
   slots: SlotDisplay[]
   version: number
 }

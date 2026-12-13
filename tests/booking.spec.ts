@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { AxeBuilder } from '@axe-core/playwright'
 import { button, connect, noOverflow, removeTestAccount } from './fixture'
 import { type BookingDesk, type BookingPage, type PublicDesk } from '../shared/booking'
 import { type PatientSummary } from '../shared/models'
@@ -21,6 +22,8 @@ test('Premier rendez-vous sur téléphone, décision au cabinet, lien de suivi e
     await page.goto('/app/familles')
     await page.getByRole('link', { name: /Premières visites/ }).click()
     await button(page, 'Créer la page').click()
+    await expect(button(page, 'Cristal')).toHaveAttribute('aria-pressed', 'true')
+    await button(page, 'Nacre').click()
     await page.getByLabel('Nom affiché').fill('Azur exemple')
     await page.getByLabel('Lieu fictif').fill('Paris · Cabinet de démonstration')
     await page.getByRole('checkbox').check()
@@ -29,6 +32,7 @@ test('Premier rendez-vous sur téléphone, décision au cabinet, lien de suivi e
     const href = await page.getByLabel('Adresse de prise de rendez-vous').inputValue()
     await family.goto(href)
     await expect(family.getByRole('heading', { name: 'Azur exemple' })).toBeVisible()
+    await expect(family.locator('.book-grid')).toHaveAttribute('data-cover', 'nacre')
     await noOverflow(family)
     await family.locator('.book-range button').first().click()
     await button(family, 'Utiliser un exemple').click()
@@ -216,4 +220,154 @@ test('Une première visite peut rejoindre un dossier existant sans en partager l
   } finally {
     await removeTestAccount(account)
   }
+})
+test('Première visite · de la carte 3D aux disponibilités et au renouvellement du lien', async ({
+  page,
+  browser,
+  baseURL,
+}, info) => {
+  test.setTimeout(52000)
+  const practice = await connect(page, baseURL!, true)
+  const phone = await browser.newContext({
+    baseURL,
+    viewport: { width: 320, height: 645 },
+    reducedMotion: 'reduce',
+    locale: 'fr-FR',
+    timezoneId: 'Europe/Paris',
+  })
+  const family = await phone.newPage()
+  const errors: string[] = []
+  try {
+    for (const p of [page, family]) p.on('pageerror', (error) => errors.push(error.message))
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/app/familles/premiere-visite')
+    const invite = button(page, 'Créer une carte 3D')
+    await expect(invite).toHaveCount(0)
+    await button(page, 'Créer la page').click()
+    const name = 'Cabinet de démonstration des Jardins du Palais-Royal et des Champs-Élysées'
+    await page.getByLabel('Nom affiché').fill(name)
+    await page.getByLabel('Lieu fictif').fill('Cabinet fictif · Nice')
+    await button(page, 'Empreinte').click()
+    await page.getByRole('checkbox').check()
+    await noOverflow(page)
+    await button(page, 'Publier la page').click()
+    await expect(invite).toBeVisible()
+    const base = await page.getByLabel('Adresse de prise de rendez-vous').inputValue()
+    await invite.click()
+    const card = page.locator('.oc-studio')
+    await expect(card).toHaveAttribute('data-state', 'live', { timeout: 14000 })
+    await expect(card).toHaveAttribute('data-material', 'empreinte')
+    await expect(page.locator('#oc-description')).toContainText(name)
+    await button(page, 'Nébuleuse').click()
+    await expect(button(page, 'Télécharger')).toBeEnabled()
+    await button(page, 'Retourner').click()
+    await expect(page.locator('.oc-water')).toHaveAttribute('data-face', 'verso')
+    await noOverflow(page)
+    await page.screenshot({ path: info.outputPath('cabinet-carte.png') })
+    await button(page, 'Agrandir le QR code').click()
+    const jump = page.getByRole('link', { name: 'Ouvrir la page', exact: true })
+    const target = (await jump.getAttribute('href'))!
+    expect(target).toEqual(base + '?matiere=nebuleuse')
+    await page.keyboard.press('Escape')
+    await expect(card).toBeVisible()
+    await button(page, 'Télécharger').click()
+    await expect(page.getByText(/Si vous changez son adresse/)).toBeVisible()
+    const [file] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('.oc-formats button').first().click(),
+    ])
+    expect(file.suggestedFilename()).toBe('Super-Orto-premiere-visite-nebuleuse.png')
+    await file.saveAs(info.outputPath(file.suggestedFilename()))
+    await button(page, 'Fermer les formats').click()
+    await button(page, 'Revenir aux premières visites').click()
+    await expect(invite).toBeFocused()
+    await family.goto(target)
+    await expect(family.locator('.book-grid')).toHaveAttribute('data-cover', 'nebuleuse')
+    await expect(family.getByRole('heading', { name, exact: true })).toBeVisible()
+    await expect(family.locator('.book-cover img')).toBeVisible()
+    await expect(family.locator('.book-range button').first()).toBeVisible()
+    await noOverflow(family)
+    const result = await new AxeBuilder({ page: family })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    expect
+      .soft(
+        result.violations.map((v) => [
+          v.id,
+          v.nodes.slice(0, 2).map((n) => [n.target, n.failureSummary]),
+        ]),
+      )
+      .toEqual([])
+    await family.goto(base + '?matiere=inconnue')
+    await expect(family.locator('.book-grid')).toHaveAttribute('data-cover', 'empreinte')
+    await button(page, 'Paramétrer la page').click()
+    await expect(button(page, 'Empreinte')).toHaveAttribute('aria-pressed', 'true')
+    await page.getByRole('checkbox', { name: /Générer une nouvelle adresse/ }).check()
+    await page.getByRole('checkbox', { name: /Je confirme/ }).check()
+    await button(page, 'Mettre à jour la page').click()
+    const input = page.getByLabel('Adresse de prise de rendez-vous')
+    await expect(input).not.toHaveValue(base)
+    await family.goto(target)
+    await expect(family.getByRole('heading', { name: 'Page indisponible' })).toBeVisible()
+    await family.goto((await input.inputValue()) + '?matiere=nebuleuse')
+    await expect(family.locator('.book-grid')).toHaveAttribute('data-cover', 'nebuleuse')
+    expect(errors).toEqual([])
+  } finally {
+    await phone.close()
+    await removeTestAccount(practice)
+  }
+})
+test('Le mercredi après 16 h, la famille peut changer d’heure sans perdre sa sélection ni son brouillon', async ({
+  page,
+}) => {
+  const make = (day: string, minutes: number[]) => minutes.map((minute) => ({ day, minute, length: 30 }))
+  const desk: PublicDesk = {
+    label: 'Cabinet fictif',
+    cover: 'cristal',
+    introduction: '',
+    place: '',
+    version: 1,
+    length: 30,
+    slots: [
+      ...make('2030-01-02', [510, 960, 990]),
+      ...make('2030-01-05', [510]),
+      ...make('2030-01-09', [570, 990, 1020]),
+      ...make('2030-01-12', [480]),
+    ],
+  }
+  await page.route('**/api/booking/open/test-horaires', (route) => route.fulfill({ json: desk }))
+  await page.setViewportSize({ width: 320, height: 645 })
+  await page.goto('/rdv/test-horaires')
+  const dates = page.locator('.book-days button')
+  const slots = page.locator('.book-range button')
+  await expect(dates).toHaveCount(4)
+  await button(page, 'Samedi').click()
+  await button(page, 'Dès 16 h').click()
+  await expect(page.getByText('Aucun horaire ne correspond', { exact: false })).toBeVisible()
+  await button(page, 'Voir tous les horaires').click()
+  await button(page, 'Mercredi').click()
+  await button(page, 'Dès 16 h').click()
+  await expect(dates).toHaveCount(2)
+  await expect(slots).toHaveText(['16:00', '16:30'])
+  await dates.nth(1).click()
+  await slots.first().click()
+  await button(page, 'Utiliser un exemple').click()
+  await page.getByLabel('Prénom fictif').fill('Nina')
+  await page.getByRole('checkbox').check()
+  await button(page, 'Horaire').click()
+  await expect(dates.nth(1)).toHaveAttribute('aria-pressed', 'true')
+  await expect(button(page, 'Dès 16 h')).toHaveAttribute('aria-pressed', 'true')
+  await expect(button(page, 'Mercredi')).toHaveAttribute('aria-pressed', 'true')
+  await expect(slots).toHaveText(['16:30', '17:00'])
+  await noOverflow(page)
+  await slots.last().click()
+  await expect(page.locator('.book-chosen')).toContainText('9 janvier 2030 à 17:00')
+  await expect(page.getByLabel('Prénom fictif')).toHaveValue('Nina')
+  await expect(page.getByLabel('Adresse fictive')).toHaveValue('cleo@example.com')
+  await expect(page.getByRole('checkbox')).not.toBeChecked()
+  await expect(page).toHaveURL(/\/rdv\/test-horaires$/)
+  await page.reload()
+  await expect(dates).toHaveCount(4)
+  await slots.first().click()
+  await expect(page.getByLabel('Prénom fictif')).toHaveValue('')
 })

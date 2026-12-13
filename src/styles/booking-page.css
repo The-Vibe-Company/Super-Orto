@@ -367,3 +367,235 @@
     display: none;
   }
 }
+/* The public cover contains only a small still from the studio. The name
+   remains text, even when it needs several lines or enlarged browser fonts. */
+.book-page:has(.book-grid[data-cover='nebuleuse']) {
+  --blue: #8133ab;
+  --tint: #f5eefe;
+  --book-cloud: #eed8fc;
+  --book-line: #e4d1f6;
+  --book-accent: #712292;
+}
+.book-page:has(.book-grid[data-cover='nacre']) {
+  --blue: #5e49c2;
+  --tint: #f4f2fe;
+  --book-cloud: #e4defe;
+  --book-line: #dbd4f7;
+  --book-accent: #4834a8;
+}
+.book-page:has(.book-grid[data-cover='empreinte']) {
+  --blue: #02756c;
+  --tint: #e4faf6;
+  --book-cloud: #bff6ec;
+  --book-line: #b8e3dd;
+  --book-accent: #00655f;
+}
+.book-page:has(.book-grid:not([data-cover='accueil'])) {
+  background:
+    radial-gradient(ellipse at 87% 2%, var(--book-cloud, #d4eaff), transparent 58%),
+    linear-gradient(140deg, #fff, var(--tint) 78%, var(--book-cloud, #dcefff));
+}
+.book-page:has(.book-grid)
+  :is(
+    .book-step,
+    .book-page > header > span,
+    .book-range button,
+    .book-step button.link,
+    .book-autofill,
+    .brand-mark
+  ) {
+  color: var(--book-accent, #154ec1);
+}
+.book-grid:not([data-cover='accueil']) :is(.book-range button, .book-box, .book-clinic) {
+  border-color: var(--book-line, #d4e5f9);
+}
+.book-grid:not([data-cover='accueil']) .book-days button:hover:not([aria-pressed='true']) {
+  background: var(--tint);
+}
+.book-grid:not([data-cover='accueil']) .book-range button:hover {
+  border-color: var(--blue);
+}
+.book-grid:not([data-cover='accueil']) .book-clinic section > div:first-child {
+  margin-top: 0;
+}
+.book-grid:not([data-cover='accueil']) .book-clinic section p {
+  color: #3a4b64;
+  font-size: 15px;
+}
+.book-grid:not([data-cover='accueil']) .book-clinic section {
+  padding-block: 26px 28px;
+}
+.book-grid:not([data-cover='accueil']) .book-clinic {
+  display: block;
+  padding: 0;
+  container-type: inline-size;
+}
+.book-clinic .book-cover {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 7cqw;
+  min-height: 63cqw;
+  align-content: center;
+  color: white;
+  background: #0b1c48;
+}
+.book-cover > div {
+  width: 53%;
+  display: grid;
+  gap: 4.5cqw;
+  align-content: center;
+}
+.book-cover span {
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  font-size: clamp(9px, 2.77cqw, 14px);
+  letter-spacing: 0.11em;
+  font-weight: 625;
+  text-transform: uppercase;
+}
+.book-cover .brand-mark {
+  color: inherit !important;
+  width: 7.3cqw;
+}
+.book-clinic .book-cover h2 {
+  color: inherit;
+  line-height: 1.04;
+  font:
+    585 clamp(24px, 8.5cqw, 46px)/1.01 'DM Sans Variable',
+    sans-serif;
+  letter-spacing: -0.061em;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  margin: 0;
+  text-wrap: pretty;
+}
+.book-clinic .book-cover h2[data-name='medium'] {
+  font-size: clamp(19px, 6.6cqw, 33px);
+  line-height: 1.09;
+  letter-spacing: -0.046em;
+}
+.book-clinic .book-cover h2[data-name='long'] {
+  font-size: clamp(15px, 4.7cqw, 27px);
+  line-height: 1.16;
+  letter-spacing: -0.028em;
+}
+.book-grid .book-cover img {
+  display: block;
+  border-radius: 0;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 72% 50%;
+  aspect-ratio: auto;
+}
+.book-grid[data-cover='nacre'] .book-cover {
+  color: #101b42;
+  background: #eeedff;
+}
+.book-grid[data-cover='empreinte'] .book-cover {
+  background: #032533;
+}
+.book-grid[data-cover='nebuleuse'] .book-cover {
+  background: #1b0c2e;
+}
+@container (max-width:306px) {
+  .book-cover:has([data-name='long']) > div {
+    width: 59%;
+  }
+  .book-grid .book-cover:has([data-name='long']) img {
+    left: auto;
+    right: 0;
+    width: 88%;
+    object-fit: contain;
+    mask-image: linear-gradient(to right, transparent, #000 20%);
+  }
+}
+@media (max-width: 690px) {
+  .book-grid:not([data-cover='accueil']) .book-clinic section {
+    padding: 15px 20px 19px;
+  }
+  .book-grid:not([data-cover='accueil']) .book-clinic section p {
+    font-size: 13px;
+    margin-top: 8px;
+    line-height: 1.42;
+  }
+  .book-clinic .book-cover {
+    min-height: clamp(120px, 38cqw, 201px);
+    padding: 5.7cqw;
+  }
+  .book-grid .book-cover img {
+    width: 78%;
+    left: auto;
+    right: 0;
+    mask-image: linear-gradient(to right, transparent, #000 25%);
+    object-fit: cover;
+  }
+  .book-cover > div {
+    width: 61%;
+    gap: 3.25cqw;
+  }
+  .book-clinic .book-cover h2 {
+    font-size: clamp(22px, 6.9cqw, 32px);
+  }
+  .book-clinic .book-cover h2[data-name='medium'] {
+    font-size: clamp(18px, 5.25cqw, 26px);
+  }
+  .book-clinic .book-cover h2[data-name='long'] {
+    font-size: clamp(15px, 4.65cqw, 24px);
+  }
+  .book-page:has(.book-grid:not([data-cover='accueil'])) > main {
+    margin-top: 13px;
+  }
+}
+.book-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 17px;
+}
+.book-filters button {
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1px solid var(--book-line, #d4e5f9);
+  border-radius: 60px;
+  font-size: 13px;
+  font-weight: 625;
+  color: #36506e;
+  line-height: 1.15;
+  transition: background 0.18s;
+}
+.book-filters button:hover {
+  background: var(--tint);
+}
+.book-filters button[aria-pressed='true'] {
+  color: var(--book-accent, #1043b2);
+  background: var(--tint);
+  border-color: var(--blue);
+}
+.book-filters ~ .book-month {
+  margin-top: 16px;
+}
+.book-notice .link {
+  display: block;
+  color: var(--blue);
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 690;
+}
+@media (max-width: 430px) {
+  .book-filters {
+    gap: 6px;
+  }
+  .book-filters button {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+}

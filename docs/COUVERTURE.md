@@ -72,6 +72,16 @@ Le récapitulatif permet de refaire une étape, de passer à un autre moment ou 
 | Logistique | Commander au fournisseur, réceptionner partiellement, compter les lots et imprimer des étiquettes. Suivre une commande au laboratoire jusqu’à sa remise. | Les numéros de suivi, les envois et les réceptions sont saisis manuellement. Les QR codes de stock renvoient à une vue authentifiée. |
 | Fermeture | Vérifier les tâches, les appels et la caisse, préparer une remise, examiner la trésorerie et l’activité. | Les montants, indicateurs, relevés, remises et dépenses de l’essai restent fictifs. L’export des données ne constitue pas un dépôt comptable. |
 
+### Imprimer une carte de première visite et tester la demande
+
+1. Dans [Familles → Premières visites](https://super-orto-production.up.railway.app/app/familles/premiere-visite), le responsable peut créer une page avec un nom fictif, un visuel, une durée et des horaires. Le cabinet garde la main sur les ressources et la validation de chaque demande.
+2. Choisir « Créer une carte 3D » sur la page ouverte. Le recto reprend le nom public. Retourner la carte pour scanner le QR code sur un second appareil ou choisir « Agrandir le QR code » puis « Ouvrir la page ». Le code contient l’adresse publique et le nom de la matière. Le choix de la carte colore ce lien sans modifier le visuel par défaut du cabinet. Les cartes des cabinets temporaires indiquent la fin de validité.
+3. La famille peut filtrer les disponibilités du matin ou à partir de 16 h, en semaine le mercredi ou le samedi quand ces jours sont proposés. Pour essayer le parcours, choisir un horaire puis « Utiliser un exemple ». Le retour à « Horaire » conserve les filtres et les coordonnées fictives dans la page. L’actualisation du navigateur les efface. Chaque changement de créneau impose de confirmer de nouveau la saisie.
+4. Après le dépôt de la demande, le cabinet la retrouve dans « À confirmer ». Il peut choisir un dossier existant ou en créer un, puis valider la visite dans l’agenda.
+5. Si le cabinet ferme sa page, ses cartes ne permettent plus de déposer de nouvelles demandes. Pour remplacer l’ancienne adresse définitivement, cocher « Générer une nouvelle adresse » en modifiant la page et renouveler les imprimés. Les liens de suivi des demandes existantes sont distincts.
+
+La [carte de la vitrine](https://super-orto-production.up.railway.app/carte) ouvre la démo générique. Les deux cartes se téléchargent localement au format PNG ou PDF. Voir les [formats d’impression](visuels.md#la-carte-3d).
+
 ### Essayer le téléphone de la famille
 
 1. Sur [l’accueil du site](https://super-orto-production.up.railway.app/#famille), confirmer la présence de Jade sur l’écran du téléphone. Dans la carte de réception, avancer au jour J. Signaler l’arrivée sur le téléphone et confirmer que la famille est sur place.

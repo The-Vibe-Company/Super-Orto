@@ -210,6 +210,7 @@ async function available(db: PoolClient, slug: string, lock = false) {
     label: config.label,
     place: config.place,
     introduction: config.introduction,
+    cover: config.cover,
     length: config.length,
     version: row.version,
     // The prospective first visit reserves the full slot. Never expose a

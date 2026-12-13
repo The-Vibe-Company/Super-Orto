@@ -39,3 +39,9 @@ test('Le parcours public limite les données à un contact de démonstration', (
     'approved',
   )
 })
+test('Le visuel choisi fait partie du catalogue public. Les publications antérieures restent valides.', () => {
+  assert.equal(portal.cover, undefined)
+  for (const cover of ['accueil', 'cristal', 'nacre', 'empreinte', 'nebuleuse'])
+    assert.equal(portalSchema.parse({ ...portal, cover }).cover, cover)
+  assert.equal(portalSchema.safeParse({ ...portal, cover: 'ma propre image' }).success, false)
+})

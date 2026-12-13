@@ -2,7 +2,7 @@ import type { Edition } from '../../shared/invitation'
 import { finishes, materials } from '../../shared/crystal'
 
 export type Purpose =
-  { kind: 'demo' } | { kind: 'practice'; label: string; href: string; expiry: string | null }
+  { kind: 'demo' } | { kind: 'practice'; label: string; slug: string; expiry: string | null }
 export type Paper = {
   ink: string
   inkSoft: string
@@ -70,7 +70,9 @@ export function printInfo(edition: Edition, purpose: Purpose, origin: string) {
     index,
     name: materials[index],
     issue: String(index + 1).padStart(2, '0'),
-    link: isDemo ? origin + '/demo' : purpose.href,
+    link: isDemo
+      ? origin + '/demo'
+      : origin + '/rdv/' + encodeURIComponent(purpose.slug) + '?matiere=' + edition,
     practice: isDemo ? null : purpose.label.trim().replace(/\s+/g, ' '),
     expiry: isDemo ? null : purpose.expiry,
   }
