@@ -1,0 +1,43 @@
+import { topics, type Topic } from '../../shared/guide.ts'
+import { rooms, type RoomName } from '../maquette/places.ts'
+
+export type Slide =
+  | { kind: 'intro' | 'movie' | 'end'; name: string; id: string }
+  | { kind: 'cabinet'; name: string; room: RoomName | 'plan'; id: string }
+  | { kind: 'software'; name: string; room: RoomName; topic: Topic; id: string }
+
+// One order for the index, the keyboard, the room pins and the running show.
+// Only the public guide is used. A presentation never needs a signed-in workspace.
+export const sequence: Slide[] = [
+  { kind: 'intro', name: 'Ouverture', id: 'ouverture' },
+  { kind: 'movie', name: 'Le film', id: 'film' },
+  { kind: 'cabinet', room: 'plan', name: 'Le cabinet en 3D', id: 'cabinet' },
+  ...rooms.flatMap<Slide>((r) => [
+    { kind: 'cabinet', room: r.slug, name: r.label, id: 'piece-' + r.slug },
+    ...r.actions.map(([slug]): Slide => {
+      const topic = topics.find((t) => t.slug === slug)!
+      return { kind: 'software', name: topic.label, room: r.slug, topic, id: slug }
+    }),
+  ]),
+  { kind: 'end', name: 'Essayer la démo', id: 'invitation' },
+]
+export const findSlide = (id: string) =>
+  Math.max(
+    0,
+    sequence.findIndex((entry) => entry.id === id),
+  )
+export const roomSlide = (room: RoomName | 'plan') =>
+  findSlide(room === 'plan' ? 'cabinet' : 'piece-' + room)
+export const serial = (index: number) => String(index + 1).padStart(2, '0')
+export const seconds = (s: Slide) =>
+  s.kind === 'software'
+    ? 12
+    : s.kind === 'movie'
+      ? 32
+      : s.kind === 'end'
+        ? 14
+        : s.kind === 'cabinet' && s.room !== 'plan'
+          ? 6
+          : 8
+export const turn = (index: number, direction: number) =>
+  (index + direction + sequence.length) % sequence.length

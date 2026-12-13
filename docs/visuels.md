@@ -234,3 +234,11 @@ node scripts/maquette/posters.mjs
 node --test tests/pavilion.test.ts
 npx playwright test tests/pavilion.spec.ts
 ```
+
+### Présentation en ligne et hors connexion
+
+La [présentation du cabinet Azur](https://super-orto-production.up.railway.app/presentation) fonctionne au clavier ou à la souris. Utiliser les flèches pour passer d’une scène à l’autre, S pour le sommaire, L pour la boucle muette et F pour le plein écran si le navigateur le permet. La touche Fin ouvre l’invitation par QR code. La visite dure environ quatre minutes en lecture automatique. Une intervention sur un repère permet de s’arrêter pour expliquer l’écran.
+
+Dans la présentation, « Emporter » télécharge un seul fichier HTML. L’ouvrir dans un navigateur de bureau avec JavaScript activé. La version à emporter inclut le film horizontal et les sous-titres, la sculpture en particules, la maquette et ses deux éclairages, les images de repli, les polices et les vues d’ordinateur et de téléphone de chaque partie du guide. Les repères et la loupe fonctionnent sur des captures du cabinet fictif. La page ne lit aucune information de connexion et ne donne aucun accès aux dossiers. La démo ouverte volontairement via le lien ou le QR code exige Internet.
+
+La commande `npm run build:portable` produit [le fichier autonome](../dist/super-orto-presentation.html) dans les sorties de compilation, à partir de la liste de fichiers publics dans [le script de production](../scripts/portable.mjs). La compilation normale le prépare aussi. Les deux moteurs utilisent les [workers intégrés de Vite](https://vite.dev/guide/features.html#web-workers) dans cette édition. La destination du QR code est la démo publique de Super Orto sur Railway. Si le domaine change, mettre à jour la constante `demo` du script avant de redistribuer le fichier.

@@ -9,6 +9,7 @@ import {
   ListVideo,
   Monitor,
   Play,
+  Projector,
   RotateCcw,
   Smartphone,
 } from 'lucide-react'
@@ -111,6 +112,15 @@ export default function FilmPage() {
         <h1>
           Le film <span>32 s</span>
         </h1>
+        <Link
+          to="/presentation"
+          className="screening-show"
+          title="Mode présentation"
+          aria-label="Mode présentation"
+        >
+          <Projector size={17} />
+          <span>Mode présentation</span>
+        </Link>
         <Link to="/">
           <ArrowLeft size={17} />
           Accueil

@@ -158,6 +158,24 @@ app.get('/cabinet-3d', async (_req, res) => {
     )
   res.set('Cache-Control', 'no-cache').type('html').send(pavilion)
 })
+let projection: string | undefined
+app.get('/presentation', async (_req, res) => {
+  projection ??= shareCard(
+    await readFile('dist/index.html', 'utf8'),
+    'Super Orto · Une journée au cabinet Azur',
+    'Projetez le film, explorez le cabinet en 3D et découvrez treize écrans avec des patients fictifs. La présentation est aussi disponible hors ligne.',
+  )
+    .replace(/(<meta property="og:image" content=")[^"]+/, '$1' + appUrl + '/immersion/partage.jpg')
+    .replace(
+      /(<meta property="og:image:alt" content=")[^"]+/,
+      '$1Super Orto · Présentation du cabinet en particules de lumière',
+    )
+  res.set('Cache-Control', 'no-cache').type('html').send(projection)
+})
+app.get('/super-orto-presentation.html', (_req, res) => {
+  res.set('X-Robots-Tag', 'noindex').attachment('Super-Orto.html')
+  res.sendFile(resolve('dist/super-orto-presentation.html'), { maxAge: '1h' })
+})
 let immersion: string | undefined
 app.get('/immersion', async (_req, res) => {
   immersion ??= shareCard(

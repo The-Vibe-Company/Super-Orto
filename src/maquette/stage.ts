@@ -1,3 +1,4 @@
+import LoadWorker from './loader.worker.ts?worker'
 import { approach, camera, degrees, orbit, type View } from './camera'
 import { frame, rooms, type Choice } from './places'
 import { pavilion } from './draw'
@@ -236,7 +237,7 @@ export function start(
       })
     )
       throw Error()
-    loader = new Worker(new URL('./loader.worker.ts', import.meta.url), { type: 'module' })
+    loader = new LoadWorker()
     loader.onerror = fallback
     loader.onmessage = (event: MessageEvent<PavilionMesh | null>) => {
       if (stopped) return

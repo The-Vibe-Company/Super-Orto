@@ -1,3 +1,4 @@
+import LoadWorker from './cloud.worker.ts?worker'
 import { sparkles, type Cluster, type Frame, type Orbit } from './draw'
 import { linkFor } from './link'
 import { download } from '../lib/download'
@@ -17,7 +18,7 @@ export function start(
   report: Report,
 ) {
   const view = { ...initial }
-  const job = new Worker(new URL('./cloud.worker.ts', import.meta.url), { type: 'module' })
+  const job = new LoadWorker()
   let engine: Cluster | undefined
   let alive = true,
     automatic = play,

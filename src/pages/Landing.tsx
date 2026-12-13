@@ -262,6 +262,7 @@ export function Landing() {
           <Link to="/film" state={{ play: true }}>
             Le film
           </Link>
+          <Link to="/presentation">Présentation</Link>
           <Link to="/cabinet-3d">Le cabinet en 3D</Link>
           <Link to="/consultation">En consultation</Link>
           <Link to="/connexion">Connexion</Link>
