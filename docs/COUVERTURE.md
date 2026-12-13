@@ -26,7 +26,9 @@ La [bande-annonce 3D](https://super-orto-production.up.railway.app/bande-annonce
 
 Télécharger la [présentation autonome](https://super-orto-production.up.railway.app/super-orto-presentation.html), puis ouvrir le fichier dans un navigateur de bureau. Dans le sommaire, choisir [« Le téléphone »](https://super-orto-production.up.railway.app/presentation#telephone) pour jouer sur un seul écran le parcours de Jade ou de Zoé. La touche L lance la démonstration automatique. Le bouton « Scène suivante » mène à la galerie 3D. Poser l’aligneur sur l’arcade, puis ouvrir « Suivi des aligneurs ». Le bouton « Retour à la galerie » ramène à la vue choisie. « Scène suivante » affiche le cristal. Choisir « Nébuleuse » et faire pivoter la sculpture. Réunir les lamelles puis passer à l’invitation par QR code.
 
-Le film de 32 secondes, les objets 3D et les captures commentées restent dans le fichier. La bande-annonce se télécharge séparément. Les dossiers de travail n’y sont jamais ajoutés. Seule l’ouverture volontaire de la démo en ligne demande un accès Internet.
+Le film de 32 secondes, les objets 3D et les captures commentées restent dans le fichier. Les dossiers de travail n’y sont jamais ajoutés. Seule l’ouverture volontaire de la démo en ligne demande un accès Internet.
+
+Pour repartir aussi avec la bande-annonce de 16 secondes, ses deux cadrages et ses sous-titres, choisir « Tout télécharger » dans « Emporter ». Le [dossier complet](https://super-orto-production.up.railway.app/super-orto-kit.zip) regroupe les dix fichiers. Le verso de [la fiche A4](https://super-orto-production.up.railway.app/super-orto-visite.pdf) ouvre les trois visites guidées par lien ou par QR code.
 
 ### Poser le cabinet sur son bureau
 
@@ -146,6 +148,8 @@ Le planning PDF de l’équipe montre les heures de passage. Le CSV les indique 
 La distinction entre durée au fauteuil et passages du praticien est également documentée dans [OrthoTrac](https://help.carestreamdental.com/rh/web/server/OrthoTrac/projects_responsive/OH_OR215/ScDrTime.htm) et [Ortho2](https://help.ortho2.com/scheduling/about_yourschedule).
 
 ### Relire un dossier et préparer une transmission
+
+Dans une fiche patient, les chevrons et le glissement horizontal révèlent les autres rubriques sans quitter l’écran actif. Au clavier, placer le focus sur une rubrique, utiliser les flèches ou Début et Fin, puis valider avec Entrée. La grille « Rubriques » donne accès à toutes les sections permises pour le rôle actuel. Le passage au patient suivant dans la liste du jour conserve la rubrique.
 
 Ouvrir la [chronologie de la démo](https://super-orto-production.up.railway.app/demo?module=chronologie) ou cliquer sur « Voir la chronologie » dans un dossier. On peut aussi saisir « Chronologie Louise » dans Ctrl K ou ⌘ K. Le graphique regroupe les événements par période. Cliquer sur une barre pour choisir la période puis sur une rubrique pour réduire la sélection. La recherche porte également sur le texte des notes accessibles. Les rendez-vous à venir dès demain ont une vue séparée. « Tout » inclut toutes les dates.
 

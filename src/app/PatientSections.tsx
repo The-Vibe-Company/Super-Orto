@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import {
   ArrowUpRight,
   Route,
   CalendarCheck2,
   Check,
   ClipboardList,
+  ChevronLeft,
+  ChevronRight,
   FileCheck2,
   Files,
   History,
@@ -18,6 +20,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { Modal } from '../components/Controls'
+import { sectionPages } from '../lib/sectionPages'
 import type { Role } from '../../shared/models'
 export const sections = [
   { id: 'dossier', title: 'Dossier', icon: UserRound },
@@ -48,31 +51,109 @@ export function PatientSections({
   const strip = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const list = availableSections(role)
-  useEffect(() => {
-    const el = strip.current!
-    const position = () => {
-      const button = el.querySelector<HTMLButtonElement>('[aria-pressed=true]')
-      if (!button) return
-      const { left, width } = button.getBoundingClientRect()
-      const edge = el.getBoundingClientRect().left
-      if (left < edge || left + width > edge + el.clientWidth || tab === 'dossier')
-        el.scrollLeft += left - edge - (el.clientWidth - width) / 2
+  const [ends, setEnds] = useState<number[]>([list.length])
+  const pages = ends.at(-1) === list.length ? ends : [list.length]
+  const [page, setPage] = useState(0)
+  // Measure the label itself, independent of how much free space was distributed
+  // to its button. Watch for both font loading and the compact mobile icons.
+  useLayoutEffect(() => {
+    const row = strip.current!
+    const labels = [...row.querySelectorAll<HTMLElement>('.pt-caption')]
+    const gap = parseFloat(getComputedStyle(row.firstElementChild!).columnGap) || 0
+    const layout = () => {
+      const room = row.clientWidth
+      if (!room) return
+      const next = sectionPages(
+        labels.map((label) => Math.ceil(label.getBoundingClientRect().width)),
+        room,
+        gap,
+      )
+      setEnds((prior) => (prior.join() === next.join() ? prior : next))
     }
-    position()
-    const observer = new ResizeObserver(position)
-    observer.observe(el)
+    const observer = new ResizeObserver(layout)
+    observer.observe(row)
+    for (const label of labels) observer.observe(label)
+    layout()
     return () => observer.disconnect()
-  }, [tab])
+  }, [role, ends])
+
+  function reveal(index: number) {
+    const row = strip.current!
+    const group = row.children[index] as HTMLElement | undefined
+    if (!group) return
+    row.scrollLeft = group.offsetLeft
+    setPage(index)
+  }
+  useLayoutEffect(() => {
+    const active = strip.current!.querySelector<HTMLElement>('[aria-pressed=true]')
+    if (active) reveal(Number(active.parentElement!.dataset.page))
+  }, [tab, ends])
+
+  function moveFocus(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+    const buttons = [...e.currentTarget.querySelectorAll('button')]
+    const current = buttons.indexOf(e.target as HTMLButtonElement)
+    if (current < 0) return
+    const target = { Home: 0, End: buttons.length - 1, ArrowLeft: current - 1, ArrowRight: current + 1 }
+    if (!Object.hasOwn(target, e.key)) return
+    e.preventDefault()
+    const next = buttons[target[e.key as keyof typeof target]]
+    if (next) next.focus({ preventScroll: true })
+  }
   return (
     <div className="patient-sections">
-      <div ref={strip} className="tab-row detail-tabs">
-        {list.map(({ id, title, icon: Icon }) => (
-          <button key={id} aria-pressed={tab === id} onClick={() => change(id)}>
-            <Icon size={16} />
-            {title}
-          </button>
+      <button
+        type="button"
+        className="pt-pan"
+        aria-label="Rubriques précédentes"
+        title="Rubriques précédentes"
+        disabled={page === 0}
+        onClick={() => reveal(page - 1)}
+      >
+        <ChevronLeft size={17} />
+      </button>
+      <div
+        ref={strip}
+        className="tab-row detail-tabs"
+        role="group"
+        aria-label="Rubriques du dossier patient"
+        onKeyDown={moveFocus}
+        onScroll={(e) => {
+          const row = e.currentTarget
+          setPage(
+            Math.max(0, Math.min(pages.length - 1, Math.round(row.scrollLeft / (row.clientWidth || 1)))),
+          )
+        }}
+      >
+        {pages.map((end, i) => (
+          <div className="pt-sheet" key={i} data-page={i}>
+            {list.slice(pages[i - 1] ?? 0, end).map(({ id, title, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={tab === id}
+                onFocus={() => reveal(i)}
+                onClick={() => change(id)}
+              >
+                <span className="pt-caption">
+                  <Icon size={16} />
+                  {title}
+                </span>
+              </button>
+            ))}
+          </div>
         ))}
       </div>
+      <button
+        type="button"
+        className="pt-pan"
+        aria-label="Rubriques suivantes"
+        title="Rubriques suivantes"
+        disabled={page === pages.length - 1}
+        onClick={() => reveal(page + 1)}
+      >
+        <ChevronRight size={17} />
+      </button>
       <button
         className="icon-btn"
         onClick={() => setOpen(true)}
@@ -85,12 +166,13 @@ export function PatientSections({
       {open && (
         <Modal title="Rubriques du dossier" icon={LayoutGrid} onClose={() => setOpen(false)} wide>
           <div className="patient-section-grid">
-            {list.map(({ id, title, icon: Icon }) => (
+            {list.map(({ id, title, icon: Icon }, index) => (
               <button
                 key={id}
                 aria-pressed={tab === id}
                 onClick={() => {
                   setOpen(false)
+                  reveal(pages.findIndex((end) => end > index))
                   change(id)
                 }}
               >

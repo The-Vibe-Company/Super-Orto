@@ -137,10 +137,21 @@
   border: 1px solid #e5ebf5;
 }
 .studio .patient-sections .detail-tabs {
-  gap: 2px;
+  position: relative;
+  min-width: 0;
+  gap: 0;
   scrollbar-width: none;
-  scroll-padding-inline: 6px;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
   padding: 0;
+}
+.pt-sheet {
+  display: flex;
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  gap: 2px;
+  scroll-snap-align: start;
 }
 .studio .patient-sections button {
   padding: 10px 13px;
@@ -149,6 +160,56 @@
   font-size: 13.5px;
   border: none;
   color: #526681;
+}
+.studio .detail-tabs .pt-sheet button {
+  min-width: 0;
+  flex: 1 0 auto;
+  justify-content: center;
+  padding: 0;
+  font-weight: 615;
+  outline-offset: -3px;
+}
+.studio .detail-tabs .pt-sheet button > .pt-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  width: max-content;
+  flex: none;
+  height: auto;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.studio .detail-tabs .pt-sheet button:only-child {
+  flex-basis: 100%;
+}
+.studio .detail-tabs .pt-sheet button:only-child > .pt-caption {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.studio .patient-sections .pt-pan {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #325a9c;
+  background: #f3f7fd;
+  width: 34px;
+  height: 36px;
+  padding: 0;
+  border-radius: 11px;
+}
+.studio .patient-sections .pt-pan:enabled:hover {
+  color: #144ccc;
+  background: #e4eeff;
+}
+.studio .patient-sections .pt-pan:disabled {
+  opacity: 0.45;
+  background: none;
+}
+.patient-sections:has(.pt-sheet:only-child) .pt-pan {
+  display: none;
 }
 .studio .patient-sections .detail-tabs button svg {
   color: #6b82a6;
@@ -167,7 +228,6 @@
 .studio .patient-sections button.icon-btn {
   background: var(--surface);
   width: 38px;
-  box-shadow: -10px 0 10px 5px white;
 }
 .studio .patient-sections button.icon-btn:hover {
   color: #1258f1;
@@ -511,13 +571,19 @@
     font-size: 13px;
     border-radius: 10px;
   }
+  .studio .detail-tabs .pt-sheet button > .pt-caption {
+    padding: 9px 9px;
+  }
+  .studio .patient-sections .pt-pan {
+    width: 30px;
+    height: 34px;
+  }
   .studio .patient-sections .detail-tabs button svg {
     display: none;
   }
   .studio .patient-sections button.icon-btn {
     height: 34px;
     width: 34px;
-    box-shadow: -6px 0 5px white;
   }
   .patient-day .day-patients {
     font-size: 12px;
@@ -608,7 +674,6 @@
     width: auto;
     padding-inline: 14px;
     gap: 7px;
-    box-shadow: -10px 0 11px 6px white;
     color: #1c54bc;
   }
   .studio .patient-sections .icon-btn span {

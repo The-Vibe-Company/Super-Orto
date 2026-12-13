@@ -75,8 +75,13 @@ test('Vue par praticien, déplacement vers une colonne non attribuée et réglag
     await expect(page.locator('.tool-bar')).toBeVisible()
     await button(page, 'Liste').click()
     await expect(page.locator('.week-list')).not.toContainText('Jade Martin')
-    await page.setViewportSize({ width: 320, height: 760 })
-    await noOverflow(page)
+    // Even the first layout after a rotation must release the desktop sidebar.
+    for (const width of [320, 1366, 390, 1180, 320]) {
+      await page.setViewportSize({ width, height: 760 })
+      await noOverflow(page)
+      if (width <= 390) await expect(page.locator('.main-area')).toHaveCSS('margin-left', '0px')
+      await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())))
+    }
   } finally {
     await removeTestAccount(a)
   }
