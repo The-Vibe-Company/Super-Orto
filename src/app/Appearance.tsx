@@ -33,6 +33,7 @@ type Shortcut = { path: string; label: string; icon: LucideIcon; owner?: boolean
 const choices: Shortcut[] = [
   { path: 'patients?groupe=jour', label: 'Patients du jour', icon: UsersRound },
   { path: 'agenda?vue=jour&par=praticien', label: 'Par praticien', icon: CalendarCheck },
+  { path: 'disponibilites', label: 'Disponibilités', icon: CalendarCheck },
   { path: 'taches?vue=waiting', label: 'Liste d’attente', icon: AlarmClock },
   { path: 'familles/premiere-visite', label: 'Premières visites', icon: CalendarPlus2 },
   { path: 'familles?vue=homes', label: 'Foyers et fratries', icon: UsersRound },

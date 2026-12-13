@@ -22,6 +22,8 @@ test('Les guides ont un identifiant unique, une rubrique et une destination inte
 test('Les mots des guides sont recherchés localement, avec ou sans accents et dans le désordre', () => {
   for (const [text, guide] of [
     ['comment importer mes patients', 'reprise'],
+    ['disponibilites', 'disponibilites'],
+    ['disponibilités du mois', 'mois'],
     ['Sécurité sociale', 'accords'],
     ['OU est la secu', 'accords'],
     ['payer en famille', 'comptes'],
@@ -52,6 +54,7 @@ test('Les raccourcis d’aide suivent le rôle, la session et la rubrique en cou
   for (const [url, key] of [
     ['agenda?date=2026-03-08&vue=mois', 'mois'],
     ['agenda?vue=jour&par=praticien', 'agenda'],
+    ['disponibilites?date=2026-03-08', 'disponibilites'],
     ['horaires?vue=equipe', 'presences'],
     ['patients/123?onglet=documents', 'photos'],
     ['patients/123?onglet=documents&vue=3d', 'modele'],

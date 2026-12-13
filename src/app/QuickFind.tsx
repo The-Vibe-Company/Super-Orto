@@ -231,6 +231,12 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
       })
     }
     if (!next.length && matched.length) hint = 'Aucune prochaine séance trouvée pour cette recherche.'
+  } else if (/^(dispos?|disponibilites?)$/.test(search)) {
+    suggest({
+      label: 'Disponibilités · Créneaux libres sur 7 jours',
+      icon: CalendarCheck,
+      go: link('/app/disponibilites'),
+    })
   } else if (token.action === 'book' || token.action === 'slots') {
     const { chair, minute, length, kind } = token
     const block = kind === 'Indisponibilité'
@@ -306,6 +312,27 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
             })
           if (!suggestions.length && minute === undefined)
             hint = 'Aucun créneau disponible dans cette plage. Essayez une heure ou un jour différent.'
+        }
+        if (token.action === 'slots' && !block) {
+          suggest({
+            label: 'Comparer les disponibilités sur 7 jours' + who,
+            detail: dateText(requested) + ' · ' + kind + ' · ' + length + ' min',
+            icon: CalendarCheck,
+            person,
+            go: () => {
+              onClose()
+              navigate('/app/disponibilites?date=' + requested, {
+                state: {
+                  chair,
+                  patientId: person?.id,
+                  kind,
+                  length,
+                  earliest: minute ?? (token.afterSchool ? 960 : token.afternoon ? 840 : 360),
+                  latest: token.morning ? 720 : 1320,
+                },
+              })
+            },
+          })
         }
         if (!person && !block && choices.length)
           hint = 'Choisissez le patient dans le formulaire avant de confirmer.'

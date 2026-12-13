@@ -233,7 +233,7 @@ export function Agenda() {
         : (monday.month === monday.plus({ days: 6 }).month ? monday.day : monday.toFormat('d LLL')) +
           ' – ' +
           monday.plus({ days: 6 }).toFormat('d LLLL yyyy')
-  const add = () => setDraft({ day, chair: chair || 1, practitionerId: who || null })
+  const add = () => setDraft({ day, chair: chair || undefined, practitionerId: who || null })
   return (
     <>
       <header className="page-title agenda-header">
@@ -243,6 +243,10 @@ export function Agenda() {
             {shown.filter((v) => v.patientId).length} rendez-vous{' '}
             {view === 'day' ? 'sur la journée' : view === 'month' ? 'sur le mois' : 'sur la semaine'} ·
             Heure de Paris ·{' '}
+            <Link to={'/app/disponibilites?date=' + day} state={{ chair, doctor: who }} className="link">
+              Disponibilités
+            </Link>
+            {' · '}
             <Link to="/app/horaires" className="link">
               Horaires
             </Link>
@@ -264,7 +268,7 @@ export function Agenda() {
           </Link>
           <button
             className="btn light"
-            onClick={() => setDraft({ kind: 'Indisponibilité', day, chair: chair || 1 })}
+            onClick={() => setDraft({ kind: 'Indisponibilité', day, chair: chair || undefined })}
           >
             <LockKeyhole size={16} />
             Bloquer

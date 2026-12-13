@@ -416,7 +416,10 @@ function Capacity({ stats: s }: { stats: Metrics }) {
         Estimation selon les horaires actuels, hors pauses et plages bloquées.{' '}
         {s.outside
           ? hours(s.outside) + ' de rendez-vous hors de ces horaires ne sont pas incluses.'
-          : ''}
+          : ''}{' '}
+        <Link className="link inline-icon" to="/app/disponibilites">
+          Trouver un créneau <ArrowUpRight size={14} />
+        </Link>
       </p>
     </section>
   )

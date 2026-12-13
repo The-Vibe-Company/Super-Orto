@@ -407,6 +407,10 @@ export function TaskRow({ task: t, compact = false }: { task: Task; compact?: bo
               <Send size={14} />
               Proposer à la famille
             </button>
+            <Link className="link inline-icon" to="/app/disponibilites" state={{ waiting: t.id }}>
+              <CalendarCheck2 size={14} />
+              Voir la semaine
+            </Link>
           </div>
         )}
       </div>

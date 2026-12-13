@@ -135,6 +135,20 @@ const book: Guide[] = [
     story: 'agenda',
   },
   {
+    id: 'disponibilites',
+    title: 'Comparer les disponibilités sur sept jours',
+    area: 'Agenda et accueil',
+    tags: 'trouver créneaux libres après école famille week-end comparatif horaires fauteuil praticien liste attente',
+    steps: [
+      'Depuis Agenda, ouvrez « Disponibilités ». Indiquez le motif, la durée et les ressources souhaitées. Sélectionnez un patient pour tenir compte de ses autres rendez-vous.',
+      'Cliquez sur une case bleue pour comparer les départs possibles dans cette heure. Parcourez la grille avec les flèches du clavier.',
+      'Planifiez le rendez-vous ou retenez jusqu’à trois horaires à proposer dans l’espace famille. Depuis la liste d’attente, « Voir la semaine » reprend toutes les préférences de la demande.',
+    ],
+    tip: 'Retenir une heure ne la réserve pas. Le cabinet vérifie encore sa disponibilité à la confirmation. Aucun message externe n’est envoyé.',
+    to: '/app/disponibilites',
+    cta: 'Voir les disponibilités',
+  },
+  {
     id: 'deplacer',
     title: 'Déplacer ou annuler une séance',
     area: 'Agenda et accueil',

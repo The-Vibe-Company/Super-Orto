@@ -197,11 +197,13 @@ export function OfferModal({
   patient,
   task,
   initial,
+  onPublished,
   onClose,
 }: {
   patient?: PatientSummary
   task?: Task
-  initial?: Slot
+  initial?: Slot | Slot[]
+  onPublished?: () => void
   onClose: () => void
 }) {
   const { clinic } = useWorkspace()
@@ -210,7 +212,21 @@ export function OfferModal({
   const { run, error, setError, busy } = useAction()
   const write = useWrite()
   const [selected, choose] = useState(patient?.id || task?.patientId || null)
-  const [a, update] = useState<Availability>(task?.availability || standardAvailability)
+  const selection = Array.isArray(initial) ? initial : initial ? [initial] : []
+  const [a, update] = useState<Availability>(
+    () =>
+      task?.availability ||
+      (selection.length && selection[0].kind !== 'Indisponibilité'
+        ? {
+            ...standardAvailability,
+            kind: selection[0].kind,
+            length: selection[0].length,
+            practitionerId: selection.every((s) => s.practitionerId === selection[0].practitionerId)
+              ? selection[0].practitionerId
+              : null,
+          }
+        : standardAvailability),
+  )
   const [link, setLink] = useState('')
   const [add, show] = useState(false)
   const [custom, setCustom] = useState<{ day: string; minute: number; chair: number }>({
@@ -219,7 +235,7 @@ export function OfferModal({
     chair: 1,
   })
   const p = selected ? people.get(selected) : null
-  const [slots, select] = useState<Slot[]>(initial ? [initial] : [])
+  const [slots, select] = useState<Slot[]>(selection)
   const [hours, setHours] = useState(24)
   const options = links.filter((l) => l.patients.some((m) => m.id === selected))
   const active = options.find((l) => l.id === link) || options[0]
@@ -266,6 +282,7 @@ export function OfferModal({
         hours,
       })
       toast.success('Créneaux affichés dans l’espace famille')
+      onPublished?.()
       onClose()
     })
   }

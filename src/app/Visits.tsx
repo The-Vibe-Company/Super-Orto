@@ -233,7 +233,7 @@ export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFor
               type="number"
               min={10}
               max={block ? 960 : 480}
-              step={5}
+              step={draft.length && draft.length % 5 !== 0 ? 1 : 5}
               required
               value={values.length || ''}
               onChange={(e) => update({ length: Number(e.target.value) })}
