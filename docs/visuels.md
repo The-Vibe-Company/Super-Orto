@@ -162,7 +162,7 @@ node scripts/share.mjs
 ```
 
 - [Orbites](../public/orbite.webp) et [sillage lumineux](../public/sillage.webp) sont dessinés par le [générateur de filaments](../scripts/aurora.mjs).
-- [Cristal](../public/cristal.webp), [nacre](../public/nacre.webp) et [empreinte](../public/empreinte.webp) sont trois rendus fixes du même objet. Ils restent disponibles sans WebGL. [La signature en verre](../public/sourire.webp) est obtenue avec le même moteur et les deux arcs du logo.
+- [Cristal](../public/cristal.webp), [nacre](../public/nacre.webp), [empreinte](../public/empreinte.webp) et [nébuleuse](../public/nebuleuse.webp) sont quatre rendus fixes du même objet. Ils restent disponibles sans WebGL. [La signature en verre](../public/sourire.webp) est obtenue avec le même moteur et les deux arcs du logo.
 - [La carte de partage](../public/partage.jpg) est composée à partir du texte, de la marque et du rendu de la vitrine, en 1 200 × 630 pixels.
 
 ### La lumière d’ouverture
@@ -170,6 +170,22 @@ node scripts/share.mjs
 Sur l’[accueil](https://super-orto-production.up.railway.app/), un [faisceau en volume](../src/prism/glide.vert) fait le tour de la molaire. Sa course de trois secondes part des racines et se termine sur une pointe de la couronne. Deux halos, douze fils et un nuage de particules suivent la même courbe. Le [rendu](../src/prism/glide.ts) réutilise les sommets et la profondeur du cristal. La lumière se dissimule derrière les reliefs. Sur les appareils qui disposent de suffisamment de puissance graphique, les facettes proches du point lumineux scintillent.
 
 Le [lecteur](../src/prism/experience.ts) charge cette animation une fois la dent manipulable. Un geste sur le modèle, un changement de matière, le défilement ou la pause l’interrompt. Elle ne repart pas au retour dans l’onglet. Les vues partagées, le mode de réduction des animations et l’économie de données signalée par le navigateur conservent la sculpture sans cette entrée. Le rythme des premières images sert à ajuster la définition. Une mise en pause rétablit le calcul détaillé des reflets.
+
+### Une galaxie dans le cristal
+
+Choisir la quatrième bille ou ouvrir [Nébuleuse](https://super-orto-production.up.railway.app/?sculpture=nebuleuse.0). Faire glisser la sculpture pour voir la spirale de profil. Choisir « Déployer » et revenir à [60 % d’ouverture](https://super-orto-production.up.railway.app/?sculpture=nebuleuse.60.10.-6). La matière suit chaque lamelle et le sourire de la dernière section reprend les mêmes étoiles.
+
+Le navigateur construit [deux bras de spirale et des bandes de poussière](../src/prism/nebula.ts) dans un volume de 160 × 160 × 32 cellules. La [lumière](../src/prism/nebula.glsl) s’accumule entre le point d’entrée et la première surface de sortie du rayon réfracté. Le [rendu des étoiles](../src/prism/stellar.vert) calcule jusqu’à 20 480 positions, conserve celles qui tombent dans le cristal et atténue les points qui traversent la limite entre deux lamelles. Les étoiles, le gaz et les couches utilisent les mêmes rotations.
+
+Le [module](../src/prism/space.ts) se charge à la première sélection. Le calcul du volume se fait en arrière-plan, une fois pour la dent et le sourire. Les autres matières gardent leur propre programme de rendu. La pause arrête la rotation, les scintillements et le mouvement de la spirale. En l’absence de WebGL 2, les [images de repli](../public/lamelles) permettent de changer de matière et de régler l’ouverture.
+
+Ces commandes régénèrent cette seule matière, son emblème et les cartes de partage [entière](../public/nebuleuse.jpg) et [déployée](../public/lamelles/nebuleuse.jpg) à partir du serveur local.
+
+```sh
+node scripts/prism.mjs nebuleuse
+node scripts/lamelles.mjs nebuleuse
+node scripts/share.mjs nebuleuse
+```
 
 ### Onze lamelles
 
@@ -179,7 +195,7 @@ Chaque couche a une [orientation propre](../src/prism/cuts.ts). Les reflets trav
 
 Le bouton à gauche du curseur copie un lien comme [la nacre à 70 %](https://super-orto-production.up.railway.app/?sculpture=nacre.70.30.-2). Les seuls paramètres sont la matière, le pourcentage d’ouverture et éventuellement deux angles entiers en degrés. La [vue de secours](../public/lamelles) sans WebGL reprend la matière de face et arrondit l’ouverture aux dix pour cent les plus proches. Chaque vue est rendue avec le maillage complet. Le navigateur demande uniquement les images qu’il doit afficher.
 
-Pour régénérer les trente images et les trois cartes de partage avec le serveur local actif, exécuter les commandes suivantes.
+Pour régénérer les quarante images et les quatre cartes de partage avec le serveur local actif, exécuter les commandes suivantes.
 
 ```sh
 node scripts/lamelles.mjs
@@ -287,11 +303,11 @@ Sur [la page d’accueil](https://super-orto-production.up.railway.app/#fauteuil
 
 La [présentation du cabinet Azur](https://super-orto-production.up.railway.app/presentation) fonctionne au clavier ou à la souris. Utiliser les flèches pour passer d’une scène à l’autre, S pour le sommaire, L pour la boucle muette et F pour le plein écran si le navigateur le permet. La touche Fin ouvre l’invitation par QR code. La boucle des 27 scènes dure environ cinq minutes et demie. Dans le sommaire, les flèches déplacent la sélection. Les touches Début et Fin rejoignent la première et la dernière scène. Appuyer sur Entrée pour ouvrir la scène choisie. Une intervention sur un repère permet de s’arrêter pour expliquer l’écran.
 
-Dans la [galerie de la présentation](https://super-orto-production.up.railway.app/presentation#galerie), toucher une bulle ou utiliser les flèches quand les objets ont le focus. Espace change la vue. L’objet central donne accès à un écran lié, « Retour à la galerie » permet de retrouver la vue choisie. Le [cristal](https://super-orto-production.up.railway.app/presentation#cristal) se déplie au curseur, tourne au glisser et reprend les trois matières de la vitrine. La touche Début ou Fin agit sur le réglage quand le curseur ou la sculpture ont le focus.
+Dans la [galerie de la présentation](https://super-orto-production.up.railway.app/presentation#galerie), toucher une bulle ou utiliser les flèches quand les objets ont le focus. Espace change la vue. L’objet central donne accès à un écran lié, « Retour à la galerie » permet de retrouver la vue choisie. Le [cristal](https://super-orto-production.up.railway.app/presentation#cristal) se déplie au curseur, tourne au glisser et reprend les quatre matières de la vitrine. La touche Début ou Fin agit sur le réglage quand le curseur ou la sculpture ont le focus.
 
 Dans la présentation, « Emporter » télécharge un seul fichier HTML. L’ouvrir dans un navigateur de bureau avec JavaScript activé. La version à emporter inclut le film horizontal et les sous-titres, la sculpture en particules, la maquette et ses deux éclairages, les cinq bulles de la galerie, le cristal en onze lamelles, les images de repli, les polices et les vues d’ordinateur et de téléphone de chaque partie du guide. Les repères et la loupe fonctionnent sur des captures du cabinet fictif. La page ne lit aucune information de connexion et ne donne aucun accès aux dossiers. La démo ouverte volontairement via le lien ou le QR code exige Internet.
 
-La commande `npm run build:portable` produit [le fichier autonome](../dist/super-orto-presentation.html) dans les sorties de compilation, à partir de la liste de fichiers publics dans [le script de production](../scripts/portable.mjs). La compilation normale le prépare aussi. Les moteurs 3D utilisent les [workers intégrés de Vite](https://vite.dev/guide/features.html#web-workers) dans cette édition. La galerie et le cristal partagent les mêmes modèles que le site. Si WebGL 2 est indisponible, la version autonome contient les deux vues par bulle, les trois matières et leurs dix degrés d’ouverture en images compactes. La destination du QR code est la démo publique de Super Orto sur Railway. Si le domaine change, mettre à jour la constante `demo` du script avant de redistribuer le fichier.
+La commande `npm run build:portable` produit [le fichier autonome](../dist/super-orto-presentation.html) dans les sorties de compilation, à partir de la liste de fichiers publics dans [le script de production](../scripts/portable.mjs). La compilation normale le prépare aussi. Les moteurs 3D utilisent les [workers intégrés de Vite](https://vite.dev/guide/features.html#web-workers) dans cette édition. La galerie et le cristal partagent les mêmes modèles que le site. Si WebGL 2 est indisponible, la version autonome contient les deux vues par bulle, les quatre matières et leurs dix degrés d’ouverture en images compactes. La destination du QR code est la démo publique de Super Orto sur Railway. Si le domaine change, mettre à jour la constante `demo` du script avant de redistribuer le fichier.
 
 ### Du cristal au planning
 
@@ -317,7 +333,7 @@ Depuis la salle de soins de la maquette, « Annoter le schéma 3D » ouvre la [d
 
 En bas de la [page d’accueil](https://super-orto-production.up.railway.app/#signature), le [double sourire](../src/prism/smile.ts) reprend la matière choisie sur la molaire. Le [calcul du volume](../src/prism/emblem.worker.ts) retire les zones vides autour des deux arcs en conservant exactement le maillage, les normales et le pas de la grille. Le [rendu](../src/prism/signature.ts) réutilise le studio de la sculpture. Les [filaments en relief](../src/prism/signature.vert) et leurs particules suivent les courbes des deux arcs depuis leurs extrémités opposées. La souris déplace le reflet sur le verre. Le bouton du sourire rejoue le tracé au clavier ou au toucher.
 
-La séquence dure environ 2,7 secondes. Le moteur cesse de dessiner une fois la pose atteinte et quand la page est masquée. L’animation finale se charge à proximité de la section si la lecture est active. En cas de pause, de réduction des animations, d’économie de données ou de perte du contexte WebGL, trois rendus fixes issus du même modèle prennent le relais. Ils se régénèrent avec [le script de la sculpture](../scripts/prism.mjs) pour [le cristal](../public/sourire.webp), [la nacre](../public/sourire-nacre.webp) et [l’empreinte](../public/sourire-empreinte.webp).
+La séquence dure environ 2,7 secondes. Le moteur cesse de dessiner une fois la pose atteinte et quand la page est masquée. L’animation finale se charge à proximité de la section si la lecture est active. En cas de pause, de réduction des animations, d’économie de données ou de perte du contexte WebGL, quatre rendus fixes issus du même modèle prennent le relais. Ils se régénèrent avec [le script de la sculpture](../scripts/prism.mjs) pour [le cristal](../public/sourire.webp), [la nacre](../public/sourire-nacre.webp), [l’empreinte](../public/sourire-empreinte.webp) et [la nébuleuse](../public/sourire-nebuleuse.webp).
 
 ### Une semaine ou tout le dossier
 

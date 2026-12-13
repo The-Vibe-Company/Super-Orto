@@ -134,11 +134,15 @@ export function signature(canvas: HTMLCanvasElement, pad: HTMLButtonElement, fin
       Math.max(300, Math.round(width * Math.min(2, Math.max(1.7, devicePixelRatio)))),
     )
     if (canvas.width !== px || canvas.height !== px) canvas.width = canvas.height = px
-    model.render(
-      pose,
-      inMotion && quality >= 2,
-      phase === 1 ? undefined : (matrix) => trace?.paint(matrix, pose.zoom, phase),
-    )
+    try {
+      model.render(
+        pose,
+        inMotion && quality >= 2,
+        phase === 1 ? undefined : (matrix) => trace?.paint(matrix, pose.zoom, phase),
+      )
+    } catch {
+      return stop()
+    }
     const state = inMotion ? 'playing' : 'still'
     if (canvas.dataset.state !== state) canvas.dataset.state = state
     if (pad.hidden) pad.hidden = false
@@ -190,13 +194,17 @@ export function signature(canvas: HTMLCanvasElement, pad: HTMLButtonElement, fin
     canvas.width = canvas.height = 1
   }
   worker.onerror = stop
-  worker.onmessage = (event: MessageEvent<Sculpture>) => {
+  worker.onmessage = async (event: MessageEvent<Sculpture>) => {
     worker.terminate()
     if (stopped) return
     try {
       model = prism(canvas, event.data, false)
       const gl = canvas.getContext('webgl2')
       if (!model || !gl) return stop()
+      if (finish === 3) {
+        await model.cosmos()
+        if (stopped) return
+      }
       trace = illumination(gl)
       observer.observe(pad.parentElement!)
       resize.observe(canvas)

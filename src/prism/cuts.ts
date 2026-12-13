@@ -1,5 +1,6 @@
 import { rotation, type Pose } from './draw'
 import { compile } from './program'
+import { material } from './material'
 import { spacing, stride, type Sections } from './sections'
 import vertex from './cuts.vert?raw'
 import pixel from './surface.frag?raw'
@@ -53,12 +54,14 @@ function orient(pose: Pose, fraction: number, gaps: Float32Array, frames: Float3
 }
 
 export function lights(gl: WebGL2RenderingContext, sections: Sections, size: number[]) {
-  const glass = compile(
+  const glass = material(
     gl,
     vertex,
     pixel
       .replace('#version 300 es', '#version 300 es\n#define LAMELLES')
       .replace('// #include rims', rims),
+    size,
+    spacing,
   )
   const glints = compile(gl, edgeVertex, edgePixel)
   const gaps = new Float32Array(12),
@@ -78,57 +81,35 @@ export function lights(gl: WebGL2RenderingContext, sections: Sections, size: num
     gl.enableVertexAttribArray(loc)
     gl.vertexAttribPointer(loc, loc === 2 ? 2 : 3, gl.FLOAT, false, stride * 4, loc * 12)
   }
-  gl.useProgram(glass)
-  const get = (name: string) => gl.getUniformLocation(glass, name)
-  gl.uniform1i(get('room'), 1)
-  gl.uniform1i(get('volume'), 0)
-  gl.uniform3fv(get('extent'), size)
-  gl.uniform1f(get('stepSize'), spacing)
-  const light = get('light'),
-    finish = get('finish'),
-    previous = get('previous'),
-    reveal = get('reveal'),
-    economy = get('economy')
   const edges = gl.createVertexArray()
   gl.bindVertexArray(edges)
   buffer(sections.profiles)
   gl.enableVertexAttribArray(0)
   gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0)
   const scale = gl.getUniformLocation(glints, 'size')
-  function material(program: WebGLProgram, vao: WebGLVertexArrayObject | null) {
-    const key = (name: string) => gl.getUniformLocation(program, name)
-    const time = key('clock'),
-      view = key('zoom'),
-      stack = key('frames[0]'),
-      opening = key('gaps[0]')
-    return (zoom: number, clock: number) => {
-      gl.bindVertexArray(vao)
-      gl.useProgram(program)
-      gl.uniform1f(view, zoom)
-      gl.uniform1f(time, clock)
-      gl.uniformMatrix4fv(stack, false, frames)
-      gl.uniform1fv(opening, gaps)
-    }
-  }
-  const plates = material(glass, mesh),
-    shine = material(glints, edges)
+  const key = (name: string) => gl.getUniformLocation(glints, name)
+  const time = key('clock'),
+    view = key('zoom'),
+    stack = key('frames[0]'),
+    opening = key('gaps[0]')
   const count = sections.indices.length,
     stars = sections.profiles.length / 4
-  const sectionsView = { frames, spacing, zoom: 1 }
+  const sectionsView = { frames, spacing, gaps, zoom: 1 }
   const sheet = {
     amount: 0,
-    draw(pose: Pose, lightweight: boolean) {
+    draw(pose: Pose, lightweight: boolean, shader?: string) {
       const zoom = orient(pose, sheet.amount, gaps, frames)
       sectionsView.zoom = zoom
       pose.sections = sectionsView
-      plates(zoom, pose.clock)
-      gl.uniform3f(light, pose.lightX, pose.lightY, 0)
-      gl.uniform1i(finish, pose.finish)
-      gl.uniform1i(previous, pose.previous)
-      gl.uniform1f(reveal, pose.reveal)
-      gl.uniform1i(economy, lightweight ? 1 : 0)
+      gl.bindVertexArray(mesh)
+      glass.bind(pose, lightweight, sectionsView, shader)
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0)
-      shine(zoom, pose.clock)
+      gl.bindVertexArray(edges)
+      gl.useProgram(glints)
+      gl.uniform1f(view, zoom)
+      gl.uniform1f(time, pose.clock)
+      gl.uniformMatrix4fv(stack, false, frames)
+      gl.uniform1fv(opening, gaps)
       gl.uniform1f(scale, gl.drawingBufferWidth)
       gl.enable(gl.BLEND)
       gl.blendFunc(gl.ONE, gl.ONE)
@@ -141,7 +122,7 @@ export function lights(gl: WebGL2RenderingContext, sections: Sections, size: num
       gl.deleteVertexArray(mesh)
       gl.deleteVertexArray(edges)
       for (const obj of buffers) gl.deleteBuffer(obj)
-      gl.deleteProgram(glass)
+      glass.dispose()
       gl.deleteProgram(glints)
     },
   }

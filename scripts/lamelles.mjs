@@ -25,7 +25,8 @@ try {
     const render = prism(canvas, model)
     if (!render) throw Error('WebGL 2 requis')
     const cut = lights(render.gl, sectionMesh(model), model.size)
-    window.shot = (finish, opening) => {
+    window.shot = async (finish, opening) => {
+      if (finish === 3) await render.cosmos()
       cut.amount = opening / 100
       render.render({ ...initial, finish }, false, undefined, cut.draw)
       if (render.gl.getError() !== 0) throw Error('Rendu incomplet de la sculpture')
@@ -34,6 +35,7 @@ try {
   })
   let bytes = 0
   for (const [finish, label] of finishes.entries()) {
+    if (process.argv[2] && label !== process.argv[2]) continue
     for (let opening = 100; opening >= 10; opening -= 10) {
       const encoded = await page.evaluate(([i, k]) => window.shot(i, k), [finish, opening])
       const target = path + '/' + label + '-' + opening + '.webp'

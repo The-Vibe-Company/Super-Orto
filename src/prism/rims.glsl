@@ -46,6 +46,9 @@ vec3 illuminate(vec3 base,vec3 coat,vec3 N,vec3 gaze,int style){
   accent=mix(accent,vec3(.84,.24,1.59),smoothstep(.52,1.19,t));
   if(style==1)accent=mix(accent,vec3(1.,.79,.98),.59);
   if(style==2)accent=mix(accent,vec3(.03,1.5,1.14),.52);
+#ifdef NEBULA
+  if(style==3)accent=mix(accent,vec3(2.4,.51,.73),.52*smoothstep(-.16,.93,local.y));
+#endif
   // A travelling highlight follows each new glass edge.
   float sweep=pow(max(0.,cos(atan(local.z,local.x)+2.5*slice.x-.92*clock)),18.);
   float hot=exp(-dist*156.);

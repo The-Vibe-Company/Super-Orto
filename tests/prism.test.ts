@@ -3,6 +3,19 @@ import assert from 'node:assert/strict'
 import { sculpture } from '../src/prism/sculpture.ts'
 import { smile, signatureVolume } from '../src/prism/smile.ts'
 import { launchPoints, rootEnds } from '../src/prism/anchors.ts'
+import { universe } from '../src/prism/nebula.ts'
+
+test('La galaxie est reproductible et concentre la lumière au centre du volume', () => {
+  const { gas, res, depth } = universe(72, 20)
+  assert.equal(gas.length, res * res * depth * 4)
+  assert.deepEqual(gas, universe(res, depth).gas)
+  const at = (x: number, y: number, z: number) => (x + (y + z * res) * res) * 4
+  const core = at(Math.floor(res / 2), Math.floor(res / 2), Math.floor(depth / 2))
+  assert.ok(gas[core] > 120 && gas[core + 1] > 86)
+  assert.ok(gas[core] > gas[at(36, 36, 0)] + 110)
+  assert.ok(gas.some((v, i) => i % 4 === 3 && v > 150))
+  assert.ok(gas.every((v, i) => i >= 4 || v === 0))
+})
 
 test('Sculpture de la vitrine · maillage fermé, normales unitaires et volume sans valeur manquante', () => {
   const { positions, normals, faces, field, volume } = sculpture()
@@ -31,9 +44,12 @@ test('Les rendus de secours et la signature conservent leur éclairage sur fond 
     'cristal-mini',
     'nacre',
     'empreinte',
+    'nebuleuse',
+    'nebuleuse-mini',
     'sourire',
     'sourire-nacre',
     'sourire-empreinte',
+    'sourire-nebuleuse',
   ]) {
     const { channels } = await sharp('public/' + name + '.webp')
       .resize(240)

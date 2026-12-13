@@ -395,6 +395,13 @@
     radial-gradient(circle, #fff 15%, transparent 23%) center / 4px 4px,
     radial-gradient(circle at 68% 32%, #3de5ff, #038497 53%, #1b2f99 89%);
 }
+.prism-finishes button:nth-child(4) i {
+  background:
+    radial-gradient(circle at 68% 28%, white 2%, #fcdefec9 5%, transparent 14%),
+    radial-gradient(circle at 29% 56%, white 1%, transparent 9%),
+    radial-gradient(ellipse at 53% 52%, #ffeedb 2%, #fd859c 10%, transparent 28%),
+    linear-gradient(146deg, #f8cefb 5%, #b02d81 19%, #301352 41%, #905dff 55%, #071969 73%, #26e0ff 88%);
+}
 .prism-finishes button[aria-pressed='true'] i::after {
   content: '';
   position: absolute;
@@ -987,7 +994,7 @@
 .prism-immersion svg {
   color: #b5edff;
 }
-@media (min-width: 781px) and (max-width: 1280px), (max-width: 650px) {
+@media (min-width: 781px) and (max-width: 1280px), (max-width: 695px) {
   .prism-immersion {
     padding: 0;
   }
@@ -1002,7 +1009,7 @@
     bottom: calc(var(--deck) * 0.5 - 24px);
   }
 }
-@media (min-width: 360px) and (max-width: 580px) {
+@media (min-width: 405px) and (max-width: 580px) {
   .prism-tools {
     gap: 3px;
   }
@@ -1227,13 +1234,13 @@
 @media (min-width: 781px) and (max-width: 1280px) {
   .prism-hint.adjusting {
     left: auto;
-    right: max(320px, calc(100% - 188px));
+    right: max(363px, calc(100% - 188px));
   }
 }
 @media (min-width: 1281px) {
   .prism-hint.adjusting {
     left: auto;
-    right: max(410px, calc(100% - 222px));
+    right: max(458px, calc(100% - 222px));
   }
 }
 @media (min-width: 781px) and (max-width: 970px) {
@@ -1268,5 +1275,49 @@
   }
   .prism-hint input[type='range'] {
     width: 118px;
+  }
+}
+/* The colour of the volume spills out onto the orbit and the type. */
+.landing[data-finish='3'] .nightfall {
+  background:
+    radial-gradient(ellipse at 79% 38%, #802c6785, transparent 47%),
+    radial-gradient(ellipse at 82% 66%, #2121819c, transparent 51%),
+    linear-gradient(117deg, #030718, #070a20 43%, #111540 87%, #140f27);
+}
+.landing[data-finish='3'] .hero h1 em {
+  background-image: linear-gradient(103deg, #98f3ff 3%, #b4baff 30%, #f2b1ef 65%, #ffc3a0);
+}
+.finish-3 .prism-halo {
+  background:
+    radial-gradient(ellipse at 50% 52%, #6741c78a, transparent 29%),
+    radial-gradient(ellipse at 39% 61%, #0243a5cc, transparent 32%),
+    radial-gradient(ellipse at 61% 40%, #c5348782, transparent 33%);
+}
+.finish-3 .prism-shape {
+  filter: contrast(1.055) saturate(1.11);
+}
+.finish-3 .sculpture-art:before {
+  filter: hue-rotate(29deg);
+}
+.finish-3 .sculpture-art:after,
+.glass-mark[data-finish='3']:before,
+.landing[data-finish='3'] .end-cta.near .land-width:before {
+  filter: hue-rotate(54deg) saturate(1.25);
+}
+@media (max-width: 404px), (min-width: 781px) and (max-width: 1050px) {
+  .prism-tools {
+    gap: 2px;
+  }
+  .prism-tools button {
+    min-width: 37px;
+  }
+  .prism-finishes {
+    gap: 2px;
+    padding-right: 7px;
+    margin-right: 3px;
+  }
+  .prism-immersion {
+    margin-left: 3px;
+    min-width: 37px;
   }
 }

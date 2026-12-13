@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { RotateCcw } from 'lucide-react'
-const stills = ['sourire', 'sourire-nacre', 'sourire-empreinte']
+const stills = ['sourire', 'sourire-nacre', 'sourire-empreinte', 'sourire-nebuleuse']
 export type Scene = { finish: number; playing: boolean }
 
 export function Signature({ near, scene: { finish, playing } }: { near: boolean; scene: Scene }) {

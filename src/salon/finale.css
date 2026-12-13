@@ -328,6 +328,9 @@
 .sh-crystal[data-finish='2'] {
   --pearl: 0 180 230;
 }
+.sh-crystal[data-finish='3'] {
+  --pearl: 199 84 247;
+}
 .sh-crystal .sh-copy {
   align-self: end;
   margin-bottom: 4svh;
@@ -344,7 +347,8 @@
   position: relative;
   align-self: start;
   z-index: 1;
-  max-width: min(100%, max(338px, 25vw));
+  max-width: min(100%, max(404px, 33vw));
+  container-type: inline-size;
 }
 .sh-lab .sh-actions {
   margin-top: 1.55svh;
@@ -400,6 +404,13 @@
   background:
     repeating-linear-gradient(-12deg, #33ffff59 0 1px, transparent 1px 3px),
     radial-gradient(circle at 24% 21%, #defffe, #00d4dd 29%, #00648a 67%, #073284);
+}
+.sh-finishes button:nth-child(4) i {
+  background:
+    radial-gradient(circle at 68% 28%, white 2%, #fcdefec9 5%, transparent 14%),
+    radial-gradient(circle at 29% 56%, white 1%, transparent 9%),
+    radial-gradient(ellipse at 53% 52%, #ffeedb 2%, #fd859c 10%, transparent 28%),
+    linear-gradient(146deg, #f8cefb 5%, #b02d81 19%, #301352 41%, #905dff 55%, #071969 73%, #26e0ff 88%);
 }
 .sh-finishes button[aria-pressed='true'] i:after {
   content: '';
@@ -649,5 +660,24 @@
     font-size: 12px;
     gap: 6px;
     padding: 0 8px;
+  }
+}
+@container (max-width: 394px) {
+  .sh-finishes button {
+    gap: 6px;
+    padding-inline: 1px;
+    font-size: 12px;
+  }
+  .sh-finishes button i {
+    width: 18px;
+  }
+}
+@container (max-width: 338px) {
+  .sh-finishes button {
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11px;
+    padding-block: 4px;
+    min-width: 48px;
   }
 }

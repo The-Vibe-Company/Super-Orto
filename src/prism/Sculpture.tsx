@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Pause, Play, Rotate3D, RotateCcw, Orbit, LoaderCircle, Link2, Check, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { crystalPath, crystalPose, finishes } from '../../shared/crystal'
+import { crystalPath, crystalPose, finishes, materials } from '../../shared/crystal'
 import type { Scene } from './Signature'
 import type { SculptureView, LayerState } from './experience'
 import { useNear } from '../lib/useNear'
 
-const materials = ['Cristal', 'Nacre', 'Empreinte'] as const
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)')
 
 export function Sculpture({ report }: { report: (scene: Scene) => void }) {
@@ -16,8 +15,9 @@ export function Sculpture({ report }: { report: (scene: Scene) => void }) {
   const [phase, setPhase] = useState<'poster' | 'interactive' | 'fallback'>('poster')
   const [arrival] = useState(() => crystalPose(new URLSearchParams(location.search).get('sculpture')))
   const [material, setMaterial] = useState(arrival?.finish ?? 0)
+  const desired = useRef(material)
   const [cut, setCut] = useState<LayerState>('idle')
-  const [gap, setGap] = useState<number | null>(arrival?.opening ?? null)
+  const [gap, setGap] = useState<number | null>(arrival?.opening || null)
   const [link, setLink] = useState('')
   const linkButton = useRef<HTMLButtonElement>(null)
   function dismiss() {
@@ -39,7 +39,7 @@ export function Sculpture({ report }: { report: (scene: Scene) => void }) {
   const picture =
     still && step
       ? '/lamelles/' + finishes[material] + '-' + step + '.webp'
-      : '/' + finishes[still ? material : 0] + '.webp'
+      : '/' + finishes[still ? material : (arrival?.finish ?? 0)] + '.webp'
   const animate = auto && phase !== 'fallback'
   async function share() {
     const address =
@@ -84,6 +84,8 @@ export function Sculpture({ report }: { report: (scene: Scene) => void }) {
           },
           !arrival && (!location.hash || location.hash === '#haut'),
         )
+        if (desired.current === 3 && !reduce().matches) view.current.play(true)
+        view.current.finish(desired.current)
       })
       .catch(() => {
         if (active) setPhase('fallback')
@@ -96,6 +98,7 @@ export function Sculpture({ report }: { report: (scene: Scene) => void }) {
     }
   }, [near, arrival])
   useEffect(() => {
+    desired.current = material
     view.current?.play(animate)
     view.current?.finish(material)
   }, [material, animate, phase])
@@ -126,6 +129,9 @@ export function Sculpture({ report }: { report: (scene: Scene) => void }) {
           <picture>
             {picture === '/cristal.webp' && (
               <source media="(max-width: 580px)" srcSet="/cristal-mini.webp" />
+            )}
+            {picture === '/nebuleuse.webp' && (
+              <source media="(max-width: 580px)" srcSet="/nebuleuse-mini.webp" />
             )}
             <img
               src={picture}

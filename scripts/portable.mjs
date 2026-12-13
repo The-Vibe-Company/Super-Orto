@@ -30,8 +30,17 @@ const names = [
   '/immersion/dent.webp',
   '/sillage.webp',
 ]
-for (const { slug } of topics)
-  names.push('/visite/' + slug + '.webp', '/visite/' + slug + '-mobile.webp')
+// Keep the full 1440/390 pixel source for the three zooms of every scene.
+// The portable edition uses a second encoding to stay within its size budget.
+for (const { slug } of topics) {
+  for (const suffix of ['', '-mobile']) {
+    const file = '/visite/' + slug + suffix + '.webp'
+    const data = await sharp('public' + file)
+      .webp({ quality: 86, effort: 5 })
+      .toBuffer()
+    files[file] = 'data:image/webp;base64,' + data.toString('base64')
+  }
+}
 for (const place of ['plan', ...rooms.map((r) => r.slug)])
   for (const evening of [true, false]) names.push(poster({ place, evening }))
 for (const name of names)

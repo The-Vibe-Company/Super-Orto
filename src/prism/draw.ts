@@ -1,4 +1,6 @@
 import { compile } from './program'
+import { material } from './material'
+import type { Sky } from './space'
 import envVertex from './studio.vert?raw'
 import envPixel from './studio.frag?raw'
 import sparkVertex from './sparks.vert?raw'
@@ -62,15 +64,16 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
   // pass uses only gl_VertexID, including on the next mount on this canvas.
   const mesh = gl.createVertexArray()
   gl.bindVertexArray(mesh)
-  const program = compile(gl, vertex, pixel)
+  const size = model.size
+  const glass = material(gl, vertex, pixel, size)
+  let sky: Sky | undefined
+  let disposed = false
   const lights = compile(gl, sparkVertex, sparkPixel)
   const matLight = gl.getUniformLocation(lights, 'turn'),
     diameter = gl.getUniformLocation(lights, 'edge'),
     time = gl.getUniformLocation(lights, 'clock'),
     magnification = gl.getUniformLocation(lights, 'zoom')
   const room = environment(gl)
-  gl.useProgram(program)
-  gl.uniform1i(gl.getUniformLocation(program, 'room'), 1)
   for (const [index, data] of [model.positions, model.normals].entries()) {
     const buf = gl.createBuffer()!
     buffers.push(buf)
@@ -93,21 +96,17 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
   gl.enable(gl.CULL_FACE)
   gl.enable(gl.DEPTH_TEST)
-  const uniform = (name: string) => gl.getUniformLocation(program, name)
-  gl.uniform3fv(uniform('extent'), model.size)
-  gl.uniform1i(uniform('volume'), 0)
-  const economy = uniform('economy')
-  const turn = uniform('turn'),
-    light = uniform('light'),
-    zoom = uniform('zoom'),
-    finish = uniform('finish'),
-    clock = uniform('clock'),
-    previous = uniform('previous'),
-    reveal = uniform('reveal')
   const count = model.faces.length
   let submitted: WebGLSync | null = null
   return {
     gl,
+    async cosmos() {
+      if (disposed || sky) return
+      const { prepare, makeSky } = await import('./space')
+      if (disposed) return
+      const atlas = await prepare()
+      if (!disposed && !sky) sky = makeSky(gl, atlas, size)
+    },
     pending() {
       return submitted !== null && gl.clientWaitSync(submitted, 0, 0) === gl.TIMEOUT_EXPIRED
     },
@@ -115,28 +114,22 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
       pose: Pose,
       lightweight = false,
       finishFrame?: (turn: number[]) => void,
-      alternate?: (pose: Pose, lightweight: boolean) => void,
+      alternate?: (pose: Pose, lightweight: boolean, shader?: string) => void,
     ) {
       gl.deleteSync(submitted)
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+      const matrix = rotation(pose.angles)
+      const space = pose.finish === 3 || (pose.previous === 3 && pose.reveal < 1) ? sky : undefined
       if (alternate) {
-        alternate(pose, lightweight)
+        alternate(pose, lightweight, space?.shader)
+        space?.stars(pose, lightweight, matrix)
         gl.bindVertexArray(mesh)
         submitted = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
         return
       }
-      const matrix = rotation(pose.angles)
       gl.bindVertexArray(mesh)
-      gl.useProgram(program)
-      gl.uniformMatrix3fv(turn, false, matrix)
-      gl.uniform3f(light, pose.lightX, pose.lightY, 0)
-      gl.uniform1i(finish, pose.finish)
-      gl.uniform1i(economy, lightweight ? 1 : 0)
-      gl.uniform1f(zoom, pose.zoom)
-      gl.uniform1f(clock, pose.clock)
-      gl.uniform1i(previous, pose.previous)
-      gl.uniform1f(reveal, pose.reveal)
+      glass.bind(pose, lightweight, matrix, space?.shader)
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0)
       if (sparkle && pose.finish !== 2) {
         gl.useProgram(lights)
@@ -151,17 +144,20 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
         gl.disable(gl.BLEND)
         gl.enable(gl.DEPTH_TEST)
       }
+      space?.stars(pose, lightweight, matrix)
       finishFrame?.(matrix)
       submitted = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
     },
     dispose() {
+      disposed = true
+      sky?.dispose()
+      glass.dispose()
       gl.deleteSync(submitted)
       gl.bindVertexArray(null)
       gl.deleteVertexArray(mesh)
       gl.deleteTexture(room)
       gl.deleteTexture(texture)
       for (const buf of buffers) gl.deleteBuffer(buf)
-      gl.deleteProgram(program)
       gl.deleteProgram(lights)
     },
   }

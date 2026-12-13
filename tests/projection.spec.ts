@@ -182,6 +182,8 @@ test('Projection · le fichier téléchargé se rouvre entièrement hors connexi
         const gap = other.getByRole('slider', { name: 'Écartement des lamelles' })
         await gap.press('ArrowLeft')
         await expect(gap).toHaveValue('99')
+        await button(other, 'Nébuleuse').click()
+        await expect(other.locator('.sh-crystal canvas')).toHaveAttribute('data-finish', '3')
         await button(other, 'Réunir les lamelles').click()
         await expect(gap).toHaveValue('0')
         await button(other, 'Déployer le cristal').click()

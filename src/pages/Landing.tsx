@@ -78,7 +78,7 @@ export function Landing() {
   const [pavilion, nearPavilion] = useNear<HTMLDivElement>(270)
   const [tracker, nearTracker] = useNear<HTMLElement>()
   return (
-    <div className="landing" id="haut">
+    <div className="landing" id="haut" data-finish={scene.finish}>
       <a className="skip" href="#principal">
         Aller au contenu
       </a>

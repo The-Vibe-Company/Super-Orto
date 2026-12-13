@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Pause, Play, RotateCcw, Gem, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
-import { finishes } from '../../shared/crystal'
+import { finishes, materials } from '../../shared/crystal'
 import type { LayerState, SculptureView } from '../prism/experience'
 import type { Edition } from './edition'
 
-const materials = ['Cristal', 'Nacre', 'Empreinte']
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)')
 
 export function Crystal({
@@ -81,7 +80,7 @@ export function Crystal({
       window.setTimeout(() => separate(24), 4680),
       window.setTimeout(() => apply(2), 6200),
       window.setTimeout(() => separate(100), 7700),
-      window.setTimeout(() => apply(0), 9500),
+      window.setTimeout(() => apply(3), 9500),
       window.setTimeout(() => separate(0), 11200),
     ]
     return () => timers.forEach((timer) => clearTimeout(timer))

@@ -1110,6 +1110,9 @@
   }
 }
 @media (max-aspect-ratio: 1/1), (max-width: 685px) and (min-height: 565px) {
+  .sh-ghost span {
+    display: none;
+  }
   .salon {
     --sh-bar: clamp(58px, 8.35svh, 88px);
     --sh-gutter: 5vw;

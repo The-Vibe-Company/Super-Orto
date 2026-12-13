@@ -136,28 +136,46 @@ app.use('/assets', (_req, res) => {
 // Start loading the WebGL poster alongside the application on the home page only.
 let landing: string | undefined
 app.get(['/', '/index.html'], async (req, res) => {
-  landing ??= (await readFile('dist/index.html', 'utf8')).replace(
-    '</head>',
-    '<link rel="preload" as="image" fetchpriority="high" href="/cristal.webp" media="(width > 580px)">' +
-      '<link rel="preload" as="image" fetchpriority="high" href="/cristal-mini.webp" media="(max-width: 580px)"></head>',
-  )
+  landing ??= await readFile('dist/index.html', 'utf8')
   const pose = crystalPose(req.query.sculpture)
-  const page =
-    pose && pose.opening > 0
-      ? shareCard(
-          landing,
-          'Super Orto · La sculpture en onze lamelles',
-          'Faites tourner le cristal, changez sa matière et réglez son ouverture. Explorez ensuite le cabinet d’orthodontie en 3D.',
-        )
-          .replace(
-            /(<meta property="og:image" content=")[^"]+/,
-            '$1' + appUrl + '/lamelles/' + finishes[pose.finish] + '.jpg',
-          )
-          .replace(
-            /(<meta property="og:image:alt" content=")[^"]+/,
-            '$1Sculpture de Super Orto déployée en onze lamelles lumineuses.',
-          )
-      : landing
+  const name = finishes[pose?.finish ?? 0]
+  const mini = name === 'cristal' || name === 'nebuleuse' ? '-mini' : ''
+  const image = '<link rel="preload" as="image" fetchpriority="high" href="/' + name
+  const poster = landing.replace(
+    '</head>',
+    image +
+      '.webp" media="(width > 580px)">' +
+      image +
+      mini +
+      '.webp" media="(max-width: 580px)"></head>',
+  )
+  let page = poster
+  if (pose && pose.opening > 0) {
+    page = shareCard(
+      poster,
+      'Super Orto · La sculpture en onze lamelles',
+      'Faites tourner le cristal, changez sa matière et réglez son ouverture. Explorez ensuite le cabinet d’orthodontie en 3D.',
+    )
+      .replace(
+        /(<meta property="og:image" content=")[^"]+/,
+        '$1' + appUrl + '/lamelles/' + name + '.jpg',
+      )
+      .replace(
+        /(<meta property="og:image:alt" content=")[^"]+/,
+        '$1Sculpture de Super Orto déployée en onze lamelles lumineuses.',
+      )
+  } else if (name === 'nebuleuse') {
+    page = shareCard(
+      poster,
+      'Super Orto · Nébuleuse',
+      'Une galaxie dans le cristal. Faites tourner la sculpture en 3D ou déployez ses onze lamelles avant de visiter le cabinet.',
+    )
+      .replace(/(<meta property="og:image" content=")[^"]+/, '$1' + appUrl + '/nebuleuse.jpg')
+      .replace(
+        /(<meta property="og:image:alt" content=")[^"]+/,
+        '$1Une galaxie rose et bleue dans la molaire de Super Orto.',
+      )
+  }
   res.set('Cache-Control', 'no-cache').type('html').send(page)
 })
 // Public link previews should work without running WebGL or the video player.

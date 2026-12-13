@@ -65,12 +65,15 @@ test('Le lien du cristal ne conserve que la matière, l’ouverture et les angle
   assert.deepEqual(pose, { finish: 2, opening: 71, yaw: 342, pitch: -53 })
   assert.equal(crystalPath(pose), '/?sculpture=empreinte.71.342.-53')
   assert.equal(crystalPath(crystalPose('cristal.100.0.0')!), '/?sculpture=cristal.100')
+  assert.equal(crystalPath(crystalPose('nebuleuse.0')!), '/?sculpture=nebuleuse.0')
+  assert.deepEqual(crystalPose('nebuleuse.73.198.-6'), { finish: 3, opening: 73, yaw: 198, pitch: -6 })
   for (const bad of [
     null,
     [],
     ['nacre.40'],
     'nacre',
     'verre.2',
+    'nébuleuse.40',
     'nacre.101',
     'nacre.99.360.0',
     'cristal.78.13.-85',

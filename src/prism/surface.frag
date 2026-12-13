@@ -147,6 +147,7 @@ vec3 scan(vec3 p, vec3 n, float rim, vec3 N){
   return base + (tint+.34)*(2.06*exp(-190.*pulse)+.39*exp(-24.*pulse)+.034*exp(-8.*pulse));
 }
 
+// #include cosmos
 #ifdef LAMELLES
 // #include rims
 #endif
@@ -162,6 +163,10 @@ void main() {
   float edge = local.y-.25*local.x-(reveal*3.56-1.78);
   int style = edge<0.?finish:previous;
   vec3 rgb;
+#ifdef NEBULA
+  if(style==3)rgb=sky(local,n,transpose(turn)*gaze,coat);
+  else
+#endif
   if(style==2) rgb=scan(local,n,1.-sat(-dot(gaze,N)),N);
   else if(style==1)rgb=pearl(local,N,gaze,coat);
 #ifdef LAMELLES

@@ -64,9 +64,10 @@ test('Les lamelles sont chargées au premier clic, tournent au clavier et se ref
   await expect(face(page)).toHaveAttribute('aria-valuenow', '0')
   await gap(page).press('End')
   await visibleAt(page, 100)
-  for (const name of ['Nacre', 'Empreinte', 'Cristal']) {
+  for (const name of ['Nacre', 'Empreinte', 'Nébuleuse', 'Cristal']) {
     await button(page, name).click()
     await expect(button(page, name)).toHaveAttribute('aria-pressed', 'true')
+    if (name === 'Nébuleuse') await expect(face(page)).toHaveAttribute('data-finish', '3')
     if (name !== 'Cristal') expect((await art.screenshot()).equals(opened)).toBe(false)
   }
   await close(page).click()
@@ -197,7 +198,7 @@ test('L’ouverture suit le mouvement, garde le réglage au défilement et respe
   expect(await face(page).getAttribute('data-draws')).toBe(draws)
   expect(errors).toEqual([])
 })
-test('Sans WebGL les onze lamelles et les trois matières restent réglables à partir des vues précalculées', async ({
+test('Sans WebGL les onze lamelles et les quatre matières restent réglables à partir des vues précalculées', async ({
   page,
 }) => {
   const assets: string[] = []
@@ -226,13 +227,16 @@ test('Sans WebGL les onze lamelles et les trois matières restent réglables à 
   await poster.evaluate((el: HTMLImageElement) => el.decode())
   await button(page, 'Empreinte').click()
   await poster.evaluate((el: HTMLImageElement) => el.decode())
+  await button(page, 'Nébuleuse').click()
+  await poster.evaluate((el: HTMLImageElement) => el.decode())
   expect(assets).toEqual([
     '/lamelles/cristal-100.webp',
     '/lamelles/cristal-90.webp',
     '/lamelles/empreinte-90.webp',
+    '/lamelles/nebuleuse-90.webp',
   ])
   await close(page).click()
-  await expect(poster).toHaveAttribute('src', '/empreinte.webp')
+  await expect(poster).toHaveAttribute('src', '/nebuleuse.webp')
   await page.goto('/?sculpture=nacre.72')
   await expect(poster).toHaveAttribute('src', '/lamelles/nacre-70.webp')
   await expect(gap(page)).toHaveValue('70')

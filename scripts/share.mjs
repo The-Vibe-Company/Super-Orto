@@ -25,16 +25,24 @@ try {
   })
   await page.waitForSelector('.sculpture[data-state="interactive"]')
   await page.evaluate(() => document.fonts.ready)
-  if (!process.argv.includes('lamelles'))
+  if (!process.argv.includes('lamelles') && !process.argv.includes('nebuleuse'))
     await page.screenshot({ path: 'public/partage.jpg', quality: 94, type: 'jpeg' })
   else {
+    if (process.argv.includes('nebuleuse')) {
+      await page.locator('.prism-finishes button[aria-label="Nébuleuse"]').evaluate((b) => b.click())
+      await page.waitForSelector('canvas[data-nebula="ready"]')
+      await page.waitForTimeout(740)
+      await page.screenshot({ path: 'public/nebuleuse.jpg', quality: 94, type: 'jpeg' })
+    }
     await page.locator('.prism-deploy').evaluate((button) => button.click())
     await page.locator('canvas[data-opening="100"]').waitFor()
     for (const [i, finish] of finishes.entries()) {
+      if (process.argv.includes('nebuleuse') && finish !== 'nebuleuse') continue
       await page
         .locator('.prism-finishes button')
         .nth(i)
         .evaluate((b) => b.click())
+      if (finish === 'nebuleuse') await page.waitForSelector('canvas[data-nebula="ready"]')
       await page.waitForTimeout(540)
       await page.screenshot({ path: 'public/lamelles/' + finish + '.jpg', quality: 92, type: 'jpeg' })
     }

@@ -32,6 +32,46 @@ export function mountSculpture(
     slow = false
   let drag: { id: number; x: number; y: number; yaw: number; pitch: number; at: number } | null = null
   const pose: Pose = { ...initial, angles: { ...initial.angles } }
+  let choice = 0,
+    preparing = false,
+    celestial = false
+  function finish(value: number) {
+    choice = value
+    if (!active || pose.finish === value) return
+    endEntrance()
+    if (value === 3 && !celestial) {
+      if (preparing || !engine) return
+      preparing = true
+      canvas.dataset.nebula = 'loading'
+      void engine
+        .cosmos()
+        .then(() => {
+          if (!active) return
+          preparing = false
+          celestial = true
+          canvas.dataset.nebula = 'ready'
+          if (choice === 3) finish(3)
+          else wake()
+        })
+        .catch(() => {
+          if (!active) return
+          preparing = false
+          delete canvas.dataset.nebula
+          if (choice === 3) fail()
+          else wake()
+        })
+      return
+    }
+    if (value === 3 && moving && quality < 2) {
+      sampled = budget = last = 0
+      calibrating = true
+      quality = 2
+    }
+    pose.previous = pose.finish
+    pose.finish = value
+    change = moving && live ? elapsed : elapsed - 1
+    wake()
+  }
   const dest = { yaw: 0, pitch: 0, mx: 0, my: 0, scroll: 0 }
   const angle = { ...dest }
   let stream: ReturnType<typeof import('./stream').makeStream> | undefined
@@ -190,6 +230,8 @@ export function mountSculpture(
     stream = undefined
     positions = undefined
     controller.abort()
+    delete canvas.dataset.nebula
+    delete canvas.dataset.finish
     original = undefined
     endEntrance()
     sheets?.dispose()
@@ -208,7 +250,7 @@ export function mountSculpture(
   function resolution() {
     // When the user pauses, restore the full-resolution multi-bounce render.
     const level = moving || (!live && welcome) ? quality : adjusting || drag ? 3 : 0
-    const cap = [1220, 860, 635, 475][level]
+    const cap = [1220, 860, 635, pose.finish === 3 ? (pose.sections ? 388 : 432) : 475][level]
     const target = Math.min(
       cap,
       Math.max(256, Math.round(width * Math.min(Math.max(1.55, devicePixelRatio), 2))),
@@ -261,6 +303,7 @@ export function mountSculpture(
   function draw(now: number) {
     frame = 0
     if (!engine || !active || outside || document.hidden) return
+    if (!live && preparing && choice === 3) return
     const dt = last ? clamp((now - last) / 1000, 0.002, 0.083) : 0
     // Don't queue more work if the last frame is still running on the GPU.
     if (engine.pending() || (moving && !drag && last && now - last < 23)) {
@@ -302,14 +345,19 @@ export function mountSculpture(
     }
     if (!sheets?.amount) pose.sections = undefined
     if (light && (elapsed - since >= duration || !moving || reduce.matches)) endEntrance()
-    engine.render(
-      pose,
-      resolution(),
-      light
-        ? (turn) => light?.paint(turn, pose.zoom, (elapsed - since) / duration, quality === 3)
-        : undefined,
-      sheets?.amount ? sheets.draw : undefined,
-    )
+    try {
+      engine.render(
+        pose,
+        resolution(),
+        light
+          ? (turn) => light?.paint(turn, pose.zoom, (elapsed - since) / duration, quality === 3)
+          : undefined,
+        sheets?.amount ? sheets.draw : undefined,
+      )
+    } catch {
+      return fail()
+    }
+    if (canvas.dataset.finish !== String(pose.finish)) canvas.dataset.finish = String(pose.finish)
     if (moving && (dirty || drag)) stream?.orient()
     if (!live) {
       live = true
@@ -407,6 +455,7 @@ export function mountSculpture(
     try {
       engine = prism(canvas, event.data)
       if (!engine) return fail()
+      finish(choice)
       positions = event.data.positions
       const { faces, normals, size } = event.data
       original = { faces, normals, size, positions: event.data.positions }
@@ -454,13 +503,6 @@ export function mountSculpture(
       last = 0
       wake()
     },
-    finish(value: number) {
-      if (pose.finish === value) return
-      endEntrance()
-      pose.previous = pose.finish
-      pose.finish = value
-      change = moving ? elapsed : elapsed - 1
-      wake()
-    },
+    finish,
   }
 }
