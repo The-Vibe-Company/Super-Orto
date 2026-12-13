@@ -18,7 +18,7 @@ import { Stock } from './Inventory'
 import { CoveragePanel } from './Coverage'
 import { Finance } from './Finance'
 import { useQuery } from '@tanstack/react-query'
-import { Fragment, useEffect, useState, lazy, Suspense } from 'react'
+import { Fragment, useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { NavLink, Navigate, Route, Routes, Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
@@ -100,6 +100,8 @@ function Shell() {
     '/app/accueil': visits.filter((v) => v.day === day && v.status === 'waiting').length,
     '/app/taches': tasks.filter((t) => !t.doneAt && t.dueOn <= day).length,
   }
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const closeMenu = useRef<HTMLButtonElement>(null)
   const [mobile, setMobile] = useState(false),
     [switcher, setSwitcher] = useState(false),
     [help, setHelp] = useState(false)
@@ -121,29 +123,48 @@ function Shell() {
     setMobile(false)
   }, [location.pathname])
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobile(false)
+    if (!mobile) return
+    const origin = menuButton.current
+    const media = window.matchMedia('(min-width:851px)')
+    const grow = () => {
+      if (media.matches) setMobile(false)
     }
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) setMobile(false)
+    }
+    closeMenu.current?.focus()
+    media.addEventListener('change', grow)
     window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [])
+    return () => {
+      media.removeEventListener('change', grow)
+      window.removeEventListener('keydown', key)
+      if (!document.querySelector('dialog[open]')) origin?.focus({ preventScroll: true })
+    }
+  }, [mobile])
   return (
     <div
       className={'practice studio' + (mobile ? ' mobile-nav' : '') + (look.narrow ? ' rail-only' : '')}
       data-scene={look.theme}
     >
+      {!mobile && (
+        <a className="skip-to-main" href="#espace-cabinet">
+          Aller au contenu
+        </a>
+      )}
       {look.picker}
       {mobile && (
         <button
           className="nav-veil"
+          tabIndex={-1}
           aria-label="Masquer la navigation"
           onClick={() => setMobile(false)}
         />
       )}
-      <aside className="app-sidebar">
+      <aside className="app-sidebar" id="navigation-cabinet" aria-label="Menu du cabinet">
         <div className="sidebar-brand">
           <Brand small />
           <button
+            ref={closeMenu}
             aria-label="Fermer le menu"
             className="icon-btn app-mobile"
             onClick={() => setMobile(false)}
@@ -154,15 +175,14 @@ function Shell() {
         <button
           className="clinic-switch"
           title={clinic.name + ' · ' + roles[clinic.role]}
-          aria-label={clinic.name + ' · ' + roles[clinic.role]}
+          aria-haspopup="dialog"
           onClick={() => setSwitcher(true)}
         >
           <span className="clinic-symbol">
             <Building2 size={18} />
           </span>
           <span>
-            {clinic.name}
-            <small>{roles[clinic.role]}</small>
+            {clinic.name} <small>{roles[clinic.role]}</small>
           </span>
           <ChevronsUpDown size={16} />
         </button>
@@ -177,11 +197,11 @@ function Shell() {
               <NavLink
                 to={to}
                 title={label}
-                aria-label={label + (alerts[to] ? ' · ' + alerts[to] : '')}
+
                 onClick={() => setMobile(false)}
               >
                 <Icon size={19} />
-                <span className="nav-label">{label}</span>
+                <span className="nav-label">{label}</span>{' '}
                 {!!alerts[to] && <span className="nav-count">{alerts[to]}</span>}
               </NavLink>
             </Fragment>
@@ -191,24 +211,20 @@ function Shell() {
           <button
             className="sandbox-tag"
             title="Patients fictifs uniquement"
-            aria-label="Version d’essai · Patients fictifs uniquement"
+            aria-haspopup="dialog"
             onClick={() => setHelp(true)}
           >
             <FlaskConical size={17} />
             <span>
-              Version d’essai<small>Patients fictifs uniquement</small>
+              Version d’essai <small>Patients fictifs uniquement</small>
             </span>
           </button>
           <div className="account-line">
-            <button
-              title={user.name}
-              aria-label={'Paramètres de ' + user.name}
-              onClick={() => navigate('/app/parametres')}
-            >
+            <button title={user.name} onClick={() => navigate('/app/parametres')}>
               <Avatar name={user.name} size={35} color={1} />
               <span>
-                {user.name}
-                <small>{user.demoUntil ? 'Visiteur' : user.email}</small>
+                <span className="sr-only">Paramètres de </span>
+                {user.name} <small>{user.demoUntil ? 'Visiteur' : user.email}</small>
               </span>
             </button>
             {user.demoUntil ? (
@@ -226,9 +242,12 @@ function Shell() {
           </div>
         </div>
       </aside>
-      <div className="main-area">
+      <div className="main-area" inert={mobile}>
         <header className="tool-bar">
           <button
+            ref={menuButton}
+            aria-controls="navigation-cabinet"
+            aria-expanded={mobile}
             aria-label="Ouvrir le menu"
             className="icon-btn app-mobile"
             onClick={() => setMobile(true)}
@@ -269,11 +288,8 @@ function Shell() {
             <button className="icon-btn help-trigger" aria-label="Aide" onClick={() => setHelp(true)}>
               <CircleHelp size={20} />
             </button>
-            <button
-              className="account-trigger"
-              onClick={() => navigate('/app/parametres')}
-              aria-label="Mon compte"
-            >
+            <button className="account-trigger" onClick={() => navigate('/app/parametres')}>
+              <span className="sr-only">Mon compte</span>
               <Avatar name={user.name} size={34} color={1} />
             </button>
           </div>
@@ -284,7 +300,7 @@ function Shell() {
             tour={location.pathname === '/app/aujourdhui' && !tour.active ? tour : undefined}
           />
         )}
-        <main className="app-main">
+        <main className="app-main" id="espace-cabinet" tabIndex={-1}>
           {tour.bar}
           <Routes>
             <Route index element={<Navigate to="aujourdhui" replace />} />

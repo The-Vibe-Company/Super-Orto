@@ -151,12 +151,14 @@ function Rooms({
       <button
         className="reception-total panel"
         aria-pressed={!chair}
-        aria-label="Tous les fauteuils"
+
         onClick={() => filter(0)}
       >
         <i className="mini-room lobby" aria-hidden="true" />
         <span>
-          <small>En salle d’attente</small>
+          <small>
+            <span className="sr-only">Tous les fauteuils. </span>En salle d’attente
+          </small>
           <strong>
             {waiting.length}
             <span> patient{waiting.length > 1 ? 's' : ''}</span>
@@ -181,10 +183,11 @@ function Rooms({
               className={'chair-filter panel ' + (active ? 'occupied' : busy ? 'calling' : 'available')}
               aria-pressed={chair === c}
               onClick={() => filter(chair === c ? 0 : c)}
-              aria-label={'Filtrer le fauteuil ' + c}
             >
               <span className="chair-upper">
-                <span>Fauteuil {c}</span>
+                <span>
+                  <span className="sr-only">Filtrer le </span>Fauteuil {c}
+                </span>
                 <small>
                   <i />
                   {active ? 'En séance' : busy ? 'Appel en cours' : 'Libre'}

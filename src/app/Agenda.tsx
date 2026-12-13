@@ -175,6 +175,11 @@ export function Agenda() {
   const openings = columns.map((c) =>
     periodsOn(settings, c.day, c.provider === undefined ? who : c.provider),
   )
+  const occupied = columns.map((c) =>
+    c.visits
+      .map((v) => ({ start: v.minute, end: v.minute + v.length }))
+      .sort((a, b) => a.start - b.start),
+  )
   const patient = (v: Visit) => v.patientId && people.get(v.patientId)
   const title = (v: Visit, mask = options.mask) => {
     const p = patient(v)
@@ -447,7 +452,7 @@ export function Agenda() {
                       </div>
                     ) : (
                       <button
-                        aria-label={'Voir la journée du ' + formatDay(c.day)}
+                        aria-description={'Voir la journée du ' + formatDay(c.day)}
                         onClick={() => go(c.day, 'day')}
                       >
                         {capitalize(formatDay(c.day, 'ccc'))}
@@ -472,7 +477,33 @@ export function Agenda() {
                       const closed = gaps(openings[i], m, m + 30)
                       const off =
                         closed.length === 1 && closed[0].start === m && closed[0].end === m + 30
-                      const atMinute = !off && closed[0]?.start === m ? closed[0].end : m
+                      // A time that is hidden by a visit should never receive keyboard focus.
+                      const free = gaps(occupied[i], m, m + 30).find((p) => (p.end - p.start) * px >= 24)
+                      if (!free)
+                        return (
+                          <div
+                            key={m}
+                            className={'cal-empty-slot' + (off ? ' off' : '')}
+                            style={{ height: 30 * px }}
+                            aria-hidden="true"
+                          >
+                            {!off &&
+                              closed.map((segment) => (
+                                <span
+                                  className="cal-break"
+                                  key={segment.start}
+                                  style={{
+                                    top: (segment.start - m) * px,
+                                    height: (segment.end - segment.start) * px,
+                                  }}
+                                />
+                              ))}
+                          </div>
+                        )
+                      const atMinute =
+                        !off && closed[0]?.start === m && closed[0].end < free.end
+                          ? Math.max(free.start, closed[0].end)
+                          : free.start
                       return (
                         <button
                           key={m}
@@ -530,17 +561,7 @@ export function Agenda() {
                             (height < 28 ? ' tiny' : '') +
                             (hasPicture ? ' pictured' : '')
                           }
-                          aria-label={
-                            timeText(v.minute) +
-                            ' · ' +
-                            title(v) +
-                            ' · ' +
-                            v.kind +
-                            ' · Fauteuil ' +
-                            v.chair +
-                            ' · ' +
-                            states[v.status]
-                          }
+                          aria-description={v.kind + ' · Fauteuil ' + v.chair + ' · ' + states[v.status]}
                           draggable={movable}
                           onClick={() => select(v)}
                           title={title(v) + ' · ' + v.kind + ' · ' + states[v.status]}

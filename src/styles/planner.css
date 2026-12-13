@@ -497,3 +497,20 @@
 .cal-slot.drag-over .cal-break {
   opacity: 0;
 }
+.cal-empty-slot {
+  width: 100%;
+  position: relative;
+  border-bottom: 1px dashed #e8eef7;
+}
+.cal-empty-slot:nth-child(2n) {
+  border-bottom: 1px solid var(--line);
+}
+.cal-empty-slot.off,
+.cal-empty-slot > .cal-break {
+  background: repeating-linear-gradient(130deg, #f9fafc, #f9fafc 5px, #f2f5fa 5px, #f2f5fa 6px);
+}
+.cal-empty-slot > .cal-break {
+  position: absolute;
+  left: 0;
+  right: 0;
+}

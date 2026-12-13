@@ -84,7 +84,7 @@ export function DayBook({
             <button
               key={iso}
               aria-current={iso === today ? 'date' : undefined}
-              aria-label={dateName(iso) + ' · ' + n + ' rendez-vous'}
+              aria-description={dateName(iso) + ' · ' + n + ' rendez-vous'}
               aria-pressed={iso === day}
               onClick={() => change(iso)}
               disabled={iso < '1900-01-01' || iso > '2100-12-31'}

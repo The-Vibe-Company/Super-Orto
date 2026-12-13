@@ -19,7 +19,7 @@ test('Ordre de passage et changement de dossier sans changer de rubrique', async
     await expect(page.getByRole('heading', { name: 'Sacha Robin' })).toBeVisible()
     await expect(button(page, 'Schéma dentaire')).toHaveAttribute('aria-pressed', 'true')
     await expect(button(page, 'Dent 11')).not.toHaveAttribute('aria-pressed', 'true')
-    await button(page, 'Patients du jour').click()
+    await page.getByRole('button', { name: /Patients du jour 2 \/ 10/ }).click()
     await page
       .getByRole('dialog')
       .getByRole('link', { name: /Louise Moreau/ })

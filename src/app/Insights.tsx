@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useMemo, useState, useRef, useLayoutEffect, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Armchair,
@@ -166,6 +166,14 @@ function Timeline({ stats, byMember }: { stats: Metrics; byMember: boolean }) {
     range = top - min
   const best = series.reduce((a, v, i) => (Math.abs(v) >= Math.abs(series[a]) ? i : a), 0)
   const index = selected >= 0 && selected < points.length ? selected : best
+  const strip = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const node = strip.current
+    if (!node) return
+    const activeButton = node.querySelector<HTMLButtonElement>('[aria-pressed=true]')
+    if (activeButton)
+      node.scrollLeft = activeButton.offsetLeft - node.clientWidth / 2 + activeButton.offsetWidth / 2
+  }, [measure, stats.period.from, stats.period.to, best])
   const active = points[index]
   const show = (v: number) => (money ? euros(v) : String(v))
   const tick = (v: number) =>
@@ -208,33 +216,52 @@ function Timeline({ stats, byMember }: { stats: Metrics; byMember: boolean }) {
           {!min && top > 2 && <span>{tick(Math.round(top / 2))}</span>}
           <span>{tick(min)}</span>
         </div>
-        <div className="series-plot">
-          <div className="series-axis" style={{ bottom: (-min * 100) / range + '%' }} />
-          {points.map((d, i) => {
-            const v = series[i],
-              highlight = i === index
-            return (
-              <button
-                aria-pressed={highlight}
-                key={d.from}
-                aria-label={periodLabel(d) + ' · ' + show(v)}
-                onClick={() => select(i)}
-                onFocus={() => select(i)}
-                onMouseEnter={() => select(i)}
-              >
-                <span
-                  style={{
-                    bottom: ((Math.min(v, 0) - min) * 100) / range + '%',
-                    height: (Math.abs(v) * 100) / range + '%',
+        <div className="series-window" ref={strip}>
+          <div className="series-plot" style={{ minWidth: points.length * 28 }}>
+            <div className="series-axis" style={{ bottom: (-min * 100) / range + '%' }} />
+            {points.map((d, i) => {
+              const v = series[i],
+                highlight = i === index
+              return (
+                <button
+                  aria-pressed={highlight}
+                  key={d.from}
+                  aria-label={periodLabel(d) + ' · ' + show(v)}
+                  onClick={() => select(i)}
+                  onFocus={() => select(i)}
+                  onMouseEnter={() => select(i)}
+                  onKeyDown={(e) => {
+                    const pos =
+                      e.key === 'Home'
+                        ? 0
+                        : e.key === 'End'
+                          ? points.length - 1
+                          : e.key === 'ArrowRight'
+                            ? i + 1
+                            : e.key === 'ArrowLeft'
+                              ? i - 1
+                              : undefined
+                    if (pos === undefined) return
+                    e.preventDefault()
+                    strip.current
+                      ?.querySelectorAll('button')
+                      [Math.min(points.length - 1, Math.max(0, pos))]?.focus()
                   }}
-                  data-negative={v < 0}
-                />
-                {i % Math.max(1, Math.ceil(points.length / 5)) === 0 && (
-                  <small>{formatDay(d.from, 'dd/LL')}</small>
-                )}
-              </button>
-            )
-          })}
+                >
+                  <span
+                    style={{
+                      bottom: ((Math.min(v, 0) - min) * 100) / range + '%',
+                      height: (Math.abs(v) * 100) / range + '%',
+                    }}
+                    data-negative={v < 0}
+                  />
+                  {i % Math.max(1, Math.ceil(points.length / 5)) === 0 && (
+                    <small>{formatDay(d.from, 'dd/LL')}</small>
+                  )}
+                </button>
+              )
+            })}
+          </div>
         </div>
       </div>
       <div className="series-reading">
@@ -596,7 +623,7 @@ export function Insights() {
           <button
             aria-pressed={!ranges.some(([n]) => n === periodSize(period) && period.to === day)}
             onClick={() => setEdit(true)}
-            aria-label="Période personnalisée"
+            aria-label="Dates · Période personnalisée"
           >
             <CalendarRange size={16} /> <span>Dates</span>
           </button>

@@ -17,7 +17,7 @@ test('Distance étalonnée, angle et zoom sur la photo fictive avec version et e
     const { files }: FileLibrary = await (await api.get(path)).json()
     await page.setViewportSize({ width: 1440, height: 1030 })
     await page.goto('/app/patients/' + p.id + '?onglet=documents')
-    const edit = button(page, 'Annotations · ' + files[0].title)
+    const edit = page.locator('.annotate-photo').and(page.getByRole('button', { name: files[0].title }))
     await edit.click()
     await button(page, 'Mesurer').click()
     const canvas = page.locator('.desk-photo canvas')

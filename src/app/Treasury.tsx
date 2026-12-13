@@ -57,7 +57,7 @@ function ExpensesChart({
         {points.map((p) => (
           <button
             key={p.key}
-            aria-label={
+            aria-description={
               label(p.key) +
               ' · encaissé ' +
               euros(p.income) +

@@ -39,9 +39,9 @@ export function PatientDay({ patient: p, tab }: { patient: Patient; tab: string 
       </Link>
       <div>
         {index >= 0 && jump(-1)}
-        <button className="day-patients" onClick={() => show(true)} aria-label="Patients du jour">
+        <button className="day-patients" onClick={() => show(true)} aria-haspopup="dialog">
           <CalendarDays size={15} />
-          <span>Patients du jour</span>
+          <span>Patients du jour</span>{' '}
           <b>
             {index >= 0 ? index + 1 + ' / ' : ''}
             {ids.length}

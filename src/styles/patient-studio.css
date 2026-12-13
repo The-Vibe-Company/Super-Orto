@@ -571,7 +571,12 @@
     font-size: 24px;
   }
   .patient-day .day-patients span {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
   }
   .daily-people .avatar {
     display: none;
@@ -683,27 +688,24 @@
 }
 @media (min-width: 1181px) {
   .studio .has-dates .pt-row {
-    grid-template-columns: minmax(166px, 1.31fr) minmax(80px, 0.7fr) minmax(114px, 1.03fr) minmax(
-        121px,
-        0.89fr
-      ) minmax(91px, 0.9fr) minmax(132px, 1.05fr) 16px;
+    grid-template-columns:
+      minmax(166px, 1.31fr) minmax(80px, 0.7fr) minmax(114px, 1.03fr) minmax(121px, 0.89fr)
+      minmax(91px, 0.9fr) minmax(132px, 1.05fr) 16px;
     gap: 12px;
   }
 }
 @media (max-width: 1180px) and (min-width: 1031px) {
   .studio .has-dates .pt-row {
-    grid-template-columns: minmax(162px, 1.3fr) minmax(85px, 0.75fr) minmax(111px, 1fr) minmax(
-        120px,
-        1fr
-      ) minmax(119px, 1fr) 15px;
+    grid-template-columns:
+      minmax(162px, 1.3fr) minmax(85px, 0.75fr) minmax(111px, 1fr) minmax(120px, 1fr)
+      minmax(119px, 1fr) 15px;
   }
 }
 @media (max-width: 1030px) and (min-width: 681px) {
   .studio .has-dates .pt-row {
-    grid-template-columns: minmax(160px, 1.35fr) minmax(100px, 0.95fr) minmax(118px, 1fr) minmax(
-        111px,
-        1fr
-      ) 15px;
+    grid-template-columns:
+      minmax(160px, 1.35fr) minmax(100px, 0.95fr) minmax(118px, 1fr) minmax(111px, 1fr)
+      15px;
     gap: 9px;
     padding-inline: 16px;
   }

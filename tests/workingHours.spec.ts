@@ -45,7 +45,7 @@ test('Horaires par jour, rendez-vous à préserver et demi-heures partielles dan
     await button(page, 'Copier').click()
     await page.getByRole('checkbox', { name: /^Mardi/ }).check()
     await button(page, 'Appliquer à 1 jour').click()
-    await expect(page.getByRole('button', { name: /^Mardi · 10:15/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Mardi/ })).toHaveAccessibleDescription(/^10:15/)
     await page.getByRole('button', { name: /^Dimanche/ }).click()
     await page.getByLabel('Dimanche · Ouvert').check()
     await page.getByLabel('Dimanche · Début 1').fill('08:15')

@@ -159,6 +159,21 @@
   min-height: 174px;
   margin: 12px 10px 19px 0;
 }
+.series-window {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cddced transparent;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  margin: -5px -5px -34px;
+  padding: 5px 13px 27px;
+  overscroll-behavior-x: contain;
+}
+.series-plot button:focus-visible {
+  outline-offset: -2px;
+}
 .series-plot {
   position: relative;
   display: flex;

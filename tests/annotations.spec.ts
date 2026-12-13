@@ -30,7 +30,7 @@ test('Tracés sur photos, légende, historique indépendant, PDF et original pr�
     const path = filesPath + '/' + files[0].id
     const original = await (await a.api.get(path + '/original')).body()
     await page.goto('/app/patients/' + patient.id + '?onglet=documents')
-    const edit = button(page, 'Annotations · ' + files[0].title)
+    const edit = page.locator('.annotate-photo').and(page.getByRole('button', { name: files[0].title }))
     await edit.click()
     await trace(page, [0.12, 0.24], [0.31, 0.43])
     await button(page, 'Ellipse').click()

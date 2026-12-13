@@ -194,7 +194,7 @@ export function Workweek({
               <button
                 key={i}
                 aria-pressed={i === selected}
-                aria-label={label + ' · ' + (invalid ? 'À corriger' : formatRanges(rows))}
+                aria-description={rows.length ? formatRanges(rows) : undefined}
                 onClick={() => select(i)}
               >
                 <b>{label}</b>

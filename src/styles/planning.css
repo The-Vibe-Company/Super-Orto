@@ -348,6 +348,7 @@
   flex: 1;
 }
 .task-name {
+  min-height: 24px;
   display: flex;
   gap: 6px;
   align-items: baseline;
@@ -362,6 +363,7 @@
   transform: translateY(2px);
 }
 .task-meta {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -369,9 +371,12 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
-  margin-top: 4px;
+  margin-top: 0;
 }
 .task-meta .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -728,7 +733,7 @@
 .time-column {
   left: 0;
   z-index: 2;
-  color: #657b94;
+  color: #566b85;
   font-size: 12px;
   font-weight: 540;
   letter-spacing: -0.015em;

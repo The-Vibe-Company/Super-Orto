@@ -221,7 +221,7 @@ export function TaskBoard({ tasks, edit }: { tasks: Task[]; edit: (t: Task) => v
             <span>{assigned?.name ?? 'Équipe'}</span>
           </span>
           <button
-            aria-label={labels[next] + ' · ' + t.title}
+            aria-label={(current === 'done' ? 'Rouvrir · ' : '') + labels[next] + ' · ' + t.title}
             title={next === 'active' && !t.assigneeId ? 'Commencer et me l’attribuer' : labels[next]}
             disabled={busy}
             onClick={() => step(t, next)}

@@ -19,10 +19,10 @@ test('Le comptoir masque les données, filtre un fauteuil et transfère un passa
     const blocked = page.locator('.queue-card').filter({ hasText: 'Alice Petit' })
     await expect(blocked.getByRole('button', { name: 'Appeler' })).toBeDisabled()
     await expect(blocked.getByRole('button', { name: 'Installer' })).toBeDisabled()
-    await button(page, 'Filtrer le fauteuil 2').click()
+    await page.getByRole('button', { name: /Filtrer le fauteuil 2/i }).click()
     await expect(page.locator('.queue-card.stage-waiting')).toHaveCount(1)
     await noOverflow(page)
-    await button(page, 'Tous les fauteuils').click()
+    await page.getByRole('button', { name: /Tous les fauteuils/ }).click()
     await button(page, 'Masquer les noms').click()
     await expect(page.locator('.waiting')).not.toContainText(
       /Alice Petit|Premier bilan|Sacha Robin|Lou Colin|Contrôle/,

@@ -526,7 +526,9 @@ export function Files({
                       type="button"
                       className="annotate-photo"
                       onClick={() => setAnnotate(f)}
-                      aria-label={'Annotations · ' + f.title}
+                      aria-label={
+                        (f.revision ? 'Annotations · V' + f.revision : 'Annoter') + ' · ' + f.title
+                      }
                     >
                       <PencilLine size={14} />
                       {f.revision ? 'Annotations · V' + f.revision : 'Annoter'}

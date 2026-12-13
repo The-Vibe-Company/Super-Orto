@@ -176,7 +176,7 @@
 }
 .household-list button small,
 .home-next small {
-  color: var(--muted);
+  color: #536882;
   font-size: 13px;
   margin-top: 4px;
 }

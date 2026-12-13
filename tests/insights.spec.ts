@@ -18,7 +18,7 @@ test('Indicateurs, navigation, bilan PDF et série quotidienne CSV', async ({ ba
       expect((await event).suggestedFilename()).toContain(ext)
     }
     await page.setViewportSize({ width: 320, height: 780 })
-    await button(page, 'Période personnalisée').click()
+    await button(page, 'Dates · Période personnalisée').click()
     await button(page, 'Trimestre en cours').click()
     await button(page, 'Appliquer la période').click()
     await expect(page.locator('.insight-caption').first()).toContainText('Par tranches de 7 jours')

@@ -386,12 +386,9 @@ function HouseholdFile({
                 </div>
               </Link>
               {!p.archivedAt && (
-                <button
-                  className="home-next"
-                  onClick={() => visit(p)}
-                  aria-label={'Planifier pour ' + patientName(p)}
-                >
+                <button className="home-next" onClick={() => visit(p)}>
                   <span>
+                    <span className="sr-only">Planifier pour {patientName(p)}. </span>
                     {next ? (
                       <>
                         <small>{next.kind}</small>
