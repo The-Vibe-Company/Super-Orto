@@ -1,3 +1,4 @@
+import { PatientCalls } from './Calls'
 import { PatientArchive } from './DataArchive'
 import { VoiceField } from '../components/Dictation'
 import { PatientDay } from './PatientDay'
@@ -237,6 +238,7 @@ function ContactInfo({ p }: { p: Patient }) {
         </Data>
         <Data name="Informations administratives">{p.comment}</Data>
       </dl>
+      <PatientCalls id={p.id} />
       {!!relative.length && (
         <div className="related">
           <b>Contact en commun</b>

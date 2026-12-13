@@ -1,0 +1,330 @@
+.call-tools,
+.call-tools > div:first-child,
+.call-tools button,
+.call-claim,
+.call-numbers a,
+.call-scheduled,
+.call-working,
+.call-later,
+.call-home,
+.call-home > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.call-tools {
+  justify-content: space-between;
+  margin: 9px 0 16px;
+  flex-wrap: wrap;
+}
+.call-tools > div:first-child {
+  max-width: 100%;
+  margin-left: -3px;
+  overflow: auto;
+  scrollbar-width: none;
+  gap: 4px;
+  padding-block: 4px;
+}
+.call-tools button {
+  border-radius: 11px;
+  white-space: nowrap;
+  gap: 8px;
+  line-height: 1;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--body);
+  padding: 9px 12px;
+}
+.call-tools button small {
+  color: #495f7e;
+  background: #f1f5fb;
+  border-radius: 20px;
+  min-width: 19px;
+  font-size: 11px;
+  line-height: 19px;
+}
+.call-tools button[aria-pressed='true'],
+.call-tools button:hover {
+  background: #edf4ff;
+  color: #1853d6;
+}
+.call-tools button[aria-pressed='true'] small {
+  background: #fff;
+  color: inherit;
+}
+.call-tools .search-field {
+  max-width: 375px;
+  min-width: min(100%, 240px);
+  flex: 1;
+}
+.call-list {
+  container: calls/inline-size;
+  margin-top: 8px;
+}
+.call-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.26fr) minmax(0, 0.82fr) auto;
+  align-items: center;
+  gap: 13px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.call-item .person b,
+.call-logbook .person b {
+  font-size: 15px;
+  font-weight: 670;
+  color: var(--ink);
+}
+.call-item .person:hover b,
+.call-logbook .person:hover b {
+  color: var(--blue);
+}
+.call-item small,
+.call-logbook small {
+  color: var(--muted);
+  font-size: 12px;
+  display: block;
+  margin-top: 4px;
+  line-height: 1.35;
+}
+.call-item strong {
+  font-weight: 620;
+  font-size: 13.5px;
+}
+.call-item .button-row {
+  gap: 7px;
+  justify-content: flex-end;
+}
+.call-item .btn:not(.light) {
+  min-width: 108px;
+}
+.call-working {
+  color: #1555cc;
+}
+.call-later {
+  color: #875212;
+}
+.call-claim,
+.call-scheduled {
+  font-size: 13px;
+  font-weight: 630;
+  line-height: 1.5;
+  color: #1963a0;
+  border-radius: 13px;
+  padding: 11px 14px;
+  background: #edf6ff;
+}
+.call-scheduled {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  background: #fff5e3;
+  color: #875212;
+}
+.call-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.call-numbers a {
+  flex: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: #0b765f;
+  padding: 11px 15px;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.call-numbers a small {
+  margin: 0;
+}
+.call-numbers a b {
+  font-size: 14px;
+  font-weight: 670;
+}
+.call-numbers a:hover {
+  background: #effaf7;
+}
+.call-logbook .person svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.call-logbook .call-defer {
+  display: flex;
+  gap: 11px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.call-defer .button-row {
+  gap: 5px;
+}
+.call-defer .button-row .btn {
+  padding: 0 10px;
+}
+.call-logbook h3 {
+  margin: 4px 0 9px;
+  font-size: 17px;
+}
+.call-logbook form {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+#call-event textarea {
+  min-height: 77px;
+}
+.calls-log article {
+  display: flex;
+  gap: 13px;
+  align-items: start;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.calls-log article:last-child {
+  border: 0;
+}
+.calls-log article > i {
+  background: #eff4ff;
+  border-radius: 10px;
+  color: #235bc1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.calls-log p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  margin-top: 7px;
+  color: var(--body);
+}
+.patient-calls {
+  margin-top: 19px;
+}
+.call-home {
+  container: contact/inline-size;
+  padding: 19px 24px;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 19px;
+}
+.studio .call-home {
+  background: linear-gradient(112deg, #eefaf7, white 48%, #f8fbff);
+}
+.call-home > div {
+  gap: 17px;
+}
+.call-home .glass-icon {
+  width: clamp(75px, 9cqw, 107px);
+}
+.call-home h2 {
+  font-size: clamp(19px, 2.4cqw, 26px);
+  font-weight: 740;
+  letter-spacing: -0.043em;
+}
+.call-home p {
+  font-size: 13px;
+  color: var(--body);
+  margin-top: 5px;
+  line-height: 1.45;
+}
+.call-home .faces {
+  display: flex;
+  min-width: fit-content;
+  margin-left: 12px;
+}
+.call-home .faces span {
+  margin-left: -8px;
+  box-shadow: 0 0 0 3px #fff;
+}
+@container calls (max-width:775px) {
+  .call-item {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+  .call-item .button-row {
+    grid-column: 1/-1;
+  }
+  .call-item > div:nth-child(2) {
+    text-align: right;
+  }
+  .call-working,
+  .call-later {
+    justify-content: flex-end;
+  }
+}
+@container calls (max-width:530px) {
+  .call-item {
+    gap: 6px;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 15px;
+  }
+  .call-item > div:nth-child(2) {
+    text-align: left;
+    display: flex;
+    gap: 5px 10px;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 6px 0;
+  }
+  .call-item .button-row .icon-btn {
+    margin-right: auto;
+    background: #f1f5fb;
+  }
+  .call-item > div:nth-child(2) small {
+    margin: 0;
+    font-size: 11px;
+  }
+  .call-item .btn:not(.light) {
+    min-width: 0;
+  }
+  .call-item .button-row .btn {
+    font-size: 12px;
+    padding: 0 10px;
+    flex: 1;
+  }
+}
+@container contact (max-width:700px) {
+  .call-home > div {
+    gap: 12px;
+  }
+  .call-home .faces {
+    display: none;
+  }
+  .call-home .glass-icon {
+    width: 63px;
+  }
+}
+@media (max-width: 670px) {
+  .call-home {
+    padding: 14px;
+    margin-bottom: 15px;
+  }
+  .call-home p {
+    font-size: 12px;
+  }
+  .call-tools .search-field {
+    max-width: 100%;
+    flex-basis: 100%;
+  }
+  .call-tools > div:first-child {
+    gap: 3px;
+  }
+  .call-tools button {
+    font-size: 12px;
+    padding: 7px;
+    gap: 5px;
+  }
+  .call-tools {
+    gap: 6px;
+  }
+  .call-item .person small {
+    white-space: normal;
+    line-height: 1.45;
+  }
+  .patient-calls span {
+    display: none;
+  }
+}

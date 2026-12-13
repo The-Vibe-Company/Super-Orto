@@ -37,6 +37,12 @@ const datasets: Dataset[] = [
     one: 'visit_id IN (SELECT id FROM visits WHERE clinic_id=$1 AND patient_id=$2)',
   },
   {
+    source: 'contact_events',
+    fields: 'id,patient_id,author_id,created_at,outcome,target,memo,resume_on,next_check,stage',
+    one: patient,
+    spreadsheet: true,
+  },
+  {
     source: 'tasks',
     fields:
       'id,patient_id,assignee_id,title,category,detail,urgent,due_on,created_at,done_at,version,availability',

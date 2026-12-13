@@ -119,6 +119,17 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
       ).status(),
     ).toBe(403)
     const who = (await (await guest.api.get('/api/me')).json()).user.id
+    const contact = dossier + '/calls'
+    const claim = { data: { previous: null } }
+    expect((await guest.api.put(contact + '/claim', claim)).status()).toBe(200)
+    expect((await api.put(contact + '/claim', claim)).status()).toBe(409)
+    const call = { data: { previous: null, target: 'guardian', outcome: 'voicemail', resumeOn: null } }
+    expect((await api.post(contact, call)).status()).toBe(409)
+    expect((await api.delete(contact + '/claim', { data: {} })).status()).toBe(200)
+    expect((await api.put(contact + '/claim', claim)).status()).toBe(409)
+    expect((await guest.api.post(contact, call)).status()).toBe(201)
+    expect(await (await api.get(root + '/calls/active')).json()).toEqual([])
+    expect((await api.post(contact, call)).status()).toBe(409)
     const discussions = root + '/discussions'
     const team = { subject: 'Passation', body: 'Préparer le planning', urgent: true, targetId: who }
     const internal = { subject: 'Interne', body: 'Message réservé', clinical: true }

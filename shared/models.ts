@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { LastCall } from './calls.ts'
 import { today } from './dates.ts'
 
 export const roles = { owner: 'Responsable', practitioner: 'Praticien', assistant: 'Assistant' } as const
@@ -134,7 +135,7 @@ export type PatientSummary = Pick<
   | 'archivedAt'
   | 'createdAt'
   | 'updatedAt'
->
+> & { lastCall?: LastCall | null }
 export const noteSchema = z
   .object({
     title: short(150),

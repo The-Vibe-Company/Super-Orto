@@ -93,8 +93,13 @@ patientsRouter.get('/patients', async (req, res) => {
     profile->>'birthDate' AS "birthDate",profile->>'phone' AS phone,profile->>'email' AS email,
     profile->>'guardianName' AS "guardianName",profile->>'guardianPhone' AS "guardianPhone",
     profile->>'stage' AS stage,profile->>'city' AS city,profile->>'appliance' AS appliance,
-    profile->>'nextCheck' AS "nextCheck"
-    FROM patients WHERE clinic_id=$1 ORDER BY updated_at DESC,number DESC`,
+    profile->>'nextCheck' AS "nextCheck",
+    (SELECT jsonb_build_object('id',e.id,'createdAt',e.created_at,'outcome',e.outcome,
+      'resumeOn',CASE WHEN e.stage=p.profile->>'stage' AND e.next_check=coalesce(p.profile->>'nextCheck','')
+      AND e.resume_on IS NOT NULL AND NOT EXISTS(SELECT 1 FROM visits v WHERE v.clinic_id=p.clinic_id AND v.patient_id=p.id AND v.updated_at>e.created_at)
+      THEN to_char(e.resume_on,'YYYY-MM-DD') END)
+      FROM contact_events e WHERE e.clinic_id=p.clinic_id AND e.patient_id=p.id ORDER BY e.created_at DESC LIMIT 1) AS "lastCall"
+    FROM patients p WHERE clinic_id=$1 ORDER BY updated_at DESC,number DESC`,
     [req.ctx.clinicId],
   )
   res.json(rows)

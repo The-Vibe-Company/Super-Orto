@@ -222,6 +222,7 @@ export function recalls(
   visits: Visit[],
   day = today(),
   minute = currentMinute(),
+  deferred = false,
 ): Recall[] {
   const upcoming = new Set<string | null>(),
     last = new Map<string, Visit>()
@@ -238,6 +239,7 @@ export function recalls(
   const output: Recall[] = []
   for (const p of patients) {
     if (p.archivedAt || p.stage === 'completed' || upcoming.has(p.id)) continue
+    if (!!(p.lastCall?.resumeOn && p.lastCall.resumeOn > day) !== deferred) continue
     const v = last.get(p.id)
     if (v && isSkipped(v))
       output.push({

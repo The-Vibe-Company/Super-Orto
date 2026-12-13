@@ -1,3 +1,4 @@
+import { CallBanner, CallDesk } from './Calls'
 import { AvailabilityFields, availabilityLabel, OfferModal } from './Offers'
 import { standardAvailability, findOptions, openings } from '../../shared/offers'
 import { timeText, type Slot } from '../../shared/planning'
@@ -364,6 +365,7 @@ export function Tasks() {
     [filter, setFilter] = useState('')
   const [adding, setAdding] = useState(false)
   const pending = recalls(patients, visits)
+  const paused = recalls(patients, visits, today(), undefined, true)
   const view = tasks.filter(
     (t) => (!mine || t.assigneeId === identity.user.id) && (!filter || t.category === filter),
   )
@@ -384,6 +386,7 @@ export function Tasks() {
           Nouvelle tâche
         </button>
       </div>
+      {tab === 'recall' && <CallBanner due={pending} paused={paused} />}
       <section className="panel">
         <div className="tab-row">
           {[
@@ -412,13 +415,7 @@ export function Tasks() {
         </div>
         <div className="tasks-body">
           {tab === 'recall' ? (
-            <>
-              <p className="hint">
-                Cette liste repère les absences, les contrôles arrivés à échéance et les traitements sans
-                prochain rendez-vous. Un nouveau créneau retire le patient de la liste.
-              </p>
-              <RecallList />
-            </>
+            <CallDesk due={pending} paused={paused} />
           ) : (
             <>
               <div className="list-filters">
