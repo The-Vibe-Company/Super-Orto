@@ -163,6 +163,11 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
     { label: 'Caisse', icon: Wallet, go: link('/app/finances?vue=cash') },
     { label: 'Échéances en retard', icon: ReceiptText, go: link('/app/finances?vue=late') },
     { label: 'Échéances', icon: CreditCard, go: link('/app/finances?vue=dues') },
+    {
+      label: 'Relances et confirmations des rendez-vous',
+      icon: Clock3,
+      go: link('/app/taches?vue=reminders'),
+    },
     { label: 'Patients à rappeler', icon: UsersRound, go: link('/app/taches?vue=recall') },
     ...(pro
       ? [

@@ -449,3 +449,24 @@
     gap: 12px;
   }
 }
+
+.family-appointment.needs-confirmation {
+  border-color: #90baff;
+  box-shadow: 0 10px 24px -15px #1c62dd65;
+}
+.family-appointment .family-prompt {
+  padding: 12px 15px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #0d4ab0;
+  background: linear-gradient(98deg, #e7f2ff, #eff6ff);
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 610;
+  margin-bottom: 16px;
+}
+.family-prompt svg {
+  flex: none;
+}

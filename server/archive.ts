@@ -38,6 +38,18 @@ const datasets: Dataset[] = [
     one: 'visit_id IN (SELECT id FROM visits WHERE clinic_id=$1 AND patient_id=$2)',
   },
   {
+    source: 'reminder_rules',
+    fields: 'patient_id,version,paused,updated_at,author_id',
+    one: patient,
+  },
+  {
+    source: 'reminder_events',
+    fields:
+      'id,patient_id,kind,visit_id,quote_id,source_version,rule_version,event_day,minute,quote_number,amount,action,channel,recipient,link_id,next_on,author_id,created_at',
+    one: patient,
+    spreadsheet: true,
+  },
+  {
     source: 'contact_events',
     fields: 'id,patient_id,author_id,created_at,outcome,target,memo,resume_on,next_check,stage',
     one: patient,

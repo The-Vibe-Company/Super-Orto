@@ -154,7 +154,15 @@ function NextVisit({
       </article>
     )
   return (
-    <article className="family-appointment">
+    <article
+      className={'family-appointment' + (v.requested && !pending && future ? ' needs-confirmation' : '')}
+    >
+      {v.requested && !pending && future && !confirmed && (
+        <p className="family-prompt">
+          <Clock3 size={16} />
+          Le cabinet vous invite à confirmer votre présence.
+        </p>
+      )}
       <div className="family-date">
         <div>
           <small>{formatDay(v.day, 'LLL')}</small>
@@ -191,7 +199,7 @@ function NextVisit({
             pour ce rendez-vous.
           </Confirm>
         )}
-        {!confirmed && !pending && future && !v.canArrive && (
+        {!confirmed && !pending && future && (!v.canArrive || v.requested) && (
           <button className="btn sm" onClick={() => run(confirm)} disabled={busy}>
             <Check size={16} />
             Confirmer ma présence

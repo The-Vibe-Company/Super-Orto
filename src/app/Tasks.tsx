@@ -1,3 +1,4 @@
+import { Reminders } from './screens'
 import { TaskBoard, TaskNav } from './TaskBoard'
 import { occurrences, rhythms, type Cadence } from '../../shared/worklist'
 import { Repeat2 } from 'lucide-react'
@@ -532,7 +533,9 @@ export function Tasks() {
           setMine(false)
         }}
       />
-      {tab === 'board' ? (
+      {tab === 'reminders' ? (
+        <Reminders key={params.get('dossier') || 'all'} />
+      ) : tab === 'board' ? (
         isPending ? (
           <Working />
         ) : error ? (
@@ -617,12 +620,17 @@ export function PatientTasks({ id, archived }: { id: string; archived: boolean }
           <ClipboardCheck size={18} />
           Tâches du dossier
         </h2>
-        {!archived && (
-          <button className="btn light sm" onClick={() => setAdding(true)}>
-            <Plus size={16} />
-            Nouvelle tâche
-          </button>
-        )}
+        <div className="button-row">
+          <Link className="btn light sm" to={'/app/taches?vue=reminders&dossier=' + id}>
+            Relances du dossier
+          </Link>
+          {!archived && (
+            <button className="btn light sm" onClick={() => setAdding(true)}>
+              <Plus size={16} />
+              Nouvelle tâche
+            </button>
+          )}
+        </div>
       </div>
       {isPending ? (
         <Working />

@@ -47,6 +47,7 @@ for (const width of [1440, 390]) {
         patient + '?onglet=documents',
         patient + '?onglet=notes',
         'taches',
+        'taches?vue=reminders',
         'familles',
         'familles?vue=homes',
         'familles/premiere-visite',

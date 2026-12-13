@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
+  Bell,
   CalendarCheck,
   Check,
   ChevronDown,
@@ -41,10 +42,20 @@ export function TaskNav({
   pending: number
   select: (key: string) => void
 }) {
+  const tabRow = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const nav = tabRow.current,
+      active = nav?.querySelector('button[aria-pressed=true]')
+    if (!nav || !active || nav.scrollWidth <= nav.clientWidth) return
+    const a = active.getBoundingClientRect(),
+      b = nav.getBoundingClientRect()
+    if (a.right > b.right || a.left < b.left) nav.scrollLeft += a.left - b.left - (b.width - a.width) / 2
+  }, [tab])
   const tabs = [
     ['board', 'Tableau', null, Columns3],
     ['todo', 'Ouvertes', tasks.filter((t) => !t.doneAt).length, List],
     ['recall', 'À rappeler', pending, PhoneCall],
+    ['reminders', 'Relances', null, Bell],
     [
       'waiting',
       'Liste d’attente',
@@ -55,7 +66,7 @@ export function TaskNav({
   ] as const
   return (
     <div className="panel worklist-tabs">
-      <div className="tab-row">
+      <div ref={tabRow} className="tab-row">
         {tabs.map(([key, label, n, Icon]) => (
           <button type="button" key={key} aria-pressed={tab === key} onClick={() => select(key)}>
             <Icon size={16} />

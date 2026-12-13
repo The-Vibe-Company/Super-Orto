@@ -5,7 +5,7 @@ import { Deposits } from './Deposits'
 import { Fees } from './Fees'
 import { Treasury } from './Treasury'
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   ArrowUpRight,
   Banknote,
@@ -205,6 +205,18 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
             <Cashbook ledger={ledger} onSelect={select} />
           ) : (
             <>
+              {tab === 'late' && !!late && (
+                <div className="button-row" style={{ paddingBlock: '10px' }}>
+                  <Link
+                    className="btn light sm"
+                    to={
+                      '/app/taches?vue=reminders&type=debt' + (patient ? '&dossier=' + patient.id : '')
+                    }
+                  >
+                    Préparer les relances <ArrowUpRight size={15} />
+                  </Link>
+                </div>
+              )}
               {!!lines.length && (
                 <div className="list-filters">
                   <label className="search-field">

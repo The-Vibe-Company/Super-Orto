@@ -72,6 +72,7 @@ export type FamilyAppointment = {
   length: number
   version: number
   status: 'scheduled' | 'confirmed' | 'waiting'
+  requested?: true
   canArrive?: true
   ticket?: number
   calledTo?: number

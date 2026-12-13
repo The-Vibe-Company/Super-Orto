@@ -3,6 +3,7 @@ import { lazy } from 'react'
 // Share a single lazy component between the global section and its patient tab.
 export const PatientImport = lazy(() => import('./Transfer').then((m) => ({ default: m.PatientImport })))
 export const FamilyShare = lazy(() => import('./Families').then((m) => ({ default: m.FamilyShare })))
+export const Reminders = lazy(() => import('./Reminders'))
 export const Briefing = lazy(() => import('./Briefing').then((m) => ({ default: m.Briefing })))
 export const Liaison = lazy(() => import('./Liaison').then((m) => ({ default: m.Liaison })))
 export const Letters = lazy(() => import('./Letters').then((m) => ({ default: m.Letters })))

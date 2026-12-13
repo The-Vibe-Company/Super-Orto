@@ -209,8 +209,15 @@ familyPublic.post('/view', async (req, res) => {
     )
     if (!members.rowCount) throw unavailable()
     const appointments = await db.query(
-      `SELECT ${visitFields},m.ref,v.ticket,v.chair,v.called_at FROM visits v
+      `SELECT ${visitFields},m.ref,v.ticket,v.chair,v.called_at,
+      (v.status='scheduled' AND last.action='portal' AND last.link_id=$2 AND last.source_version=v.version
+        AND last.rule_version=coalesce(rule.version,0) AND NOT coalesce(rule.paused,false)
+        AND NOT EXISTS(SELECT 1 FROM family_requests req WHERE req.clinic_id=v.clinic_id AND req.visit_id=v.id AND req.state='pending')) AS prompt
+     FROM visits v
      JOIN family_members m ON m.clinic_id=v.clinic_id AND m.patient_id=v.patient_id
+     LEFT JOIN reminder_rules rule ON rule.clinic_id=v.clinic_id AND rule.patient_id=v.patient_id
+     LEFT JOIN LATERAL (SELECT action,link_id,source_version,rule_version FROM reminder_events
+       WHERE clinic_id=v.clinic_id AND patient_id=v.patient_id AND visit_id=v.id ORDER BY seq DESC LIMIT 1) last ON true
      WHERE v.clinic_id=$1 AND m.link_id=$2 AND v.day>=$3 AND v.status IN ('scheduled','confirmed','waiting') ORDER BY v.day,v.minute`,
       [l.clinicId, l.id, today()],
     )
@@ -231,10 +238,14 @@ familyPublic.post('/view', async (req, res) => {
               ? v.day === today() && v.ticket
               : stillFuture(v) || (allowCheckIn && canArrive(v))),
         )
-        .map(({ ref: _ref, chair, called_at, ticket, ...v }) =>
+        .map(({ ref: _ref, chair, called_at, ticket, prompt, ...v }) =>
           v.status === 'waiting'
             ? { ...v, ticket, ...(callActive(called_at) ? { calledTo: chair } : {}) }
-            : { ...v, ...(allowCheckIn && canArrive(v) ? { canArrive: true } : {}) },
+            : {
+                ...v,
+                ...(prompt && stillFuture(v) ? { requested: true } : {}),
+                ...(allowCheckIn && canArrive(v) ? { canArrive: true } : {}),
+              },
         ),
       requests: requests.rows.filter((r) => r.ref === ref).map(({ ref: _ref, ...r }) => r),
     }))

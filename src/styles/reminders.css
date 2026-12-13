@@ -1,0 +1,603 @@
+.nudges {
+  container: reminders/inline-size;
+  --ngap: clamp(12px, 1.8cqw, 20px);
+}
+.nudge-intro,
+.nudge-row,
+.nudge-history-row,
+.nudge-controls,
+.nudge-counters {
+  display: grid;
+  align-items: center;
+  gap: var(--ngap);
+}
+.nudge-intro {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 2fr);
+  margin-bottom: var(--ngap);
+  align-items: stretch;
+}
+.nudge-main,
+.nudge-counters button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: left;
+  align-items: flex-start;
+}
+.nudge-main {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(18px, 2.4cqw, 26px) clamp(22px, 3cqw, 34px);
+  background:
+    radial-gradient(ellipse at 87% 16%, #56a3fc, #1760e500 53%),
+    linear-gradient(122deg, #103ba4, #085ce8 65%, #6393fc);
+  color: #fff;
+  border-radius: 22px;
+  box-shadow:
+    inset 0 0 0 1px #1636a321,
+    0 6px 12px -4px #0e4dda22;
+}
+.nudge-main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 120% 145%, #a7faff81, transparent 58%);
+  z-index: -1;
+}
+.nudge-main small,
+.nudge-main span {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.nudge-main strong {
+  display: block;
+  font: 760 clamp(32px, 4cqw, 48px)/1.07 var(--display);
+  letter-spacing: -0.06em;
+  margin: 4px 0;
+}
+.nudge-plane {
+  position: absolute;
+  right: -2%;
+  width: 62%;
+  max-height: 96%;
+  height: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: -1;
+  transition: transform 0.35s ease;
+}
+.nudge-main:hover .nudge-plane {
+  transform: translate(4%, -54%);
+}
+.nudge-counters {
+  gap: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  padding: 19px 0;
+}
+.nudge-counters button {
+  padding: 0 clamp(16px, 2.4cqw, 26px);
+  gap: 5px;
+  position: relative;
+}
+.nudge-counters button + button {
+  border-left: 1px solid var(--line);
+}
+.nudge-counters button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  bottom: -19px;
+  left: 18%;
+  right: 18%;
+  height: 3px;
+  background: var(--nt);
+  border-radius: 8px;
+}
+.nudge-visit {
+  --nt: #164eb9;
+  --nb: #e6f1ff;
+}
+.nudge-debt {
+  --nt: #993817;
+  --nb: #fff0dd;
+}
+.nudge-quote {
+  --nt: #6033bc;
+  --nb: #f0eaff;
+}
+.nudge-counters button > div,
+.nudge-counters button > div > span,
+.nudge-folders,
+.nudge-folders button,
+.nudge-scope,
+.nudge-target,
+.nudge-sample > span,
+.nudge-modes,
+.nudge-rule,
+.nudge-history-entry,
+.nudge-horizon,
+.nudge-links label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.nudge-counters button > div {
+  margin-bottom: 4px;
+}
+.nudge-counters button > div > span {
+  border-radius: 12px;
+  width: 33px;
+  height: 33px;
+  justify-content: center;
+  color: var(--nt);
+  background: var(--nb);
+}
+.nudge-counters button b {
+  font: 740 26px/1.1 var(--display);
+  letter-spacing: -0.04em;
+}
+.nudge-counters strong {
+  font-size: 15px;
+  letter-spacing: -0.025em;
+  font-weight: 650;
+}
+.nudge-counters button[aria-pressed='true'] strong,
+.nudge-counters button:hover strong {
+  color: var(--nt);
+}
+.nudge-counters small,
+.nudge-history-entry small,
+.nudge-target small,
+.nudge-last small,
+.nudge-links small {
+  color: #506783;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  display: block;
+}
+.nudge-list {
+  padding: 20px clamp(16px, 2.4cqw, 26px);
+}
+.nudge-controls {
+  grid-template-columns: minmax(155px, 1fr) minmax(0, 210px) minmax(241px, 280px);
+  gap: 12px;
+}
+.nudge-controls .search-field {
+  width: auto;
+  min-width: 0;
+}
+.nudge-controls select {
+  font-size: 14px;
+  padding-inline: 12px 23px;
+}
+.nudge-horizon {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--body);
+  white-space: nowrap;
+  justify-content: flex-end;
+}
+.nudge-horizon select {
+  min-width: 135px;
+}
+.nudge-folders,
+.nudge-modes {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.nudge-folders {
+  margin: 18px -5px 13px;
+}
+.nudge-folders button,
+.nudge-modes button {
+  padding: 8px 10px;
+  gap: 6px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+  color: var(--body);
+}
+.nudge-folders small {
+  font-size: 11.5px;
+  line-height: 19px;
+  min-width: 19px;
+  padding: 0 6px;
+  border-radius: 40px;
+  color: #425774;
+  background: #eff4fa;
+}
+.nudge-folders button[aria-pressed='true'],
+.nudge-modes button[aria-pressed='true'] {
+  background: #e8f1ff;
+  color: #104dbd;
+}
+.nudge-folders button:hover,
+.nudge-modes button:hover {
+  color: #084bc8;
+}
+.nudge-folders button[aria-pressed='true'] small {
+  background: #fff;
+  color: #174eae;
+}
+.nudge-guidance {
+  font-size: 13px;
+  padding: 0 0 14px;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--line);
+  color: #506783;
+}
+.nudge-scope,
+.nudge-rule,
+.nudge-target {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.nudge-scope {
+  padding: 15px 0;
+}
+.nudge-scope.panel {
+  padding-inline: 19px;
+  margin-bottom: var(--ngap);
+}
+.nudge-row,
+.nudge-history-row {
+  grid-template-columns: 1.15fr 1.15fr 1fr auto;
+  font-size: 14px;
+  min-height: 80px;
+  padding: 13px 0;
+}
+.nudge-row > *,
+.nudge-history-row > *,
+.nudge-history-entry > div,
+.nudge-editor .person,
+.nudge-editor .person > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nudge-row + .nudge-row,
+.nudge-history-row + .nudge-history-row,
+.nudge-scope + .nudge-scope {
+  border-top: 1px solid #e8eef6;
+}
+.nudge-reason b {
+  display: inline-flex;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--nt);
+  background: var(--nb);
+  font-weight: 620;
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+.nudge-reason span {
+  display: block;
+  margin-top: 5px;
+  font-weight: 550;
+  font-size: 13px;
+  letter-spacing: -0.015em;
+}
+.nudge-last b,
+.nudge-history-entry b {
+  font-size: 13px;
+  letter-spacing: -0.018em;
+  font-weight: 620;
+}
+.nudge-last span {
+  font-size: 13px;
+  font-weight: 500;
+  color: #556c89;
+}
+.nudge-last small {
+  margin-top: 5px;
+}
+.nudge-row .btn {
+  font-size: 13px;
+  justify-self: end;
+}
+.nudges .person:hover b,
+.nudge-editor .person:hover b {
+  color: #1156cc;
+}
+.nudge-history-row {
+  grid-template-columns: 1fr 1.25fr;
+}
+.nudge-history-entry {
+  padding: 10px 0;
+  gap: 12px;
+}
+.nudge-history-entry i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #edf4ff;
+  color: #1050c9;
+}
+.nudge-history-entry small {
+  margin-top: 3px;
+}
+.nudge-history-entry .badge {
+  margin-left: auto;
+}
+.nudge-target {
+  padding: 16px;
+  background: #f2f7ff;
+  border-radius: 16px;
+  font-size: 14px;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.nudge-target small {
+  margin-bottom: 3px;
+}
+.nudge-modes {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.nudge-modes button {
+  font-size: 14px;
+  padding: 9px 13px;
+}
+.nudge-sample {
+  border-radius: 16px;
+  padding: 17px 19px;
+  background: linear-gradient(122deg, #edf6ff, #f3f2ff);
+  line-height: 1.6;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.nudge-sample > span {
+  font-size: 13px;
+  color: #1b50b1;
+  font-weight: 650;
+}
+.nudge-sample p {
+  margin: 12px 0 4px;
+  white-space: pre-line;
+}
+.nudge-sample .btn {
+  margin-top: 10px;
+}
+.nudge-links {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+.nudge-links legend,
+.nudge-log h3 {
+  font-size: 15px;
+  font-weight: 675;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.nudge-links label {
+  border: 1px solid var(--line);
+  padding: 11px 15px;
+  border-radius: 12px;
+  margin: 6px 0;
+  cursor: pointer;
+  gap: 13px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.nudge-links label:has(input:checked) {
+  border-color: #538afa;
+  background: #f4f8ff;
+}
+.nudge-links small {
+  margin-top: 3px;
+}
+.nudge-new {
+  align-self: flex-start;
+  justify-self: start;
+}
+.nudge-rule {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 13px;
+  color: #506783;
+}
+.nudge-log {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.nudge-history-entry + .nudge-history-entry {
+  border-top: 1px solid #e8eef6;
+}
+@container reminders (max-width:825px) {
+  .nudge-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  .nudge-controls .search-field {
+    grid-column: 1/-1;
+  }
+  .nudge-row {
+    grid-template-columns: 1.15fr 1fr auto;
+  }
+  .nudge-last {
+    display: none;
+  }
+  .nudge-horizon {
+    font-size: 0;
+    gap: 0;
+  }
+  .nudge-horizon select {
+    min-width: 0;
+  }
+  .nudge-plane {
+    width: 63%;
+    right: -6%;
+  }
+}
+@container reminders (max-width:625px) {
+  .nudge-intro {
+    grid-template-columns: 1fr;
+  }
+  .nudge-main {
+    min-height: 108px;
+    padding: 15px 23px;
+  }
+  .nudge-plane {
+    width: 177px;
+    height: 110px;
+    right: 5%;
+  }
+  .nudge-main strong,
+  .nudge-main span {
+    display: inline-block;
+  }
+  .nudge-main span {
+    margin-left: 7px;
+  }
+  .nudge-counters {
+    padding: 14px 0;
+  }
+  .nudge-counters button {
+    padding-inline: 12px;
+    gap: 3px;
+  }
+  .nudge-counters button > div {
+    margin: 0 0 4px;
+    gap: 6px;
+  }
+  .nudge-counters button > div > span {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+  .nudge-counters button b {
+    font-size: 21px;
+  }
+  .nudge-counters strong {
+    font-size: 13.5px;
+  }
+  .nudge-counters small {
+    font-size: 11.5px;
+  }
+  .nudge-counters button[aria-pressed='true']:after {
+    bottom: -14px;
+  }
+  .nudge-controls {
+    gap: 8px;
+  }
+  .nudge-controls select {
+    font-size: 13px;
+    min-width: 0;
+    padding-inline: 9px 15px;
+  }
+  .nudge-folders {
+    margin: 11px -4px;
+  }
+  .nudge-folders button {
+    font-size: 12px;
+    padding: 7px;
+    gap: 4px;
+  }
+  .nudge-folders svg {
+    display: none;
+  }
+  .nudge-guidance {
+    font-size: 12px;
+  }
+  .nudge-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px 6px;
+    padding: 16px 0;
+  }
+  .nudge-row > .person {
+    grid-column: 1/-1;
+  }
+  .nudge-last {
+    display: block;
+    grid-column: 1/-1;
+  }
+  .nudge-last b,
+  .nudge-last small {
+    display: inline;
+  }
+  .nudge-last span {
+    display: none;
+  }
+  .nudge-last small {
+    margin-left: 7px;
+  }
+  .nudge-row .btn {
+    grid-row: 2;
+    grid-column: 2;
+    padding: 9px 11px;
+  }
+  .nudge-reason span {
+    font-size: 12px;
+  }
+  .nudge-history-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .nudge-history-entry {
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  .nudge-history-entry > div {
+    flex: 1;
+  }
+}
+@container reminders (max-width:320px) {
+  .nudge-controls {
+    grid-template-columns: 1fr;
+  }
+  .nudge-plane {
+    right: 1%;
+    width: 148px;
+  }
+  .nudge-counters button {
+    padding-inline: 8px;
+    overflow-wrap: anywhere;
+  }
+  .nudge-counters strong {
+    font-size: 12px;
+  }
+  .nudge-counters small {
+    font-size: 11px;
+  }
+  .nudge-row .btn {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .nudge-row .btn svg {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .nudge-sample {
+    padding: 13px 15px;
+  }
+  .nudge-modes button {
+    padding: 8px 9px;
+    font-size: 13px;
+  }
+  .nudge-target {
+    padding: 13px;
+  }
+  .nudge-links label {
+    padding: 11px;
+  }
+}
+
+.nudge-target .person small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.nudge-target .person small svg {
+  display: inline;
+}

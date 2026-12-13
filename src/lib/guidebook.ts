@@ -527,6 +527,20 @@ const book: Guide[] = [
     story: 'equipe',
   },
   {
+    id: 'relances',
+    title: 'Relancer un rendez-vous, un devis ou une échéance',
+    area: 'Équipe',
+    tags: 'relances rappel confirmer confirmation famille retard facture échéance devis préparer message SMS contact suspension',
+    steps: [
+      'Dans Tâches, ouvrez Relances. Choisissez un motif et, pour les rendez-vous, un horizon allant d’aujourd’hui à 30 jours.',
+      'Cliquez sur Préparer. Pour une confirmation, sélectionnez un lien famille actif et affichez la demande. Pour un contact manuel, vérifiez le destinataire et consignez la démarche après simulation.',
+      'Retrouvez les démarches dans le journal. Vous pouvez reporter une ligne ou suspendre les relances de tout un dossier. Les dossiers en pause sont accessibles dans En pause.',
+    ],
+    tip: 'Le lien famille ne montre que la demande de confirmation sur le rendez-vous concerné. Ni envoi automatique de SMS ou d’e-mail, ni partage des devis et montants.',
+    to: '/app/taches?vue=reminders',
+    cta: 'Préparer les relances',
+  },
+  {
     id: 'appels',
     title: 'Se répartir les appels de rappel',
     area: 'Équipe',

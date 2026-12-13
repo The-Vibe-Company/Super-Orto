@@ -246,6 +246,10 @@ export function Agenda() {
             <Link to="/app/horaires" className="link">
               Horaires
             </Link>
+            {' · '}
+            <Link to="/app/taches?vue=reminders&type=visit" className="link">
+              Confirmations
+            </Link>
             {options.wide ? ' · Patients fictifs uniquement' : ''}
           </p>
         </div>
