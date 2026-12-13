@@ -120,3 +120,51 @@ test('Un seul enregistrement au même instant conserve une révision cohérente'
     await removeTestAccount(a)
   }
 })
+test('La planche photo suit les légendes, l’ordre et la dernière annotation avant classement au dossier', async ({
+  baseURL,
+  page,
+}) => {
+  const a = await connect(page, baseURL!, true)
+  try {
+    await page.goto('/app/patients')
+    await page.getByRole('link', { name: /Jade Martin/ }).click()
+    await button(page, 'Documents').click()
+    await page.getByLabel('Rechercher un document').fill('aligneur')
+    await expect(page.locator('.files-grid article')).toHaveCount(1)
+    await button(page, 'Liste des fichiers').click()
+    await button(page, 'Annoter').click()
+    await button(page, 'Repère').click()
+    await trace(page, [0.49, 0.72], [0.49, 0.72])
+    await page.getByLabel('Légende 1').fill('Moulage avec aligneur')
+    await button(page, 'Enregistrer une version').click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.getByLabel('Rechercher un document').clear()
+    await button(page, 'Galerie').click()
+    await button(page, 'Planche photo').click()
+    await expect(page.getByLabel('Légende photo 1')).toHaveValue('Moulage fictif')
+    await button(page, 'Avancer la photo 2').click()
+    await expect(page.getByLabel('Légende photo 1')).toHaveValue('Moulage fictif avec aligneur')
+    await page.getByLabel('Légende photo 1').fill('Après')
+    await page.getByLabel('Légende photo 2').fill('Avant')
+    await page.getByLabel('Inclure les derniers tracés', { exact: false }).check()
+    await page.getByLabel('Conserver une copie dans le dossier').check()
+    for (const width of [1440, 896, 390, 320]) {
+      await page.setViewportSize({ width, height: 820 })
+      await noOverflow(page)
+      await expect
+        .poll(() => page.locator('.modal-body').evaluate((el) => el.scrollWidth - el.clientWidth))
+        .toBeLessThanOrEqual(1)
+    }
+    const downloading = page.waitForEvent('download')
+    await button(page, 'Classer et télécharger').click()
+    const file = await downloading
+    await file.saveAs('test-results/planche.pdf')
+    const pdf = await PDFDocument.load(await readFile(await file.path()))
+    expect(pdf.getTitle()).toBe('Planche photographique')
+    expect(pdf.getPageCount()).toBe(1)
+    await expect(page.locator('.files-grid')).toContainText('Planche photographique')
+    await noOverflow(page)
+  } finally {
+    await removeTestAccount(a)
+  }
+})

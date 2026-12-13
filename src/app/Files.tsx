@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
-import { Box, PencilLine } from 'lucide-react'
+import { Box, PencilLine, GalleryThumbnails, Search, LayoutGrid, List } from 'lucide-react'
+import { plain } from '../../shared/models'
 import { lazy, Suspense } from 'react'
 import { ModelView } from '../components/ModelView'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
@@ -37,6 +38,7 @@ import { useAction, useResource, useWorkspace, useWrite } from './context'
 import '../styles/files.css'
 
 const PhotoDesk = lazy(() => import('./PhotoDesk'))
+const PhotoSheet = lazy(() => import('./PhotoSheet'))
 
 function fileUrl(base: string, f: FileInfo, view: 'display' | 'preview' | 'original' = 'display') {
   return '/api' + base + '/' + f.id + '/' + view
@@ -367,7 +369,9 @@ export function Files({
   const base = url + path
   const { data, error, isPending } = useResource<FileLibrary>(path)
   const write = useWrite()
-  const [dialog, setDialog] = useState<'new' | 'compare' | ''>('')
+  const [dialog, setDialog] = useState<'new' | 'compare' | 'sheet' | ''>('')
+  const [compact, rows] = useState(false)
+  const [search, find] = useState('')
   const [params, setParams] = useSearchParams()
   const [model, showModel] = useState<FileInfo | true | undefined>(() =>
     params.get('vue') === '3d' && clinic.role !== 'assistant' ? true : undefined,
@@ -379,8 +383,16 @@ export function Files({
   const [filter, setFilter] = useState(''),
     [selection, setSelection] = useState<string[]>([])
   const visible = useMemo(
-    () => data?.files.filter((f) => !filter || f.category === filter) ?? [],
-    [data, filter],
+    () =>
+      data?.files.filter(
+        (f) =>
+          (!filter || f.category === filter) &&
+          (!search ||
+            plain([f.title, f.date, formatDay(f.date), f.author, f.category].join(' ')).includes(
+              plain(search),
+            )),
+      ) ?? [],
+    [data, filter, search],
   )
   const photos = visible.filter(isPicture)
   const chosen = photos.filter((f) => selection.includes(f.id)).reverse()
@@ -396,7 +408,7 @@ export function Files({
   })
   const compare = chosen.length === 2 ? chosen : photos.slice(0, 2).reverse()
   return (
-    <section className="panel pad">
+    <section className="panel pad case-gallery">
       <div className="section-title">
         <h2>
           <FolderOpen size={19} />
@@ -404,6 +416,12 @@ export function Files({
         </h2>
         <div className="button-row">
           {actions}
+          {clinic.role !== 'assistant' && photos.length > 0 && (
+            <button type="button" className="btn light sm" onClick={() => setDialog('sheet')}>
+              <GalleryThumbnails size={16} />
+              Planche photo
+            </button>
+          )}
           {clinic.role !== 'assistant' && (
             <button className="btn light sm" onClick={() => showModel(true)}>
               <Box size={16} />
@@ -429,6 +447,19 @@ export function Files({
         </div>
       </div>
       <div className="files-filter">
+        <label className="file-search">
+          <Search size={16} />
+          <input
+            aria-label="Rechercher un document"
+            type="search"
+            value={search}
+            onChange={(e) => {
+              find(e.target.value)
+              setSelection([])
+            }}
+            placeholder="Titre, date, auteur…"
+          />
+        </label>
         <select
           value={filter}
           onChange={(e) => {
@@ -453,6 +484,19 @@ export function Files({
           </small>
           <progress aria-label="Espace utilisé" value={data.usage} max={storageLimit} />
         </div>
+        <div className="gallery-style">
+          <button type="button" aria-pressed={!compact} aria-label="Galerie" onClick={() => rows(false)}>
+            <LayoutGrid size={17} />
+          </button>
+          <button
+            type="button"
+            aria-pressed={compact}
+            aria-label="Liste des fichiers"
+            onClick={() => rows(true)}
+          >
+            <List size={18} />
+          </button>
+        </div>
       </div>
       {photos.length >= 2 && (
         <p className="hint file-guide">
@@ -463,7 +507,13 @@ export function Files({
         <p className="hint">Seuls les documents administratifs sont visibles avec votre rôle.</p>
       )}
       {visible.length ? (
-        <div className="files-grid">
+        <div
+          className={
+            'files-grid' +
+            (compact ? ' compact-files' : '') +
+            (visible.length === 2 && !compact ? ' file-pair' : '')
+          }
+        >
           {visible.map((f) => (
             <article key={f.id}>
               {isPicture(f) ? (
@@ -518,6 +568,15 @@ export function Files({
                 <small>
                   {f.category} · {formatDay(f.date)} · {sizeLabel(f.size)}
                 </small>
+                {compact &&
+                  isPicture(f) &&
+                  clinic.role !== 'assistant' &&
+                  (!archived || !!f.revision) && (
+                    <button className="inline-icon link file-list-note" onClick={() => setAnnotate(f)}>
+                      <PencilLine size={14} />
+                      {f.revision ? 'Annotations · V' + f.revision : 'Annoter'}
+                    </button>
+                  )}
                 <div className="button-row">
                   <a className="btn light sm" href={fileUrl(base, f, 'original')} download>
                     <Download size={15} />
@@ -549,9 +608,34 @@ export function Files({
           ))}
         </div>
       ) : (
-        <Empty icon={Images} title="Aucun document">
-          Ajoutez des fichiers fictifs pour les classer et comparer les images.
+        <Empty icon={Images} title={data.files.length ? 'Aucun résultat' : 'Aucun document'}>
+          {data.files.length ? (
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                setFilter('')
+                find('')
+              }}
+            >
+              Réinitialiser la recherche
+            </button>
+          ) : (
+            'Ajoutez des fichiers fictifs pour les classer et comparer les images.'
+          )}
         </Empty>
+      )}
+      {dialog === 'sheet' && (
+        <Suspense fallback={<Working />}>
+          <PhotoSheet
+            photos={photos}
+            chosen={chosen}
+            path={path}
+            patientId={patientId}
+            archived={archived}
+            onClose={() => setDialog('')}
+          />
+        </Suspense>
       )}
       {model && (
         <Modal

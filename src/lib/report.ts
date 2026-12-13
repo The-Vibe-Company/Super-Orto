@@ -7,7 +7,7 @@ import type { Clinic } from '../../shared/models'
 
 export type ReportBlock =
   | { heading?: string; text: string; highlight?: boolean }
-  | { heading?: string; pictures: { jpeg: Uint8Array; caption: string }[] }
+  | { heading?: string; pictures: { jpeg: Uint8Array; caption: string }[]; columnsPerRow?: number }
   | { heading?: string; columns: string[]; rows: string[][]; widths?: number[] }
 export type Report = {
   title: string
@@ -138,8 +138,8 @@ export async function makeReport(report: Report) {
   for (const block of report.blocks) {
     if ('pictures' in block) {
       const gap = 12
-      const count = block.pictures.length
-      if (!count) continue
+      if (!block.pictures.length) continue
+      const count = Math.max(block.pictures.length, block.columnsPerRow ?? 0)
       const w = (bodyWidth - gap * (count - 1)) / count
       const cells = await Promise.all(
         block.pictures.map(async (p) => {
