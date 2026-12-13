@@ -21,3 +21,16 @@ test('Sculpture de la vitrine · maillage fermé, normales unitaires et volume s
   }
   for (const key of edges) assert.ok(edges.has((key % count) * count + Math.floor(key / count)))
 })
+
+test('Les rendus de secours et la signature conservent leur éclairage sur fond transparent', async () => {
+  const { default: sharp } = await import('sharp')
+  for (const name of ['cristal', 'cristal-mini', 'nacre', 'empreinte', 'sourire']) {
+    const { channels } = await sharp('public/' + name + '.webp')
+      .resize(240)
+      .stats()
+    assert.equal(channels.length, 4)
+    const [, green, blue, alpha] = channels
+    assert.ok(alpha.min === 0 && alpha.max === 255, name)
+    assert.ok(blue.mean > alpha.mean * 0.48 && green.mean > alpha.mean * 0.34, name)
+  }
+})

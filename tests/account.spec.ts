@@ -58,3 +58,23 @@ for (const width of [1440, 390])
       expect(response.ok()).toBe(true)
     }
   })
+
+test('Le formulaire guide la saisie et la démo reste accessible sans envoyer le formulaire', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 644 })
+  await page.goto('/inscription')
+  const password = page.locator('#password')
+  await password.fill('exemple')
+  await expect(page.getByText('Il manque 3 caractères.')).toBeVisible()
+  await password.fill('exemple12')
+  await expect(page.getByText('Il manque un caractère.')).toBeVisible()
+  await password.fill('exemple123')
+  await expect(page.locator('#password-guidance')).toBeHidden()
+  await page.getByRole('button', { name: 'Afficher le mot de passe' }).click()
+  await expect(password).toHaveAttribute('type', 'text')
+  await page.getByRole('button', { name: 'Masquer le mot de passe' }).click()
+  await expect(password).toHaveAttribute('type', 'password')
+  await page.getByRole('link', { name: 'Essayer la démo' }).click()
+  await expect(page.getByRole('button', { name: 'Ouvrir la démo' })).toBeEnabled()
+})

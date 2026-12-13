@@ -213,7 +213,7 @@ export function Landing() {
         <section ref={closing} className={near ? 'end-cta near' : 'end-cta'}>
           <div className="land-width">
             <img
-              src={near ? '/sourire.webp' : undefined}
+              src={near ? '/sourire.webp?v=2' : undefined}
               alt=""
               className="glass-mark"
               width="1280"

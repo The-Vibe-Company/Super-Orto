@@ -143,3 +143,206 @@
     display: none;
   }
 }
+
+.account-door {
+  background: radial-gradient(ellipse at 38% -5%, #f0f7ff, transparent 42%);
+  grid-template-columns: 52% 48%;
+}
+.account-door .auth-section {
+  max-width: 425px;
+  padding-block: clamp(35px, 5svh, 74px);
+}
+.account-door .auth-section .account-welcome {
+  font-size: clamp(38px, 3.8vw, 60px);
+  font-weight: 600;
+  letter-spacing: -0.072em;
+  line-height: 1;
+}
+.account-welcome em {
+  color: var(--blue);
+  font: italic 1.22em/1.05 var(--serif);
+  letter-spacing: -0.037em;
+  white-space: nowrap;
+}
+.account-door .auth-section input:not([type='checkbox']) {
+  border-radius: 14px;
+  min-height: 51px;
+  padding-left: 16px;
+}
+.account-door input::placeholder {
+  color: #667c98;
+}
+.account-door .auth-section .pill {
+  border-radius: 15px;
+  min-height: 52px;
+  box-shadow: 0 6px 16px -6px #145ef37a;
+}
+.account-door .field #password-guidance:empty {
+  display: none;
+}
+.account-door .field #password-guidance {
+  color: var(--body);
+}
+.account-links {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.account-links a {
+  min-height: 42px;
+}
+.account-art {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 30px;
+  color: white;
+  display: flex;
+  align-items: flex-end;
+  padding: 9.5%;
+  background: radial-gradient(ellipse at 54% 37%, #316bed 1%, #143b94 17%, #0d1a51 38%, #050b22 73%);
+}
+.account-art:before,
+.account-art:after {
+  position: absolute;
+  content: '';
+  z-index: -1;
+  pointer-events: none;
+  top: 37%;
+  left: 50%;
+  translate: -50% -50%;
+}
+.account-art:before {
+  width: 218%;
+  height: 100%;
+  mix-blend-mode: screen;
+  background: url('/sillage.webp') center / contain no-repeat;
+  rotate: -12deg;
+  mask-image: radial-gradient(ellipse 52% 48%, #000 38%, transparent 100%);
+}
+.account-art:after {
+  width: min(80%, 56svh);
+  aspect-ratio: 1;
+  background: url('/sourire.webp?v=2') center/contain no-repeat;
+}
+.account-art h2 {
+  font-size: clamp(48px, min(5.2vw, 7.9svh), 87px);
+  font-weight: 570;
+  line-height: 1;
+  letter-spacing: -0.062em;
+}
+.account-art em {
+  font: italic 1.24em/1.12 var(--serif);
+  letter-spacing: -0.031em;
+  color: #b6edff;
+}
+.daylight .account-art {
+  background:
+    linear-gradient(180deg, transparent 39%, #14234e14 57%, #051936cb 100%),
+    url('/cabinet.webp') 56% 40% / cover no-repeat,
+    #a4bee4;
+}
+.daylight .account-art:before,
+.daylight .account-art:after {
+  content: none;
+}
+.daylight .account-art h2 {
+  font-size: clamp(36px, 3.8vw, 74px);
+}
+.daylight .account-art em {
+  color: white;
+  font-size: 1.17em;
+}
+@media (min-width: 721px) and (max-width: 980px) {
+  .account-door {
+    grid-template-columns: 55% 45%;
+  }
+  .account-door .auth-left {
+    padding: 18px 34px 14px 18px;
+  }
+  .account-door .brand {
+    font-size: 23px;
+  }
+  .account-links .auth-back {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .account-art h2 {
+    font-size: 4.7vw;
+  }
+  .daylight .account-art h2 {
+    font-size: 3.55vw;
+  }
+}
+@media (max-height: 820px) {
+  .account-door .auth-left {
+    padding-block: 12px 0;
+  }
+  .account-door .auth-section {
+    padding-block: 26px;
+  }
+  .account-door .auth-section form {
+    margin-top: 24px;
+    gap: 15px;
+  }
+  .account-door .switch-mode {
+    margin-top: 18px;
+  }
+  .account-door .auth-section input:not([type='checkbox']) {
+    min-height: 47px;
+  }
+  .account-door .auth-section .pill {
+    min-height: 48px;
+  }
+}
+@media (max-width: 720px) {
+  .account-door {
+    background:
+      radial-gradient(ellipse at 85% 4%, #e0efff, transparent 36%), linear-gradient(#f2f8ff, white 41%);
+  }
+  .account-door .auth-left {
+    padding-block: 28px 16px;
+    max-width: 530px;
+    margin: auto;
+  }
+  .account-door .auth-section {
+    max-width: none;
+  }
+  .account-door .auth-section .account-welcome {
+    font-size: clamp(36px, 10.4vw, 47px);
+  }
+  .account-door .brand {
+    font-size: 23px;
+    gap: 7px;
+  }
+  .account-door .brand-mark {
+    width: 35px;
+  }
+  .account-art {
+    display: none;
+  }
+  .account-links .auth-back {
+    font-size: 13px;
+    gap: 6px;
+  }
+}
+@media (max-width: 370px) {
+  .account-links .auth-back {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .account-links svg {
+    width: 14px;
+  }
+  .account-door .auth-section .field .link {
+    font-size: 12px;
+  }
+  .account-door .auth-section p {
+    font-size: 15px;
+  }
+  .account-door .auth-section input:not([type='checkbox']) {
+    min-height: 44px;
+  }
+}

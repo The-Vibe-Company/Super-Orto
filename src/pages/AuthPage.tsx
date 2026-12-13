@@ -1,14 +1,14 @@
 import { stockTarget } from '../lib/stockRoute'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle, MailCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle, MailCheck, CirclePlay } from 'lucide-react'
 import { Brand } from '../components/Brand'
 import { api, queries } from '../lib/api'
 import { ErrorBox, PasswordInput } from '../components/Controls'
 import '../styles/auth.css'
 
 const screens = {
-  signup: ['Créer un compte', 'Un espace pour essayer la gestion de votre cabinet.', 'Créer mon compte'],
+  signup: ['Créer un compte', 'Créez un espace privé pour vos essais au cabinet.', 'Créer mon compte'],
   login: ['Bon retour', 'Connectez-vous pour retrouver votre cabinet.', 'Se connecter'],
   forgot: [
     'Mot de passe oublié ?',
@@ -30,6 +30,8 @@ export default function AuthPage({ mode }: { mode: Mode }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
+  const [characters, setCharacters] = useState(0)
+  const [caps, setCaps] = useState(false)
   const [factor, setFactor] = useState<'totp' | 'backup' | ''>('')
   const signup = mode === 'signup',
     login = mode === 'login',
@@ -125,7 +127,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
     }
   }
   return (
-    <main className="auth-page">
+    <main className={'auth-page account-door' + (signup || verified ? ' daylight' : '')}>
       <div className="auth-left">
         <Brand />
         <section className="auth-section">
@@ -226,9 +228,18 @@ export default function AuthPage({ mode }: { mode: Mode }) {
             </>
           ) : (
             <>
-              <h1>
-                {title}
-                <span>{login ? ' !' : signup ? '.' : ''}</span>
+              <h1 className={login || signup ? 'account-welcome' : ''}>
+                {login ? (
+                  <>
+                    Bon <em>retour !</em>
+                  </>
+                ) : signup ? (
+                  <>
+                    Créer un <em>compte.</em>
+                  </>
+                ) : (
+                  title
+                )}
               </h1>
               <p>{subtitle}</p>
               <form onSubmit={submit}>
@@ -272,10 +283,25 @@ export default function AuthPage({ mode }: { mode: Mode }) {
                       name="password"
                       required
                       autoComplete={login ? 'current-password' : 'new-password'}
+                      onKeyUp={(e) => setCaps(e.getModifierState('CapsLock'))}
+                      onBlur={() => setCaps(false)}
+                      onChange={(e) => {
+                        if (!login) setCharacters(e.target.value.length)
+                      }}
+                      aria-describedby="password-guidance"
                       minLength={login ? 1 : 10}
                       maxLength={128}
                       placeholder={login ? 'Votre mot de passe' : '10 caractères minimum'}
                     />
+                    <small role="status" id="password-guidance">
+                      {caps
+                        ? 'Le verrouillage des majuscules est actif.'
+                        : !login && characters > 0 && characters < 10
+                          ? characters === 9
+                            ? 'Il manque un caractère.'
+                            : 'Il manque ' + (10 - characters) + ' caractères.'
+                          : null}
+                    </small>
                   </div>
                 )}
                 {reset && (
@@ -323,19 +349,31 @@ export default function AuthPage({ mode }: { mode: Mode }) {
             </>
           )}
         </section>
-        <Link to="/" className="auth-back">
-          <ArrowLeft size={16} /> Retour à l’accueil
-        </Link>
+        <div className="account-links">
+          <Link to="/" className="auth-back">
+            <ArrowLeft size={16} /> Retour à l’accueil
+          </Link>
+          {(login || signup) && !factor && !suffix && (
+            <Link className="auth-back" to="/demo">
+              <CirclePlay size={16} /> Essayer la démo
+            </Link>
+          )}
+        </div>
       </div>
-      <aside className="auth-art" aria-hidden="true">
-        <img src="/cabinet.webp" alt="" />
-        <div>
+      <aside className="account-art" aria-hidden="true">
+        {signup || verified ? (
           <h2>
             De la première visite
             <br />
             <em>au dernier sourire.</em>
           </h2>
-        </div>
+        ) : (
+          <h2>
+            Votre cabinet,
+            <br />
+            <em>bien aligné.</em>
+          </h2>
+        )}
       </aside>
     </main>
   )

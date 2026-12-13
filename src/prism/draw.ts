@@ -56,6 +56,10 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
   })
   if (!gl) return null
   const buffers: WebGLBuffer[] = []
+  // Keep the mesh bindings out of the default vertex array. The studio
+  // pass uses only gl_VertexID, including on the next mount on this canvas.
+  const mesh = gl.createVertexArray()
+  gl.bindVertexArray(mesh)
   const program = compile(gl, vertex, pixel)
   const lights = compile(gl, sparkVertex, sparkPixel)
   const matLight = gl.getUniformLocation(lights, 'turn'),
@@ -136,6 +140,8 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
     },
     dispose() {
       gl.deleteSync(submitted)
+      gl.bindVertexArray(null)
+      gl.deleteVertexArray(mesh)
       gl.deleteTexture(room)
       gl.deleteTexture(texture)
       for (const buf of buffers) gl.deleteBuffer(buf)

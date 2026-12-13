@@ -15,11 +15,16 @@ try {
     const { sculpture } = await import('/src/prism/sculpture.ts')
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 2048
+    function still() {
+      const gl = canvas.getContext('webgl2')
+      if (gl.getError() !== gl.NO_ERROR) throw new Error('Rendu incomplet de la sculpture')
+      return canvas.toDataURL().split(',')[1]
+    }
     const render = prism(canvas, sculpture())
     if (!render) throw new Error('WebGL 2 requis')
     const images = [0, 1, 2].map((finish) => {
       render.render({ ...initial, finish })
-      return canvas.toDataURL().split(',')[1]
+      return still()
     })
     render.dispose()
     const smile = (x, y, z) => {
@@ -32,7 +37,7 @@ try {
     }
     const emblem = prism(canvas, sculpture(smile), false)
     emblem.render({ ...initial, angles: { x: 0.16, y: -0.39, z: -0.28 }, zoom: 1.415 })
-    images.push(canvas.toDataURL().split(',')[1])
+    images.push(still())
     emblem.dispose()
     return images
   })
