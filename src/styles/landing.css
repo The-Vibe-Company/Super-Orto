@@ -1317,3 +1317,20 @@
     margin: 0;
   }
 }
+.consult-sample {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 19px;
+  padding: 6px 2px;
+  font-size: 15px;
+  font-weight: 640;
+  color: #1553cc;
+  letter-spacing: -0.02em;
+}
+.consult-sample svg:last-child {
+  transition: transform 0.19s;
+}
+.consult-sample:hover svg:last-child {
+  transform: translate(2px, -2px);
+}

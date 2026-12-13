@@ -27,6 +27,7 @@ dialog.consultation-deck {
 .consultation-deck[open] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   isolation: isolate;
 }
 .consultation-deck::backdrop {
@@ -999,5 +1000,13 @@ dialog.consultation-deck {
   }
   .screen-entries {
     padding: 19px;
+  }
+}
+@media (max-width: 370px) {
+  .deck-top {
+    padding-inline: 13px;
+  }
+  .deck-identity span {
+    font-size: 12px;
   }
 }

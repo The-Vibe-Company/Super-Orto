@@ -265,8 +265,10 @@ function PatientRecord({ id }: { id: string }) {
   const { data, error, isPending } = useResource<Dossier>(path)
   const { clinic } = useWorkspace()
   const navigate = useNavigate()
-  const [dialog, setDialog] = useState('')
   const [params, setParams] = useSearchParams()
+  const [dialog, setDialog] = useState(() =>
+    clinic.role !== 'assistant' && params.get('vue') === 'presentation' ? 'present' : '',
+  )
   const tab = availableSections(clinic.role).find((s) => s.id === params.get('onglet'))?.id || 'dossier'
   const write = useWrite()
   if (isPending) return <Working />
@@ -281,7 +283,14 @@ function PatientRecord({ id }: { id: string }) {
       </>
     )
   const { patient: p, notes, activity } = data
-  const close = () => setDialog('')
+  const close = () => {
+    setDialog('')
+    if (params.get('vue') === 'presentation') {
+      const next = new URLSearchParams(params)
+      next.delete('vue')
+      setParams(next, { replace: true })
+    }
+  }
   const archived = !!p.archivedAt
   async function archive() {
     await write(path + '/archive', 'PATCH', { archived: !archived, version: p.version })

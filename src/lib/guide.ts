@@ -224,6 +224,37 @@ export const stories: Record<Topic['slug'], Story> = {
       ],
     ],
   },
+  consultation: {
+    title: ['Le suivi', 'en grand.'],
+    description:
+      'Tournez l’écran vers la famille. Montrez le parcours, comparez deux clichés et explorez une arcade en trois dimensions.',
+    parts: [
+      [
+        'Un suivi lisible',
+        'Le nombre d’aligneurs et les dates viennent du dossier. Vous choisissez si le prénom apparaît.',
+        33,
+        55,
+        72,
+        35,
+      ],
+      [
+        'Des vues à la carte',
+        'Choisissez jusqu’à six images, un modèle, trois rendez-vous et un message à retenir.',
+        49,
+        91,
+        42,
+        86,
+      ],
+      [
+        'Une pause en un geste',
+        'Masquez la présentation avant de reprendre le dossier. Un résumé PDF reprend uniquement votre sélection, hors 3D.',
+        87,
+        10,
+        78,
+        9,
+      ],
+    ],
+  },
   familles: {
     title: ['Un seul trajet', 'pour la fratrie.'],
     description:

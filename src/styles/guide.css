@@ -834,3 +834,15 @@ body:has(.guide-zoom[open]) {
 .guide-intro h1 {
   text-wrap: balance;
 }
+.guide-show {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-block: 8px;
+  color: #194db9;
+  font-weight: 615;
+  font-size: 14px;
+}
+.guide-show:hover {
+  text-decoration: underline;
+}

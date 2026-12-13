@@ -350,7 +350,13 @@ export default function GuidePage() {
             <Link className="pill" to={'/demo?module=' + topic.slug}>
               Essayer cet écran <ArrowRight size={18} />
             </Link>
-            <small>Démo gratuite sans inscription</small>
+            {topic.slug === 'consultation' ? (
+              <Link className="guide-show" to="/consultation">
+                Voir l’exemple en grand <ArrowUpRight size={16} />
+              </Link>
+            ) : (
+              <small>Démo gratuite sans inscription</small>
+            )}
           </div>
         </div>
       </main>

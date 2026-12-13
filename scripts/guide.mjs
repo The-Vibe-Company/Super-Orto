@@ -36,8 +36,11 @@ try {
       const width = mobile ? 390 : 1440,
         height = mobile ? 844 : 960
       await page.setViewportSize({ width, height })
-      await page.goto(guidePath(t, people))
-      await page.locator('main h1').first().waitFor({ timeout: 8000 })
+      await page.goto(t.slug === 'consultation' ? '/consultation' : guidePath(t, people))
+      await page
+        .locator(t.slug === 'consultation' ? '.screen-progress h2' : 'main h1')
+        .first()
+        .waitFor({ timeout: 8000 })
       await page.addStyleTag({
         content: '.trial-bar{display:none!important}.app-sidebar .trial-note{display:none!important}',
       })

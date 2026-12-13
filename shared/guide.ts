@@ -21,6 +21,12 @@ export const topics = [
     group: 'Au fauteuil',
     path: 'patients/:example?onglet=documents&vue=3d',
   },
+  {
+    slug: 'consultation',
+    label: 'Consultation',
+    group: 'Au fauteuil',
+    path: 'patients/:example?vue=presentation',
+  },
   { slug: 'familles', label: 'Familles', group: 'Au fauteuil', path: 'familles?vue=homes' },
   { slug: 'finances', label: 'Finances', group: 'Gestion', path: 'finances' },
   { slug: 'atelier', label: 'Laboratoire', group: 'Gestion', path: 'laboratoire' },

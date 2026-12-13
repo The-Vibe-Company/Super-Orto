@@ -3,7 +3,7 @@ import { topics, guidePath } from '../shared/guide'
 import { button, connect, noOverflow, removeTestAccount } from './fixture'
 import type { PatientSummary } from '../shared/models'
 
-test('Une visite sur douze écrans, zoom, repères, clavier et partage d’une vue précise', async ({
+test('Une visite sur les écrans du cabinet, zoom, repères, clavier et partage d’une vue précise', async ({
   page,
   baseURL,
 }) => {
@@ -92,6 +92,10 @@ test('Chaque aperçu retrouve le bon module de la même démonstration temporair
       if (t.slug === 'imagerie') {
         await expect(page.getByRole('dialog', { name: 'Exploration 3D' })).toBeVisible()
         await page.keyboard.press('Escape')
+      } else if (t.slug === 'consultation') {
+        await expect(page.getByRole('dialog', { name: 'Présenter le suivi' })).toBeVisible()
+        await button(page, 'Fermer').click()
+        await expect(page.getByRole('heading', { name: 'Louise Moreau' })).toBeVisible()
       } else await expect(page.locator('main h1').first()).toBeVisible()
       await noOverflow(page)
     }

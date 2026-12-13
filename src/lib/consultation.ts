@@ -11,12 +11,12 @@ export type ProgressCard = Pick<
 >
 export type AppointmentCard = Pick<Visit, 'day' | 'minute'>
 export type Snapshot = { jpeg: Uint8Array<ArrayBuffer>; caption: string }
-export type Slide =
+export type Slide<Photo = Snapshot> =
   | { kind: 'progress'; profile: ProgressCard }
-  | { kind: 'pictures'; photos: Snapshot[] }
+  | { kind: 'pictures'; photos: Photo[] }
   | { kind: 'model'; src?: string }
   | { kind: 'next'; entries: AppointmentCard[]; memo: string }
-export type Meeting = { greeting: string; slides: Slide[] }
+export type Meeting<Photo = Snapshot> = { greeting: string; slides: Slide<Photo>[] }
 
 export function progressCard(p: Patient): ProgressCard {
   const { stage, appliance, step, total, startDate, endDate } = p

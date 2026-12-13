@@ -20,12 +20,21 @@ import {
 import { formatDay, capitalize } from '../../shared/dates'
 import { timeText } from '../../shared/planning'
 import { stages } from '../../shared/models'
-import { unitFor, type Meeting, type ProgressCard, type Slide, type Snapshot } from '../lib/consultation'
+import {
+  unitFor,
+  type Meeting as Deck,
+  type ProgressCard,
+  type Slide as Page,
+  type Snapshot,
+} from '../lib/consultation'
 import { ComparePhotos, type Picture } from '../components/ComparePhotos'
 import { Mark } from '../components/Brand'
 import { ModelView } from '../components/ModelView'
 import '../styles/presentation.css'
 
+type DisplayPhoto = Snapshot | Picture
+type Meeting = Deck<DisplayPhoto>
+type Slide = Page<DisplayPhoto>
 const sections = {
   progress: { name: 'Parcours', icon: Route },
   pictures: { name: 'Images', icon: Images },
@@ -110,16 +119,19 @@ function ProgressView({ profile: p }: { profile: ProgressCard }) {
   )
 }
 
-function PhotoView({ photos }: { photos: Snapshot[] }) {
+function PhotoView({ photos }: { photos: DisplayPhoto[] }) {
   const [pictures, show] = useState<Picture[]>([])
   useLayoutEffect(() => {
-    const next = photos.map(({ jpeg, caption }) => ({
-      src: URL.createObjectURL(new Blob([jpeg], { type: 'image/jpeg' })),
-      caption,
-    }))
+    const blobs: string[] = []
+    const next = photos.map((photo) => {
+      if ('src' in photo) return photo
+      const src = URL.createObjectURL(new Blob([photo.jpeg], { type: 'image/jpeg' }))
+      blobs.push(src)
+      return { src, caption: photo.caption }
+    })
     show(next)
     return () => {
-      for (const photo of next) URL.revokeObjectURL(photo.src)
+      for (const src of blobs) URL.revokeObjectURL(src)
     }
   }, [photos])
   return (
@@ -216,10 +228,12 @@ export function PresentationDeck({
   meeting,
   outdated,
   back,
+  publicDemo = false,
 }: {
   meeting: Meeting
   outdated: boolean
   back: () => void
+  publicDemo?: boolean
 }) {
   const { slides, greeting } = meeting
   const [index, show] = useState(0)
@@ -342,9 +356,16 @@ export function PresentationDeck({
           <p>
             {outdated
               ? 'Vérifiez la sélection avant de la présenter à nouveau.'
-              : 'Les informations sont masquées.'}
+              : publicDemo
+                ? 'Explorez le cabinet fictif et créez votre propre présentation.'
+                : 'Les informations sont masquées.'}
           </p>
           <div>
+            {publicDemo && (
+              <a href="/demo?module=consultation" className="deck-light">
+                Préparer ma consultation <ArrowRight size={16} />
+              </a>
+            )}
             {!outdated && (
               <button type="button" className="deck-light" data-primary onClick={() => hide(false)}>
                 <Play size={16} />
@@ -358,7 +379,7 @@ export function PresentationDeck({
               onClick={back}
             >
               <ArrowLeft size={16} />
-              Retour à la préparation
+              {publicDemo ? 'Découvrir le logiciel' : 'Retour à la préparation'}
             </button>
           </div>
         </div>
@@ -397,7 +418,7 @@ export function PresentationDeck({
               <button
                 type="button"
                 className="deck-tool"
-                onClick={() => hide(true)}
+                onClick={() => (publicDemo ? back() : hide(true))}
                 aria-label="Quitter la présentation"
                 title="Quitter la présentation"
               >

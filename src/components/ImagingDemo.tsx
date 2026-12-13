@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNear } from '../lib/useNear'
-import { Box, Images } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Box, Images, CirclePlay, ArrowUpRight } from 'lucide-react'
 import { ModelView } from './ModelView'
 import { ComparePhotos } from './ComparePhotos'
 import bare from '../../server/assets/modele.webp'
@@ -32,6 +33,11 @@ export function ImagingDemo() {
             Photos comparées
           </button>
         </div>
+        <Link className="consult-sample" to="/consultation">
+          <CirclePlay size={19} />
+          Voir une consultation
+          <ArrowUpRight size={16} />
+        </Link>
       </div>
       <div className="imaging-stage">
         {photo ? (
