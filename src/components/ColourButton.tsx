@@ -11,13 +11,6 @@ const Studio = lazy(() => import('../attaches/Studio'))
 export function ColourButton() {
   const [shown, toggle] = useState(false)
   const [last, remember] = useState<Style>()
-  const node = useRef<HTMLDialogElement>(null)
-  useLayoutEffect(() => {
-    const dialog = node.current
-    if (!shown || !dialog) return
-    dialog.showModal()
-    return () => dialog.close()
-  }, [shown])
   function close() {
     toggle(false)
   }
@@ -37,35 +30,57 @@ export function ColourButton() {
         Atelier des couleurs
         <ArrowUpRight size={15} />
       </button>
-      {shown &&
-        createPortal(
-          <dialog
-            ref={node}
-            className="colour-overlay"
-            aria-label="Atelier des couleurs"
-            onCancel={(e) => {
-              e.stopPropagation()
-              e.preventDefault()
-              close()
-            }}
-            onKeyDown={(e) => e.stopPropagation()}
-            onTouchStart={(e) => e.stopPropagation()}
-            onTouchEnd={(e) => e.stopPropagation()}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Suspense
-              fallback={
-                <button type="button" onClick={close} className="colour-pending">
-                  <ArrowLeft size={17} />
-                  Retour à la 3D
-                </button>
-              }
-            >
-              <Studio initial={last} onChange={remember} close={close} />
-            </Suspense>
-          </dialog>,
-          document.body,
-        )}
+      {shown && <ColourOverlay initial={last} onChange={remember} close={close} />}
     </>
+  )
+}
+
+// Only a decorative palette and local callbacks enter the studio. The
+// appointment, family link and cabinet identity stay in the parent view.
+export function ColourOverlay({
+  initial,
+  onChange,
+  onPick,
+  close,
+}: {
+  initial?: Style
+  onChange?: (style: Style) => void
+  onPick?: (style: Style) => void
+  close: () => void
+}) {
+  const node = useRef<HTMLDialogElement>(null)
+  useLayoutEffect(() => {
+    const dialog = node.current
+    if (!dialog) return
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
+  return createPortal(
+    <dialog
+      ref={node}
+      className="colour-overlay"
+      aria-label="Atelier des couleurs"
+      onCancel={(e) => {
+        e.stopPropagation()
+        e.preventDefault()
+        close()
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
+      onTouchStart={(e) => e.stopPropagation()}
+      onTouchEnd={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <Suspense
+        fallback={
+          <button type="button" onClick={close} className="colour-pending">
+            <ArrowLeft size={17} />
+            {onPick ? 'Retour' : 'Retour à la 3D'}
+          </button>
+        }
+      >
+        <Studio initial={initial} onChange={onChange} onPick={onPick} close={close} />
+      </Suspense>
+    </dialog>,
+    document.body,
   )
 }

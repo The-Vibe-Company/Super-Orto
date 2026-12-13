@@ -1,0 +1,528 @@
+.wish-desk {
+  container: palettes / inline-size;
+  min-width: 0;
+}
+.wish-banner {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 24px;
+  padding: clamp(23px, 3.2cqw, 42px) clamp(27px, 4cqw, 51px);
+  background:
+    radial-gradient(ellipse at 70% 108%, #0a86ffab, transparent 58%),
+    radial-gradient(ellipse at 100% -30%, #942cffaa 2%, transparent 53%),
+    linear-gradient(122deg, #020a20, #101e51 61%, #142a6b);
+  color: #fff;
+  box-shadow: 0 10px 24px #0623640f;
+}
+.wish-banner > div:first-child {
+  position: relative;
+  z-index: 1;
+  max-width: 60%;
+}
+.wish-banner small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #b3f4ff;
+}
+.wish-banner h2 {
+  font: 630 clamp(30px, 4.5cqw, 53px)/1.08 var(--display);
+  letter-spacing: -0.063em;
+  margin: 11px 0 6px;
+  color: white;
+}
+.wish-banner h2 em {
+  font: italic 1.15em/1.05 var(--serif);
+  letter-spacing: -0.033em;
+  color: #baeaff;
+}
+.wish-banner p {
+  color: #dbe8ff;
+  line-height: 1.5;
+  max-width: 56ch;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  margin: 0 0 19px;
+  text-wrap: pretty;
+}
+.wish-desk .wish-banner .btn.light {
+  min-height: 40px;
+  color: #0d2554;
+  background: #fff;
+  border: 1px solid white;
+  box-shadow: 0 5px 15px #00092740;
+}
+.wish-desk .wish-banner .btn.light:hover {
+  background: #e5f4ff;
+  color: #133367;
+}
+.wish-banner .btn:focus-visible {
+  outline-color: white;
+}
+.wish-globe,
+.wish-globe:before,
+.wish-globe:after,
+.wish-globe img {
+  position: absolute;
+  pointer-events: none;
+}
+.wish-globe {
+  inset: 0;
+  overflow: clip;
+  mix-blend-mode: screen;
+}
+.wish-globe img {
+  z-index: 1;
+  top: 50%;
+  right: 5%;
+  width: min(42%, 304px);
+  max-width: none;
+  height: auto;
+  translate: 0 -50%;
+  rotate: -5deg;
+}
+.wish-globe:before,
+.wish-globe:after {
+  content: '';
+}
+.wish-globe:before {
+  inset: -99% -3% -97% 2%;
+  background: url('/sillage-mini.webp') no-repeat center 40% / cover;
+  rotate: 10deg;
+  opacity: 0.86;
+}
+.wish-globe:after {
+  width: 63%;
+  height: 83%;
+  top: 10%;
+  right: -6%;
+  border-radius: 50%;
+  rotate: -21deg;
+  box-shadow:
+    0 0 6px #9ea7ff6b,
+    inset 0 0 6px #706cfb66,
+    0 0 0 1px #b4f8ff70,
+    0 0 23px #9ea7ff24;
+  mask-image: linear-gradient(90deg, transparent 4%, white 32%, #0001 74%, white);
+}
+.wish-filters,
+.wish-filters > div,
+.wish-filters button,
+.wish-filter,
+.wish-name,
+.wish-footnote,
+.wish-entry,
+.wish-links label,
+.wish-accept,
+.wish-seats button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wish-filters {
+  margin: 19px 0 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.wish-filters > div {
+  gap: 4px;
+  overflow-x: auto;
+  padding: 5px 4px;
+  min-width: 0;
+  scrollbar-width: thin;
+}
+.wish-filters button {
+  flex: none;
+  border-radius: 20px;
+  gap: 7px;
+  letter-spacing: -0.012em;
+  font-size: 13px;
+  font-weight: 610;
+  padding: 8px 11px;
+  color: #435c7d;
+}
+.wish-filters button:hover {
+  background: #e6eeff;
+}
+.wish-filters b {
+  font-size: 11px;
+  background: #dfeafa;
+  color: #375380;
+  border-radius: 12px;
+  padding: 2px 6px;
+}
+.wish-filters button[aria-pressed='true'] {
+  color: white;
+  background: #123471;
+}
+.wish-filters button[aria-pressed='true'] b {
+  color: #fff;
+  background: #ffffff25;
+}
+.wish-filter {
+  min-width: 0;
+  flex: 0 1 270px;
+  gap: 9px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  color: #55718f;
+}
+.wish-filter:focus-within {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+.wish-filter input {
+  background: transparent;
+  min-width: 0;
+  flex: 1;
+  min-height: 39px;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  outline: 0;
+}
+.wish-filter input::placeholder {
+  color: #506883;
+}
+.wish-items {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  min-width: 0;
+}
+.wish-item {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.3fr) minmax(111px, 0.63fr) minmax(148px, 0.92fr) minmax(157px, 0.82fr)
+    18px;
+  align-items: center;
+  text-align: left;
+  gap: 17px;
+  padding: 17px 19px;
+  border-radius: 19px;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 12px #1c458c05;
+  font-size: 14px;
+  line-height: 1.36;
+  letter-spacing: -0.018em;
+}
+.wish-item:hover,
+.wish-seats button:hover,
+.wish-entry:hover {
+  border-color: #86b1ff;
+  background: #f8fbff;
+  box-shadow: 0 5px 19px #123e9110;
+}
+.wish-item svg,
+.wish-entry > svg,
+.wish-seats svg {
+  color: #6683ab;
+  flex-shrink: 0;
+}
+.wish-item .wish-name {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.wish-item strong {
+  font-weight: 690;
+  font-size: 15px;
+}
+.wish-item b {
+  font-weight: 620;
+  font-size: 13px;
+}
+.wish-item small,
+.wish-seats small,
+.wish-entry small,
+.wish-links small {
+  display: block;
+  color: var(--body);
+  font-size: 12px;
+  font-weight: 480;
+  margin-top: 3px;
+}
+.wish-set .wish-rings {
+  margin-top: 5px;
+  max-width: 192px;
+}
+.wish-state {
+  justify-self: end;
+  border-radius: 20px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #415471;
+  background: #f0f3f8;
+}
+.wish-state.answer {
+  background: #f1edff;
+  color: #6b34b9;
+}
+.wish-state.seen {
+  background: #dff7f2;
+  color: #016254;
+}
+.wish-state.invited {
+  background: #fff1dd;
+  color: #824605;
+}
+.wish-seats,
+.wish-links,
+.wish-share,
+.wish-start {
+  display: grid;
+  grid-template-columns: 100%;
+  gap: 12px;
+}
+.wish-seats button,
+.wish-entry,
+.wish-links label {
+  border-radius: 15px;
+  background: #fff;
+  border: 1px solid var(--line);
+  text-align: left;
+  justify-content: space-between;
+  padding: 15px 17px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.wish-seats > strong {
+  font-size: 14px;
+}
+.wish-seats b,
+.wish-entry b,
+.wish-links b {
+  font-weight: 680;
+}
+.wish-entry i {
+  display: grid;
+  place-items: center;
+  flex: 0 0 43px;
+  aspect-ratio: 1/1;
+  border-radius: 15px;
+  background: #def0ff;
+  color: #1852be;
+}
+.wish-entry + .wish-entry i {
+  background: #efe8ff;
+  color: #634bc6;
+}
+.wish-entry > span {
+  flex: 1;
+}
+.wish-start p,
+.wish-share p,
+.wish-accept {
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--body);
+  text-wrap: pretty;
+}
+.wish-start .wish-hero,
+.modal .wish-hero {
+  padding: 21px 24px;
+  min-height: 155px;
+}
+.modal .wish-hero:before {
+  background-size: 49% auto;
+  background-position: 101% center;
+}
+.modal .wish-hero:after {
+  background-size: 140%;
+  background-position: 92% 52%;
+}
+.modal .wish-hero strong {
+  font-size: 28px;
+  max-width: 57%;
+}
+.modal .wish-hero strong em {
+  display: block;
+  font-size: 1.25em;
+}
+.wish-share {
+  gap: 14px;
+}
+.wish-links label {
+  cursor: pointer;
+  justify-content: flex-start;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.wish-links label:has(input:checked) {
+  color: var(--blue-hover);
+  background: var(--tint);
+  border-color: #84b1ff;
+}
+.wish-share input[type='radio'],
+.wish-share input[type='checkbox'] {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+.wish-accept {
+  align-items: flex-start;
+  cursor: pointer;
+}
+.wish-accept input[type='checkbox'] {
+  margin-top: 2px;
+}
+.wish-share > .btn {
+  justify-self: start;
+}
+.wish-share .wish-warning {
+  background: #eef6ff;
+  padding: 13px 15px;
+  border-radius: 13px;
+  font-size: 13px;
+  color: #204a8a;
+}
+.wish-share .wish-note {
+  margin-top: 0;
+  font-size: 12px;
+}
+.wish-footnote {
+  font-size: 12px;
+  flex-wrap: wrap;
+  color: var(--body);
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+@container palettes (max-width:850px) {
+  .wish-filter {
+    flex-basis: 100%;
+  }
+  .wish-item {
+    gap: 10px;
+    grid-template-columns:
+      minmax(0, 1fr) minmax(90px, 0.5fr) minmax(119px, 0.7fr) minmax(128px, 0.64fr)
+      16px;
+  }
+  .wish-state {
+    font-size: 11px;
+    text-align: center;
+    padding: 6px 9px;
+  }
+}
+@container palettes (max-width:679px) {
+  .wish-banner h2 em {
+    display: block;
+  }
+  .wish-banner p {
+    font-size: 13px;
+  }
+  .wish-banner > div:first-child {
+    max-width: 57%;
+  }
+  .wish-globe img {
+    width: 57%;
+    right: -8%;
+  }
+  .wish-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'person when' 'set badge';
+    gap: 14px;
+    padding: 16px;
+  }
+  .wish-name {
+    grid-area: person;
+  }
+  .wish-when {
+    grid-area: when;
+    text-align: right;
+  }
+  .wish-set {
+    grid-area: set;
+    align-self: center;
+  }
+  .wish-set .wish-rings {
+    max-width: 161px;
+  }
+  .wish-item .wish-state {
+    grid-area: badge;
+    max-width: 120px;
+  }
+  .wish-item > svg {
+    display: none;
+  }
+  .wish-filters > div {
+    padding-inline: 3px;
+  }
+}
+@container palettes (max-width:430px) {
+  .wish-banner {
+    padding: 21px;
+  }
+  .wish-banner > div:first-child {
+    max-width: 100%;
+  }
+  .wish-globe img {
+    top: 63px;
+    right: -1%;
+    width: min(48%, 163px);
+  }
+  .wish-banner h2 {
+    max-width: 63%;
+    font-size: clamp(27px, 8cqw, 35px);
+  }
+  .wish-banner p {
+    max-width: 100%;
+    margin-top: 27px;
+    margin-bottom: 12px;
+  }
+  .wish-item {
+    gap: 12px 9px;
+    padding: 13px;
+  }
+  .wish-item .wish-name {
+    gap: 7px;
+  }
+  .wish-item strong {
+    font-size: 14px;
+  }
+  .wish-item small {
+    font-size: 11px;
+  }
+  .wish-item b {
+    font-size: 12px;
+  }
+  .wish-state {
+    max-width: 100px;
+  }
+  .wish-filters button {
+    padding: 8px;
+  }
+}
+@media (max-width: 447px) {
+  .wish-entry,
+  .wish-links label,
+  .wish-seats button {
+    padding: 12px;
+  }
+  .wish-entry i {
+    flex-basis: 35px;
+    border-radius: 11px;
+  }
+  .wish-entry > span,
+  .wish-links span,
+  .wish-seats b {
+    font-size: 13px;
+  }
+  .modal .wish-hero {
+    min-height: 145px;
+    padding: 19px;
+  }
+}

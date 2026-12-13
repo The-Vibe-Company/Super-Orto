@@ -3,9 +3,10 @@ import { covers, periodsOn } from '../../shared/hours'
 import { HouseholdDesk, HouseholdForm } from './Households'
 import { homeRef, type Household } from '../../shared/households'
 import { Questionnaires } from './Questionnaires'
+import { ColourDesk } from './screens'
 import { FirstVisitsLink } from './OnlineBookings'
 import { OfferList, useOffers } from './Offers'
-import { useEffect, useState, useRef, type FormEvent } from 'react'
+import { Suspense, useEffect, useState, useRef, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   CalendarClock,
@@ -506,9 +507,18 @@ function RequestCard({
 }
 export function Families({ patient }: { patient?: PatientSummary }) {
   const { links, requests, isPending, error } = useFamilyDesk()
-  const { refresh, identity } = useWorkspace()
+  const { refresh, identity, clinic } = useWorkspace()
+  const professional = clinic.role !== 'assistant'
   const { people, visits } = useVisits()
-  const [tab, setTab] = useSectionView(['pending', 'homes', 'links', 'forms', 'offers', 'history'])
+  const [tab, setTab] = useSectionView([
+    'pending',
+    'homes',
+    'links',
+    'forms',
+    'offers',
+    'history',
+    ...(professional ? ['couleurs'] : []),
+  ])
   const households = useLiveResource<Household[]>('/households')
   const homes = (households.data ?? []).filter((h) => !patient || h.patientIds.includes(patient.id))
   const [creating, create] = useState(false)
@@ -518,14 +528,25 @@ export function Families({ patient }: { patient?: PatientSummary }) {
   useEffect(() => {
     const nav = strip.current,
       target = nav?.querySelector<HTMLButtonElement>('[aria-pressed=true]')
-    if (!nav || !target || nav.scrollWidth <= nav.clientWidth) return
-    const d = target.getBoundingClientRect().left - nav.getBoundingClientRect().left
-    if (d < 0 || d + target.offsetWidth > nav.clientWidth)
-      nav.scrollLeft += d - (nav.clientWidth - target.offsetWidth) / 2
+    if (!nav || !target) return
+    const align = () => {
+      if (nav.scrollWidth <= nav.clientWidth) return
+      const d = target.getBoundingClientRect().left - nav.getBoundingClientRect().left
+      if (d < 0 || d + target.offsetWidth > nav.clientWidth)
+        nav.scrollLeft += d - (nav.clientWidth - target.offsetWidth) / 2
+    }
+    align()
+    const size = new ResizeObserver(align)
+    size.observe(nav)
+    size.observe(target)
+    return () => size.disconnect()
   }, [tab])
-  const { data: inbox } = useLiveResource<{ count: number; first: number; forms: number }>(
-    '/families/count',
-  )
+  const { data: inbox } = useLiveResource<{
+    count: number
+    first: number
+    forms: number
+    colours: number
+  }>('/families/count')
   const { data: offers = [] } = useOffers()
   const [add, open] = useState(false),
     [term, search] = useState('')
@@ -588,6 +609,7 @@ export function Families({ patient }: { patient?: PatientSummary }) {
           ['homes', 'Foyers', homes.length],
           ['links', 'Liens actifs', active.length],
           ['forms', 'Questionnaires', patient ? null : (inbox?.forms ?? 0)],
+          ...(professional ? [['couleurs', 'Couleurs', patient ? null : (inbox?.colours ?? 0)]] : []),
           [
             'offers',
             'Propositions',
@@ -608,7 +630,11 @@ export function Families({ patient }: { patient?: PatientSummary }) {
           </button>
         ))}
       </div>
-      {tab === 'homes' ? (
+      {tab === 'couleurs' && professional ? (
+        <Suspense fallback={<Working />}>
+          <ColourDesk patient={patient} />
+        </Suspense>
+      ) : tab === 'homes' ? (
         households.isPending ? (
           <Working />
         ) : households.error ? (

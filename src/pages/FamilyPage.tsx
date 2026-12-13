@@ -1,8 +1,9 @@
 import { FamilyQuestion } from './Questionnaire'
+import { FamilyColour } from './FamilyColour'
 import { ticketNumber } from '../../shared/reception'
 import type { PublicOffer } from '../../shared/offers'
 import { Confirm } from '../components/Controls'
-import { useEffect, useState, type FormEvent } from 'react'
+import { Fragment, useEffect, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -401,16 +402,27 @@ function FamilyAgenda({ secret, leave }: { secret: string; leave: () => void }) 
                 ))}
               {person.visits.length ? (
                 person.visits.map((v) => (
-                  <NextVisit
-                    key={v.id}
-                    visit={v}
-                    pending={pending.some((r) => r.visitId === v.id)}
-                    arrive={() => send('arrive', { id: v.id, version: v.version }, 'Arrivée signalée')}
-                    confirm={() =>
-                      send('confirm', { id: v.id, version: v.version }, 'Présence confirmée')
-                    }
-                    request={(kind) => ask({ person, visit: v, kind })}
-                  />
+                  <Fragment key={v.id}>
+                    <NextVisit
+                      visit={v}
+                      pending={pending.some((r) => r.visitId === v.id)}
+                      arrive={() => send('arrive', { id: v.id, version: v.version }, 'Arrivée signalée')}
+                      confirm={() =>
+                        send('confirm', { id: v.id, version: v.version }, 'Présence confirmée')
+                      }
+                      request={(kind) => ask({ person, visit: v, kind })}
+                    />
+                    {v.palette && (
+                      <FamilyColour
+                        key={v.palette.id + ':' + v.palette.version}
+                        alias={person.alias}
+                        secret={secret}
+                        visit={v}
+                        item={v.palette}
+                        refresh={refetch}
+                      />
+                    )}
+                  </Fragment>
                 ))
               ) : (
                 <p className="family-none">

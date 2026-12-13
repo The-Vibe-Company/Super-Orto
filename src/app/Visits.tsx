@@ -8,7 +8,7 @@ import { labOpen, labStates } from '../../shared/operations'
 import '../styles/operations.css'
 import { VisitSession } from './SessionForm'
 import { useState, Suspense, type FormEvent } from 'react'
-import { VisitCards } from './screens'
+import { VisitCards, VisitPalette } from './screens'
 import { futureVisits } from '../../shared/departures'
 import { Link } from 'react-router-dom'
 import {
@@ -562,6 +562,11 @@ export function VisitDetails({
               </div>
             )}
             <div className="button-row visit-links">
+              {clinic.role !== 'assistant' && p && !p.archivedAt && active && !past && (
+                <Suspense fallback={null}>
+                  <VisitPalette patient={p} visit={v} />
+                </Suspense>
+              )}
               {v.status === 'done' && v.endedAt && p && !p.archivedAt && v.day <= day && (
                 <Link
                   className="btn light sm"

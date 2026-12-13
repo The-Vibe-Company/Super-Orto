@@ -48,17 +48,18 @@ import {
   type Brush,
   type Style,
 } from './palette'
-import type { view } from './view'
+import { useArcade } from './useArcade'
 import './studio.css'
 
 const Souvenir = lazy(() => import('./Souvenir'))
-export type Viewer = ReturnType<typeof view>
+export type { Viewer } from './useArcade'
 type Props = {
   initial?: Style
   gallery?: string
   onChange?: (style: Style) => void
   preview?: boolean
   close?: () => void
+  onPick?: (style: Style) => void
 }
 type ToolProps = { name: string; children: ReactNode; onClick: () => void; off?: boolean }
 function Tool({ name, children, onClick, off }: ToolProps) {
@@ -104,45 +105,7 @@ function Finish({ style, onChange }: { style: Style; onChange: (style: Style) =>
     </div>
   )
 }
-function useArcade(first: Style, pick: (index: number) => void) {
-  const host = useRef<HTMLDivElement>(null)
-  const viewer = useRef<Viewer | null>(null)
-  const [phase, set] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [attempt, tryAgain] = useState(0)
-  const latest = useRef(first)
-  useLayoutEffect(() => {
-    latest.current = first
-    viewer.current?.paint(first)
-  }, [first])
-  useEffect(() => {
-    let active = true
-    const failed = () => {
-      if (active) set('error')
-    }
-    void import('./view')
-      .then(({ view }) => {
-        if (!active || !host.current) return
-        viewer.current = view(host.current, latest.current, pick, failed)
-        set('ready')
-      })
-      .catch(failed)
-    return () => {
-      active = false
-      viewer.current?.dispose()
-      viewer.current = null
-    }
-  }, [pick, attempt])
-  return {
-    host,
-    viewer,
-    phase,
-    retry: () => {
-      set('loading')
-      tryAgain((n) => n + 1)
-    },
-  }
-}
-export default function Studio({ initial, preview = false, onChange, close, gallery }: Props) {
+export default function Studio({ initial, preview = false, onChange, close, gallery, onPick }: Props) {
   const [edits, record] = useState(() => ({ all: [initial ?? initialStyle()], step: 0 }))
   const style = edits.all[edits.step]
   const [brush, scope] = useState<Brush>('all')
@@ -231,7 +194,7 @@ export default function Studio({ initial, preview = false, onChange, close, gall
           {close ? (
             <button type="button" className="colour-back" onClick={close}>
               <ArrowLeft size={18} />
-              <span>Retour à la 3D</span>
+              <span>{onPick ? 'Retour' : 'Retour à la 3D'}</span>
             </button>
           ) : (
             <Brand />
@@ -251,10 +214,16 @@ export default function Studio({ initial, preview = false, onChange, close, gall
               {full ? <Minimize /> : <Maximize />}
             </Tool>
           )}
-          <button type="button" className="colour-send" onClick={() => present(true)}>
-            <Share2 size={17} />
-            Partager
-          </button>
+          {onPick ? (
+            <button type="button" className="colour-send" onClick={() => onPick(style)}>
+              <Check size={17} /> Continuer
+            </button>
+          ) : (
+            <button type="button" className="colour-send" onClick={() => present(true)}>
+              <Share2 size={17} />
+              Partager
+            </button>
+          )}
           {!close && (
             <Link
               to={gallery ?? '/#attaches'}
@@ -483,9 +452,15 @@ export default function Studio({ initial, preview = false, onChange, close, gall
                   </button>
                 ))}
               </div>
-              <button type="button" className="colour-keep" onClick={() => present(true)}>
-                Garder ma palette <QrCode size={18} />
-              </button>
+              {onPick ? (
+                <button type="button" className="colour-keep" onClick={() => onPick(style)}>
+                  Choisir cette palette <Check size={18} />
+                </button>
+              ) : (
+                <button type="button" className="colour-keep" onClick={() => present(true)}>
+                  Garder ma palette <QrCode size={18} />
+                </button>
+              )}
             </>
           )}
           {preview && (

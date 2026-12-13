@@ -192,6 +192,37 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     const limitedHistory: { source: string }[] = await (await guest.api.get(dossier + '/history')).json()
     expect(limitedHistory.map((e) => e.source)).toEqual(['visit'])
     const [session] = await (await api.get(root + '/visits')).json()
+    expect((await guest.api.get(root + '/colours')).status()).toBe(403)
+    expect(
+      (
+        await guest.api.post(root + '/visits/' + session.id + '/colours', {
+          data: {
+            patientId: session.patientId,
+            visitVersion: session.version,
+            action: 'keep',
+            style: 'm4556679abcc1',
+          },
+        })
+      ).status(),
+    ).toBe(403)
+    expect((await (await guest.api.get(root + '/families/count')).json()).colours).toBe(0)
+    expect(
+      (
+        await api.post(root + '/visits/' + session.id + '/colours', {
+          data: {
+            action: 'keep',
+            style: 'm4556679abcc1',
+            patientId: session.patientId,
+            visitVersion: session.version,
+          },
+        })
+      ).status(),
+    ).toBe(201)
+    const paletteEvents: { source: string }[] = await (await api.get(dossier + '/history')).json()
+    expect(paletteEvents.some((e) => e.source === 'colour')).toBe(true)
+    expect(JSON.stringify(paletteEvents)).not.toContain('m4556679abcc1')
+    const secretariat: { source: string }[] = await (await guest.api.get(dossier + '/history')).json()
+    expect(secretariat.some((e) => e.source === 'colour')).toBe(false)
     expect(
       (
         await api.patch(root + '/visits/' + session.id + '/status', {

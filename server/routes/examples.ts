@@ -446,6 +446,8 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
   ).rows
   const skip = new Set(blocked.map((r) => r.day))
   const times = [540, 585, 630, 675, 720, 840, 885, 930, 975, 1020]
+  // Only fictional, in-office selections. Seeding must never create a family link.
+  const palettes = ['m4556679abcc1', 'c575757575757', 'mac12caac12ca']
   for (const dayOffset of [
     0, 1, 2, 3, 4, 5, 6, 7, -1, -2, -3, -5, -6, -8, -9, -11, -13, -15, -16, -18, -20, -22, -23, -24, -26,
     -28, -29, -32, -34, -38, -39, -44, -48, -49, -52, -53, -55, -58,
@@ -499,6 +501,13 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
         kind: categories[index % 6],
       })
       const visit = await insertVisit(db, clinicId, slot, status)
+      if (dayOffset > 0 && i < 3 && palettes.length)
+        await db.query(
+          `INSERT INTO colour_wishes(clinic_id,visit_id,patient_id,day,minute,style,author_id,
+            chosen_at,reviewed_at,reviewer_id)
+           VALUES($1,$2,$3,$4,$5,$6,$7,clock_timestamp(),clock_timestamp(),$7)`,
+          [clinicId, visit.id, slot.patientId, day, slot.minute, palettes.shift(), ctx.user.id],
+        )
       if (dayOffset === 0 && [0, 1, 3, 7].includes(i)) {
         await writeOrder(
           db,

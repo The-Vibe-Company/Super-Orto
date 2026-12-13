@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { button, connect, noOverflow, removeTestAccount } from './fixture'
 import { guestHours, type Identity } from '../shared/models'
+import type { ColourWish } from '../shared/colours'
 
 for (const width of [1440, 375]) {
   test('Essai individuel sans inscription à ' + width + ' px', async ({ page, baseURL }) => {
@@ -24,6 +25,9 @@ for (const width of [1440, 375]) {
       const root = '/api/clinics/' + me.clinics[0].id
       const patients = await (await api.get(root + '/patients')).json()
       expect(patients).toHaveLength(16)
+      const colours: ColourWish[] = await (await api.get(root + '/colours')).json()
+      expect(colours).toHaveLength(3)
+      expect(colours.every((w) => w.style && w.reviewedAt && !w.linkId)).toBe(true)
       const family = await api.post(root + '/families', {
         headers,
         data: { days: 30, patients: [{ id: patients[0].id, alias: 'Enfant' }] },

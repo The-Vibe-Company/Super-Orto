@@ -1,5 +1,6 @@
 import { householdRef } from './households.ts'
 import type { FamilyForm } from './forms.ts'
+import type { PublicColour } from './colours.ts'
 import type { PublicOffer } from './offers.ts'
 import { z } from 'zod'
 import { idSchema, optionalDate, versionSchema } from './models.ts'
@@ -73,6 +74,7 @@ export type FamilyAppointment = {
   version: number
   status: 'scheduled' | 'confirmed' | 'waiting'
   requested?: true
+  palette?: PublicColour
   canArrive?: true
   ticket?: number
   calledTo?: number

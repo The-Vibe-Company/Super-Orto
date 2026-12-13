@@ -12,6 +12,7 @@ import { expenseRouter } from './routes/expenses.ts'
 import { treatmentRouter } from './routes/treatment.ts'
 import { offersRouter, bookingRouter } from './routes/offers.ts'
 import { familyRouter, familyPublic } from './routes/family.ts'
+import { coloursRouter } from './routes/colours.ts'
 import express from 'express'
 import compression from 'compression'
 import helmet from 'helmet'
@@ -107,6 +108,7 @@ app.use(
   onlineRequests,
   householdRouter,
   familyRouter,
+  coloursRouter,
   offersRouter,
   patientsRouter,
   timelineRouter,

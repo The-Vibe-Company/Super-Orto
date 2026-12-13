@@ -21,6 +21,7 @@ export const origins = {
   annotation: ['files', 'Annotation', 'documents'],
   letter: ['contact', 'Courrier', 'courriers'],
   form: ['contact', 'Questionnaire', 'famille'],
+  colour: ['contact', 'Couleurs', 'famille'],
   call: ['contact', 'Appel', 'dossier'],
   reminder: ['contact', 'Relance', 'taches'],
   quote: ['money', 'Devis', 'finances'],
@@ -211,5 +212,9 @@ export function eventUrl(patient: string, e: EventItem) {
   if (e.source === 'annotation' && e.part) query.set('annotation', e.part)
   if (e.source === 'bill') query.set('vue', 'bills')
   if (e.source === 'form') query.set('vue', 'forms')
+  if (e.source === 'colour') {
+    query.set('vue', 'couleurs')
+    query.set('palette', e.id)
+  }
   return '/app/patients/' + patient + '?' + query.toString()
 }

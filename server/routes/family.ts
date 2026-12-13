@@ -1,5 +1,7 @@
 import { lockedHousehold } from '../households.ts'
 import { familyForms, waitingForms } from './forms.ts'
+import { replyToColours, waitingColours } from './colours.ts'
+import { acceptsColour } from '../../shared/colours.ts'
 import { canArrive, callActive } from '../../shared/reception.ts'
 import { waitingOnline } from './booking.ts'
 import { digest, unavailable, grant, familyLog, type Grant } from './familyGrant.ts'
@@ -73,7 +75,8 @@ familyRouter.get('/families/count', async (req, res) => {
   )
   const first = await waitingOnline(req.ctx.clinicId)
   const forms = await waitingForms(req.ctx)
-  res.json({ count: rows[0].count + first + forms, first, forms })
+  const colours = await waitingColours(req.ctx)
+  res.json({ count: rows[0].count + first + forms + colours, first, forms, colours })
 })
 familyRouter.get('/families', async (req, res) => {
   const { clinicId } = req.ctx
@@ -196,6 +199,7 @@ familyRouter.patch('/family-requests/:id', async (req, res) => {
   })
   res.json({ ok: true })
 })
+familyPublic.post('/colours', replyToColours)
 familyPublic.post('/view', async (req, res) => {
   const { key } = familyViewSchema.parse(req.body)
   const data = await transaction(async (db) => {
@@ -210,11 +214,14 @@ familyPublic.post('/view', async (req, res) => {
     if (!members.rowCount) throw unavailable()
     const appointments = await db.query(
       `SELECT ${visitFields},m.ref,v.ticket,v.chair,v.called_at,
+      CASE WHEN w.id IS NOT NULL THEN json_build_object('id',w.id,'version',w.version,'style',w.style,'reviewed',w.reviewed_at IS NOT NULL) END AS choice,
       (v.status='scheduled' AND last.action='portal' AND last.link_id=$2 AND last.source_version=v.version
         AND last.rule_version=coalesce(rule.version,0) AND NOT coalesce(rule.paused,false)
         AND NOT EXISTS(SELECT 1 FROM family_requests req WHERE req.clinic_id=v.clinic_id AND req.visit_id=v.id AND req.state='pending')) AS prompt
      FROM visits v
      JOIN family_members m ON m.clinic_id=v.clinic_id AND m.patient_id=v.patient_id
+     LEFT JOIN colour_wishes w ON w.clinic_id=v.clinic_id AND w.visit_id=v.id AND w.link_id=m.link_id
+       AND w.patient_id=v.patient_id AND w.ended_at IS NULL AND w.day=v.day AND w.minute=v.minute
      LEFT JOIN reminder_rules rule ON rule.clinic_id=v.clinic_id AND rule.patient_id=v.patient_id
      LEFT JOIN LATERAL (SELECT action,link_id,source_version,rule_version FROM reminder_events
        WHERE clinic_id=v.clinic_id AND patient_id=v.patient_id AND visit_id=v.id ORDER BY seq DESC LIMIT 1) last ON true
@@ -238,15 +245,17 @@ familyPublic.post('/view', async (req, res) => {
               ? v.day === today() && v.ticket
               : stillFuture(v) || (allowCheckIn && canArrive(v))),
         )
-        .map(({ ref: _ref, chair, called_at, ticket, prompt, ...v }) =>
-          v.status === 'waiting'
+        .map(({ ref: _ref, chair, called_at, ticket, prompt, choice, ...appointment }) => {
+          const v =
+            choice && acceptsColour(appointment) ? { ...appointment, palette: choice } : appointment
+          return v.status === 'waiting'
             ? { ...v, ticket, ...(callActive(called_at) ? { calledTo: chair } : {}) }
             : {
                 ...v,
                 ...(prompt && stillFuture(v) ? { requested: true } : {}),
                 ...(allowCheckIn && canArrive(v) ? { canArrive: true } : {}),
-              },
-        ),
+              }
+        }),
       requests: requests.rows.filter((r) => r.ref === ref).map(({ ref: _ref, ...r }) => r),
     }))
     const offers = await publicChoices(db, l)

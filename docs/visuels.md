@@ -298,6 +298,8 @@ La [vitrine](https://super-orto-production.up.railway.app/#imagerie), le [mode c
 
 ### L’atelier des couleurs
 
+Deux parcours emploient le même [studio 3D](../src/attaches/Studio.tsx). Les [palettes de séance](../src/app/ColourDesk.tsx) s’ouvrent depuis le cabinet ou sur invitation privée dans l’agenda familial. L’[écran de confirmation](../src/components/ColourChoice.tsx) permet de tourner le modèle et de relire chaque couleur. Il remplace la carte publique et le partage par lien. Les choix en cours restent sur l’appareil jusqu’à confirmation. Le cabinet enregistre la matière de l’illustration et les douze teintes avec la référence de la séance. Le modèle reste générique. [Fonctionnement du lien famille](COUVERTURE.md#choisir-les-couleurs-au-fauteuil-ou-à-la-maison).
+
 L’[atelier 3D](https://super-orto-production.up.railway.app/couleurs) est aussi manipulable [sur la vitrine](https://super-orto-production.up.railway.app/#attaches). Le même outil est accessible depuis la démonstration générique des documents et de la présentation au fauteuil. On peut enregistrer une carte illustrée, copier le lien ou le rouvrir avec le QR code. La palette combine une matière et douze couleurs parmi seize. Aucun nom, image ou identifiant de dossier ne passe dans le lien ou dans le dessin. Le QR code est public et peut être retransmis.
 
 La [British Orthodontic Society](https://bos.org.uk/conventional/) décrit les attaches métalliques ou en céramique et les petits élastiques de couleur. L’illustration garde volontairement un socle bleu et une présentation stylisée. Elle ne prédit aucun résultat de traitement, ne constitue pas un plan de fabrication et ne modélise aucun patient.

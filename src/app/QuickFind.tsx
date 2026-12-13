@@ -18,6 +18,7 @@ import {
   ListPlus,
   Mail,
   MessageSquare,
+  Palette,
   Presentation,
   ReceiptText,
   Ticket,
@@ -151,6 +152,15 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
     { label: 'Questionnaires', icon: ClipboardList, go: link('/app/familles?vue=forms') },
     { label: 'Foyers et fratries', icon: MessageSquare, go: link('/app/familles?vue=homes') },
     { label: 'Liens famille', icon: MessageSquare, go: link('/app/familles?vue=links') },
+    ...(pro
+      ? [
+          {
+            label: 'Atelier des couleurs · palettes des élastiques',
+            icon: Palette,
+            go: link('/app/familles?vue=couleurs'),
+          },
+        ]
+      : []),
     ...(pro
       ? [
           {

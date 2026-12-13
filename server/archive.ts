@@ -160,6 +160,12 @@ const datasets: Dataset[] = [
     one: patient,
   },
   {
+    source: 'colour_wishes',
+    fields:
+      'id,patient_id,visit_id,link_id,day,minute,style,created_at,author_id,chosen_at,reviewed_at,reviewer_id,ended_at,reason,version',
+    one: patient,
+  },
+  {
     source: 'questionnaires',
     fields:
       'id,patient_id,link_id,spec,answers,expires_at,created_at,submitted_at,reviewed_at,reviewer,cancelled_at,version',

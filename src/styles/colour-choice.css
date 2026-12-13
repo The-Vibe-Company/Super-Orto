@@ -1,0 +1,400 @@
+.wish-family {
+  padding: 18px 26px;
+}
+.wish-hero {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 86% 34%, #135cf6 1%, transparent 60%),
+    linear-gradient(126deg, #030c24, #101e4c 67%, #40338e);
+  padding: clamp(22px, 3vw, 34px);
+  border-radius: 20px;
+  container-type: inline-size;
+}
+.wish-hero:before,
+.wish-hero:after {
+  position: absolute;
+  content: '';
+  z-index: -1;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.wish-hero:before {
+  inset: 0;
+  background: url('/galerie/couleurs.webp') 97% center / min(52%, 310px) auto no-repeat;
+}
+.wish-hero:after {
+  inset: 0;
+  background: url('/sillage-mini.webp') no-repeat center 68%/118% auto;
+  opacity: 0.75;
+}
+.wish-hero > span,
+.wish-reply small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #adfaff;
+  font-weight: 710;
+}
+.wish-hero > strong {
+  display: block;
+  font: 620 clamp(28px, 6.2cqw, 52px)/1.12 var(--display);
+  letter-spacing: -0.061em;
+  margin-top: 14px;
+}
+.wish-hero > strong em {
+  color: #b5efff;
+  font: italic 1.18em/1 var(--serif);
+  letter-spacing: -0.034em;
+}
+.wish-hero p {
+  color: #e4ecff;
+  max-width: min(36ch, 54%);
+  line-height: 1.45;
+  font-size: 14px;
+  margin: 9px 0 18px;
+  text-wrap: pretty;
+}
+.wish-hero .btn,
+.wish-hero .btn:hover {
+  color: #0a2453;
+  background: #fff;
+  border-color: #fff;
+  box-shadow: 0 6px 21px #07113459;
+  min-height: 39px;
+}
+.wish-hero .btn:hover {
+  background: #e8f1ff;
+}
+.wish-hero .btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.wish-reply {
+  border-radius: 17px;
+  background: linear-gradient(112deg, #eefaff, #edf2ff 75%, #f3edff);
+  border: 1px solid #d5e5f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 21px;
+}
+.wish-reply small {
+  color: #0e517a;
+  font-size: 10px;
+  letter-spacing: 0.088em;
+}
+.wish-reply strong {
+  display: block;
+  font: 690 22px/1.26 var(--display);
+  letter-spacing: -0.047em;
+  margin: 4px 0 9px;
+}
+.wish-buttons,
+.wish-label,
+.wish-caption,
+.wish-key,
+.wish-key strong,
+.wish-tools,
+.wish-tools button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wish-buttons {
+  flex-wrap: wrap;
+}
+.wish-label,
+.wish-caption {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+}
+.wish-label {
+  font-size: 14px;
+  color: var(--body);
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+.wish-label strong {
+  font-weight: 720;
+  color: var(--ink);
+  font-size: 15px;
+}
+.wish-proof {
+  min-width: 0;
+}
+.wish-stage {
+  position: relative;
+  isolation: isolate;
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 62%, #d1e8ff, transparent 58%),
+    radial-gradient(ellipse at 105% 15%, #e0dbff, transparent 58%),
+    linear-gradient(158deg, #eeffff, #ebf5ff 57%, #dbe9ff);
+  border: 1px solid #d9e8fb;
+  height: clamp(183px, 32svh, 279px);
+}
+.wish-stage:before {
+  content: '';
+  position: absolute;
+  inset: auto 13% 17% 13%;
+  height: 28%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #243bb94d, #6e82fd24 44%, transparent 68%);
+  filter: blur(7px);
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+.wish-world,
+.wish-help {
+  position: absolute;
+  inset: 0 0 38px;
+  touch-action: pan-y;
+}
+.wish-world {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.wish-world:active {
+  cursor: grabbing;
+}
+.wish-world[data-point]:not([data-point='-1']) {
+  cursor: pointer;
+}
+.wish-world:focus-visible {
+  outline-offset: -4px;
+  border-radius: 17px;
+}
+.wish-world canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.wish-help {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  color: #30486a;
+  font-size: 13px;
+  font-weight: 590;
+}
+.wish-tools {
+  justify-content: center;
+  position: absolute;
+  inset: auto 0 10px;
+  gap: 5px;
+}
+.wish-tools button {
+  justify-content: center;
+  color: #183964;
+  background: #ffffffd9;
+  border: 1px solid #c9daef;
+  border-radius: 99px;
+  gap: 6px;
+  min-height: 31px;
+  min-width: 31px;
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 670;
+}
+.wish-tools button:first-child {
+  padding: 0;
+}
+.wish-tools button:hover,
+.wish-tools button[aria-pressed='true'] {
+  color: #fff;
+  background: #124bd2;
+  border-color: #124bd2;
+}
+.wish-caption {
+  margin: 14px 0 9px;
+  font-size: 12px;
+  color: var(--body);
+}
+.wish-caption strong {
+  font: 700 19px/1.15 var(--display);
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.wish-detail,
+.wish-rings {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  gap: 3px;
+}
+.wish-detail button {
+  border: 1px solid transparent;
+  display: flex;
+  min-width: 0;
+  gap: 5px;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 0;
+  border-radius: 18px;
+  font-size: 11px;
+  font-weight: 690;
+  font-variant-numeric: tabular-nums;
+  color: #24456c;
+}
+.wish-detail button[aria-pressed='true'],
+.wish-detail button:hover {
+  background: #e5f1ff;
+  border-color: #77a5ee;
+  color: #1146bf;
+}
+.wish-detail i,
+.wish-rings i,
+.wish-key i {
+  display: block;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  width: min(24px, 90%);
+  background:
+    radial-gradient(circle, transparent 22%, #09103055 28%, transparent 44%),
+    radial-gradient(ellipse 32% 28% at 37% 18%, #fff9, transparent),
+    radial-gradient(ellipse 60% 41% at 55% 78%, #fff6, transparent),
+    linear-gradient(162deg, #ffffff52, transparent 39%, #01075375), var(--dye);
+  mask-image: radial-gradient(circle, transparent 16%, #000 26%);
+  box-shadow:
+    inset 0 0 0 1px #19284b29,
+    inset 0 2px 2px #ffffff42,
+    inset 0 -2px 4px #10193b29;
+}
+.wish-rings {
+  width: min(222px, 100%);
+  gap: 2px;
+}
+.wish-rings i {
+  width: 100%;
+}
+.wish-key {
+  justify-content: center;
+  min-height: 27px;
+  font-size: 12px;
+  color: var(--body);
+  margin-top: 4px;
+}
+.wish-key strong {
+  font-weight: 690;
+  color: #12366d;
+}
+.wish-key i {
+  width: 18px;
+}
+.wish-note {
+  margin-top: 13px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--body);
+  text-wrap: pretty;
+}
+@container (max-width:465px) {
+  .wish-hero p {
+    font-size: 13px;
+    line-height: 1.42;
+    max-width: 57%;
+  }
+  .wish-hero > strong em {
+    display: block;
+    font-size: 1.41em;
+  }
+}
+@media (max-width: 685px) {
+  .wish-family {
+    padding: 12px;
+  }
+  .wish-hero {
+    padding: 21px;
+  }
+  .wish-hero:before {
+    background-size: 56% auto;
+    background-position: 113% 38%;
+  }
+  .wish-hero:after {
+    background-size: 169%;
+    background-position: 72% 45%;
+  }
+  .wish-hero p {
+    max-width: 51%;
+  }
+  .wish-reply {
+    padding: 15px;
+  }
+  .wish-reply .wish-buttons {
+    gap: 4px;
+  }
+  .wish-reply .btn.sm {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 469px) {
+  .wish-detail {
+    gap: 1px;
+  }
+  .wish-stage {
+    height: clamp(181px, 29svh, 255px);
+  }
+  .wish-label {
+    margin-bottom: 11px;
+  }
+  .wish-label span {
+    font-size: 13px;
+  }
+  .wish-note {
+    font-size: 12px;
+  }
+  .wish-caption {
+    margin: 11px 0 6px;
+  }
+  .wish-detail button {
+    font-size: 10.5px;
+  }
+  .modal-inside > footer > .wish-buttons {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .modal-inside > footer > .wish-buttons .btn {
+    font-size: 13px;
+    gap: 5px;
+    padding-inline: 12px;
+    min-height: 41px;
+  }
+}
+@media (max-width: 368px) {
+  .wish-family {
+    padding: 9px;
+  }
+  .wish-hero {
+    padding: 18px 16px;
+  }
+  .wish-detail {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2px 4px;
+  }
+  .wish-detail button {
+    flex-direction: row;
+    justify-content: center;
+    gap: 3px;
+  }
+  .wish-detail i {
+    width: 17px;
+    flex: 0 0 17px;
+  }
+  .wish-reply .wish-buttons {
+    gap: 7px;
+  }
+}

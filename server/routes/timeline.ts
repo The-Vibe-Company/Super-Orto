@@ -3,7 +3,7 @@ import { pool } from '../db.ts'
 import { absent } from '../http.ts'
 import { idSchema } from '../../shared/models.ts'
 import { at, formatDay } from '../../shared/dates.ts'
-import { states, type Visit } from '../../shared/planning.ts'
+import { states, timeText, type Visit } from '../../shared/planning.ts'
 import { departureActions } from '../../shared/departures.ts'
 import { marks, type Marking } from '../../shared/clinical.ts'
 import { labStates, type LabState } from '../../shared/operations.ts'
@@ -66,6 +66,14 @@ type Rows = {
     channel: Channel | null
   })[]
   forms: (Identified & { submitted: string; title: string; reviewed: boolean })[]
+  colours: (Identified & {
+    chosen: string
+    day: string
+    minute: number
+    family: boolean
+    reviewed: boolean
+    ended: boolean
+  })[]
   chart: (IdentifiedBy & { created: string; version: number; teeth: number[]; marking: Marking })[]
   care: (IdentifiedBy & {
     day: string
@@ -106,6 +114,10 @@ function historySql(clinical: boolean) {
     reminders: `t.id,t.created_at AS created,t.action,t.kind,t.channel,u.name AS author FROM reminder_events t ${author}`,
     forms:
       "t.id,t.submitted_at AS submitted,t.spec->>'title' AS title,t.reviewed_at IS NOT NULL AS reviewed FROM questionnaires t",
+    colours: clinical
+      ? `t.id,t.chosen_at AS chosen,t.day,t.minute,t.link_id IS NOT NULL AS family,
+         t.reviewed_at IS NOT NULL AS reviewed,t.ended_at IS NOT NULL AS ended FROM colour_wishes t`
+      : null,
     chart: clinical
       ? `t.id,t.created_at AS created,t.version,t.teeth,t.marking,u.name AS author FROM chart_entries t ${author}`
       : null,
@@ -128,6 +140,7 @@ function historySql(clinical: boolean) {
     departures: " AND t.action IN ('finish','reopen')",
     files: clinical ? '' : " AND t.category='Administratif'",
     forms: ' AND t.submitted_at IS NOT NULL' + (clinical ? '' : " AND t.spec->>'clinical'='false'"),
+    colours: ' AND t.chosen_at IS NOT NULL',
   }
   const keys = Object.keys(parts) as (keyof Rows)[]
   const projected = keys.map((k) =>
@@ -326,6 +339,15 @@ function compile(rows: Rows): EventItem[] {
       title: f.title,
       status: f.reviewed ? 'Relu' : 'À relire',
       info: 'Questionnaire reçu',
+    })
+  for (const palette of rows.colours)
+    out.push({
+      source: 'colour',
+      id: palette.id,
+      ...timed(palette.chosen),
+      title: palette.family ? 'Palette transmise par la famille' : 'Palette choisie au cabinet',
+      info: 'Séance du ' + formatDay(palette.day, 'd LLLL yyyy') + ' à ' + timeText(palette.minute),
+      status: palette.ended ? 'Classée' : palette.reviewed ? 'Consultée' : 'À découvrir',
     })
   for (const l of rows.letters)
     out.push({ source: 'letter', id: l.id, day: l.day, title: l.title, status: letterStates[l.status] })

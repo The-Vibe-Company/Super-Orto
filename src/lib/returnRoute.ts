@@ -31,7 +31,7 @@ const modules: Record<string, Entry> = {
   },
   familles: {
     label: 'Familles',
-    fields: { vue: ['pending', 'homes', 'links', 'forms', 'offers', 'history'] },
+    fields: { vue: ['pending', 'homes', 'links', 'forms', 'offers', 'history', 'couleurs'] },
   },
   'familles/premiere-visite': { label: 'Premières visites' },
   'correspondants/courriers': { label: 'Courriers' },
