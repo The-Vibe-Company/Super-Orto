@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pause, Play, Rotate3D, RotateCcw } from 'lucide-react'
+import { Pause, Play, Rotate3D, RotateCcw, Orbit } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import type { SculptureView } from './experience'
 import { useNear } from '../lib/useNear'
 
@@ -123,6 +124,10 @@ export function Sculpture() {
             </button>
           </>
         )}
+        <Link className="prism-immersion" to="/immersion" aria-label="Immersion 3D" title="Immersion 3D">
+          <Orbit size={19} />
+          <span>Immersion</span>
+        </Link>
       </div>
       {supported && (
         <span className="prism-hint">

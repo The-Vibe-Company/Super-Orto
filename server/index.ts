@@ -130,30 +130,46 @@ app.get(['/', '/index.html'], async (_req, res) => {
   )
   res.set('Cache-Control', 'no-cache').type('html').send(landing)
 })
-// Provide the film's share card to clients that do not execute the application.
-let film: string | undefined
-app.get('/film', async (_req, res) => {
-  const title = 'Super Orto · Le cabinet en 32 secondes'
-  const description =
-    'Découvrez le planning, l’accueil, le suivi des aligneurs et l’imagerie 3D du Cabinet Azur, avec des patients fictifs.'
-  film ??= (await readFile('dist/index.html', 'utf8'))
+// Public link previews should work without running WebGL or the video player.
+function shareCard(document: string, title: string, description: string) {
+  return document
     .replace(/<title>.*?<\/title>/, '<title>' + title + '</title>')
     .replace(/(<meta property="og:title" content=")[^"]+/, '$1' + title)
     .replace(
       /(<meta (?:name="description"|property="og:description") content=")[^"]+/g,
       '$1' + description,
     )
+}
+let immersion: string | undefined
+app.get('/immersion', async (_req, res) => {
+  immersion ??= shareCard(
+    await readFile('dist/index.html', 'utf8'),
+    'Super Orto · Immersion 3D',
+    'Faites tourner trois sculptures de lumière. Transformez la dent en arcade, puis en sourire, et partagez votre vue.',
+  )
+    .replace(/(<meta property="og:image" content=")[^"]+/, '$1' + appUrl + '/immersion/partage.jpg')
     .replace(
-      '<meta property="og:type" content="website" />',
-      [
-        '<meta property="og:type" content="video.other" />',
-        '<meta property="og:url" content="' + appUrl + '/film" />',
-        '<meta property="og:video" content="' + appUrl + '/super-orto.mp4" />',
-        '<meta property="og:video:type" content="video/mp4" />',
-        '<meta property="og:video:width" content="1920" />',
-        '<meta property="og:video:height" content="1080" />',
-      ].join('\n    '),
+      /(<meta property="og:image:alt" content=")[^"]+/,
+      '$1Super Orto · Molaire en particules de lumière bleue',
     )
+  res.set('Cache-Control', 'no-cache').type('html').send(immersion)
+})
+let film: string | undefined
+app.get('/film', async (_req, res) => {
+  const title = 'Super Orto · Le cabinet en 32 secondes'
+  const description =
+    'Découvrez le planning, l’accueil, le suivi des aligneurs et l’imagerie 3D du Cabinet Azur, avec des patients fictifs.'
+  film ??= shareCard(await readFile('dist/index.html', 'utf8'), title, description).replace(
+    '<meta property="og:type" content="website" />',
+    [
+      '<meta property="og:type" content="video.other" />',
+      '<meta property="og:url" content="' + appUrl + '/film" />',
+      '<meta property="og:video" content="' + appUrl + '/super-orto.mp4" />',
+      '<meta property="og:video:type" content="video/mp4" />',
+      '<meta property="og:video:width" content="1920" />',
+      '<meta property="og:video:height" content="1080" />',
+    ].join('\n    '),
+  )
   res.set('Cache-Control', 'no-cache').type('html').send(film)
 })
 app.use(express.static('dist', { index: false, maxAge: '1h' }))

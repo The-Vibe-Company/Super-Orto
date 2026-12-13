@@ -884,3 +884,76 @@
     background-image: url('/sillage-mini.webp');
   }
 }
+.prism-immersion {
+  color: #e7f2ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  min-width: 40px;
+  border-radius: 99px;
+  background: #f1fbff0a;
+  border: 1px solid #d5ecff42;
+  margin-left: 6px;
+  padding-inline: 15px;
+  transition: background 0.24s;
+}
+.prism-immersion:hover {
+  background: #f1fbff21;
+}
+.prism-immersion svg {
+  color: #b5edff;
+}
+@media (min-width: 781px) and (max-width: 1280px), (max-width: 650px) {
+  .prism-immersion {
+    padding: 0;
+  }
+  .prism-immersion span {
+    display: none;
+  }
+}
+
+@media (max-width: 580px) {
+  .prism-tools {
+    height: 45px;
+    bottom: calc(var(--deck) * 0.5 - 24px);
+  }
+}
+@media (min-width: 360px) and (max-width: 580px) {
+  .prism-tools {
+    gap: 3px;
+  }
+  .prism-tools button {
+    min-width: 37px;
+  }
+  .prism-immersion {
+    padding: 0 10px;
+    gap: 6px;
+    min-height: 37px;
+    font-size: 12px;
+    margin-left: 2px;
+  }
+  .prism-immersion svg {
+    width: 17px;
+  }
+  .prism-immersion span {
+    display: inline;
+  }
+}
+/* Frame the sculpture in the actual space left by the title, after line wrapping. */
+@supports (width: 1cqh) {
+  @media (max-width: 780px), (max-aspect-ratio: 4/5) and (max-width: 1024px) {
+    .hero-copy {
+      flex: none;
+    }
+    .sculpture {
+      container-type: size;
+      flex: 1 1 0;
+      min-height: calc(var(--deck) + 188px);
+    }
+    .sculpture-art {
+      width: min(calc(var(--art) * 0.966), calc(100cqh - var(--deck)));
+    }
+  }
+}
