@@ -1,3 +1,4 @@
+import { TourStart, type Walkthrough } from './Discovery'
 import { DailyCheck } from './Routine'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -62,7 +63,7 @@ function useToday() {
     expected,
   }
 }
-export function Home() {
+export function Home({ tour }: { tour: Walkthrough }) {
   const { identity, newPatient, patients, clinic } = useWorkspace()
   const { stamp, day, visits, people, error, isPending, list, done, waiting, seated, expected } =
     useToday()
@@ -117,6 +118,7 @@ export function Home() {
           </button>
         </div>
       </header>
+      {!!identity.user.demoUntil && !firstTime && !tour.active && <TourStart tour={tour} />}
       {firstTime && clinic.role === 'owner' && (
         <section className="start-panel">
           <div>

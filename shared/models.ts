@@ -3,7 +3,14 @@ import { today } from './dates.ts'
 
 export const roles = { owner: 'Responsable', practitioner: 'Praticien', assistant: 'Assistant' } as const
 export type Role = keyof typeof roles
-export type Account = { id: string; name: string; email: string; emailVerified: boolean }
+export const guestHours = 2
+export type Account = {
+  demoUntil?: string
+  id: string
+  name: string
+  email: string
+  emailVerified: boolean
+}
 export type Member = { id: string; name: string; email: string; role: Role }
 export type ClinicRef = { id: string; name: string; role: Role }
 export type Identity = { user: Account; clinics: ClinicRef[]; mailAvailable: boolean }

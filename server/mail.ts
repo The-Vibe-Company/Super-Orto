@@ -21,7 +21,7 @@ const content = {
 } as const
 
 export async function sendMail(type: keyof typeof content, to: string, link: string) {
-  if (!mailAvailable) return false
+  if (!mailAvailable || to.toLowerCase().endsWith('.invalid')) return false
   const { title, body, action, duration } = content[type]
   const footer =
     'Ce lien reste valable pendant ' +

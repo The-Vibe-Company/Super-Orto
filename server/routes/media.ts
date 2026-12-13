@@ -9,7 +9,7 @@ import { idSchema, versionSchema } from '../../shared/models.ts'
 import {
   fileMetaSchema,
   renameSchema,
-  storageLimit,
+  cabinetLimit,
   uploadSize,
   type FileMeta,
 } from '../../shared/media.ts'
@@ -138,7 +138,7 @@ mediaRouter.post(
       await scheduleLock(db, clinicId)
       await activePatient(db, clinicId, id)
       const { rows } = await db.query(quota, [clinicId])
-      if (rows[0].usage + file.original.length > storageLimit)
+      if (rows[0].usage + file.original.length > cabinetLimit(req.actor.demoUntil))
         throw new HttpError(
           409,
           'L’espace de démonstration du cabinet est plein. Supprimez des fichiers avant de réessayer.',

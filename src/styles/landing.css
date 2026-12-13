@@ -1286,3 +1286,31 @@
     font-size: 12px;
   }
 }
+.show-caption {
+  flex-wrap: wrap;
+}
+.show-caption a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--blue);
+  font-weight: 650;
+  margin-left: 6px;
+}
+.show-caption a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 680px) {
+  .show-caption {
+    font-size: 13px;
+    gap: 10px;
+  }
+  .show-caption > svg {
+    display: none;
+  }
+  .show-caption a {
+    width: 100%;
+    margin: 0;
+  }
+}

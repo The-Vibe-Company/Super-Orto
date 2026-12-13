@@ -4,9 +4,9 @@ import type { PoolClient } from 'pg'
 import { z } from 'zod'
 import { auth, appUrl } from './auth.ts'
 import { pool } from './db.ts'
-import { idSchema, type Account, type Role } from '../shared/models.ts'
+import { guestHours, idSchema, type Account, type Role } from '../shared/models.ts'
 
-type Context = { user: Account; clinicId: string; role: Role }
+export type Context = { user: Account; clinicId: string; role: Role }
 declare global {
   namespace Express {
     interface Request {
@@ -47,7 +47,11 @@ export const loggedIn: RequestHandler = async (req, _res, next) => {
   const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) })
   if (!session) throw new HttpError(401, 'Veuillez vous reconnecter.')
   const { id, name, email, emailVerified } = session.user
-  req.actor = { id, name, email, emailVerified }
+  if (session.user.isAnonymous) {
+    const until = new Date(session.user.createdAt.getTime() + guestHours * 3600000)
+    if (Date.now() >= until.getTime()) throw new HttpError(401, 'Votre démonstration a pris fin.')
+    req.actor = { id, name, email: '', emailVerified: false, demoUntil: until.toISOString() }
+  } else req.actor = { id, name, email, emailVerified }
   next()
 }
 export const inClinic: RequestHandler = async (req, _res, next) => {

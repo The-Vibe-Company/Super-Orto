@@ -97,8 +97,8 @@ familyRouter.post('/families', async (req, res) => {
       rows: [link],
     } = await db.query(
       `INSERT INTO family_links(clinic_id,digest,created_by,expires_at)
-     VALUES($1,$2,$3,now()+$4*interval '1 day') RETURNING id,created_by AS "createdBy",created_at AS "createdAt",expires_at AS "expiresAt"`,
-      [clinicId, digest(key), req.actor.id, days],
+     VALUES($1,$2,$3,LEAST(now()+$4*interval '1 day',$5::timestamptz)) RETURNING id,created_by AS "createdBy",created_at AS "createdAt",expires_at AS "expiresAt"`,
+      [clinicId, digest(key), req.actor.id, days, req.actor.demoUntil ?? null],
     )
     for (const p of patients) {
       await activePatient(db, clinicId, p.id)
@@ -109,7 +109,9 @@ familyRouter.post('/families', async (req, res) => {
       await audit(
         db,
         req.ctx,
-        'Lien famille créé pour ' + days + (days === 1 ? ' jour' : ' jours'),
+        req.actor.demoUntil
+          ? 'Lien famille créé pour la durée de la démonstration'
+          : 'Lien famille créé pour ' + days + (days === 1 ? ' jour' : ' jours'),
         p.id,
       )
     }

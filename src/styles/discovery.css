@@ -1,0 +1,133 @@
+.trial-bar,
+.trial-bar > *,
+.trial-enroll,
+.trial-guide,
+.trial-guide b,
+.trial-guide > div:last-child,
+.tour-begin,
+.tour-begin > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.trial-bar,
+.trial-guide,
+.tour-begin {
+  justify-content: space-between;
+}
+.trial-bar {
+  font-size: 13px;
+  color: #254f88;
+  padding: 6px clamp(20px, 3vw, 44px);
+  background: linear-gradient(112deg, #e1eeff, #ddecff 58%, #d1e5ff);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+.trial-bar .icon-btn {
+  width: 27px;
+  height: 27px;
+  color: #204779;
+}
+.trial-enroll {
+  color: #1353cd;
+  font-weight: 700;
+  gap: 4px;
+}
+.trial-enroll:hover {
+  text-decoration: underline;
+}
+.tour-begin,
+.trial-guide {
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  gap: 18px;
+  border-radius: 17px;
+  flex-wrap: wrap;
+  border: 1px solid #d5e6ff;
+  background:
+    radial-gradient(ellipse at 68% -220%, #a7d5ff, transparent 71%),
+    linear-gradient(104deg, #eff6ff, #e2f1ff);
+}
+.tour-begin > div:first-child {
+  gap: 14px;
+}
+.tour-begin h2 {
+  font-size: 17px;
+}
+.tour-begin > div > svg,
+.trial-guide b {
+  color: #1054ce;
+}
+.tour-begin p,
+.trial-guide p {
+  color: #375981;
+  font-size: 14px;
+  margin-top: 5px;
+  line-height: 1.55;
+}
+.trial-guide > div:first-child {
+  flex: 1 1 415px;
+}
+.trial-guide b {
+  font-size: 15px;
+}
+.trial-guide b span {
+  color: #7da6e7;
+}
+.trial-guide {
+  margin-top: -6px;
+}
+@media (max-width: 680px) {
+  .trial-bar {
+    padding: 7px 14px;
+    font-size: 12px;
+  }
+  .trial-bar > *,
+  .trial-bar {
+    gap: 6px;
+  }
+  .trial-info {
+    display: none;
+  }
+  .trial-enroll {
+    font-size: 12px;
+  }
+  .tour-begin,
+  .trial-guide {
+    padding: 17px;
+    gap: 14px;
+    margin-bottom: 15px;
+  }
+  .tour-begin > div > svg,
+  .trial-guide b svg {
+    display: none;
+  }
+  .tour-begin > div {
+    flex-wrap: wrap;
+  }
+  .tour-begin > div:last-child {
+    width: 100%;
+  }
+  .tour-begin .btn {
+    padding: 0 10px;
+    font-size: 12px;
+    gap: 6px;
+    flex: auto;
+  }
+  .tour-begin p,
+  .trial-guide p {
+    font-size: 13px;
+  }
+  .trial-guide > div:last-child {
+    margin-left: auto;
+  }
+}
+@media (max-width: 380px) {
+  .trial-enroll > svg,
+  .trial-bar > span > svg {
+    display: none;
+  }
+  .trial-bar {
+    padding-inline: 10px;
+  }
+}

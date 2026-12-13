@@ -10,6 +10,7 @@ import './styles/base.css'
 import { Landing } from './pages/Landing'
 import { queries } from './lib/api'
 
+const DemoPage = lazy(() => import('./pages/DemoPage'))
 const AuthPage = lazy(() => import('./pages/AuthPage'))
 const FamilyPage = lazy(() => import('./pages/FamilyPage'))
 const InvitePage = lazy(() => import('./pages/InvitePage'))
@@ -32,6 +33,7 @@ createRoot(document.getElementById('root')!).render(
             {Object.entries(routes).map(([path, mode]) => (
               <Route key={path} path={path} element={<AuthPage key={mode} mode={mode} />} />
             ))}
+            <Route path="/demo" element={<DemoPage />} />
             <Route path="/famille" element={<FamilyPage />} />
             <Route path="/invitation/:id" element={<InvitePage />} />
             <Route path="/app/*" element={<Practice />} />

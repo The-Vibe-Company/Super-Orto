@@ -46,7 +46,7 @@ const questions = [
   ],
   [
     'Comment essayer le logiciel ?',
-    'Sur cette page, sélectionnez un rendez-vous puis « Signaler l’arrivée » pour suivre un patient en salle d’attente. Dans votre espace, vous pourrez charger 16 dossiers fictifs pour essayer les autres outils.',
+    'Cliquez sur « Voir la démo » pour ouvrir votre propre cabinet fictif pendant deux heures, sans inscription. Pour retrouver votre travail d’un jour à l’autre, créez un compte séparé. Les dossiers de la démo ne sont pas transférés.',
   ],
   [
     'Que peut faire une famille depuis son téléphone ?',
@@ -131,16 +131,19 @@ export function Landing() {
               <Link to="/inscription" className="pill">
                 Créer mon espace <ArrowRight size={19} />
               </Link>
-              <a href="#apercu" className="pill light">
+              <Link to="/demo" className="pill light">
                 <Play size={16} fill="currentColor" /> Voir la démo
-              </a>
+              </Link>
             </div>
           </div>
           <AlignerTracker step={step} setStep={setStep} />
         </main>
         <Showcase />
         <p className="show-caption">
-          <CirclePlay size={17} /> Sélectionnez un rendez-vous pour essayer la démo.
+          <CirclePlay size={17} /> Sélectionnez un rendez-vous pour essayer le planning.{' '}
+          <Link to="/demo">
+            Explorer le cabinet complet <ArrowRight size={15} />
+          </Link>
         </p>
       </div>
       <DayTour step={step} setStep={setStep} />
@@ -199,6 +202,7 @@ export function Landing() {
       <footer className="land-width">
         <Brand small />
         <span>© {new Date().getFullYear()} Super Orto</span>
+        <Link to="/demo">Cabinet de démonstration</Link>
         <a href="#faq">Questions fréquentes</a>
         <a
           href="#principal"

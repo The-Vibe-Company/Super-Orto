@@ -1,3 +1,4 @@
+import { insertExamples } from './examples.ts'
 import { today } from '../../shared/dates.ts'
 import { HttpError } from '../http.ts'
 import { Router } from 'express'
@@ -14,13 +15,15 @@ accountRouter.get('/me', async (req, res) => {
     const created = await db.query(
       `INSERT INTO clinics (owner_id,name) VALUES ($1,$2)
       ON CONFLICT(owner_id) DO NOTHING RETURNING id`,
-      [user.id, 'Cabinet de ' + user.name.slice(0, 85)],
+      [user.id, user.demoUntil ? 'Cabinet Azur' : 'Cabinet de ' + user.name.slice(0, 85)],
     )
-    if (created.rowCount)
+    if (created.rowCount) {
       await db.query("INSERT INTO clinic_members (clinic_id,user_id,role) VALUES ($1,$2,'owner')", [
         created.rows[0].id,
         user.id,
       ])
+      if (user.demoUntil) await insertExamples(db, { user, role: 'owner', clinicId: created.rows[0].id })
+    }
     return (
       await db.query(
         `SELECT c.id,c.name,m.role FROM clinic_members m JOIN clinics c ON c.id=m.clinic_id
@@ -29,7 +32,7 @@ accountRouter.get('/me', async (req, res) => {
       )
     ).rows
   })
-  res.json({ user, clinics, mailAvailable })
+  res.json({ user, clinics, mailAvailable: !user.demoUntil && mailAvailable })
 })
 
 export const clinicRouter = Router({ mergeParams: true })
@@ -38,7 +41,7 @@ clinicRouter.get('/', async (req, res) => {
   const [detail, members] = await Promise.all([
     pool.query('SELECT name,version,settings FROM clinics WHERE id=$1', [id]),
     pool.query(
-      `SELECT u.id,u.name,u.email,m.role FROM clinic_members m JOIN "user" u ON u.id=m.user_id
+      `SELECT u.id,u.name, CASE WHEN u."isAnonymous" THEN '' ELSE u.email END AS email,m.role FROM clinic_members m JOIN "user" u ON u.id=m.user_id
       WHERE clinic_id=$1 ORDER BY joined_at`,
       [id],
     ),

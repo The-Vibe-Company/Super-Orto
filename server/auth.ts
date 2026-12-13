@@ -2,7 +2,9 @@ import { betterAuth } from 'better-auth'
 import { getMigrations } from 'better-auth/db/migration'
 import { pool } from './db.ts'
 import { mailAvailable, sendMail } from './mail.ts'
-import { APIError } from 'better-auth/api'
+import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api'
+import { anonymous } from 'better-auth/plugins/anonymous'
+import { guestHours } from '../shared/models.ts'
 
 const secret = process.env.BETTER_AUTH_SECRET
 if (!secret || secret.length < 32) throw new Error('BETTER_AUTH_SECRET manquant ou trop court')
@@ -16,7 +18,16 @@ export const auth = betterAuth({
   baseURL: appUrl,
   secret,
   database: pool,
+  plugins: [
+    anonymous({ generateName: () => 'Camille Dumas', emailDomainName: 'demo.super-orto.invalid' }),
+  ],
   trustedOrigins: [appUrl],
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === '/sign-in/anonymous' && (await getSessionFromCtx(ctx, { disableRefresh: true })))
+        throw new APIError('CONFLICT', { message: 'Un cabinet est déjà ouvert sur cet appareil.' })
+    }),
+  },
   advanced: {
     cookiePrefix: 'superorto',
     useSecureCookies: appUrl.startsWith('https:'),
@@ -44,6 +55,14 @@ export const auth = betterAuth({
   session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 12 },
   user: { deleteUser: { enabled: true } },
   databaseHooks: {
+    session: {
+      create: {
+        before: async (data, ctx) => {
+          if (ctx?.path === '/sign-in/anonymous')
+            return { data: { ...data, expiresAt: new Date(Date.now() + guestHours * 3600000) } }
+        },
+      },
+    },
     user: {
       create: {
         before: async (user) => {
@@ -74,6 +93,7 @@ export const auth = betterAuth({
     window: 60,
     max: 90,
     customRules: {
+      '/sign-in/anonymous': { window: 60, max: 5 },
       '/sign-up/email': { window: 60, max: 5 },
       '/sign-in/email': { window: 60, max: 10 },
       '/request-password-reset': { window: 120, max: 3 },
@@ -84,4 +104,13 @@ export const auth = betterAuth({
 export async function prepareAuth() {
   const migrations = await getMigrations(auth.options)
   await migrations.runMigrations()
+}
+
+// Only the guest marker set by Better Auth makes an account eligible for removal.
+export async function purgeExpiredDemos() {
+  await pool.query(
+    `DELETE FROM "user" WHERE "isAnonymous" IS TRUE
+      AND "createdAt" <= now() - $1 * interval '1 hour'`,
+    [guestHours],
+  )
 }

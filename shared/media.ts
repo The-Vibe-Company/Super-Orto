@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { versionSchema } from './models.ts'
 export const uploadSize = 8 * 1024 * 1024
-export const storageLimit = 100 * 1024 * 1024
+export const cabinetLimit = (demoUntil?: string) => (demoUntil ? 16 : 100) * 1024 * 1024
 export const categories = [
   'Photo',
   'Radiographie',

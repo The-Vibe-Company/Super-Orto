@@ -1,3 +1,4 @@
+import { EndTrial } from './Discovery'
 import { TemplateLibrary } from './NoteTemplates'
 import { Team } from './Team'
 import '../styles/team.css'
@@ -361,7 +362,8 @@ function ClinicSettings() {
             <div>
               <b>{m.name}</b>
               <small>
-                {roles[m.role]} · {m.email}
+                {roles[m.role]}
+                {m.email && ' · ' + m.email}
               </small>
             </div>
           </div>
@@ -373,15 +375,16 @@ function ClinicSettings() {
 
 export function Preferences() {
   const [params, setParams] = useSearchParams()
-  const { clinic } = useWorkspace()
+  const { clinic, identity } = useWorkspace()
+  const demo = identity.user.demoUntil
   const tabs = [
-    ['compte', 'Compte'],
+    ...(demo ? [] : [['compte', 'Compte']]),
     ['cabinet', 'Cabinet'],
-    ['equipe', 'Équipe'],
+    ...(demo ? [] : [['equipe', 'Équipe']]),
     ...(clinic.role !== 'assistant' ? [['modeles', 'Modèles']] : []),
     ...(clinic.role === 'owner' ? [['journal', 'Journal']] : []),
   ]
-  const tab = tabs.find(([key]) => key === params.get('onglet'))?.[1] ?? 'Compte'
+  const tab = tabs.find(([key]) => key === params.get('onglet'))?.[1] ?? tabs[0][1]
   const items = useResource<Activity[]>('/activity', tab === 'Journal')
   return (
     <>
@@ -390,10 +393,14 @@ export function Preferences() {
           <h1>Paramètres</h1>
           <p>Votre profil et les préférences du cabinet.</p>
         </div>
-        <button className="btn light" onClick={() => signOut().catch((e) => toast.error(e.message))}>
-          <LogOut size={16} />
-          Se déconnecter
-        </button>
+        {demo ? (
+          <EndTrial />
+        ) : (
+          <button className="btn light" onClick={() => signOut().catch((e) => toast.error(e.message))}>
+            <LogOut size={16} />
+            Se déconnecter
+          </button>
+        )}
       </div>
       <div className="tab-row detail-tabs">
         {tabs.map(([key, t]) => (

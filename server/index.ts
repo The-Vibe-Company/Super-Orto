@@ -4,7 +4,7 @@ import express from 'express'
 import compression from 'compression'
 import helmet from 'helmet'
 import { toNodeHandler } from 'better-auth/node'
-import { auth, prepareAuth } from './auth.ts'
+import { auth, prepareAuth, purgeExpiredDemos } from './auth.ts'
 import { pool, migrate } from './db.ts'
 import { sameOrigin, loggedIn, inClinic, errors } from './http.ts'
 import { accountRouter, clinicRouter } from './routes/clinics.ts'
@@ -22,6 +22,10 @@ import { patientsRouter } from './routes/patients.ts'
 import { resolve } from 'node:path'
 
 await migrate(prepareAuth)
+const purge = () => purgeExpiredDemos().catch(() => console.error('Nettoyage des essais à reprendre'))
+void purge()
+const cleanup = setInterval(purge, 5 * 60_000)
+cleanup.unref()
 const app = express()
 app.disable('x-powered-by')
 app.set('trust proxy', 1)
@@ -81,4 +85,7 @@ app.get('/{*path}', (_req, res) => {
 app.use(errors)
 const port = Number(process.env.PORT ?? 3109)
 const server = app.listen(port, '0.0.0.0', () => console.log('Super Orto · port', port))
-process.on('SIGTERM', () => server.close(() => void pool.end()))
+process.on('SIGTERM', () => {
+  clearInterval(cleanup)
+  server.close(() => void pool.end())
+})

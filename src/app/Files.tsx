@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { Box } from 'lucide-react'
 import { ModelView } from '../components/ModelView'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
@@ -22,7 +23,7 @@ import { formatDay, today } from '../../shared/dates'
 import {
   categories,
   sizeLabel,
-  storageLimit,
+  cabinetLimit,
   uploadSize,
   type FileInfo,
   type FileLibrary,
@@ -54,7 +55,8 @@ function EditFile({
   onClose: () => void
   used: number
 }) {
-  const { url, clinic, refresh } = useWorkspace()
+  const { url, clinic, refresh, identity } = useWorkspace()
+  const storageLimit = cabinetLimit(identity.user.demoUntil)
   const write = useWrite()
   const adminOnly = clinic.role === 'assistant'
   const { busy, run, error, setError } = useAction()
@@ -90,7 +92,7 @@ function EditFile({
       return
     }
     if (arr.reduce((n, f) => n + f.size, used) > storageLimit) {
-      setError('Cet envoi dépasserait la limite de 100 Mo du cabinet.')
+      setError('Cet envoi dépasserait la limite de ' + sizeLabel(storageLimit) + ' du cabinet.')
       return
     }
     setFiles(arr)
@@ -349,12 +351,16 @@ export function Files({
   actions?: ReactNode
 }) {
   const path = '/patients/' + patientId + '/files'
-  const { url, clinic } = useWorkspace()
+  const { url, clinic, identity } = useWorkspace()
+  const storageLimit = cabinetLimit(identity.user.demoUntil)
   const base = url + path
   const { data, error, isPending } = useResource<FileLibrary>(path)
   const write = useWrite()
   const [dialog, setDialog] = useState<'new' | 'compare' | ''>('')
-  const [model, showModel] = useState<FileInfo | true>()
+  const [params, setParams] = useSearchParams()
+  const [model, showModel] = useState<FileInfo | true | undefined>(() =>
+    params.get('vue') === '3d' && clinic.role !== 'assistant' ? true : undefined,
+  )
   const [edit, setEdit] = useState<FileInfo>(),
     [remove, setRemove] = useState<FileInfo>(),
     [view, setView] = useState<FileInfo>()
@@ -430,7 +436,9 @@ export function Files({
           })}
         </select>
         <div className="storage-meter">
-          <small>Espace du cabinet · {sizeLabel(data.usage)} sur 100 Mo</small>
+          <small>
+            Espace du cabinet · {sizeLabel(data.usage)} sur {sizeLabel(storageLimit)}
+          </small>
           <progress aria-label="Espace utilisé" value={data.usage} max={storageLimit} />
         </div>
       </div>
@@ -526,7 +534,14 @@ export function Files({
         <Modal
           title={model === true ? 'Exploration 3D' : model.title}
           icon={Box}
-          onClose={() => showModel(undefined)}
+          onClose={() => {
+            showModel(undefined)
+            if (params.get('vue') === '3d') {
+              const next = new URLSearchParams(params)
+              next.delete('vue')
+              setParams(next, { replace: true })
+            }
+          }}
           wide="large"
         >
           <ModelView url={model === true ? undefined : fileUrl(base, model, 'original')} />

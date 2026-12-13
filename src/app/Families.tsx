@@ -134,7 +134,7 @@ export function FamilyShare({
   onClose: () => void
   onCreated?: (link: CreatedLink) => void
 }) {
-  const { patients } = useWorkspace()
+  const { patients, identity } = useWorkspace()
   const alias = (p: PatientSummary, n: number) =>
     p.isExample ? p.firstName.slice(0, 38) : 'Patient ' + n
   const [chosen, setChosen] = useState<ShareInput['patients']>(
@@ -246,16 +246,26 @@ export function FamilyShare({
             </button>
           )
         )}
-        <label className="field">
-          Durée de validité
-          <select name="days" defaultValue="7">
-            {lifetimes.map((n) => (
-              <option key={n} value={n}>
-                {n === 1 ? '24 heures' : n + ' jours'}
-              </option>
-            ))}
-          </select>
-        </label>
+        {identity.user.demoUntil ? (
+          <>
+            <input type="hidden" name="days" value="1" />
+            <p className="hint">
+              Ce lien expirera à la fin de votre démo, au plus tard à{' '}
+              {formatDay(identity.user.demoUntil, 'HH:mm')}.
+            </p>
+          </>
+        ) : (
+          <label className="field">
+            Durée de validité
+            <select name="days" defaultValue="7">
+              {lifetimes.map((n) => (
+                <option key={n} value={n}>
+                  {n === 1 ? '24 heures' : n + ' jours'}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="family-consent">
           <input type="checkbox" required />
           Je confirme que les dossiers sont fictifs et que ce groupe peut partager le même agenda.
@@ -459,7 +469,7 @@ function RequestCard({
 }
 export function Families({ patient }: { patient?: PatientSummary }) {
   const { links, requests, isPending, error } = useFamilyDesk()
-  const { refresh } = useWorkspace()
+  const { refresh, identity } = useWorkspace()
   const { people, visits } = useVisits()
   const [tab, setTab] = useSectionView(['pending', 'links', 'offers', 'history'])
   const { data: offers = [] } = useOffers()
@@ -602,7 +612,10 @@ export function Families({ patient }: { patient?: PatientSummary }) {
             </li>
           </ol>
           <p>
-            Les liens expirent après 1, 7 ou 30 jours. Vous pouvez les désactiver dans « Liens actifs ».
+            {identity.user.demoUntil
+              ? 'Les liens expirent à la fin de cette démo.'
+              : 'Les liens expirent après 1, 7 ou 30 jours.'}{' '}
+            Vous pouvez les désactiver dans « Liens actifs ».
           </p>
         </aside>
       </div>

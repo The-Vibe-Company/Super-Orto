@@ -1,3 +1,4 @@
+import { useWalkthrough, EndTrial, TrialBar } from './Discovery'
 import { MessagesSquare } from 'lucide-react'
 import { Families } from './Families'
 import { ChartNoAxesCombined } from 'lucide-react'
@@ -45,7 +46,7 @@ import {
   type PatientSummary,
 } from '../../shared/models'
 import { formatDay } from '../../shared/dates'
-import { api, ApiError, queries, signOut } from '../lib/api'
+import { api, ApiError, queries, signOut, leavingSession } from '../lib/api'
 import { Brand } from '../components/Brand'
 import { Avatar, Empty, ErrorBox, Modal, Working } from '../components/Controls'
 import { WorkspaceContext, useWorkspace, useLiveResource } from './context'
@@ -166,6 +167,7 @@ function QuickFind({ onClose, onAdd }: { onClose: () => void; onAdd: (type: stri
 function Shell() {
   const { identity, clinic, openSearch } = useWorkspace()
   const { user } = identity
+  const tour = useWalkthrough()
   const invites = useInvitations(user.emailVerified)
   const { visits } = useVisits(),
     { tasks } = useTasks()
@@ -246,17 +248,21 @@ function Shell() {
               <Avatar name={user.name} size={35} color={1} />
               <span>
                 {user.name}
-                <small>{user.email}</small>
+                <small>{user.demoUntil ? 'Visiteur' : user.email}</small>
               </span>
             </button>
-            <button
-              className="icon-btn"
-              title="Se déconnecter"
-              aria-label="Se déconnecter"
-              onClick={() => signOut().catch((e) => toast.error(e.message))}
-            >
-              <LogOut size={18} />
-            </button>
+            {user.demoUntil ? (
+              <EndTrial compact />
+            ) : (
+              <button
+                className="icon-btn"
+                title="Se déconnecter"
+                aria-label="Se déconnecter"
+                onClick={() => signOut().catch((e) => toast.error(e.message))}
+              >
+                <LogOut size={18} />
+              </button>
+            )}
           </div>
         </div>
       </aside>
@@ -299,10 +305,12 @@ function Shell() {
             </button>
           </div>
         </header>
+        {user.demoUntil && <TrialBar until={user.demoUntil} />}
         <main className="app-main">
+          {tour.bar}
           <Routes>
             <Route index element={<Navigate to="aujourdhui" replace />} />
-            <Route path="aujourdhui" element={<Home />} />
+            <Route path="aujourdhui" element={<Home tour={tour} />} />
             <Route path="agenda" element={<Agenda />} />
             <Route path="accueil" element={<WaitingRoom />} />
             <Route path="taches" element={<Tasks />} />
@@ -350,14 +358,16 @@ function Shell() {
               <Settings size={16} />
               Paramètres du cabinet
             </Link>
-            <Link
-              className="btn light"
-              to="/app/parametres?onglet=equipe"
-              onClick={() => setSwitcher(false)}
-            >
-              <UsersRound size={16} />
-              Équipe
-            </Link>
+            {!user.demoUntil && (
+              <Link
+                className="btn light"
+                to="/app/parametres?onglet=equipe"
+                onClick={() => setSwitcher(false)}
+              >
+                <UsersRound size={16} />
+                Équipe
+              </Link>
+            )}
           </div>
         </Modal>
       )}
@@ -380,6 +390,15 @@ function Shell() {
             <p>
               Utilisez <kbd>Échap</kbd> pour fermer une fenêtre.
             </p>
+            <button
+              className="btn"
+              onClick={() => {
+                setHelp(false)
+                tour.start()
+              }}
+            >
+              Commencer la visite <ArrowRight size={17} />
+            </button>
             <Link className="link" to="/">
               Revoir la démo interactive →
             </Link>
@@ -484,8 +503,9 @@ export default function Practice() {
   })
   useEffect(() => {
     const reset = () => {
+      if (leavingSession) return
       queries.clear()
-      window.location.replace('/connexion')
+      window.location.replace(identity.data?.user.demoUntil ? '/demo' : '/connexion')
     }
     const channel = new BroadcastChannel('super-orto-session')
     channel.onmessage = (e) => {
@@ -502,9 +522,9 @@ export default function Practice() {
       window.removeEventListener('session-ended', reset)
       window.removeEventListener('pageshow', restore)
     }
-  }, [])
+  }, [identity.data?.user.demoUntil])
   if (identity.error instanceof ApiError && identity.error.status === 401)
-    return <Navigate to="/connexion" replace />
+    return <Navigate to={identity.data?.user.demoUntil ? '/demo' : '/connexion'} replace />
   if (identity.error) return <Failure error={identity.error} />
   if (!identity.data) return <Working label="Connexion au cabinet…" />
   const clinic =
