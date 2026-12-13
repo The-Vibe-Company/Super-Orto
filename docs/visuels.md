@@ -165,6 +165,12 @@ node scripts/share.mjs
 - [Cristal](../public/cristal.webp), [nacre](../public/nacre.webp) et [empreinte](../public/empreinte.webp) sont trois rendus fixes du même objet. Ils restent disponibles sans WebGL. [La signature en verre](../public/sourire.webp) est obtenue avec le même moteur et les deux arcs du logo.
 - [La carte de partage](../public/partage.jpg) est composée à partir du texte, de la marque et du rendu de la vitrine, en 1 200 × 630 pixels.
 
+### La lumière d’ouverture
+
+Sur l’[accueil](https://super-orto-production.up.railway.app/), un [faisceau en volume](../src/prism/glide.vert) fait le tour de la molaire. Sa course de trois secondes part des racines et se termine sur une pointe de la couronne. Deux halos, douze fils et un nuage de particules suivent la même courbe. Le [rendu](../src/prism/glide.ts) réutilise les sommets et la profondeur du cristal. La lumière se dissimule derrière les reliefs. Sur les appareils qui disposent de suffisamment de puissance graphique, les facettes proches du point lumineux scintillent.
+
+Le [lecteur](../src/prism/experience.ts) charge cette animation une fois la dent manipulable. Un geste sur le modèle, un changement de matière, le défilement ou la pause l’interrompt. Elle ne repart pas au retour dans l’onglet. Les vues partagées, le mode de réduction des animations et l’économie de données signalée par le navigateur conservent la sculpture sans cette entrée. Le rythme des premières images sert à ajuster la définition. Une mise en pause rétablit le calcul détaillé des reflets.
+
 ### Onze lamelles
 
 Sur l’accueil, le bouton « Déployer » lance la [découpe du cristal](../src/prism/sections.ts). Dix plans traversent les triangles du modèle. La triangulation des nouveaux contours conserve les creux entre les cuspides et sépare les deux racines. Un [test géométrique](../tests/sections.test.ts) vérifie que les onze couches sont fermées et que leur volume cumulé correspond à l’original. Cette illustration décorative ne représente pas une coupe anatomique.

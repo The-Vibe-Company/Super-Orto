@@ -18,6 +18,20 @@ test('Les lamelles sont chargées au premier clic, tournent au clavier et se ref
   test.setTimeout(52000)
   const calls: string[] = [],
     errors: string[] = []
+  // Vite serves a ?worker module and a ?worker_file script at the same
+  // pathname in development. Count actual starts in both builds.
+  await page.addInitScript(() => {
+    const Engine = window.Worker
+    window.Worker = class extends Engine {
+      constructor(...args: ConstructorParameters<typeof Worker>) {
+        super(...args)
+        if (String(args[0]).includes('sections.worker')) {
+          const record = document.documentElement.dataset
+          record.cuts = String(Number(record.cuts || 0) + 1)
+        }
+      }
+    }
+  })
   page.on('pageerror', (err) => errors.push(err.message))
   page.on('request', (r) => {
     const { pathname } = new URL(r.url())
@@ -29,11 +43,14 @@ test('Les lamelles sont chargées au premier clic, tournent au clavier et se ref
   const art = page.locator('.prism-shape')
   const before = await art.screenshot()
   expect(calls).toEqual([])
+  expect(await page.locator('html').getAttribute('data-cuts')).toBeNull()
   await open(page).click()
   await visibleAt(page, 100)
   const opened = await art.screenshot()
   expect(opened.equals(before)).toBe(false)
   expect(calls.some((url) => url.includes('sections.worker'))).toBe(true)
+  await expect(page.locator('html')).toHaveAttribute('data-cuts', '1')
+  const firstLoad = calls.slice()
   expect(calls.some((url) => url.startsWith('/api/') || url.startsWith('/lamelles/'))).toBe(false)
   await gap(page).press('ArrowLeft')
   await visibleAt(page, 99)
@@ -59,7 +76,8 @@ test('Les lamelles sont chargées au premier clic, tournent au clavier et se ref
   await expect.poll(async () => (await art.screenshot()).equals(before)).toBe(true)
   await open(page).click()
   await visibleAt(page, 100)
-  expect(calls.filter((s) => s.includes('sections.worker'))).toHaveLength(1)
+  await expect(page.locator('html')).toHaveAttribute('data-cuts', '1')
+  expect(calls).toEqual(firstLoad)
   expect(errors).toEqual([])
 })
 test('Un partage reprend la matière, le réglage et la rotation uniquement. Les commandes restent accessibles sur téléphone et tablette', async ({

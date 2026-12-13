@@ -13,6 +13,7 @@ export function mountSculpture(
   setState: (s: Ready) => void,
   pause: () => void,
   ready: (s: LayerState) => void,
+  entrance = false,
 ) {
   const builder = new BuildWorker()
   let engine: ReturnType<typeof prism> = null
@@ -37,6 +38,50 @@ export function mountSculpture(
   let positions: Float32Array | undefined
   let requested = false
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+  let welcome = entrance && !reduce.matches && !connection?.saveData && window.scrollY < 12
+  // Measure on a mid-sized frame first. A full-size, four-bounce probe
+  // would stall the start of the animation on software WebGL renderers.
+  let calibrating = welcome
+  if (calibrating) quality = 2
+  let loadingLight = false
+  let light: ReturnType<typeof import('./glide').glide> | undefined
+  let since = 0
+  const duration = 3
+  function endEntrance() {
+    welcome = false
+    if (!light) return
+    light.dispose()
+    light = undefined
+    delete canvas.dataset.gliding
+  }
+  // The surface, controls and interaction are already live before this one-shot
+  // effect loads. Never start it late or resume it over a user's chosen view.
+  function beginEntrance() {
+    if (!welcome || loadingLight || !engine || !moving || !positions) return
+    const count = positions.length / 3
+    loadingLight = true
+    void import('./glide')
+      .then(({ glide }) => {
+        if (
+          !welcome ||
+          !active ||
+          !engine ||
+          !moving ||
+          outside ||
+          document.hidden ||
+          reduce.matches ||
+          connection?.saveData ||
+          elapsed > 0.9
+        )
+          return
+        light = glide(engine.gl, count)
+        since = elapsed
+        canvas.dataset.gliding = 'true'
+        wake()
+      })
+      .catch(endEntrance)
+  }
   let adjusting = false,
     finishAdjustment = 0
   function adjust() {
@@ -55,6 +100,7 @@ export function mountSculpture(
     requestedGap = 0,
     animateGap = false
   function lift(fraction: number, direct = false) {
+    endEntrance()
     requestedGap = fraction
     animateGap = !direct
     if (direct) adjust()
@@ -95,7 +141,6 @@ export function mountSculpture(
     }
     if (!enabled || requested || !positions || window.scrollY < 12 || window.scrollY > 1900) return
     requested = true
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
     if (connection?.saveData) {
       positions = undefined
       return
@@ -119,8 +164,10 @@ export function mountSculpture(
   }
   function visibility() {
     last = 0
-    if (document.hidden) release()
-    else wake()
+    if (document.hidden) {
+      endEntrance()
+      release()
+    } else wake()
   }
   function stop() {
     if (!active) return
@@ -144,6 +191,7 @@ export function mountSculpture(
     positions = undefined
     controller.abort()
     original = undefined
+    endEntrance()
     sheets?.dispose()
     engine?.dispose()
   }
@@ -159,7 +207,7 @@ export function mountSculpture(
   }
   function resolution() {
     // When the user pauses, restore the full-resolution multi-bounce render.
-    const level = moving ? quality : adjusting || drag ? 3 : 0
+    const level = moving || (!live && welcome) ? quality : adjusting || drag ? 3 : 0
     const cap = [1220, 860, 635, 475][level]
     const target = Math.min(
       cap,
@@ -171,6 +219,16 @@ export function mountSculpture(
   function sample(delta: number) {
     if (slow || !moving || drag || !delta) return
     if (++sampled === 1) return
+    if (calibrating) {
+      budget += Math.min(delta, 125)
+      if (sampled < 4) return
+      const mean = budget / (sampled - 1)
+      if (mean <= 37) quality--
+      else if (mean > 45) quality++
+      calibrating = mean <= 37 && quality > 0
+      sampled = budget = 0
+      return
+    }
     if (!quality && delta > 110 && sampled > 2) {
       quality = 2
       sampled = budget = 0
@@ -195,7 +253,10 @@ export function mountSculpture(
       scroll()
       last = 0
       wake()
-    } else release()
+    } else {
+      endEntrance()
+      release()
+    }
   })
   function draw(now: number) {
     frame = 0
@@ -240,7 +301,15 @@ export function mountSculpture(
       if (canvas.dataset.opening !== value) canvas.dataset.opening = value
     }
     if (!sheets?.amount) pose.sections = undefined
-    engine.render(pose, resolution(), undefined, sheets?.amount ? sheets.draw : undefined)
+    if (light && (elapsed - since >= duration || !moving || reduce.matches)) endEntrance()
+    engine.render(
+      pose,
+      resolution(),
+      light
+        ? (turn) => light?.paint(turn, pose.zoom, (elapsed - since) / duration, quality === 3)
+        : undefined,
+      sheets?.amount ? sheets.draw : undefined,
+    )
     if (moving && (dirty || drag)) stream?.orient()
     if (!live) {
       live = true
@@ -252,6 +321,7 @@ export function mountSculpture(
     else last = 0
   }
   function scroll() {
+    if (window.scrollY >= 12) endEntrance()
     follow()
     if (!moving || outside) return
     dest.scroll = clamp(window.scrollY / innerHeight, 0, 1)
@@ -263,6 +333,7 @@ export function mountSculpture(
   }
   function press(e: PointerEvent) {
     if (e.button !== 0 || !e.isPrimary || drag) return
+    endEntrance()
     drag = {
       id: e.pointerId,
       x: e.clientX,
@@ -299,6 +370,7 @@ export function mountSculpture(
     drag = null
   }
   function freeze() {
+    endEntrance()
     moving = false
     stream?.update(false)
     release()
@@ -306,6 +378,7 @@ export function mountSculpture(
     change = -5
   }
   function reset() {
+    endEntrance()
     release()
     dest.mx = dest.my = 0
     if (!moving) dest.scroll = 0
@@ -322,6 +395,7 @@ export function mountSculpture(
     else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') dest.yaw += 15 * radians
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') dest.yaw -= 15 * radians
     else return
+    endEntrance()
     speed = 0
     e.preventDefault()
     wake()
@@ -349,6 +423,7 @@ export function mountSculpture(
       document.addEventListener('visibilitychange', visibility)
       scroll()
       dimensions()
+      beginEntrance()
     } catch {
       fail()
     }
@@ -358,6 +433,7 @@ export function mountSculpture(
     reset,
     lift,
     orient(yaw: number, pitch: number) {
+      endEntrance()
       dest.yaw = angle.yaw = yaw * radians
       dest.pitch = angle.pitch = pitch * radians
       wake()
@@ -373,12 +449,14 @@ export function mountSculpture(
       if (animate) {
         moving = true
         scroll()
+        beginEntrance()
       } else freeze()
       last = 0
       wake()
     },
     finish(value: number) {
       if (pose.finish === value) return
+      endEntrance()
       pose.previous = pose.finish
       pose.finish = value
       change = moving ? elapsed : elapsed - 1

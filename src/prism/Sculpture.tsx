@@ -82,6 +82,7 @@ export function Sculpture({ report }: { report: (scene: Scene) => void }) {
             setCut(state)
             if (state === 'error') setGap(null)
           },
+          !arrival && (!location.hash || location.hash === '#haut'),
         )
       })
       .catch(() => {
@@ -93,7 +94,7 @@ export function Sculpture({ report }: { report: (scene: Scene) => void }) {
       view.current?.stop()
       view.current = null
     }
-  }, [near])
+  }, [near, arrival])
   useEffect(() => {
     view.current?.play(animate)
     view.current?.finish(material)

@@ -64,13 +64,22 @@ vec3 crystal(vec3 p, vec3 N, vec3 view, vec3 coat) {
   vec3 energy=vec3(1.-f);
   for(int bounce=0;bounce<4;bounce++){
     if(economy&&bounce>0)break;
-    float l=.019;
+    // On small frames trace just the first exit. Start the refracted ray
+    // inside the glass and interpolate across any step that passes the exit.
+    float l=economy?.095:.019;
     float dist=0.;
+    float lastSafe=0.;
+    float inside=0.;
     for(int i=0;i<43;i++){
-      if(economy&&i==18)break;
+      if(economy&&i==12)break;
       dist=-field(entry+dir*l);
-      if(dist<.00075)break;
-      l+=max(.001,dist*.87);
+      if(dist<.00075){
+        if(economy&&dist<0.&&inside>.0002)l=mix(lastSafe,l,inside/(inside-dist));
+        break;
+      }
+      lastSafe=l;
+      inside=dist;
+      l+=max(.001,dist*(economy?1.04:.87));
     }
     vec3 outAt = entry+dir*l;
     vec3 n=gradient(outAt);
