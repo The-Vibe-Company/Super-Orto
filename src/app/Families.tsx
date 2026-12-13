@@ -617,14 +617,18 @@ export function Families({ patient }: { patient?: PatientSummary }) {
           <ErrorBox error={households.error} />
         ) : (
           <HouseholdDesk
-            key={homes.length}
+            term={term}
+            search={search}
             homes={homes}
             links={active}
             patient={patient}
             selected={selected}
             select={select}
             onShare={share}
-            onLinks={() => setTab('links')}
+            onLinks={() => {
+              search('')
+              setTab('links')
+            }}
             onAdd={() => create(true)}
           />
         )
@@ -758,6 +762,7 @@ export function Families({ patient }: { patient?: PatientSummary }) {
           patient={patient}
           onSaved={(h) => {
             select(h.id)
+            search('')
             setTab('homes')
           }}
           onClose={() => create(false)}

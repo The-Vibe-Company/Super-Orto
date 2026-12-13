@@ -1,0 +1,376 @@
+.siblings-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.15fr);
+  gap: 30px;
+}
+.siblings-plan > div {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0;
+}
+.siblings-plan h3,
+.sibling-name,
+.sibling-name label,
+.siblings-head,
+.siblings-modes button,
+.siblings-days button,
+.siblings-note,
+.siblings-day-info,
+.siblings-exact,
+.siblings-summary strong,
+.siblings-summary > div,
+.siblings-total {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.siblings-plan h3 {
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+.siblings-head,
+.siblings-day-info,
+.siblings-exact {
+  justify-content: space-between;
+}
+.siblings-head > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  flex: none;
+}
+.siblings-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 4px;
+  background: #eff3f9;
+  border-radius: 13px;
+  gap: 4px;
+}
+.siblings-modes button {
+  min-height: 37px;
+  justify-content: center;
+  letter-spacing: -0.02em;
+  color: var(--body);
+  font-size: 14px;
+  font-weight: 615;
+  border-radius: 10px;
+}
+.siblings-modes [aria-pressed='true'] {
+  color: var(--blue);
+  background: white;
+  box-shadow: 0 2px 6px #19345616;
+}
+.siblings-plan .field {
+  font-size: 13px;
+}
+.siblings-filters,
+.siblings-period {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.siblings-period {
+  grid-template-columns: minmax(0, 1.12fr) repeat(2, minmax(0, 1fr));
+}
+.siblings-plan .field input[type='date'],
+.siblings-plan select {
+  font-size: 14px;
+  min-height: 41px;
+  padding: 8px 10px;
+}
+.sibling-rows {
+  display: grid;
+  gap: 10px;
+}
+.sibling-row {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 15px 15px;
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.sibling-name {
+  gap: 4px;
+}
+.sibling-name label {
+  flex: 1;
+  cursor: pointer;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.sibling-name .icon-btn {
+  width: 32px;
+  height: 32px;
+}
+.sibling-name input {
+  margin: 0 4px 0 0;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--blue);
+  flex: none;
+}
+.siblings-offers {
+  background: #f4f8ff;
+  box-shadow: inset 0 0 0 1px #e5ecf9;
+  padding: 22px;
+  border-radius: 19px;
+}
+.siblings-offers h3 svg {
+  color: var(--blue);
+}
+.siblings-days {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+}
+.siblings-days button,
+.siblings-times button {
+  background: white;
+  box-shadow: 0 1px 3px #293e6909;
+  border: 1px solid #e1e9f6;
+  padding: 11px 0;
+  color: #415b83;
+  border-radius: 13px;
+  font-size: 12px;
+  font-weight: 550;
+  flex-direction: column;
+  gap: 4px;
+}
+.siblings-days b {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+.siblings-day-info {
+  font-size: 14px;
+  margin-top: 3px;
+}
+.siblings-day-info button {
+  font-size: 13px;
+}
+.siblings-times {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.siblings-times button {
+  font-size: 14px;
+  letter-spacing: -0.025em;
+  font-weight: 650;
+  color: #1a59ca;
+  padding: 9px 0;
+  border-radius: 10px;
+}
+.siblings-days button:hover,
+.siblings-times button:hover {
+  border-color: var(--blue);
+}
+.siblings-days button[aria-pressed='true'],
+.siblings-times button[aria-pressed='true'] {
+  background: linear-gradient(115deg, #256bff, #0e4ce0);
+  color: white;
+  box-shadow: 0 4px 9px #0e4ce018;
+  border-color: transparent;
+}
+.siblings-exact {
+  flex-direction: row;
+  color: var(--body);
+  font-weight: 525;
+}
+.siblings-exact select {
+  max-width: 45%;
+  width: auto;
+  min-width: 146px;
+}
+.siblings-summary {
+  border: 1px solid #e1e8f5;
+  border-radius: 14px;
+  background: white;
+  padding: 16px;
+  box-shadow: 0 2px 5px #1e385106;
+}
+.siblings-summary strong {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.siblings-summary strong svg {
+  color: var(--blue);
+}
+.siblings-summary > div {
+  padding: 10px 0;
+  font-size: 14px;
+  border-top: 1px solid var(--line);
+}
+.siblings-summary > div:last-child {
+  padding-bottom: 0;
+}
+.siblings-summary > div > span:first-child {
+  margin-right: 6px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.siblings-summary > div > span:first-child b {
+  color: #1454cc;
+}
+.siblings-summary > div > div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.siblings-summary small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+.siblings-summary > div > small {
+  font-weight: 550;
+  background: #eef5ff;
+  padding: 5px 8px;
+  border-radius: 8px;
+  color: #234981;
+  white-space: nowrap;
+  margin: 0;
+}
+.siblings-note {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #4f6280;
+  margin-top: auto;
+}
+.siblings-note svg {
+  color: #12846f;
+}
+.siblings-total {
+  font-weight: 610;
+  color: #43597b;
+  font-size: 14px;
+  margin-right: auto;
+}
+.siblings-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  text-align: center;
+  padding: 30px 12px;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.siblings-empty svg {
+  color: var(--blue);
+}
+@media (max-width: 980px) {
+  .siblings-plan {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .sibling-rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .siblings-offers {
+    padding: 18px;
+  }
+}
+@media (max-width: 760px) {
+  .sibling-rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .siblings-total {
+    font-size: 13px;
+  }
+}
+@media (max-width: 570px) {
+  .siblings-offers {
+    padding: 13px;
+    margin: 0 -4px;
+  }
+  .siblings-period {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .siblings-period > :first-child {
+    grid-column: span 2;
+  }
+  .siblings-days {
+    gap: 4px;
+  }
+  .siblings-days button {
+    font-size: 11px;
+    border-radius: 10px;
+  }
+  .siblings-days button b {
+    font-size: 18px;
+  }
+  .siblings-times {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .siblings-times button {
+    font-size: 13px;
+  }
+  .siblings-total {
+    width: 100%;
+    justify-content: center;
+  }
+  .siblings-total ~ .btn {
+    flex: auto;
+    font-size: 13px;
+    padding: 8px 10px;
+    min-height: 39px;
+  }
+  .siblings-total + .btn.light {
+    display: none;
+  }
+  .siblings-summary {
+    padding: 12px;
+  }
+  .siblings-summary > div {
+    gap: 7px;
+    font-size: 13px;
+  }
+  .siblings-summary > div > span:first-child {
+    margin: 0;
+  }
+  .siblings-summary .avatar {
+    display: none;
+  }
+  .siblings-summary > div > small {
+    white-space: normal;
+    width: 62px;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .siblings-exact {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .siblings-exact select {
+    width: 100%;
+    max-width: none;
+  }
+  .siblings-plan .field input[type='date'],
+  .siblings-plan select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .sibling-row {
+    padding: 10px;
+  }
+  .siblings-modes button {
+    font-size: 13px;
+    gap: 6px;
+  }
+}
+@media (max-width: 380px) {
+  .siblings-plan > div > .siblings-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .siblings-plan .field select {
+    font-size: 15px;
+    padding-inline: 7px;
+  }
+}

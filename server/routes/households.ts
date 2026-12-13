@@ -1,12 +1,15 @@
+import { groupSchema } from '../../shared/groupVisits.ts'
+import { stillFuture } from '../../shared/family.ts'
+import { inOpeningHours, type Visit } from '../../shared/planning.ts'
 import { Router } from 'express'
 import type { PoolClient } from 'pg'
 import { householdSchema, type HouseholdInput } from '../../shared/households.ts'
 import { idSchema, versionSchema } from '../../shared/models.ts'
 import { pool, transaction } from '../db.ts'
 import { closeHouseholdLinks, lockedHousehold } from '../households.ts'
-import { audit } from '../http.ts'
+import { audit, HttpError } from '../http.ts'
 import { activePatient } from './patients.ts'
-import { scheduleLock } from './planning.ts'
+import { scheduleLock, insertVisit, member } from './planning.ts'
 
 export const householdRouter = Router({ mergeParams: true })
 async function attach(db: PoolClient, clinicId: string, id: string, members: string[]) {
@@ -92,4 +95,40 @@ householdRouter.delete('/households/:id', async (req, res) => {
     for (const p of ids) await audit(db, req.ctx, 'Foyer supprimé et accès du foyer désactivés', p)
   })
   res.json({ ok: true })
+})
+
+householdRouter.post('/households/:id/visits', async (req, res) => {
+  const id = idSchema.parse(req.params.id)
+  const { slots, mode, version } = groupSchema.parse(req.body)
+  const { clinicId } = req.ctx
+  const visits = await transaction(async (db) => {
+    const settings = await scheduleLock(db, clinicId)
+    await lockedHousehold(
+      db,
+      clinicId,
+      { id, version },
+      slots.map((s) => s.patientId!),
+    )
+    if (!stillFuture(slots[0]))
+      throw new HttpError(409, 'L’heure de départ est passée. Choisissez un autre créneau.')
+    if (slots.some((s) => s.chair > settings.chairs || !inOpeningHours(s, settings)))
+      throw new HttpError(409, 'Cette plage ne correspond plus aux horaires et fauteuils du cabinet.')
+    for (const practitioner of new Set(slots.map((s) => s.practitionerId)))
+      await member(db, clinicId, practitioner, true)
+    const result: Visit[] = []
+    for (const slot of slots) {
+      await activePatient(db, clinicId, slot.patientId!)
+      result.push(await insertVisit(db, clinicId, slot))
+      await audit(
+        db,
+        req.ctx,
+        mode === 'parallel'
+          ? 'Rendez-vous du foyer planifié en parallèle'
+          : 'Rendez-vous du foyer planifié à la suite',
+        slot.patientId,
+      )
+    }
+    return result
+  })
+  res.status(201).json(visits)
 })

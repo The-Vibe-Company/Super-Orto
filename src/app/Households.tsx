@@ -1,3 +1,4 @@
+import { GroupPlanner } from './GroupPlanner'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -289,6 +290,7 @@ function HouseholdFile({
   const [removing, remove] = useState<Household>()
   const [report, showReport] = useState<Household>()
   const [visiting, visit] = useState<PatientSummary>()
+  const [group, plan] = useState<{ home: Household; members: PatientSummary[] }>()
   const members = home.patientIds.flatMap((id) => people.get(id) ?? [])
   const active = members.filter((p) => !p.archivedAt)
   const n = links.filter((l) => l.householdId === home.id).length
@@ -344,7 +346,17 @@ function HouseholdFile({
         </button>
       </div>
       <div className="household-actions">
-        <button className="btn" disabled={!active.length} onClick={() => onShare(home)}>
+        {active.length > 1 && (
+          <button className="btn" onClick={() => plan({ home, members: active })}>
+            <CalendarDays size={16} />
+            Planifier ensemble
+          </button>
+        )}
+        <button
+          className={active.length > 1 ? 'btn light' : 'btn'}
+          disabled={!active.length}
+          onClick={() => onShare(home)}
+        >
           <QrCode size={16} />
           Partager l’agenda
         </button>
@@ -413,6 +425,14 @@ function HouseholdFile({
           <span>Aucun lien du foyer</span>
         )}
       </div>
+      {group && (
+        <GroupPlanner
+          home={group.home}
+          members={group.members}
+          onClose={() => plan(undefined)}
+          onShare={onShare}
+        />
+      )}
       {editing && <HouseholdForm initial={editing} onClose={() => edit(undefined)} onSaved={() => {}} />}
       {visiting && <VisitForm draft={{ patientId: visiting.id }} onClose={() => visit(undefined)} />}
       {report &&
@@ -443,6 +463,8 @@ function HouseholdFile({
 }
 
 export function HouseholdDesk({
+  term,
+  search,
   homes,
   links,
   patient,
@@ -452,6 +474,8 @@ export function HouseholdDesk({
   selected,
   select,
 }: Actions & {
+  term: string
+  search: (term: string) => void
   homes: Household[]
   links: FamilyLink[]
   patient?: PatientSummary
@@ -460,7 +484,6 @@ export function HouseholdDesk({
   select: (id: string) => void
 }) {
   const { patients } = useWorkspace()
-  const [term, search] = useState('')
   const people = new Map(patients.map((p) => [p.id, p]))
   const matches = homes.filter((h) => {
     const digits = term.replace(/\D/g, '')

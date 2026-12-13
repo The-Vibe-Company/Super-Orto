@@ -156,6 +156,31 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
       ).status(),
     ).toBe(200)
     expect((await guest.api.get(discussions + '/' + privateNote.id)).status()).toBe(200)
+    const second = await (
+      await api.post(root + '/patients', { data: { firstName: 'Ami', lastName: 'Exemple' } })
+    ).json()
+    expect(
+      (
+        await api.post(root + '/households', {
+          data: { label: 'Foyer partagé', patientIds: [person.id, second.id] },
+        })
+      ).status(),
+    ).toBe(201)
+    await page.goto('/app/familles?vue=homes')
+    await button(page, 'Planifier ensemble').click()
+    await button(page, 'En parallèle').click()
+    await page.locator('.siblings-times button').first().click()
+    const booked = page.waitForResponse(
+      (r) => r.url().endsWith('/visits') && r.request().method() === 'POST',
+    )
+    await button(page, 'Réserver les 2 rendez-vous').click()
+    const group = await (await booked).json()
+    expect(group).toHaveLength(2)
+    expect(group[0].minute).toBe(group[1].minute)
+    expect(group[0].chair).not.toBe(group[1].chair)
+    expect(group[0].practitionerId).not.toBe(group[1].practitionerId)
+    expect(group.map((v: { practitionerId: string }) => v.practitionerId)).toContain(who)
+    await expect(page.getByRole('heading', { name: 'Rendez-vous réservés' })).toBeVisible()
     expect((await (await guest.api.get(dossier)).json()).patient.plan).toBe(profile.plan)
     expect((await guest.api.get(root + '/expenses')).status()).toBe(403)
     expect((await guest.api.get(root + '/deposits')).status()).toBe(403)
