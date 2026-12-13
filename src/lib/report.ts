@@ -7,6 +7,7 @@ import type { Clinic } from '../../shared/models'
 
 export type ReportBlock =
   | { heading?: string; text: string; highlight?: boolean }
+  | { heading?: string; pictures: { jpeg: Uint8Array; caption: string }[] }
   | { heading?: string; columns: string[]; rows: string[][]; widths?: number[] }
 export type Report = {
   title: string
@@ -83,7 +84,7 @@ export async function makeReport(report: Report) {
     return normalized
   }
   let y = 0
-  let page: PDFPage
+  let page!: PDFPage
   const txt = (value: string, x: number, top: number, size = 11, font = regular, color = ink) => {
     if (value) page.drawText(value, { x, y: height - top - size, size, font, color })
   }
@@ -135,6 +136,36 @@ export async function makeReport(report: Report) {
   if (report.subtitle) paragraph(report.subtitle, regular, 11, 17, muted)
   y += 20
   for (const block of report.blocks) {
+    if ('pictures' in block) {
+      const gap = 12
+      const count = block.pictures.length
+      if (!count) continue
+      const w = (bodyWidth - gap * (count - 1)) / count
+      const cells = await Promise.all(
+        block.pictures.map(async (p) => {
+          const image = await doc.embedJpg(p.jpeg)
+          const caption = wrap(clean(p.caption), regular, 10, w)
+          const size = image.scaleToFit(w, count > 1 ? 186 : 318)
+          return { image, caption, size }
+        }),
+      )
+      const h = Math.max(...cells.map((c) => c.size.height))
+      const captionHeight = 14 * Math.max(...cells.map((c) => c.caption.length))
+      ensure(h + captionHeight + 13 + (block.heading ? 30 : 0))
+      if (block.heading) paragraph(block.heading, strong, 12, 22, blue)
+      for (const [i, { image, caption, size }] of cells.entries()) {
+        const x = margin + (w + gap) * i
+        rect(x, y, w, h, pale)
+        page.drawImage(image, {
+          x: x + (w - size.width) / 2,
+          y: height - y - (h + size.height) / 2,
+          ...size,
+        })
+        caption.forEach((v, n) => txt(v, x, y + h + 6 + 14 * n, 10, regular, muted))
+      }
+      y += h + captionHeight + 22
+      continue
+    }
     if (block.heading) {
       ensure(65)
       paragraph(block.heading, strong, 12, 22, blue)

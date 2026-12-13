@@ -6,6 +6,8 @@ import sharp from 'sharp'
 import { pool, transaction } from '../db.ts'
 import { absent, audit, conflict, HttpError, requirePractitioner } from '../http.ts'
 import { idSchema, versionSchema } from '../../shared/models.ts'
+import { saveDrawing } from '../../shared/annotations.ts'
+import { z } from 'zod'
 import {
   fileMetaSchema,
   renameSchema,
@@ -98,7 +100,9 @@ mediaRouter.get(root, async (req, res) => {
   const { clinicId, role } = req.ctx
   const [list, sizes] = await Promise.all([
     pool.query(
-      `SELECT f.id,f.title,f.category,to_char(file_date,'YYYY-MM-DD') AS date,f.mime,f.size,f.version,f.created_at AS "createdAt",u.name AS author
+      `SELECT f.id,f.title,f.category,to_char(file_date,'YYYY-MM-DD') AS date,f.mime,f.size,f.version,f.created_at AS "createdAt",u.name AS author,
+        CASE WHEN $3 THEN COALESCE((SELECT max(a.revision) FROM photo_annotations a
+          WHERE a.clinic_id=f.clinic_id AND a.patient_id=f.patient_id AND a.file_id=f.id),0) ELSE 0 END AS revision
       FROM patient_files f LEFT JOIN "user" u ON u.id=f.author_id
       WHERE clinic_id=$1 AND patient_id=$2 AND ${available} ORDER BY file_date DESC,created_at DESC`,
       [clinicId, idSchema.parse(req.params.id), role !== 'assistant'],
@@ -151,6 +155,61 @@ mediaRouter.post(
     res.status(201).json(result)
   },
 )
+mediaRouter.get(root + '/:fileId/annotations', async (req, res) => {
+  requirePractitioner(req)
+  const keys = [req.ctx.clinicId, idSchema.parse(req.params.id), idSchema.parse(req.params.fileId)]
+  const requested = z.coerce.number().int().min(1).max(2147483647).optional().parse(req.query.revision)
+  const { rows } = await pool.query(
+    `SELECT a.revision,a.title,u.name AS author,a.created_at AS "createdAt",
+      CASE WHEN a.revision=COALESCE($4::integer,max(a.revision) OVER()) THEN a.marks END AS marks,
+      CASE WHEN a.revision=COALESCE($4::integer,max(a.revision) OVER()) THEN a.notes END AS notes
+      FROM photo_annotations a LEFT JOIN "user" u ON u.id=a.author_id
+      WHERE a.clinic_id=$1 AND a.patient_id=$2 AND a.file_id=$3 ORDER BY a.revision DESC`,
+    [...keys, requested ?? null],
+  )
+  const current = rows.find((v) => v.marks !== null)
+  if (requested && !current) throw absent()
+  res.json({
+    versions: rows.map(({ revision, title, author, createdAt }) => ({
+      revision,
+      title,
+      author,
+      createdAt,
+    })),
+    current: current ?? null,
+  })
+})
+mediaRouter.post(root + '/:fileId/annotations', uploadLimit, async (req, res) => {
+  requirePractitioner(req)
+  const id = idSchema.parse(req.params.id)
+  const fileId = idSchema.parse(req.params.fileId)
+  const { clinicId, user } = req.ctx
+  const {
+    version,
+    drawing: { title, notes, marks },
+  } = saveDrawing.parse(req.body)
+  const result = await transaction(async (db) => {
+    await activePatient(db, clinicId, id)
+    const keys = [clinicId, id, fileId]
+    const saved = await db.query(
+      `UPDATE patient_files SET version=version+1
+      WHERE clinic_id=$1 AND patient_id=$2 AND id=$3 AND version=$4 AND mime LIKE 'image/%' RETURNING version`,
+      [...keys, version],
+    )
+    if (!saved.rowCount) throw conflict()
+    const history = await db.query(
+      `INSERT INTO photo_annotations
+      (clinic_id,patient_id,file_id,revision,author_id,title,notes,marks)
+      SELECT $1,$2,$3,coalesce(max(revision),0)+1,$4,$5,$6,$7::jsonb
+      FROM photo_annotations WHERE clinic_id=$1 AND patient_id=$2 AND file_id=$3
+      RETURNING revision`,
+      [...keys, user.id, title, notes, JSON.stringify(marks)],
+    )
+    await audit(db, req.ctx, 'Nouvelle version des annotations photo', id)
+    return { ...saved.rows[0], ...history.rows[0] }
+  })
+  res.status(201).json(result)
+})
 mediaRouter.get(root + '/:fileId/:view', async (req, res) => {
   const { clinicId, role } = req.ctx
   const view = req.params.view

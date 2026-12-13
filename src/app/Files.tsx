@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
-import { Box } from 'lucide-react'
+import { Box, PencilLine } from 'lucide-react'
+import { lazy, Suspense } from 'react'
 import { ModelView } from '../components/ModelView'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import {
@@ -34,6 +35,8 @@ import { Confirm, Empty, ErrorBox, Modal, Working } from '../components/Controls
 import { api } from '../lib/api'
 import { useAction, useResource, useWorkspace, useWrite } from './context'
 import '../styles/files.css'
+
+const PhotoDesk = lazy(() => import('./PhotoDesk'))
 
 function fileUrl(base: string, f: FileInfo, view: 'display' | 'preview' | 'original' = 'display') {
   return '/api' + base + '/' + f.id + '/' + view
@@ -281,11 +284,13 @@ function Viewer({
   initial,
   photos,
   base,
+  annotate,
   onClose,
 }: {
   initial: FileInfo
   photos: FileInfo[]
   base: string
+  annotate?: (item: FileInfo) => void
   onClose: () => void
 }) {
   const [selected, select] = useState(initial)
@@ -303,6 +308,12 @@ function Viewer({
       onClose={onClose}
       footer={
         <>
+          {annotate && (
+            <button className="btn light" onClick={() => annotate(selected)}>
+              <PencilLine size={16} />
+              Annotations
+            </button>
+          )}
           <button className="btn light" onClick={() => setZoom(!zoom)}>
             {zoom ? <ZoomOut size={17} /> : <ZoomIn size={17} />}
             {zoom ? 'Ajuster' : 'Agrandir'}
@@ -362,6 +373,7 @@ export function Files({
     params.get('vue') === '3d' && clinic.role !== 'assistant' ? true : undefined,
   )
   const [edit, setEdit] = useState<FileInfo>(),
+    [annotate, setAnnotate] = useState<FileInfo>(),
     [remove, setRemove] = useState<FileInfo>(),
     [view, setView] = useState<FileInfo>()
   const [filter, setFilter] = useState(''),
@@ -459,6 +471,17 @@ export function Files({
                   <button onClick={() => setView(f)}>
                     <img loading="lazy" src={fileUrl(base, f, 'preview')} alt={f.title} />
                   </button>
+                  {clinic.role !== 'assistant' && (!archived || !!f.revision) && (
+                    <button
+                      type="button"
+                      className="annotate-photo"
+                      onClick={() => setAnnotate(f)}
+                      aria-label={'Annotations · ' + f.title}
+                    >
+                      <PencilLine size={14} />
+                      {f.revision ? 'Annotations · V' + f.revision : 'Annoter'}
+                    </button>
+                  )}
                   {photos.length > 1 && (
                     <label>
                       <input
@@ -547,7 +570,33 @@ export function Files({
           <ModelView url={model === true ? undefined : fileUrl(base, model, 'original')} />
         </Modal>
       )}
-      {view && <Viewer initial={view} photos={photos} base={base} onClose={() => setView(undefined)} />}
+      {view && (
+        <Viewer
+          initial={view}
+          photos={photos}
+          base={base}
+          annotate={
+            clinic.role === 'assistant'
+              ? undefined
+              : (item) => {
+                  setView(undefined)
+                  setAnnotate(item)
+                }
+          }
+          onClose={() => setView(undefined)}
+        />
+      )}
+      {annotate && (
+        <Suspense fallback={<Working />}>
+          <PhotoDesk
+            file={annotate}
+            path={path}
+            patientId={patientId}
+            archived={archived}
+            onClose={() => setAnnotate(undefined)}
+          />
+        </Suspense>
+      )}
       {(dialog === 'new' || edit) && (
         <EditFile
           path={path}
@@ -584,7 +633,8 @@ export function Files({
             toast.success('Document supprimé')
           }}
         >
-          Le fichier « {remove.title} » et tous ses aperçus seront supprimés définitivement.
+          Le fichier « {remove.title} », ses aperçus et les éventuelles versions annotées seront
+          supprimés définitivement.
         </Confirm>
       )}
     </section>

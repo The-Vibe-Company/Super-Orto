@@ -26,6 +26,7 @@ export const fileMetaSchema = z
 export const renameSchema = z.object({ version: versionSchema, meta: fileMetaSchema }).strict()
 export type FileMeta = z.output<typeof fileMetaSchema>
 export type FileInfo = FileMeta & {
+  revision?: number
   id: string
   mime: string
   size: number
