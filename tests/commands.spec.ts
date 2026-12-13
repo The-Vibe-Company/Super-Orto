@@ -50,6 +50,19 @@ test('Recherche en une phrase, du créneau au dossier, puis rappel et devis à v
     await input(page).press('Enter')
     await expect(page).toHaveURL(/onglet=documents/)
     await expect(page.locator('.doc-photo')).toHaveCount(2)
+    for (const [command, label] of [
+      ['3D Louise', 'Exploration 3D'],
+      ['Présenter le suivi de Louise', 'Présenter le suivi'],
+      ['Présentation Louise', 'Présenter le suivi'],
+    ]) {
+      await launch(page)
+      await input(page).fill(command)
+      await input(page).press('Enter')
+      const dialog = page.getByRole('dialog', { name: label })
+      await expect(dialog).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0)
+    }
     await page.setViewportSize({ width: 320, height: 780 })
     await launch(page)
     await noOverflow(page)

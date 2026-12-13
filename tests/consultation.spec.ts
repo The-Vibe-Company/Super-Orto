@@ -155,6 +155,25 @@ test('Présentation mobile, prénom facultatif et masquage après déplacement d
     await button(page, 'Retour à la préparation').click()
     await expect(config.getByText(/15:00/)).toBeVisible()
     await noOverflow(page)
+    const second = await (
+      await api.post(root + '/patients', { data: { firstName: 'Clément', lastName: 'Exemple' } })
+    ).json()
+    await page.goto('/app/patients/' + second.id + '?vue=presentation')
+    await expect(page.locator('.sync-state.ready')).toBeAttached({ timeout: 10000 })
+    await button(page, 'Présenter maintenant').click()
+    await expect(deck).toBeVisible()
+    expect(
+      (
+        await api.patch(root + '/patients/' + second.id + '/archive', {
+          data: { archived: true, version: second.version },
+        })
+      ).ok(),
+    ).toBe(true)
+    await expect(deck).toContainText('Le contenu a changé', { timeout: 9000 })
+    await expect(page.getByRole('heading', { name: 'Clément Exemple' })).toHaveCount(0)
+    await button(page, 'Retour à la préparation').click()
+    await expect(button(page, 'Présenter maintenant')).toBeDisabled()
+    await expect(page.getByText('Le dossier a été archivé.')).toBeVisible()
   } finally {
     await removeTestAccount(a)
   }

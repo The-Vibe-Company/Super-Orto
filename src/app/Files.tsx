@@ -373,9 +373,9 @@ export function Files({
   const [compact, rows] = useState(false)
   const [search, find] = useState('')
   const [params, setParams] = useSearchParams()
-  const [model, showModel] = useState<FileInfo | true | undefined>(() =>
-    params.get('vue') === '3d' && clinic.role !== 'assistant' ? true : undefined,
-  )
+  const [chosenModel, showModel] = useState<FileInfo | true>()
+  const model =
+    chosenModel ?? (params.get('vue') === '3d' && clinic.role !== 'assistant' ? true : undefined)
   const [edit, setEdit] = useState<FileInfo>(),
     [annotate, setAnnotate] = useState<FileInfo>(),
     [remove, setRemove] = useState<FileInfo>(),

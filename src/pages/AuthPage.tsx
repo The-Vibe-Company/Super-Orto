@@ -1,3 +1,4 @@
+import { helpQuery } from '../lib/helpRoute'
 import { stockTarget } from '../lib/stockRoute'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -50,7 +51,8 @@ export default function AuthPage({ mode }: { mode: Mode }) {
   const ref = params.get('invitation')
   const invite = ref && /^[a-f0-9-]{36}$/i.test(ref) ? ref : null
   const lot = stockTarget(params)
-  const suffix = invite ? '?invitation=' + encodeURIComponent(invite) : (lot?.query ?? '')
+  const subject = helpQuery(params)
+  const suffix = invite ? '?invitation=' + encodeURIComponent(invite) : (lot?.query ?? subject)
   useEffect(() => {
     document.title = title + ' · Super Orto'
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -107,7 +109,13 @@ export default function AuthPage({ mode }: { mode: Mode }) {
         channel.close()
         sessionStorage.removeItem('clinic')
         navigate(
-          invite ? '/invitation/' + encodeURIComponent(invite) : lot ? '/app/stock' + lot.query : '/app',
+          invite
+            ? '/invitation/' + encodeURIComponent(invite)
+            : lot
+              ? '/app/stock' + lot.query
+              : subject
+                ? '/app/aide' + subject
+                : '/app',
           { replace: true },
         )
       } else if (reset) {

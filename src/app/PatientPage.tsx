@@ -266,9 +266,7 @@ function PatientRecord({ id }: { id: string }) {
   const { clinic } = useWorkspace()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const [dialog, setDialog] = useState(() =>
-    clinic.role !== 'assistant' && params.get('vue') === 'presentation' ? 'present' : '',
-  )
+  const [dialog, setDialog] = useState('')
   const tab = availableSections(clinic.role).find((s) => s.id === params.get('onglet'))?.id || 'dossier'
   const write = useWrite()
   if (isPending) return <Working />
@@ -496,7 +494,8 @@ function PatientRecord({ id }: { id: string }) {
       {(dialog === 'edit' || dialog === 'treatment') && (
         <PatientForm patient={p} initial={dialog === 'edit' ? 0 : 2} onClose={close} onSaved={close} />
       )}
-      {dialog === 'present' && clinic.role !== 'assistant' && (
+      {/* Keep the deck mounted during a remote archive so that its privacy curtain stays in front of the record. */}
+      {(dialog === 'present' || params.get('vue') === 'presentation') && clinic.role !== 'assistant' && (
         <Suspense
           fallback={
             <Modal title="En consultation" onClose={close}>

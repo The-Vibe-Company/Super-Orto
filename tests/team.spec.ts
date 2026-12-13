@@ -40,6 +40,18 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     await button(invitePage, 'Rejoindre le cabinet').click()
     await expect(invitePage.getByRole('heading', { name: /Bonjour|Bonsoir/ })).toBeVisible()
     await expect(invitePage.locator('.clinic-switch')).toContainText('Assistant')
+    await invitePage.goto('/app/aide?sujet=presentation')
+    await expect(
+      invitePage.getByRole('status').filter({ hasText: 'indisponible avec votre accès' }),
+    ).toBeVisible()
+    await expect(invitePage.locator('.manual-results')).not.toContainText('un suivi au fauteuil')
+    await expect(invitePage.locator('.manual-results')).toContainText('Enregistrer un règlement')
+    await invitePage.keyboard.press('Control+k')
+    const find = invitePage.getByRole('textbox', { name: 'Recherche rapide' })
+    await find.fill('devis')
+    await expect(invitePage.locator('.quick-results')).not.toContainText('Nouveau devis')
+    await find.fill('Préparer un devis')
+    await expect(invitePage.locator('.quick-results')).not.toContainText('Préparer un devis')
     await context.close()
     expect(await (await api.get(path)).json()).toHaveLength(0)
     const profile = {

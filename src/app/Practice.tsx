@@ -21,6 +21,7 @@ import {
   QuickFind,
 } from './screens'
 import { useInvitations } from './useCabinet'
+import { helpQuery } from '../lib/helpRoute'
 import { stockTarget } from '../lib/stockRoute'
 import { useAppearance } from './Appearance'
 import { LiaisonButton } from './LiaisonButton'
@@ -34,7 +35,6 @@ import { useQuery } from '@tanstack/react-query'
 import { Fragment, useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { NavLink, Navigate, Route, Routes, Link, useLocation, useNavigate } from 'react-router-dom'
 import {
-  ArrowRight,
   LayoutDashboard,
   CalendarDays,
   Armchair,
@@ -46,7 +46,6 @@ import {
   ChevronsUpDown,
   CircleHelp,
   Command,
-  FlaskConical,
   LogOut,
   Mail,
   Menu,
@@ -73,6 +72,7 @@ import '../styles/dashboard.css'
 import '../styles/patient-studio.css'
 
 const OfficeHours = lazy(() => import('./OfficeHours'))
+const HelpDesk = lazy(() => import('./HelpDesk'))
 const Migration = lazy(() => import('./Migration'))
 
 const navigation = [
@@ -113,17 +113,44 @@ function Shell() {
     [help, setHelp] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
+  const showGuide = () => {
+    setMobile(false)
+    setHelp(true)
+  }
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (
+        e.defaultPrevented ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.repeat ||
+        (e.key !== 'F1' && e.key !== '?') ||
+        document.querySelector('dialog[open]') ||
+        (e.target instanceof Element &&
+          e.target.closest('input, textarea, select, [role=combobox], [contenteditable=true]'))
+      )
+        return
+      e.preventDefault()
+      setMobile(false)
+      setHelp(true)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [])
   useEffect(() => {
     document.title =
-      (location.pathname === '/app/horaires'
-        ? 'Horaires du cabinet'
-        : location.pathname === '/app/reprise'
-          ? 'Assistant de reprise'
-          : location.pathname === '/app/briefing'
-            ? 'Briefing d’équipe'
-            : location.pathname === '/app/liaison'
-              ? 'Cahier de liaison'
-              : (navigation.find((i) => location.pathname.startsWith(i.to))?.label ?? 'Mon cabinet')) +
+      (location.pathname === '/app/aide'
+        ? 'Guide du cabinet'
+        : location.pathname === '/app/horaires'
+          ? 'Horaires du cabinet'
+          : location.pathname === '/app/reprise'
+            ? 'Assistant de reprise'
+            : location.pathname === '/app/briefing'
+              ? 'Briefing d’équipe'
+              : location.pathname === '/app/liaison'
+                ? 'Cahier de liaison'
+                : (navigation.find((i) => location.pathname.startsWith(i.to))?.label ?? 'Mon cabinet')) +
       ' · Super Orto'
     window.scrollTo({ top: 0, behavior: 'instant' })
     setMobile(false)
@@ -200,12 +227,7 @@ function Shell() {
                   {group}
                 </span>
               )}
-              <NavLink
-                to={to}
-                title={label}
-
-                onClick={() => setMobile(false)}
-              >
+              <NavLink to={to} title={label} onClick={() => setMobile(false)}>
                 <Icon size={19} />
                 <span className="nav-label">{label}</span>{' '}
                 {!!alerts[to] && <span className="nav-count">{alerts[to]}</span>}
@@ -216,13 +238,14 @@ function Shell() {
         <div className="sidebar-end">
           <button
             className="sandbox-tag"
-            title="Patients fictifs uniquement"
+            title="Aide du cabinet · Patients fictifs uniquement"
+            aria-label="Aide · Version d’essai Patients fictifs uniquement"
             aria-haspopup="dialog"
-            onClick={() => setHelp(true)}
+            onClick={showGuide}
           >
-            <FlaskConical size={17} />
+            <CircleHelp size={17} />
             <span>
-              Version d’essai <small>Patients fictifs uniquement</small>
+              Aide · Version d’essai <small>Patients fictifs uniquement</small>
             </span>
           </button>
           <div className="account-line">
@@ -291,7 +314,14 @@ function Shell() {
                 {invites.data.length}
               </Link>
             )}
-            <button className="icon-btn help-trigger" aria-label="Aide" onClick={() => setHelp(true)}>
+            <button
+              className="icon-btn help-trigger"
+              aria-label="Aide"
+              title="Aide sur cet écran (F1)"
+              aria-haspopup="dialog"
+              aria-keyshortcuts="F1 ?"
+              onClick={showGuide}
+            >
               <CircleHelp size={20} />
             </button>
             <button className="account-trigger" onClick={() => navigate('/app/parametres')}>
@@ -319,6 +349,7 @@ function Shell() {
                     <Home theme={look.theme} customize={look.customize} shortcuts={look.shortcuts} />
                   }
                 />
+                <Route path="aide" element={<HelpDesk tour={tour.start} />} />
                 <Route path="agenda" element={<Agenda />} />
                 <Route path="horaires" element={<OfficeHours />} />
                 <Route path="accueil" element={<WaitingRoom />} />
@@ -389,38 +420,11 @@ function Shell() {
         </Modal>
       )}
       {help && (
-        <Modal title="Découvrir Super Orto" onClose={() => setHelp(false)} icon={CircleHelp}>
-          <div className="guide">
-            <p className="warning-line">
-              <FlaskConical size={18} />
-              Utilisez exclusivement des dossiers fictifs. L’hébergement de données de santé n’est pas
-              validé.
-            </p>
-            <p>
-              Créez un patient, puis ouvrez son dossier pour noter une séance ou mettre à jour le
-              traitement.
-            </p>
-            <p>
-              Avec <kbd>Ctrl</kbd> ou <kbd>⌘</kbd> + <kbd>K</kbd>, retrouvez un patient ou une action
-              depuis n’importe quel écran.
-            </p>
-            <p>
-              Utilisez <kbd>Échap</kbd> pour fermer une fenêtre.
-            </p>
-            <button
-              className="btn"
-              onClick={() => {
-                setHelp(false)
-                tour.start()
-              }}
-            >
-              Commencer la visite <ArrowRight size={17} />
-            </button>
-            <Link className="link" to="/">
-              Revoir la démo interactive →
-            </Link>
-          </div>
-        </Modal>
+        <FailureBoundary screen="aide">
+          <Suspense fallback={<Working label="Ouverture du guide…" />}>
+            <HelpDesk onClose={() => setHelp(false)} tour={tour.start} />
+          </Suspense>
+        </FailureBoundary>
       )}
     </div>
   )
@@ -525,6 +529,7 @@ function Failure({ error }: { error: Error | null }) {
 }
 export default function Practice() {
   const route = useLocation()
+  const subject = route.pathname === '/app/aide' ? helpQuery(new URLSearchParams(route.search)) : ''
   const lot = route.pathname === '/app/stock' ? stockTarget(new URLSearchParams(route.search)) : null
   const identity = keepLoaded(
     useQuery({
@@ -562,7 +567,7 @@ export default function Practice() {
   if (identity.error instanceof ApiError && identity.error.status === 401)
     return (
       <Navigate
-        to={identity.data?.user.demoUntil ? '/demo' : '/connexion' + (lot?.query ?? '')}
+        to={identity.data?.user.demoUntil ? '/demo' : '/connexion' + (lot?.query ?? subject)}
         replace
       />
     )

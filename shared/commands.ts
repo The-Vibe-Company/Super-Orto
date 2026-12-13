@@ -31,6 +31,7 @@ const kinds: [RegExp, Slot['kind']][] = [
   [/\b(bloquer|blocage|indisponibilite)\b/, 'Indisponibilité'],
 ]
 const sections: [RegExp, string][] = [
+  [/\b(presenter|presentation)\b/, 'presentation'],
   [/\b(3d|stl|modele 3d)\b/, '3d'],
   [/\b(documents?|photos?|fichiers?|radio(?:graphie)?s?|imagerie)\b/, 'documents'],
   [/\b(courriers?|lettre?s?)\b/, 'courriers'],
@@ -105,7 +106,7 @@ export function timing(text: string, base = today()) {
 const ignored = new Set(
   (
     'a aupres ce cet cette d dans de des du en et la le les l me moi mon ma un une pour par au aux sur aupres apres avant vers entre prochain prochaine prochaines prochains matin soir apres-midi midi semaine semaines jours jour aujourd hui hier demain heures heure h min minutes mn er ' +
-    'est sont se passe comment quand cherche voir trouve trouver cherche chercher ouvre ouvrir montre afficher mes quel quelle quand numero patient patiente faire programmer planifier prevoir booker prendre organiser reserver creer fixer nouveau nouvelle ajouter preparer faire ecrire rediger appeler contacter rappeler relancer rappel tache attente liste mettre rdv rendez vous seance planning agenda calendrier rendezvous creneau creneaux disponibilite disponibilites disponible disponibles dispo dispos place places libres libre fauteuil f pendant dans plutot apres ecole pose controle controles consultation bagues bague bilan premier premiere visite depose aligneurs aligneur contention empreinte empreintes urgence indisponibilite blocage bloquer avancer deplacer annuler modifier reporter prochain prochainement soir SMS'.toLowerCase()
+    'est sont se passe comment quand cherche voir trouve trouver cherche chercher ouvre ouvrir montre afficher mes quel quelle quand numero suivi patient patiente faire programmer planifier prevoir booker prendre organiser reserver creer fixer nouveau nouvelle ajouter preparer faire ecrire rediger appeler contacter rappeler relancer rappel tache attente liste mettre rdv rendez vous seance planning agenda calendrier rendezvous creneau creneaux disponibilite disponibilites disponible disponibles dispo dispos place places libres libre fauteuil f pendant dans plutot apres ecole pose controle controles consultation bagues bague bilan premier premiere visite depose aligneurs aligneur contention empreinte empreintes urgence indisponibilite blocage bloquer avancer deplacer annuler modifier reporter prochain prochainement soir SMS'.toLowerCase()
   ).split(' '),
 )
 export function parseCommand(text: string, base = today()) {

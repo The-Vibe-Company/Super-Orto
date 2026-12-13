@@ -7,6 +7,7 @@ import {
   CalendarCheck,
   CalendarPlus,
   ChevronRight,
+  CircleHelp,
   Clock3,
   ClipboardList,
   CreditCard,
@@ -16,6 +17,7 @@ import {
   ListPlus,
   Mail,
   MessageSquare,
+  Presentation,
   ReceiptText,
   Search,
   Sparkles,
@@ -99,6 +101,7 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
     ? [
         'Contrôle Louise mardi à 14 h',
         'Photos de Louise',
+        ...(pro ? ['Présenter Louise'] : []),
         'Rappeler Louise demain',
         'Créneaux après l’école',
       ]
@@ -120,8 +123,9 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
     },
     { label: 'Nouveau rendez-vous', icon: CalendarPlus, go: () => open({ type: 'book', draft: {} }) },
     { label: 'Nouvelle tâche', icon: ListPlus, go: () => open({ type: 'task', draft: {} }) },
-    { label: 'Nouveau devis', icon: FilePlus2, go: () => open({ type: 'quote' }) },
+    ...(pro ? [{ label: 'Nouveau devis', icon: FilePlus2, go: () => open({ type: 'quote' }) }] : []),
     { label: 'Briefing d’équipe · Préparer la journée', icon: ClipboardList, go: link('/app/briefing') },
+    { label: 'Centre d’aide · Guides et raccourcis', icon: CircleHelp, go: link('/app/aide') },
     { label: 'Cahier de liaison', icon: BookHeart, go: link('/app/liaison') },
     {
       label: 'Premières visites en ligne',
@@ -307,7 +311,7 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
     for (const p of active.length ? active : [undefined]) {
       const suffix = p ? ' · ' + patientName(p) : ''
       const who = p ? identity(p) : 'Patient à choisir'
-      if (token.action === 'quote')
+      if (token.action === 'quote' && pro)
         suggest({
           label: 'Préparer un devis' + suffix,
           detail: who,
@@ -349,7 +353,16 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
       }
     }
   }
-  if (token.section && matched.length) {
+  if (token.section === 'presentation' && pro) {
+    for (const p of active)
+      suggest({
+        label: 'Présenter le suivi · ' + patientName(p),
+        icon: Presentation,
+        person: p,
+        detail: identity(p),
+        go: link(patientLink(p.id) + '?vue=presentation'),
+      })
+  } else if (token.section && matched.length) {
     const target = token.section === '3d' ? 'documents' : token.section
     const section = availableSections(clinic.role).find((s) => s.id === target)
     const model = pro && token.section === '3d'
