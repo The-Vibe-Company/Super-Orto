@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { backToGallery } from '../galerie/collection'
 import {
   ArrowUpRight,
   Check,
@@ -40,6 +41,8 @@ function description(p: number) {
 export default function ImmersionPage() {
   useThemeColor('#030612')
   const navigate = useNavigate()
+  const gallery = backToGallery(useLocation().state)
+  const exitLabel = gallery ? 'Retour à la galerie' : 'Retour au site'
   const [stamp] = useState(() => readSelection(window.location.search))
   const [index, select] = useState(() => Math.round(stamp?.progress ?? 0))
   const [tone, pickTone] = useState(stamp?.palette ?? 0)
@@ -79,7 +82,7 @@ export default function ImmersionPage() {
     function escape(e: KeyboardEvent) {
       if (e.key === 'Escape' && !document.fullscreenElement) {
         if (root.current?.querySelector('.imm-share')) provide('')
-        else navigate('/')
+        else navigate(gallery ?? '/', { replace: !!gallery })
       }
     }
     document.addEventListener('fullscreenchange', resize)
@@ -182,7 +185,13 @@ export default function ImmersionPage() {
               {full ? <Minimize2 /> : <Maximize2 />}
             </button>
           )}
-          <Link to="/" className="imm-exit" aria-label="Retour au site" title="Retour au site">
+          <Link
+            to={gallery ?? '/'}
+            replace={!!gallery}
+            className="imm-exit"
+            aria-label={exitLabel}
+            title={exitLabel}
+          >
             <X />
           </Link>
         </div>

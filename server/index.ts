@@ -146,6 +146,20 @@ function shareCard(document: string, title: string, description: string) {
       '$1' + description,
     )
 }
+let gallery: string | undefined
+app.get('/galerie', async (_req, res) => {
+  gallery ??= shareCard(
+    await readFile('dist/index.html', 'utf8'),
+    'Super Orto · La galerie 3D',
+    'Cinq bulles à explorer sans compte. Entrez dans le cabinet miniature, changez les élastiques ou transformez une dent en sourire lumineux.',
+  )
+    .replace(/(<meta property="og:image" content=")[^"]+/, '$1' + appUrl + '/galerie/partage.jpg')
+    .replace(
+      /(<meta property="og:image:alt" content=")[^"]+/,
+      '$1Super Orto · Le cabinet miniature, la dent lumineuse et les élastiques en trois dimensions',
+    )
+  res.set('Cache-Control', 'no-cache').type('html').send(gallery)
+})
 let palette: string | undefined
 app.get('/couleurs', async (_req, res) => {
   palette ??= shareCard(

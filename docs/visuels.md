@@ -292,3 +292,15 @@ La [carte PNG](../src/attaches/postcard.ts) de 1 440 × 1 920 pixels est compos�
 ```sh
 node scripts/palette.mjs
 ```
+
+### Les cinq bulles de la galerie
+
+La [galerie](https://super-orto-production.up.railway.app/galerie) réunit les [cinq scènes](../src/galerie/subjects.ts) en volume. Une caméra cadre chaque miniature dans un disque, en tenant compte des positions extrêmes de ses pièces. Un seul [moteur WebGL 2](../src/galerie/theatre.ts) dessine les scènes dans des textures à fond transparent et conserve les vues de côté tant que les objets sont immobiles. Le [verre](../src/galerie/lens.frag) simule réfraction, réflexions, franges colorées et lumière réfléchie au sol. À l’arrière, 26 [filaments en volume](../src/galerie/silk.vert) et 2 380 points lumineux bougent avec la couronne. La dent et le sourire de la petite scène utilisent 32 768 points issus du moteur de l’immersion.
+
+Le [carrousel](../src/galerie/carousel.ts) calcule les mêmes trajectoires pour les zones tactiles et le canevas, quelle que soit sa densité. La préférence de réduction des animations désactive le démarrage automatique. L’économie de données attend une action explicite pour charger le moteur. Sans WebGL 2, ou si le contexte est perdu, les dix vues fixes et tous les liens restent disponibles.
+
+Avec le serveur de développement actif et Chromium installé, la [génération](../scripts/galerie.mjs) sans argument redessine les dix vues fixes à partir des modèles, l’aperçu de la vitrine et l’[image de partage](../public/galerie/partage.jpg). Avec l’argument `share`, elle réutilise les vues fixes existantes.
+
+```sh
+node scripts/galerie.mjs
+```

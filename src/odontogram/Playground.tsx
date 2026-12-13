@@ -15,7 +15,13 @@ for (const number of [16, 26]) seed.set(number, { marking: 'ring' })
 for (const number of [35, 45]) seed.set(number, { marking: 'note' })
 
 // Standalone illustration only. No account, storage, patient or network.
-export default function Playground({ active = true }: { active?: boolean }) {
+export default function Playground({
+  active = true,
+  spread = false,
+}: {
+  active?: boolean
+  spread?: boolean
+}) {
   const [history, save] = useState<Sketch[]>([seed])
   const [tool, choose] = useState<Pen>('bracket')
   const [last, locate] = useState<number>()
@@ -97,7 +103,15 @@ export default function Playground({ active = true }: { active?: boolean }) {
           <RotateCcw size={16} />
         </button>
       </div>
-      <Chart3D temporary={false} selected={[]} last={last} map={map} toggle={apply} clear={reset} />
+      <Chart3D
+        temporary={false}
+        initialAngle={spread ? 'spread' : 'perspective'}
+        selected={[]}
+        last={last}
+        map={map}
+        toggle={apply}
+        clear={reset}
+      />
     </div>
   )
 }

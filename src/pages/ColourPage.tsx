@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
+import { backToGallery } from '../galerie/collection'
 import Studio from '../attaches/Studio'
 import { decode, encode } from '../attaches/palette'
 import { useThemeColor } from '../lib/useThemeColor'
 
 export default function ColourPage() {
   const [search, update] = useSearchParams()
+  const gallery = backToGallery(useLocation().state)
   const initial = decode(search.get('style'))
   useThemeColor('#f2f7ff')
   useEffect(() => {
@@ -16,7 +18,13 @@ export default function ColourPage() {
     <main className="colour-page">
       <Studio
         initial={initial ?? undefined}
-        onChange={(s) => update({ style: encode(s) }, { replace: true, preventScrollReset: true })}
+        gallery={gallery}
+        onChange={(s) =>
+          update(
+            { style: encode(s) },
+            { replace: true, preventScrollReset: true, state: gallery ? { gallery } : null },
+          )
+        }
       />
     </main>
   )

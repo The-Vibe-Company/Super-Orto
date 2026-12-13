@@ -1,6 +1,6 @@
 # Super Orto
 
-[Site](https://super-orto-production.up.railway.app/) · [Essai sans inscription](https://super-orto-production.up.railway.app/demo) · [Créer un compte](https://super-orto-production.up.railway.app/inscription) · [Connexion](https://super-orto-production.up.railway.app/connexion) · [Présentation à emporter](https://super-orto-production.up.railway.app/presentation)
+[Site](https://super-orto-production.up.railway.app/) · [Galerie 3D](https://super-orto-production.up.railway.app/galerie) · [Essai sans inscription](https://super-orto-production.up.railway.app/demo) · [Créer un compte](https://super-orto-production.up.railway.app/inscription) · [Connexion](https://super-orto-production.up.railway.app/connexion) · [Présentation à emporter](https://super-orto-production.up.railway.app/presentation)
 
 Super Orto est une application web en français pour essayer la gestion d’un cabinet d’orthodontie. Elle réunit agenda, accueil, dossiers, suivi des traitements, échanges avec les familles, équipe, honoraires, stocks et laboratoire.
 
@@ -8,7 +8,7 @@ Super Orto est une application web en français pour essayer la gestion d’un c
 
 ## Découvrir en cinq minutes
 
-1. Faire pivoter le [cristal](https://super-orto-production.up.railway.app/), puis visiter [la salle de soins au coucher du soleil](https://super-orto-production.up.railway.app/cabinet-3d?piece=soins&heure=soir).
+1. Faire pivoter le [cristal](https://super-orto-production.up.railway.app/), ouvrir la [galerie 3D](https://super-orto-production.up.railway.app/galerie), puis visiter [la salle de soins au coucher du soleil](https://super-orto-production.up.railway.app/cabinet-3d?piece=soins&heure=soir).
 2. Ouvrir [le cabinet temporaire](https://super-orto-production.up.railway.app/demo?module=journee). Il contient 16 dossiers fictifs et expire après deux heures. Pour garder son travail entre deux sessions, créer un compte séparé. Les données de l’essai temporaire restent dans l’essai.
 3. Depuis la journée, ouvrir l’agenda et la salle d’attente. Essayer Ctrl K ou ⌘ K avec « Contrôle Louise mardi à 14 h », puis lire les horaires proposés. Seule la validation du formulaire crée le rendez-vous.
 4. Saisir « Schéma 3D de Louise », sélectionner des dents, renseigner un repère et ouvrir « Versions ». Essayer aussi « Présenter Louise » pour préparer une explication au fauteuil.

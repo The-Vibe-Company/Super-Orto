@@ -70,6 +70,7 @@
 }
 .land-header nav a,
 .land-nav-actions a {
+  white-space: nowrap;
   color: #e4edff;
   font-size: 15px;
   font-weight: 520;
@@ -83,6 +84,45 @@
 .land-header nav a:hover,
 .nav-login:hover {
   color: var(--prime);
+}
+.land-header nav a[href='#faq'] {
+  display: none;
+}
+.land-header nav .nav-galerie {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #bfeaff;
+}
+.nav-galerie i {
+  display: inline-block;
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 29% 21%, white, transparent 17%),
+    radial-gradient(ellipse at 62% 71%, #2595fa61 2%, transparent 45%),
+    radial-gradient(circle at 53% 54%, #08143f00 45%, #67bcfa55 66%, #d1cdff 75%, transparent 77%);
+  box-shadow:
+    inset -1px 1px 1px #e0fdff,
+    inset 2px -2px 3px #30d7ff9e,
+    0 1px 13px #418cffc4;
+  transition: transform 0.49s;
+}
+.nav-galerie i::before {
+  content: '';
+  position: absolute;
+  inset: 31% -27%;
+  border: 1px solid #aff5ff;
+  border-top-color: transparent;
+  border-right-color: #e4c4ff;
+  transform: rotate(-26deg);
+  border-radius: 50%;
+  box-shadow: 0 2px 5px -2px #8997ff;
+}
+.nav-galerie:hover i {
+  transform: rotate(31deg) scale(1.11);
 }
 .land-nav-actions {
   gap: 26px;
@@ -421,10 +461,52 @@
     font-size: 12px;
   }
 }
-@media (max-width: 970px) {
-  .land-header nav a[href='#faq'] {
+@media (min-width: 851px) and (max-width: 1034px) {
+  .land-header {
+    gap: 14px;
+    width: 94%;
+  }
+  .land-header nav .nav-galerie i {
     display: none;
   }
+  .land-header .brand {
+    gap: 6px;
+    font-size: 21px;
+  }
+  .land-header .brand-mark {
+    width: 32px;
+  }
+  .land-header .land-nav-actions {
+    gap: 12px;
+  }
+  .land-header .land-nav-actions .pill {
+    padding-inline: 13px;
+  }
+}
+@media (min-width: 851px) and (max-width: 927px) {
+  .land-header nav a,
+  .land-nav-actions a {
+    font-size: 13px;
+  }
+  .land-nav-actions .pill svg {
+    display: none;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1170px) {
+  .land-header {
+    width: 91%;
+  }
+  .land-header .brand {
+    font-size: 24px;
+  }
+  .land-nav-actions {
+    gap: 17px;
+  }
+  .land-nav-actions .pill {
+    padding-inline: 17px;
+  }
+}
+@media (max-width: 970px) {
   .prism-hint {
     display: none;
   }
@@ -435,7 +517,7 @@
     gap: 9px;
   }
 }
-@media (min-width: 851px) and (max-width: 1190px) {
+@media (min-width: 851px) and (max-width: 1270px) {
   .land-header nav {
     gap: clamp(13px, 1.67vw, 21px);
     margin-left: 0;

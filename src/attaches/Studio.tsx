@@ -34,6 +34,7 @@ import {
   X,
 } from 'lucide-react'
 import { Brand, Mark } from '../components/Brand'
+import { alternateView } from '../galerie/collection'
 import {
   apply,
   collections,
@@ -54,6 +55,7 @@ const Souvenir = lazy(() => import('./Souvenir'))
 export type Viewer = ReturnType<typeof view>
 type Props = {
   initial?: Style
+  gallery?: string
   onChange?: (style: Style) => void
   preview?: boolean
   close?: () => void
@@ -140,12 +142,12 @@ function useArcade(first: Style, pick: (index: number) => void) {
     },
   }
 }
-export default function Studio({ initial, preview = false, onChange, close }: Props) {
+export default function Studio({ initial, preview = false, onChange, close, gallery }: Props) {
   const [edits, record] = useState(() => ({ all: [initial ?? initialStyle()], step: 0 }))
   const style = edits.all[edits.step]
   const [brush, scope] = useState<Brush>('all')
   const [selected, select] = useState(5)
-  const [open, spread] = useState(false)
+  const [open, spread] = useState(() => alternateView(gallery, 'couleurs'))
   const [share, present] = useState(false)
   const [full, expand] = useState(!!document.fullscreenElement)
   const [hover, touch] = useState<number | null>(null)
@@ -155,6 +157,10 @@ export default function Studio({ initial, preview = false, onChange, close }: Pr
     scope('one')
   }, [])
   const { host, viewer, phase, retry } = useArcade(style, choose)
+  useLayoutEffect(() => {
+    // Keep an exploded view when arriving from the gallery or retrying.
+    if (phase === 'ready' && open) viewer.current?.separate(true)
+  }, [phase])
   const pin = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
     if (phase === 'ready' && pin.current)
@@ -250,7 +256,12 @@ export default function Studio({ initial, preview = false, onChange, close }: Pr
             Partager
           </button>
           {!close && (
-            <Link to="/#attaches" className="colour-tool colour-exit" aria-label="Fermer l’atelier">
+            <Link
+              to={gallery ?? '/#attaches'}
+              replace={!!gallery}
+              className="colour-tool colour-exit"
+              aria-label={gallery ? 'Retour à la galerie' : 'Fermer l’atelier'}
+            >
               <X />
             </Link>
           )}

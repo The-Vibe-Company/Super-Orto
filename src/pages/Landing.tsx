@@ -97,6 +97,10 @@ export function Landing() {
             <Link to="/film" state={{ play: true }}>
               Le film
             </Link>
+            <Link to="/galerie" className="nav-galerie">
+              <i aria-hidden="true" />
+              Galerie 3D
+            </Link>
             <a href="#faq">FAQ</a>
             <Link to="/inscription" className="mobile-signup">
               Créer un compte <ArrowUpRight size={17} />
@@ -209,6 +213,20 @@ export function Landing() {
             <br />
             <em>commencer.</em>
           </h2>
+          <Link to="/galerie" className="gallery-card">
+            <img
+              src="/galerie/apercu.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              width="216"
+              height="114"
+            />
+            <span>
+              La galerie 3D<small>5 scènes à explorer</small>
+            </span>
+            <ArrowUpRight size={19} />
+          </Link>
         </div>
         <div>
           {questions.map(([q, a]) => (

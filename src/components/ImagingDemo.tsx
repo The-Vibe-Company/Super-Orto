@@ -1,7 +1,8 @@
 import { lazy, Suspense, useState, useEffect } from 'react'
 import { useNear } from '../lib/useNear'
-import { Link } from 'react-router-dom'
-import { Box, Images, Palette, CirclePlay, ArrowUpRight, ScanLine } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { Box, Images, Palette, CirclePlay, ArrowUpRight, ArrowLeft, ScanLine } from 'lucide-react'
+import { backToGallery, alternateView } from '../galerie/collection'
 import type { Style } from '../attaches/palette'
 import { ModelView } from './ModelView'
 import { ComparePhotos } from './ComparePhotos'
@@ -48,6 +49,7 @@ const initial = () =>
   location.hash === '#attaches' ? options[3] : location.hash === '#schema-3d' ? options[1] : options[0]
 
 export function ImagingDemo() {
+  const gallery = backToGallery(useLocation().state)
   const [section, approaching] = useNear<HTMLElement>(380)
   const [choice, select] = useState<(typeof options)[number]>(initial)
   const [palette, setPalette] = useState<Style>()
@@ -73,7 +75,13 @@ export function ImagingDemo() {
         ref={section}
       >
         <div className="imaging-choose">
-          <span className="land-label">L’imagerie interactive</span>
+          {gallery ? (
+            <Link replace to={gallery} className="return-gallery">
+              <ArrowLeft size={17} /> Retour à la galerie
+            </Link>
+          ) : (
+            <span className="land-label">L’imagerie interactive</span>
+          )}
           <h2>
             Un sourire,
             <br />
@@ -106,7 +114,7 @@ export function ImagingDemo() {
         <div className="imaging-stage">
           {(visited || (schema && approaching)) && (
             <Suspense fallback={schema ? <div className="model-scene" /> : null}>
-              <Playground active={schema} />
+              <Playground active={schema} spread={alternateView(gallery, 'schema')} />
             </Suspense>
           )}
           {choice.id === 'photo' ? (
@@ -122,7 +130,7 @@ export function ImagingDemo() {
               <Colours preview initial={palette} onChange={setPalette} />
             </Suspense>
           ) : schema ? null : (
-            <ModelView embedded withTray />
+            <ModelView embedded withTray={alternateView(gallery, 'aligneur') ? 'fitted' : true} />
           )}
         </div>
       </section>

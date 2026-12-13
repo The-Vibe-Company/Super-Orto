@@ -14,16 +14,25 @@ const views: [Angle, string, string][] = [
 ]
 type Props = {
   temporary: boolean
+  initialAngle?: Angle
   map: Map<number, { marking: Marking }>
   last?: number
   selected: number[]
   toggle: (n: number) => void
   clear: () => void
 }
-export function Chart3D({ temporary, map, selected, toggle, clear, last }: Props) {
+export function Chart3D({
+  temporary,
+  map,
+  selected,
+  toggle,
+  clear,
+  last,
+  initialAngle = 'perspective',
+}: Props) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<TeethScene>(null)
-  const [view, setView] = useState<Angle | null>('perspective')
+  const [view, setView] = useState<Angle | null>(initialAngle)
   const [point, setPoint] = useState<number | null>(null)
   const [phase, setPhase] = useState<'wait' | 'ready' | 'off'>('wait')
   const input = useRef(toggle)
@@ -43,12 +52,13 @@ export function Chart3D({ temporary, map, selected, toggle, clear, last }: Props
     void import('./scene')
       .then(({ startChart }) => {
         if (!active || !host.current) return
-        scene.current = startChart(host.current, temporary, 'perspective', {
+        scene.current = startChart(host.current, temporary, initialAngle, {
           hover: setPoint,
           toggle: (n) => input.current(n),
           manual: () => setView(null),
           lost,
         })
+        setView(initialAngle)
         setPhase('ready')
       })
       .catch(lost)
@@ -57,7 +67,7 @@ export function Chart3D({ temporary, map, selected, toggle, clear, last }: Props
       scene.current?.stop()
       scene.current = null
     }
-  }, [temporary])
+  }, [temporary, initialAngle])
   useEffect(() => {
     if (phase === 'ready')
       scene.current?.update({

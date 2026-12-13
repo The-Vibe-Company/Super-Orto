@@ -2,6 +2,18 @@
 
 Ce document distingue les parcours utilisables avec des données fictives, les opérations que l’équipe doit confirmer et les liaisons externes absentes. Il accompagne la [démonstration](https://super-orto-production.up.railway.app/demo) et la [visite des écrans](https://super-orto-production.up.railway.app/fonctionnalites).
 
+## La galerie 3D
+
+Dans le menu de la vitrine, ouvrir la [galerie](https://super-orto-production.up.railway.app/galerie). Faire glisser les bulles, utiliser les flèches du clavier ou choisir un objet en haut. Toucher la bulle centrale ou utiliser la barre d’espace quand la galerie a le focus pour changer de vue. Le premier bouton sous l’objet ouvre son expérience. Le bouton de retour y retrouve la même bulle.
+
+- Dans [le cabinet miniature](https://super-orto-production.up.railway.app/galerie?objet=cabinet&vue=soir), passer du jour au soir avant de visiter une pièce.
+- Dans [l’atelier des couleurs](https://super-orto-production.up.railway.app/galerie?objet=couleurs&vue=eclate), séparer les éléments puis composer une palette sur le modèle fictif.
+- Pour [l’aligneur](https://super-orto-production.up.railway.app/galerie?objet=aligneur&vue=pose), le poser puis utiliser le curseur pour l’écarter progressivement.
+- Depuis [le schéma](https://super-orto-production.up.railway.app/galerie?objet=schema&vue=ouvert), ouvrir les deux arcades pour y poser des repères.
+- Avec [la lumière](https://super-orto-production.up.railway.app/galerie?objet=particules&vue=sourire), transformer la dent en sourire puis lancer l’immersion.
+
+Le lien partage le nom d’un objet et, éventuellement, sa variante. Toute la galerie est publique et repose sur des illustrations. Aucune connexion au dossier d’un patient n’est nécessaire.
+
 ## Les gestes de la démo
 
 Chaque horaire de la [journée au cabinet](https://super-orto-production.up.railway.app/#fonctionnalites) permet de lancer un essai guidé. Le bouton « Me montrer » amène le focus sur la commande qu’on peut activer à la souris, au toucher ou avec Entrée. Les quatre étapes sont facultatives. La visite ne passe pas de commande et ne réserve aucun rendez-vous.

@@ -47,7 +47,7 @@ export function ModelView({
 }: {
   url?: string
   embedded?: boolean
-  withTray?: boolean
+  withTray?: boolean | 'fitted'
   overlay?: ReactNode
   onReady?: (ready: boolean) => void
 }) {
@@ -88,7 +88,7 @@ export function ModelView({
     }
     animation.current = requestAnimationFrame(move)
   }
-  async function toggleTray(active: boolean) {
+  async function toggleTray(active: boolean, fitted = false) {
     const scene = controller.current
     if (!scene || url) return
     stop()
@@ -102,7 +102,8 @@ export function ModelView({
     try {
       await scene.showTray()
       if (controller.current === scene) {
-        position(0)
+        if (fitted) scene.place(1)
+        position(fitted ? 100 : 0)
         setTray(true)
       }
     } catch {
@@ -138,7 +139,7 @@ export function ModelView({
         )
         controller.current = scene
         setCount(scene.triangles)
-        if (withTray && !url) void toggleTray(true)
+        if (withTray && !url) void toggleTray(true, withTray === 'fitted')
       } catch (error) {
         if (!cancelled)
           setError(error instanceof Error ? error.message : 'Le modèle n’a pas pu être affiché.')
