@@ -128,6 +128,8 @@ test('Les douze gestes sont réalisables dans un seul cabinet fictif, avec repè
         await control(idx === 3 ? 'Terminer' : 'Suite').click()
       }
       await expect(summary).toContainText('4 gestes effectués sur 4')
+      await expect(summary).toHaveCSS('animation-name', 'none')
+      await expect(summary).toHaveCSS('opacity', '1')
       await expect(summary.locator('.workshop-results button')).toHaveCount(4)
       await noOverflow(page)
       await accessible(page)

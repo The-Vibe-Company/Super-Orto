@@ -50,11 +50,11 @@ test('Tracés sur photos, légende, historique indépendant, PDF et original pr�
       .fill('Moulage de démonstration avec aligneur.')
     await button(page, 'Masquer les tracés').click()
     await button(page, 'Afficher les tracés').click()
-    await page.screenshot({ path: 'test-results/illustration-1440.png' })
+    await page.screenshot({ path: test.info().outputPath('illustration-1440.png') })
     const dl = page.waitForEvent('download')
     await button(page, 'PDF annoté').click()
     const file = await dl
-    await file.saveAs('test-results/annotations.pdf')
+    await file.saveAs(test.info().outputPath('annotations.pdf'))
     const pdf = await PDFDocument.load(await readFile(await file.path()))
     expect(pdf.getTitle()).toBe('Comparaison des modèles')
     expect(pdf.getPageCount()).toBe(1)
@@ -71,7 +71,7 @@ test('Tracés sur photos, légende, historique indépendant, PDF et original pr�
       await expect
         .poll(() => page.locator('.modal-body').evaluate((el) => el.scrollWidth - el.clientWidth))
         .toBeLessThanOrEqual(1)
-      if (width === 390) await page.screenshot({ path: 'test-results/illustration-390.png' })
+      if (width === 390) await page.screenshot({ path: test.info().outputPath('illustration-390.png') })
     }
     await button(page, 'Effacer les tracés').click()
     await button(page, 'Tout retirer').click()
@@ -158,7 +158,7 @@ test('La planche photo suit les légendes, l’ordre et la dernière annotation 
     const downloading = page.waitForEvent('download')
     await button(page, 'Classer et télécharger').click()
     const file = await downloading
-    await file.saveAs('test-results/planche.pdf')
+    await file.saveAs(test.info().outputPath('planche.pdf'))
     const pdf = await PDFDocument.load(await readFile(await file.path()))
     expect(pdf.getTitle()).toBe('Planche photographique')
     expect(pdf.getPageCount()).toBe(1)

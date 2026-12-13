@@ -54,6 +54,8 @@ Le projet utilise Chromium système s’il se trouve à `/usr/bin/chromium`. Sin
 
 Pour cibler un parcours, par exemple `npm run test:release -- tests/account.spec.ts tests/agenda.spec.ts`. Les scénarios créent puis suppriment leurs comptes de test. Réserver `BASE_URL` à un environnement de démonstration autorisé. Les vérifications d’accessibilité automatiques complètent les essais clavier et mobile.
 
+Pour rejouer les essais sur plusieurs moteurs, installer les navigateurs de test avec `npx playwright install firefox webkit` sur un système compatible. Fixer la variable `SO_BROWSER` à `firefox`, `webkit` ou `chromium` (par défaut). Par exemple, `SO_BROWSER=webkit npm run test:release -- tests/account.spec.ts tests/touch.spec.ts tests/workshop.spec.ts`. Le test tactile utilise un écran émulé et des événements tactiles du navigateur. Il ne couvre pas le matériel d’un iPhone ou d’un appareil Android réel.
+
 ## Architecture et déploiement
 
 - [Interface](src/main.tsx) en React, TypeScript, Vite et TanStack Query. Les vues lourdes, l’impression et les scènes 3D sont chargées à la demande.

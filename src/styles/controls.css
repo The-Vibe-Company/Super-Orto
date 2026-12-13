@@ -227,8 +227,10 @@ body:has(dialog[open]) {
   border-radius: 23px;
   box-shadow: 0 24px 80px #06183e33;
 }
-.modal[open] {
-  animation: dialog-in 0.2s ease-out both;
+@media (prefers-reduced-motion: no-preference) {
+  .modal[open] {
+    animation: dialog-in 0.2s ease-out both;
+  }
 }
 @keyframes dialog-in {
   from {

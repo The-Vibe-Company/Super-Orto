@@ -79,7 +79,7 @@ test('La synthèse nominative et les courriers peuvent être classés en PDF', a
     const dl = page.waitForEvent('download', { timeout: 10000 })
     await button(page, 'Classer et télécharger').click()
     const file = await dl
-    await file.saveAs('test-results/fiche.pdf')
+    await file.saveAs(test.info().outputPath('fiche.pdf'))
     const doc = await PDFDocument.load(await readFile(await file.path()))
     expect(doc.getPageCount()).toBeGreaterThanOrEqual(1)
     expect(doc.getTitle()).toBe('Synthèse du dossier')
