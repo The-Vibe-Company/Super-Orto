@@ -1,3 +1,4 @@
+import { questionnaireRouter, formPublic } from './routes/forms.ts'
 import { liaisonRouter } from './routes/liaison.ts'
 import { liveRouter, listenForActivity, stopActivity } from './live.ts'
 import { letterRouter } from './routes/letters.ts'
@@ -66,6 +67,7 @@ app.get('/api/health', async (_req, res) => {
 app.all('/api/auth/*splat', toNodeHandler(auth))
 app.use('/api/booking', bookingPublic)
 app.use('/api/screen', receptionPublic)
+app.use('/api/forms', formPublic)
 app.use('/api/family', familyPublic, bookingRouter)
 app.use('/api', loggedIn, express.json({ limit: '2mb' }), accountRouter, invitationsRouter)
 app.use(
@@ -93,6 +95,7 @@ app.use(
   directoryRouter,
   letterRouter,
   liaisonRouter,
+  questionnaireRouter,
   examplesRouter,
 )
 app.use('/api', (_req, res) => {

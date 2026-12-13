@@ -1,3 +1,4 @@
+import { FamilyQuestion } from './Questionnaire'
 import { ticketNumber } from '../../shared/reception'
 import type { PublicOffer } from '../../shared/offers'
 import { Confirm } from '../components/Controls'
@@ -370,6 +371,11 @@ function FamilyAgenda({ secret, leave }: { secret: string; leave: () => void }) 
               )}
             </div>
             <div className="family-appointments">
+              {data.forms
+                ?.filter((q) => q.ref === person.ref)
+                .map((q) => (
+                  <FamilyQuestion form={q} key={q.id} secret={secret} refresh={refetch} />
+                ))}
               {data.offers
                 .filter((o) => o.ref === person.ref)
                 .map((o) => (

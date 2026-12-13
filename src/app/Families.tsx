@@ -1,3 +1,4 @@
+import { Questionnaires } from './Questionnaires'
 import { FirstVisitsLink } from './OnlineBookings'
 import { OfferList, useOffers } from './Offers'
 import { useEffect, useState, type FormEvent } from 'react'
@@ -472,7 +473,10 @@ export function Families({ patient }: { patient?: PatientSummary }) {
   const { links, requests, isPending, error } = useFamilyDesk()
   const { refresh, identity } = useWorkspace()
   const { people, visits } = useVisits()
-  const [tab, setTab] = useSectionView(['pending', 'links', 'offers', 'history'])
+  const [tab, setTab] = useSectionView(['pending', 'links', 'forms', 'offers', 'history'])
+  const { data: inbox } = useLiveResource<{ count: number; first: number; forms: number }>(
+    '/families/count',
+  )
   const { data: offers = [] } = useOffers()
   const [add, open] = useState(false),
     [term, search] = useState('')
@@ -529,6 +533,7 @@ export function Families({ patient }: { patient?: PatientSummary }) {
             {[
               ['pending', 'Demandes', pending.length],
               ['links', 'Liens actifs', active.length],
+              ['forms', 'Questionnaires', patient ? null : (inbox?.forms ?? 0)],
               [
                 'offers',
                 'Propositions',
@@ -546,7 +551,7 @@ export function Families({ patient }: { patient?: PatientSummary }) {
                 }}
               >
                 {title}
-                <span>{n}</span>
+                {n !== null && <span>{n}</span>}
               </button>
             ))}
           </div>
@@ -568,6 +573,8 @@ export function Families({ patient }: { patient?: PatientSummary }) {
             <Working />
           ) : error ? (
             <ErrorBox error={error} />
+          ) : tab === 'forms' ? (
+            <Questionnaires patient={patient} links={active} term={term} />
           ) : tab === 'offers' ? (
             <OfferList patient={patient} term={term} />
           ) : tab === 'links' ? (
@@ -608,6 +615,9 @@ export function Families({ patient }: { patient?: PatientSummary }) {
           <ol>
             <li>Choisissez les dossiers à regrouper et les noms visibles par la famille.</li>
             <li>Copiez le lien ou scannez son QR code avant de fermer la fenêtre.</li>
+            <li>
+              Pour partager un formulaire seul, ouvrez « Questionnaires » et créez un QR code individuel.
+            </li>
             <li>
               Les confirmations s’inscrivent dans l’agenda. L’équipe garde la main sur les déplacements
               et annulations.

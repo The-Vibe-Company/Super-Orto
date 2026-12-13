@@ -56,6 +56,21 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     expect((await guest.api.get(root + '/expenses')).status()).toBe(403)
     expect((await guest.api.put(root + '/booking', { data: {} })).status()).toBe(403)
     expect((await guest.api.get(root + '/booking')).status()).toBe(200)
+    const templates = await (await guest.api.get(root + '/forms/templates')).json()
+    expect(templates.standard.map((t: { id: string }) => t.id)).toEqual(['welcome'])
+    expect(
+      (
+        await guest.api.post(root + '/forms', {
+          data: {
+            patientId: person.id,
+            templateId: 'history',
+            templateVersion: 1,
+            days: 7,
+            linkId: null,
+          },
+        })
+      ).status(),
+    ).toBe(403)
     expect((await guest.api.get(root + '/letters')).status()).toBe(403)
     expect((await guest.api.get(root + '/letter-templates')).status()).toBe(403)
     expect((await guest.api.get(root + '/directory')).status()).toBe(200)

@@ -1,3 +1,4 @@
+import { examples as builtInForms } from '../../shared/forms.ts'
 import { insertDiscussion } from './liaison.ts'
 import { makeEnvelope } from './letters.ts'
 import { contactSchema, lookup } from '../../shared/directory.ts'
@@ -308,6 +309,22 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
     clinical: true,
     urgent: false,
   })
+  await db.query(
+    `INSERT INTO questionnaires(clinic_id,patient_id,spec,expires_at,created_at,answers,submitted_at,reviewed_at,reviewer)
+     VALUES($1,$2,$3,now()+interval '1 day',now()-interval '3 days',$4,now()-interval '2 days',now()-interval '1 day',$5)`,
+    [
+      clinicId,
+      people[0].id,
+      builtInForms[1].spec,
+      JSON.stringify([
+        ['Les prochaines étapes'],
+        ['Non'],
+        [],
+        ['Revoir le calendrier des prochaines visites.'],
+      ]),
+      ctx.user.name,
+    ],
+  )
   for (const [index, state] of [
     [0, 'approved'],
     [2, 'prepare'],

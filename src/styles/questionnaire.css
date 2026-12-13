@@ -1,0 +1,220 @@
+.questionnaire {
+  min-height: 100dvh;
+  background: linear-gradient(180deg, #e9f4ff, #f6f9fd 560px);
+  padding: 0 20px 70px;
+}
+.questionnaire header,
+.questionnaire main {
+  max-width: 740px;
+  margin: 0 auto;
+}
+.questionnaire header,
+.questionnaire header span,
+.question-intro > div,
+.question legend span,
+.question > div,
+.question > div label,
+.family-form-invite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.questionnaire header {
+  min-height: 96px;
+  justify-content: space-between;
+}
+.questionnaire header > span {
+  color: #405c83;
+  font-size: 13px;
+  font-weight: 600;
+}
+.questionnaire main {
+  background: white;
+  border-radius: 22px;
+  border: 1px solid #dfeaf7;
+  box-shadow: 0 20px 56px #052d7510;
+  overflow: hidden;
+}
+.public-questions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.questionnaire .public-questions {
+  padding: clamp(17px, 4vw, 36px);
+}
+.question-intro {
+  background:
+    linear-gradient(100deg, #123b9eef, #1346ac5e),
+    url('/reflets.webp') center / cover;
+  color: white;
+  padding: clamp(20px, 4vw, 33px);
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.question-intro h2 {
+  font-size: clamp(25px, 4vw, 35px);
+  font-weight: 655;
+  letter-spacing: -0.05em;
+}
+.question-intro p {
+  line-height: 1.55;
+  font-size: 15px;
+  margin-top: 12px;
+  white-space: pre-wrap;
+  color: #ecf4ff;
+}
+.question-intro > div {
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.question-intro > .question-progress {
+  margin: 23px 0 7px;
+  gap: 4px;
+}
+.question-progress i {
+  height: 5px;
+  border-radius: 4px;
+  background: #ffffff45;
+  flex: 1;
+}
+.question-progress i.done {
+  background: #9dfde5;
+}
+.question-intro small {
+  font-weight: 550;
+  font-size: 12px;
+}
+.question {
+  margin: 0;
+  padding: 16px 0 21px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.question legend {
+  padding: 0;
+  font: 675 16px/1.5 var(--display);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.question legend span {
+  display: inline-flex;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  color: #1750bc;
+  background: #eaf3ff;
+  border-radius: 9px;
+  font-size: 13px;
+  margin-right: 5px;
+}
+.question p {
+  margin-bottom: 10px;
+}
+.question > div {
+  flex-wrap: wrap;
+}
+.question > div label {
+  background: white;
+  border: 1px solid #dce5ef;
+  color: #304765;
+  font-size: 14px;
+  font-weight: 540;
+  line-height: 1.45;
+  min-height: 44px;
+  padding: 8px 14px;
+  cursor: pointer;
+  border-radius: 13px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.question > div label:hover {
+  border-color: #9cbded;
+}
+.question > div label.on {
+  background: #eef6ff;
+  color: #1151c9;
+  border-color: #76a9fb;
+}
+.question .link {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+.question-submit {
+  display: grid;
+  gap: 15px;
+}
+.question-submit .btn {
+  width: fit-content;
+}
+.question-done {
+  padding: clamp(35px, 8vw, 95px) 25px;
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+  text-align: center;
+}
+.question-done h1 {
+  font-size: clamp(28px, 5vw, 39px);
+}
+.question-done p {
+  color: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.question-done > span {
+  background: #dcfaf1;
+  color: #007758;
+  padding: 17px;
+  border-radius: 22px;
+  display: grid;
+}
+.family-form-invite {
+  width: 100%;
+  text-align: left;
+  background: #eef5ff;
+  padding: 19px;
+  border-radius: 15px;
+  color: #1446a5;
+  gap: 15px;
+}
+.family-form-invite > span {
+  flex: 1;
+}
+.family-form-invite small {
+  display: block;
+  color: #25549e;
+  font-size: 13px;
+  margin-top: 5px;
+}
+.family-form-invite:hover {
+  background: #e2eeff;
+}
+@media (max-width: 550px) {
+  .questionnaire {
+    padding: 0 10px 24px;
+  }
+  .questionnaire header {
+    min-height: 76px;
+    padding: 0 6px;
+  }
+  .questionnaire header > span {
+    font-size: 11px;
+  }
+  .questionnaire header .brand {
+    font-size: 18px;
+  }
+  .questionnaire header .brand-mark {
+    width: 27px;
+  }
+  .question > div label {
+    flex: 1 0 100%;
+  }
+  .question-submit .btn {
+    width: 100%;
+  }
+}

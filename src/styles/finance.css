@@ -59,10 +59,9 @@
 }
 .finance-row > button:first-child {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(114px, 0.5fr) minmax(97px, 0.37fr) minmax(
-      111px,
-      0.44fr
-    ) 17px;
+  grid-template-columns:
+    minmax(0, 1fr) minmax(114px, 0.5fr) minmax(97px, 0.37fr) minmax(111px, 0.44fr)
+    17px;
   flex: 1;
   min-width: 0;
   text-align: left;

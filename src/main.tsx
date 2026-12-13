@@ -10,6 +10,7 @@ import './styles/base.css'
 import { Landing } from './pages/Landing'
 import { queries } from './lib/api'
 
+const Questionnaire = lazy(() => import('./pages/Questionnaire'))
 const DisplayPage = lazy(() => import('./pages/DisplayPage'))
 const BookingPage = lazy(() => import('./pages/BookingPage'))
 const BookingStatus = lazy(() =>
@@ -41,6 +42,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/demo" element={<DemoPage />} />
             <Route path="/rdv/:slug" element={<BookingPage />} />
             <Route path="/demande" element={<BookingStatus />} />
+            <Route path="/questionnaire" element={<Questionnaire />} />
             <Route path="/salle" element={<DisplayPage />} />
             <Route path="/famille" element={<FamilyPage />} />
             <Route path="/invitation/:id" element={<InvitePage />} />

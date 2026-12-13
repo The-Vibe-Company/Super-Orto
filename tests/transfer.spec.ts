@@ -7,15 +7,13 @@ test('Importer, contrôler les doublons, filtrer puis exporter', async ({ baseUR
     await page.setViewportSize({ width: 390, height: 850 })
     await page.goto('/app/patients')
     await button(page, 'Importer').click()
-    await page
-      .getByLabel('Fichier CSV')
-      .setInputFiles({
-        name: 'demo.csv',
-        mimeType: 'text/csv',
-        buffer: Buffer.from(
-          'Nom;Prénom;Naissance\nTest;Lou;12/10/2012\nTest;Lou;12/10/2012\nTest;Théo;01/02/2010',
-        ),
-      })
+    await page.getByLabel('Fichier CSV').setInputFiles({
+      name: 'demo.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(
+        'Nom;Prénom;Naissance\nTest;Lou;12/10/2012\nTest;Lou;12/10/2012\nTest;Théo;01/02/2010',
+      ),
+    })
     await expect(page.getByRole('dialog')).toContainText('2 valides · 1 à vérifier')
     await page.getByLabel('Ignorer les').check()
     await page.getByLabel('Je confirme').check()

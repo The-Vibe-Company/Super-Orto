@@ -1,3 +1,4 @@
+import { familyForms, waitingForms } from './forms.ts'
 import { canArrive, callActive } from '../../shared/reception.ts'
 import { waitingOnline } from './booking.ts'
 import { digest, unavailable, grant, familyLog, type Grant } from './familyGrant.ts'
@@ -70,7 +71,8 @@ familyRouter.get('/families/count', async (req, res) => {
     [req.ctx.clinicId],
   )
   const first = await waitingOnline(req.ctx.clinicId)
-  res.json({ count: rows[0].count + first, first })
+  const forms = await waitingForms(req.ctx)
+  res.json({ count: rows[0].count + first + forms, first, forms })
 })
 familyRouter.get('/families', async (req, res) => {
   const { clinicId } = req.ctx
@@ -232,6 +234,7 @@ familyPublic.post('/view', async (req, res) => {
     return {
       clinic: { name: l.name, phone, address },
       expiresAt: l.expiresAt,
+      forms: await familyForms(db, l),
       patients,
       offers,
     } as FamilyView
