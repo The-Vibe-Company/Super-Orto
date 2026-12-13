@@ -1,3 +1,4 @@
+import { Fees } from './Fees'
 import { Treasury } from './Treasury'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -20,6 +21,7 @@ import {
   summarize,
   type AccountLine,
   type Ledger,
+  type FeePlan,
   type QuoteState,
 } from '../../shared/finance'
 import { formatDay, today } from '../../shared/dates'
@@ -31,6 +33,7 @@ import { QuoteForm } from './QuoteForm'
 import { TaskForm } from './Tasks'
 import { Cashbook } from './Cashbook'
 import '../styles/finance.css'
+import '../styles/finance-studio.css'
 
 const empty: Ledger = { quotes: [], payments: [], closures: [] }
 export function useFinance(patientId?: string) {
@@ -47,17 +50,18 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
     ['dues', 'Échéances'],
     ['late', 'En retard'],
     ...(!patient ? [['cash', 'Caisse']] : []),
+    ...(!patient && clinic.role !== 'assistant' ? [['catalogue', 'Catalogue']] : []),
     ...(!patient && clinic.role === 'owner' ? [['treasury', 'Trésorerie']] : []),
   ]
   const tab = tabs.find(([key]) => key === params.get('vue'))?.[0] || 'quotes'
-  const [add, setAdd] = useState(false),
+  const [add, setAdd] = useState<boolean | FeePlan>(false),
     [selected, select] = useState('')
   const [task, setTask] = useState<AccountLine>()
   const [filter, setFilter] = useState(''),
     [search, setSearch] = useState('')
   const [limit, more] = useState(40)
   const day = today()
-  const { lines, late, balance, cash, due } = summarize(ledger, day)
+  const { lines, late, balance, cash, due, received } = summarize(ledger, day)
   const current = lines.find((r) => r.quote.id === selected)
   const person = current && people.get(current.quote.patientId)
   const canWrite = clinic.role !== 'assistant' && !patient?.archivedAt
@@ -69,17 +73,35 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
     setFilter('')
     more(40)
   }
+  const accepted = lines.filter((l) => l.quote.status === 'accepted')
   const metrics = [
     {
-      label: 'Enregistré ce jour',
-      value: cash,
-      icon: Wallet,
-      tone: 'mint',
-      to: patient ? 'quotes' : 'cash',
+      label: 'Solde des devis acceptés',
+      value: balance,
+      icon: HandCoins,
+      tone: 'blue',
+      to: 'dues',
+      count: lines.filter((l) => l.balance > 0).length,
+      base: accepted.reduce((t, l) => t + l.total, 0),
     },
-    { label: 'Solde des devis acceptés', value: balance, icon: HandCoins, tone: 'blue', to: 'dues' },
-    { label: 'À régler à ce jour', value: due, icon: Hourglass, tone: 'lilac', to: 'dues' },
-    { label: 'Dont en retard', value: late, icon: PhoneCall, tone: 'apricot', to: 'late' },
+    {
+      label: 'À régler à ce jour',
+      value: due,
+      icon: Hourglass,
+      tone: 'lilac',
+      to: 'dues',
+      count: lines.filter((l) => l.due > 0).length,
+      base: balance,
+    },
+    {
+      label: 'Dont en retard',
+      value: late,
+      icon: PhoneCall,
+      tone: 'apricot',
+      to: 'late',
+      count: lines.filter((l) => l.late > 0).length,
+      base: balance,
+    },
   ]
   const visible = lines.filter(({ quote: q, balance, late }) => {
     if ((tab === 'dues' && !balance) || (tab === 'late' && !late)) return false
@@ -87,7 +109,9 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
     const p = people.get(q.patientId)
     return (
       !search ||
-      plain(q.title + ' ' + quoteNumber(q.number)).includes(plain(search)) ||
+      plain(
+        q.title + ' ' + quoteNumber(q.number) + ' ' + q.items.map((i) => i.label).join(' '),
+      ).includes(plain(search)) ||
       (p && matchesPatient(p, search))
     )
   })
@@ -110,19 +134,35 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
         </div>
         {create}
       </div>
-      <div className="overview-counts finance-values">
-        {metrics.map(({ label, value, icon: Icon, tone, to }) => (
-          <button key={label} onClick={() => view(to)} className="panel">
-            <div>
-              <span className={'stat-symbol ' + tone}>
-                <Icon size={18} />
-              </span>
-              <ArrowUpRight size={16} />
-            </div>
-            <b>{euros(value)}</b>
-            <small>{label}</small>
+      <div className="finance-snapshot">
+        <div className="money-overview">
+          <button className="cash-today" onClick={() => view(patient ? 'quotes' : 'cash')}>
+            <span>
+              <Wallet size={19} /> Enregistré ce jour
+              <ArrowUpRight size={17} />
+            </span>
+            <strong>{euros(cash)}</strong>
+            <small>
+              {received.length} opération{received.length > 1 ? 's' : ''} · {formatDay(day, 'd LLLL')}
+            </small>
           </button>
-        ))}
+          <div className="money-summary panel">
+            {metrics.map(({ label, value, icon: Icon, tone, to, count, base }) => (
+              <button key={label} onClick={() => view(to)} className={'money-stat money-' + tone}>
+                <span>
+                  <Icon size={16} /> {label}
+                </span>
+                <strong>{euros(value)}</strong>
+                <span className="money-foot">
+                  <i className="money-gauge" aria-hidden="true">
+                    <i style={{ width: (base ? (100 * value) / base : 0) + '%' }} />
+                  </i>
+                  {count} devis
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       <section className="panel">
         <div className="tab-row finance-tabs">
@@ -133,7 +173,9 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
           ))}
         </div>
         <div className="finance-body">
-          {tab === 'treasury' ? (
+          {tab === 'catalogue' ? (
+            <Fees onUse={setAdd} />
+          ) : tab === 'treasury' ? (
             <Treasury ledger={ledger} />
           ) : tab === 'cash' && !patient ? (
             <Cashbook ledger={ledger} onSelect={select} />
@@ -223,6 +265,17 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
                         </span>
                         <span>
                           <QuoteBadge line={r} />
+                          {q.status === 'accepted' && r.paid > 0 && r.balance > 0 && tab !== 'late' && (
+                            <span
+                              className="paid-gauge"
+                              title={euros(r.paid) + ' réglés sur ' + euros(r.total)}
+                            >
+                              <i className="money-gauge" aria-hidden="true">
+                                <i style={{ width: (100 * r.paid) / r.total + '%' }} />
+                              </i>
+                              {Math.floor((r.paid * 100) / r.total)} % réglés
+                            </span>
+                          )}
                         </span>
                         <span className="finance-total">
                           <b>
@@ -261,6 +314,7 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
       </section>
       {add && (
         <QuoteForm
+          initial={typeof add === 'object' ? add : undefined}
           patientId={patient?.id}
           onClose={() => setAdd(false)}
           onSaved={(q) => {

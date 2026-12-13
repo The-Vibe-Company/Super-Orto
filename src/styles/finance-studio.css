@@ -1,0 +1,384 @@
+.finance-snapshot {
+  container: finance / inline-size;
+  margin: 0 0 20px;
+}
+.money-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 3fr);
+  gap: 18px;
+}
+.money-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 20px 0;
+}
+.money-overview button {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 16px;
+  padding: 3px clamp(14px, 2.1cqw, 26px);
+}
+.money-overview .cash-today {
+  background:
+    linear-gradient(112deg, #0d3ca4e6 0%, #1247c070 64%, #528fff0a 98%),
+    url('/reflets.webp') center / cover,
+    #1655ee;
+  color: white;
+  border-radius: 22px;
+  box-shadow:
+    inset 0 0 0 1px #0739a314,
+    0 6px 12px -4px #0e4dda22;
+  padding-block: 23px;
+  transition: transform 0.2s;
+}
+.money-overview .cash-today:hover {
+  transform: translateY(-2px);
+}
+.money-overview button > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.32;
+  font-size: clamp(12.5px, 1.25cqw, 14px);
+  font-weight: 580;
+  letter-spacing: -0.02em;
+}
+.cash-today span svg:last-child {
+  margin-left: auto;
+}
+.money-overview button > span svg {
+  flex: none;
+}
+.money-overview button strong {
+  display: block;
+  font: 750 clamp(22px, 2.55cqw, 34px)/1.07 var(--display);
+  letter-spacing: -0.057em;
+  overflow-wrap: anywhere;
+}
+.money-overview .cash-today strong {
+  font-size: clamp(25px, 2.89cqw, 39px);
+}
+.cash-today small {
+  font-size: 13px;
+  font-weight: 520;
+  line-height: 1.4;
+}
+.money-stat {
+  --stat: #2267eb;
+}
+.money-stat + .money-stat {
+  border-left: 1px solid #e6ecf5;
+}
+.money-stat.money-lilac {
+  --stat: #8052dd;
+}
+.money-stat.money-apricot {
+  --stat: #e26542;
+}
+.money-stat span:first-child {
+  color: #354768;
+}
+.money-stat svg,
+.money-stat:hover strong {
+  color: var(--stat);
+}
+.money-stat .money-foot {
+  font-size: 12px;
+  color: var(--muted);
+  gap: 13px;
+  font-weight: 540;
+}
+.money-gauge {
+  display: block;
+  flex: 1;
+  height: 6px;
+  border-radius: 20px;
+  background: #edf1f8;
+  overflow: hidden;
+}
+.money-gauge i {
+  display: block;
+  height: 100%;
+  border-radius: 20px;
+  background: var(--stat, #149979);
+}
+.paid-gauge {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  line-height: 1.3;
+}
+.paid-gauge .money-gauge {
+  max-width: 45px;
+  height: 4px;
+}
+.finance-row > button:first-child:hover .finance-total b {
+  color: var(--blue);
+}
+.finance-row .finance-next {
+  color: #405476;
+  font-weight: 560;
+}
+.finance-total b {
+  font-variant-numeric: tabular-nums;
+}
+@container finance (max-width:925px) {
+  .money-overview {
+    gap: 12px;
+  }
+  .money-stat span:first-child {
+    min-height: 33px;
+  }
+  .money-overview button {
+    gap: 12px;
+    padding-inline: 14px;
+  }
+  .cash-today span svg:last-child {
+    display: none;
+  }
+  .money-overview .cash-today strong {
+    font-size: 23px;
+  }
+  .money-overview button strong {
+    font-size: 21px;
+  }
+}
+@container finance (max-width:735px) {
+  .money-overview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .money-overview .cash-today {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, auto);
+    align-items: center;
+    gap: 6px 12px;
+    padding: 17px 20px;
+    border-radius: 18px;
+  }
+  .money-overview .cash-today strong {
+    grid-column: 2;
+    grid-row: 1/3;
+    text-align: right;
+    font-size: clamp(21px, 6.6cqw, 27px);
+  }
+  .cash-today small {
+    font-size: 12px;
+  }
+  .cash-today span svg:first-child {
+    width: 15px;
+  }
+  .money-overview button > span {
+    gap: 5px;
+  }
+  .money-summary {
+    padding: 13px 0;
+  }
+  .money-summary button {
+    padding-inline: clamp(9px, 2.7cqw, 14px);
+    gap: 9px;
+  }
+  .money-summary button strong {
+    font-size: clamp(15px, 4.4cqw, 21px);
+  }
+  .money-stat span:first-child {
+    min-height: 32px;
+    font-size: clamp(11px, 3.2cqw, 13px);
+  }
+  .money-stat span:first-child svg {
+    display: none;
+  }
+  .money-stat .money-foot {
+    font-size: 11px;
+  }
+  .money-gauge {
+    height: 4px;
+  }
+}
+@container finance (max-width:347px) {
+  .money-overview .cash-today {
+    padding: 14px;
+    gap: 6px;
+  }
+  .money-overview button > span {
+    font-size: 11px;
+  }
+  .cash-today span svg:first-child {
+    display: none;
+  }
+  .money-stat .money-foot {
+    font-size: 0;
+  }
+  .money-stat .money-foot .money-gauge {
+    margin-right: -5px;
+  }
+}
+.fee-choose {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  font-size: 14px;
+  border-radius: 11px;
+  color: #1455cf;
+  font-weight: 630;
+  background: linear-gradient(110deg, #f3f8ff, #edf4ff);
+  gap: 9px;
+}
+.fee-choose:hover {
+  background: #e4eeff;
+}
+.fee-catalog {
+  padding-block: 12px 0;
+}
+.fee-browser {
+  container: fees / inline-size;
+}
+.fee-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 0;
+}
+.fee-tools .search-field {
+  flex: 1;
+  min-width: 0;
+}
+.fee-tools .search-field input {
+  min-width: 0;
+}
+.fee-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 288px), 1fr));
+  gap: 16px;
+}
+.fee-browser > .hint {
+  margin-block: 2px 16px;
+}
+.fee-browser > .fee-cards + .hint {
+  margin-top: 26px;
+  border-top: 1px solid #e8edf4;
+  padding-top: 19px;
+}
+.fee-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e2e8f3;
+  border-radius: 18px;
+  box-shadow: 0 3px 14px #132f6106;
+  min-width: 0;
+}
+.fee-cover {
+  height: 118px;
+  background:
+    linear-gradient(98deg, #e4f1ff 0%, #e5f1ffd0 35%, transparent 73%),
+    url('/panorama.webp') right 47% / cover;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px;
+}
+.fee-cover.brackets {
+  background-image:
+    linear-gradient(98deg, #e9edff 2%, #e8ecffd1 37%, transparent 70%), url('/attaches.webp');
+}
+.fee-cover.checkup {
+  background-image:
+    linear-gradient(98deg, #e5f7f5 1%, #e5f7f5e1 33%, transparent 85%), url('/cabinet.webp');
+}
+.fee-cover.follow {
+  background-image:
+    linear-gradient(98deg, #ecf4ff 1%, #eaf3ffe0 30%, transparent 76%), url('/riviera.webp');
+}
+.fee-cover span {
+  color: #244879;
+  background: #ffffffdf;
+  border-radius: 18px;
+  font-size: 11.5px;
+  font-weight: 650;
+  padding: 4px 10px;
+}
+.fee-cover b {
+  font: 760 25px/1.1 var(--display);
+  letter-spacing: -0.06em;
+  color: #0d254c;
+  text-shadow: 0 0 13px #fff;
+}
+.fee-copy {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.fee-copy h3 {
+  font-size: 17px;
+  letter-spacing: -0.04em;
+}
+.fee-copy p,
+.fee-copy details {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 5px 0 0;
+  white-space: pre-line;
+}
+.fee-copy summary {
+  cursor: pointer;
+  color: var(--blue);
+}
+.fee-breakdown {
+  padding: 15px 0;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 7px;
+}
+.fee-breakdown div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 1.4;
+  font-size: 13px;
+  color: #4c5f7b;
+}
+.fee-breakdown div b {
+  font-weight: 550;
+  white-space: nowrap;
+  color: #112342;
+}
+.fee-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.fee-actions .btn {
+  margin-right: auto;
+}
+@container fees (max-width:624px) {
+  .fee-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 256px), 1fr));
+  }
+}
+@container fees (max-width:365px) {
+  .fee-tools {
+    flex-wrap: wrap;
+  }
+  .fee-tools .search-field {
+    flex-basis: 100%;
+  }
+  .fee-copy {
+    padding: 14px;
+  }
+}

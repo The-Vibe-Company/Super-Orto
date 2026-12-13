@@ -168,6 +168,7 @@ const datasets: Dataset[] = [
   { source: 'letter_templates', fields: 'id,name,subject,body,version' },
   { source: 'note_templates', fields: 'id,name,title,category,body,created_at' },
   { source: 'form_templates', fields: 'id,spec,version' },
+  { source: 'quote_templates', fields: 'id,spec,version,archived,updated_at' },
   { source: 'family_links', fields: 'id,created_by,created_at,expires_at,revoked_at' },
   { source: 'booking_pages', fields: 'published,settings,version,expires_at,updated_at' },
 ]

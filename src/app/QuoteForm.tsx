@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Check, FilePlus2, Plus, Trash2, X } from 'lucide-react'
+import { Check, FilePlus2, Layers3, Plus, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   euros,
@@ -7,6 +7,9 @@ import {
   parseMoney,
   quoteNumber,
   quoteSchema,
+  quoteTemplateSchema,
+  type FeePlan,
+  type QuoteTemplate,
   splitAmount,
   totalPrice,
   type Quote,
@@ -14,12 +17,16 @@ import {
 import { formatDay, today } from '../../shared/dates'
 import { ErrorBox, Modal } from '../components/Controls'
 import { useAction, useWrite } from './context'
+import { FeeCards } from './FeeCards'
 import { PatientPicker } from './PatientPicker'
 
 type Line = { label: string; qty: number; price: string }
 type Editable = { date: string; price: string }
 const blank = (): Line => ({ label: '', qty: 1, price: '' })
 export function QuoteForm({
+  mode,
+  initial,
+  template,
   patientId,
   quote,
   copy = false,
@@ -30,19 +37,28 @@ export function QuoteForm({
   quote?: Quote
   copy?: boolean
   onClose: () => void
-  onSaved: (q: Quote) => void
-}) {
+  initial?: FeePlan
+} & (
+  | { mode: 'template'; template?: QuoteTemplate; onSaved?: never }
+  | { mode?: 'quote'; template?: never; onSaved: (q: Quote) => void }
+)) {
+  const model = mode === 'template'
+  const [picker, showPicker] = useState(false)
+  const [title, setTitle] = useState(
+    quote?.title ?? initial?.title ?? (model ? '' : 'Traitement orthodontique'),
+  )
+  const [comment, setComment] = useState(quote?.comment ?? initial?.comment ?? '')
   const [original] = useState(quote)
   const edit = original && !copy
   const [patient, choose] = useState<string | null>(patientId || original?.patientId || null)
   const [items, setItems] = useState<Line[]>(
-    () => original?.items.map((i) => ({ ...i, price: moneyInput(i.price) })) ?? [blank()],
+    () => (original ?? initial)?.items.map((i) => ({ ...i, price: moneyInput(i.price) })) ?? [blank()],
   )
   const [date, setDate] = useState(edit ? original.date : today())
   const [first, setFirst] = useState(edit ? original.schedule[0].date : today())
-  const [count, setCount] = useState(original?.schedule.length || 1)
-  const [gap, setGap] = useState(1)
-  const [deposit, setDeposit] = useState('')
+  const [count, setCount] = useState(original?.schedule.length || initial?.count || 1)
+  const [gap, setGap] = useState<number>(initial?.gap || 1)
+  const [deposit, setDeposit] = useState(initial?.deposit ? moneyInput(initial.deposit) : '')
   const [custom, setCustom] = useState<Editable[] | null>(() =>
     edit ? original.schedule.map((d) => ({ date: d.date, price: moneyInput(d.amount) })) : null,
   )
@@ -63,10 +79,20 @@ export function QuoteForm({
     setCustom(custom!.map((d, i) => (i === index ? { ...d, ...patch } : d)))
     setError('')
   }
+  function applyPlan(plan: FeePlan) {
+    setTitle(plan.title)
+    setComment(plan.comment)
+    setItems(plan.items.map((i) => ({ ...i, price: moneyInput(i.price) })))
+    setCustom(null)
+    setGap(plan.gap)
+    setCount(plan.count)
+    setDeposit(plan.deposit ? moneyInput(plan.deposit) : '')
+    showPicker(false)
+    setError('')
+  }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const { title, comment } = Object.fromEntries(new FormData(e.currentTarget))
-    if (!patient) {
+    if (!patient && !model) {
       setError('Sélectionnez un patient.')
       return
     }
@@ -76,6 +102,34 @@ export function QuoteForm({
     }
     if (!schedule.length || schedule.length > 60 || schedule.some((d) => !(d.amount > 0))) {
       setError('Vérifiez le montant de l’acompte et les échéances.')
+      return
+    }
+    if (model) {
+      const result = quoteTemplateSchema.safeParse({
+        title,
+        items: lines,
+        comment,
+        count,
+        gap,
+        deposit: deposit.trim() ? parseMoney(deposit) : 0,
+      })
+      if (!result.success) {
+        const issue = result.error.issues[0]
+        setError(
+          issue.code === 'custom' ? issue.message : 'Vérifiez le titre et les prestations du modèle.',
+        )
+        return
+      }
+      void run(async () => {
+        if (template)
+          await write('/quote-templates/' + template.id, 'PATCH', {
+            version: template.version,
+            spec: result.data,
+          })
+        else await write('/quote-templates', 'POST', result.data)
+        toast.success(template ? 'Modèle mis à jour' : 'Modèle ajouté au catalogue')
+        onClose()
+      })
       return
     }
     const result = quoteSchema.safeParse({
@@ -106,9 +160,17 @@ export function QuoteForm({
   return (
     <Modal
       title={
-        edit ? 'Modifier ' + quoteNumber(original.number) : copy ? 'Dupliquer le devis' : 'Nouveau devis'
+        model
+          ? template
+            ? 'Modifier le modèle'
+            : 'Nouveau modèle de devis'
+          : edit
+            ? 'Modifier ' + quoteNumber(original.number)
+            : copy
+              ? 'Dupliquer le devis'
+              : 'Nouveau devis'
       }
-      icon={FilePlus2}
+      icon={model ? Layers3 : FilePlus2}
       wide
       onClose={() => {
         if (!busy) onClose()
@@ -120,36 +182,54 @@ export function QuoteForm({
           </button>
           <button className="btn" type="submit" form="new-quote" disabled={busy}>
             <Check size={16} />
-            Enregistrer le devis
+            {model ? 'Enregistrer le modèle' : 'Enregistrer le devis'}
           </button>
         </>
       }
     >
       <form className="form-grid" id="new-quote" onSubmit={submit}>
-        <PatientPicker value={patient} choose={choose} disabled={!!edit || !!patientId} />
-        <label className="field">
-          Intitulé du devis
+        {!model && <PatientPicker value={patient} choose={choose} disabled={!!edit || !!patientId} />}
+        {!model && !original && (
+          <button type="button" className="full fee-choose" onClick={() => showPicker(true)}>
+            <Layers3 size={17} />
+            Choisir un modèle de devis
+          </button>
+        )}
+        {picker && (
+          <Modal title="Choisir un modèle" wide icon={Layers3} onClose={() => showPicker(false)}>
+            <p className="hint">
+              Appliquer un modèle remplace les prestations, l’échéancier et les précisions en cours. Les
+              dates et le patient sont conservés.
+            </p>
+            <FeeCards onUse={applyPlan} />
+          </Modal>
+        )}
+        <label className={model ? 'field full' : 'field'}>
+          {model ? 'Intitulé du modèle' : 'Intitulé du devis'}
           <input
             name="title"
-            defaultValue={original?.title || 'Traitement orthodontique'}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
             maxLength={120}
             required
           />
         </label>
-        <label className="field">
-          Date du devis
-          <input
-            type="date"
-            min="1900-01-01"
-            max="2100-12-31"
-            required
-            value={date}
-            onChange={(e) => {
-              setDate(e.target.value)
-              if (first < e.target.value) setFirst(e.target.value)
-            }}
-          />
-        </label>
+        {!model && (
+          <label className="field">
+            Date du devis
+            <input
+              type="date"
+              min="1900-01-01"
+              max="2100-12-31"
+              required
+              value={date}
+              onChange={(e) => {
+                setDate(e.target.value)
+                if (first < e.target.value) setFirst(e.target.value)
+              }}
+            />
+          </label>
+        )}
         <div className="full quote-editor">
           <h3>Prestations</h3>
           <datalist id="service-names">
@@ -229,7 +309,9 @@ export function QuoteForm({
         <div className="full schedule-editor">
           <div className="section-title">
             <h3>Échéancier</h3>
-            {custom ? (
+            {model ? (
+              <span className="hint">Aperçu à partir de ce jour</span>
+            ) : custom ? (
               <button type="button" className="link" onClick={() => setCustom(null)}>
                 Recalculer
               </button>
@@ -301,6 +383,7 @@ export function QuoteForm({
                     type="date"
                     min={date}
                     max="2100-12-31"
+                    disabled={model}
                     required
                     value={first}
                     onChange={(e) => setFirst(e.target.value)}
@@ -362,12 +445,15 @@ export function QuoteForm({
           <textarea
             name="comment"
             maxLength={3000}
-            defaultValue={original?.comment}
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
             placeholder="Facultatif"
           />
         </label>
         <p className="hint full">
-          Devis de démonstration. Aucun envoi, aucun paiement en ligne et aucun calcul de remboursement.
+          {model
+            ? 'Ces informations sont partagées avec les praticiens du cabinet. Ne renseignez aucune information personnelle.'
+            : 'Devis de démonstration. Aucun envoi, aucun paiement en ligne et aucun calcul de remboursement.'}
         </p>
         {error && (
           <div className="full">

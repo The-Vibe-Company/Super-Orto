@@ -1,16 +1,3 @@
-.finance-values button {
-  display: block;
-  text-align: left;
-  padding: clamp(14px, 1.5vw, 23px);
-  transition:
-    border-color 0.15s,
-    transform 0.15s;
-}
-.finance-values button:hover {
-  border-color: #b8d2fd;
-  transform: translateY(-1px);
-}
-.finance-values button > div,
 .quote-head,
 .quote-sum,
 .amount-line,
@@ -22,24 +9,9 @@
   justify-content: space-between;
   gap: 14px;
 }
-.finance-values button > div > svg,
 .finance-row > button > svg,
 .cash-entry > svg {
   color: #7d94b2;
-}
-.finance-values .stat-symbol {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-}
-.finance-values b {
-  font-size: clamp(22px, 1.9vw, 30px);
-  margin-top: 16px;
-  letter-spacing: -0.05em;
-  overflow-wrap: anywhere;
-}
-.finance-values small {
-  margin-top: 7px;
 }
 .finance-body {
   padding: 10px 24px 23px;
@@ -313,16 +285,6 @@
   }
   .finance-body .list-filters select {
     flex: auto;
-  }
-  .finance-values button {
-    padding: 13px;
-  }
-  .finance-values b {
-    font-size: 20px;
-    margin-top: 11px;
-  }
-  .finance-values small {
-    line-height: 1.3;
   }
   .finance-row {
     flex-direction: column;

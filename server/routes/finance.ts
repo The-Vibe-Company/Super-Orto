@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import type { PoolClient } from 'pg'
-import { transaction } from '../db.ts'
+import { pool, transaction } from '../db.ts'
 import { audit, absent, conflict, HttpError, requirePractitioner, requireOwner } from '../http.ts'
 import { idSchema, versionSchema } from '../../shared/models.ts'
 import { today, formatDay } from '../../shared/dates.ts'
@@ -11,6 +11,7 @@ import {
   paymentSchema,
   quoteNumber,
   quoteSchema,
+  quoteTemplateSchema,
   quoteStates,
   quoteTransitions,
   reverseSchema,
@@ -281,4 +282,62 @@ financeRouter.post('/cash/:id/reopen', async (req, res) => {
     await audit(db, req.ctx, 'Journée de caisse rouverte · ' + result.rows[0].day)
   })
   res.json({ ok: true })
+})
+
+const templateFields = 'id,spec,version,archived'
+financeRouter.get('/quote-templates', async (req, res) => {
+  requirePractitioner(req)
+  const { rows } = await pool.query(
+    'SELECT ' +
+      templateFields +
+      ' FROM quote_templates WHERE clinic_id=$1 ORDER BY archived,updated_at DESC,id',
+    [req.ctx.clinicId],
+  )
+  res.json(rows)
+})
+financeRouter.post('/quote-templates', async (req, res) => {
+  requireOwner(req)
+  const spec = quoteTemplateSchema.parse(req.body)
+  const result = await transaction(async (db) => {
+    const { rows } = await db.query(
+      'INSERT INTO quote_templates(clinic_id,spec) VALUES ($1,$2) RETURNING ' + templateFields,
+      [req.ctx.clinicId, spec],
+    )
+    await audit(db, req.ctx, 'Modèle de devis ajouté au catalogue')
+    return rows[0]
+  })
+  res.status(201).json(result)
+})
+financeRouter.patch('/quote-templates/:id', async (req, res) => {
+  requireOwner(req)
+  const { clinicId } = req.ctx
+  const id = idSchema.parse(req.params.id)
+  const input = z
+    .union([
+      z.object({ version: versionSchema, archived: z.boolean() }).strict(),
+      z.object({ version: versionSchema, spec: quoteTemplateSchema }).strict(),
+    ])
+    .parse(req.body)
+  const result = await transaction(async (db) => {
+    const {
+      rows: [current],
+    } = await db.query(
+      'SELECT version,archived FROM quote_templates WHERE clinic_id=$1 AND id=$2 FOR UPDATE',
+      [clinicId, id],
+    )
+    if (!current) throw absent()
+    if (current.version !== input.version || ('spec' in input && current.archived)) throw conflict()
+    const { rows } = await db.query(
+      'UPDATE quote_templates SET spec=COALESCE($3::jsonb,spec),archived=COALESCE($4,archived),version=version+1,updated_at=now() WHERE clinic_id=$1 AND id=$2 RETURNING ' +
+        templateFields,
+      [clinicId, id, 'spec' in input ? input.spec : null, 'archived' in input ? input.archived : null],
+    )
+    await audit(
+      db,
+      req.ctx,
+      'Modèle de devis ' + ('spec' in input ? 'modifié' : input.archived ? 'archivé' : 'restauré'),
+    )
+    return rows[0]
+  })
+  res.json(result)
 })

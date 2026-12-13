@@ -201,3 +201,20 @@ export function summarize(ledger: Ledger, day = today()) {
     cash: net(received),
   }
 }
+
+export const quoteTemplateSchema = z
+  .object({
+    title: z.string().trim().min(1).max(120),
+    items: z.array(itemSchema).min(1).max(30),
+    comment: z.string().trim().max(3000).default(''),
+    count: z.number().int().min(1).max(60),
+    gap: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(6), z.literal(12)]),
+    deposit: z.number().int().min(0).max(100_000_000),
+  })
+  .strict()
+  .refine((s) => totalPrice(s.items) <= 100_000_000, { message: 'Montant du modèle trop élevé.' })
+  .refine((s) => s.count + (s.deposit ? 1 : 0) <= 60 && s.deposit + s.count <= totalPrice(s.items), {
+    message: 'Vérifiez l’acompte et le nombre d’échéances.',
+  })
+export type FeePlan = z.output<typeof quoteTemplateSchema>
+export type QuoteTemplate = { id: string; spec: FeePlan; version: number; archived: boolean }

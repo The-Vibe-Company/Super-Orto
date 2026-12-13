@@ -131,6 +131,15 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
     { label: 'Patients du jour', icon: UsersRound, go: link('/app/patients?groupe=jour') },
     { label: 'Questionnaires', icon: ClipboardList, go: link('/app/familles?vue=forms') },
     { label: 'Liens famille', icon: MessageSquare, go: link('/app/familles?vue=links') },
+    ...(pro
+      ? [
+          {
+            label: 'Catalogue de modèles de devis',
+            icon: ReceiptText,
+            go: link('/app/finances?vue=catalogue'),
+          },
+        ]
+      : []),
     { label: 'Caisse', icon: Wallet, go: link('/app/finances?vue=cash') },
     { label: 'Échéances en retard', icon: ReceiptText, go: link('/app/finances?vue=late') },
     { label: 'Échéances', icon: CreditCard, go: link('/app/finances?vue=dues') },
