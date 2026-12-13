@@ -44,6 +44,10 @@ test('Le plan suit les passages, protège les noms et ouvre la consultation du d
     await expect(plan).toContainText('2 en séance')
     await expect(chairs.first().locator('.plan-focus')).toContainText('Passage de 10:30')
     await button(page, 'Explorer la pièce 03 Salle de soins').click()
+    await expect(plan.getByRole('link', { name: 'Palettes de séance' })).toHaveAttribute(
+      'href',
+      '/app/familles?vue=couleurs',
+    )
     await button(page, 'Soir').click()
     await expect(plan).toHaveAttribute('data-mode', 'soir')
     await button(page, 'Préparer une consultation').click()
@@ -68,6 +72,10 @@ test('Le plan mobile ouvre les bons outils, avec le fauteuil choisi et son aide 
     await page.goto('/app/plan?piece=reception')
     const plan = page.locator('.pv-work')
     await expect(plan).toHaveAttribute('data-place', 'reception')
+    await expect(plan.getByRole('link', { name: 'Passages du jour' })).toHaveAttribute(
+      'href',
+      /\/app\/passages\?date=\d{4}-\d{2}-\d{2}/,
+    )
     await expect(plan).toContainText('10 rendez-vous')
     await noOverflow(page)
     await button(page, 'Planifier un rendez-vous').click()
@@ -77,7 +85,17 @@ test('Le plan mobile ouvre les bons outils, avec le fauteuil choisi et son aide 
     await expect(page.getByRole('dialog', { name: 'Nouveau patient' })).toBeVisible()
     await page.keyboard.press('Escape')
     await button(page, 'Vue d’ensemble').click()
+    await button(page, 'Explorer la pièce 02 Salle d’attente').click()
+    await expect(plan.getByRole('link', { name: 'Préparer un départ' })).toHaveAttribute(
+      'href',
+      '/app/departs',
+    )
+    await button(page, 'Vue d’ensemble').click()
     await button(page, 'Explorer la pièce 04 Laboratoire').click()
+    await expect(plan.getByRole('link', { name: 'Reprendre des modèles' })).toHaveAttribute(
+      'href',
+      '/app/reprise?vue=files',
+    )
     await expect(plan.getByRole('link', { name: 'Stock à vérifier' })).toHaveAttribute(
       'href',
       '/app/stock?vue=low',

@@ -71,7 +71,12 @@ test('Chaque aperçu retrouve le bon module de la même démonstration temporair
   page,
   baseURL,
 }) => {
-  test.setTimeout(80000)
+  test.setTimeout(100000)
+  const transfers: string[] = []
+  page.on('request', (req) => {
+    if (req.method() !== 'GET' && /\/transfer\//.test(new URL(req.url()).pathname))
+      transfers.push(req.method())
+  })
   const headers = { origin: baseURL! }
   const api = page.request
   try {
@@ -99,6 +104,29 @@ test('Chaque aperçu retrouve le bon module de la même démonstration temporair
         await expect(page.locator('.trace-chart')).toBeVisible()
       } else if (t.slug === 'disponibilites') {
         await expect(button(page, 'Après 16 h')).toBeVisible()
+      } else if (t.slug === 'departs') {
+        await expect(page.locator('.exit-ticket')).toContainText('Jade Martin')
+        await expect(button(page, 'Je m’en occupe')).toBeEnabled()
+      } else if (t.slug === 'couleurs') {
+        await expect(page.locator('.wish-detail button')).toHaveCount(12, { timeout: 10000 })
+        await button(page, 'Séparer').click()
+        await expect(button(page, 'Réunir')).toBeVisible()
+        await page.keyboard.press('Escape')
+        await expect(page.getByRole('dialog')).toHaveCount(0)
+        await expect(page).toHaveURL(baseURL + '/app/familles?vue=couleurs')
+        await expect(page.locator('.wish-item')).toHaveCount(3)
+        await page.reload()
+        await expect(page.locator('.wish-item')).toHaveCount(3)
+        await expect(page.getByRole('dialog')).toHaveCount(0)
+      } else if (t.slug === 'reprise') {
+        await expect(page.locator('.oi-line.selected.ready')).toHaveCount(3, { timeout: 14000 })
+        await button(page, 'Changer les fichiers').click()
+        await expect(button(page, 'Essayer avec 3 documents')).toBeVisible()
+        await page.keyboard.press('Escape')
+        await expect(page).toHaveURL(baseURL + '/app/reprise?vue=files')
+        await button(page, 'Importer les documents').click()
+        await expect(button(page, 'Essayer avec 3 documents')).toBeVisible()
+        await page.keyboard.press('Escape')
       } else if (t.slug === 'consultation') {
         await expect(page.getByRole('dialog', { name: 'Présenter le suivi' })).toBeVisible()
         await button(page, 'Fermer').click()
@@ -109,6 +137,7 @@ test('Chaque aperçu retrouve le bon module de la même démonstration temporair
     await page.goto('/demo?module=autre')
     await button(page, 'Reprendre ma démo').click()
     await expect(page).toHaveURL(baseURL + '/app/aujourdhui')
+    expect(transfers).toEqual([])
     expect((await (await api.get('/api/me')).json()).user.id).toBe(me.user.id)
   } finally {
     await api.post('/api/auth/delete-anonymous-user', { data: {}, headers })
@@ -124,6 +153,12 @@ test('Un utilisateur déjà connecté ne reçoit aucun dossier de démo via une 
     await page.goto('/demo?module=imagerie')
     await button(page, 'Retrouver mon cabinet').click()
     await expect(button(page, 'Charger les exemples')).toBeVisible()
+    await page.goto('/app/reprise?vue=files&exemple=1')
+    await expect(button(page, 'Importer les documents')).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.goto('/app/familles?vue=couleurs&exemple=1')
+    await expect(page.getByText('Première palette', { exact: true })).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
     expect(await (await account.api.get(account.root + '/patients')).json()).toEqual([])
   } finally {
     await removeTestAccount(account)

@@ -41,6 +41,7 @@ export const rooms = [
       ['dossier', 'Ouvrir un dossier'],
       ['familles', 'Réunir une fratrie'],
       ['equipe', 'Répartir les tâches'],
+      ['departs', 'Préparer un départ'],
     ],
   },
   {
@@ -55,6 +56,7 @@ export const rooms = [
       ['consultation', 'Présenter la consultation'],
       ['imagerie', 'Manipuler un modèle 3D'],
       ['schema', 'Annoter le schéma 3D'],
+      ['couleurs', 'Revoir les couleurs'],
       ['chronologie', 'Relire la chronologie'],
     ],
   },
@@ -70,6 +72,7 @@ export const rooms = [
       ['atelier', 'Suivre les commandes'],
       ['parcours', 'Suivre les aligneurs'],
       ['stock', 'Contrôler les stocks'],
+      ['reprise', 'Reprendre des modèles'],
       ['bilan', 'Consulter le bilan'],
     ],
   },

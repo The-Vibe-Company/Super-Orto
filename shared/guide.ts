@@ -9,6 +9,7 @@ export const topics = [
   { slug: 'disponibilites', label: 'Disponibilités', group: 'Au quotidien', path: 'disponibilites' },
   { slug: 'passages', label: 'Passages', group: 'Au quotidien', path: 'passages?exemple=1' },
   { slug: 'accueil', label: 'Salle d’attente', group: 'Au quotidien', path: 'accueil' },
+  { slug: 'departs', label: 'Départs', group: 'Au quotidien', path: 'departs' },
   { slug: 'equipe', label: 'Tâches', group: 'Au quotidien', path: 'taches' },
   { slug: 'dossier', label: 'Dossier patient', group: 'Au fauteuil', path: 'patients/:example' },
   {
@@ -42,9 +43,11 @@ export const topics = [
     path: 'patients/:example?vue=presentation',
   },
   { slug: 'familles', label: 'Familles', group: 'Au fauteuil', path: 'familles?vue=homes' },
+  { slug: 'couleurs', label: 'Couleurs', group: 'Au fauteuil', path: 'familles?vue=couleurs&exemple=1' },
   { slug: 'finances', label: 'Finances', group: 'Gestion', path: 'finances' },
   { slug: 'atelier', label: 'Laboratoire', group: 'Gestion', path: 'laboratoire' },
   { slug: 'stock', label: 'Stock', group: 'Gestion', path: 'stock' },
+  { slug: 'reprise', label: 'Reprise', group: 'Gestion', path: 'reprise?vue=files&exemple=1' },
   { slug: 'bilan', label: 'Activité', group: 'Gestion', path: 'activite' },
 ] as const
 export type Topic = (typeof topics)[number]

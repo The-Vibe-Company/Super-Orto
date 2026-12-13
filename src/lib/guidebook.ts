@@ -193,6 +193,7 @@ const book: Guide[] = [
     tip: 'Le QR code ajoute un horaire sans nom ni motif. Terminer un départ n’encaisse rien et n’envoie aucun message. Rouvrir le passage conserve le rendez-vous, les écritures et le rappel déjà créés.',
     to: '/app/departs',
     cta: 'Ouvrir les départs',
+    story: 'departs',
   },
   {
     id: 'deplacer',
@@ -790,6 +791,7 @@ const book: Guide[] = [
     tip: 'Les couleurs sont indicatives. Un déplacement du rendez-vous clôt l’invitation. Une palette choisie au cabinet reste privée.',
     to: '/app/familles?vue=couleurs',
     cta: 'Voir les palettes',
+    story: 'couleurs',
   },
   {
     id: 'questionnaires',
@@ -1156,6 +1158,7 @@ const book: Guide[] = [
     tip: 'Le chargement est limité à 500 lignes par lot. Les dossiers existants ne sont jamais remplacés par cet import.',
     to: '/app/reprise',
     cta: 'Ouvrir la reprise',
+    story: 'reprise',
   },
   {
     id: 'reprise-documents',
@@ -1171,6 +1174,7 @@ const book: Guide[] = [
     tip: 'Le ZIP est lu sur votre appareil. Seuls les originaux choisis sont envoyés. Les annotations et les autres données de la copie restent hors de cet import.',
     to: '/app/reprise?vue=files',
     cta: 'Préparer les documents',
+    story: 'reprise',
   },
   {
     id: 'historique',

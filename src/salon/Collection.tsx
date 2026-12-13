@@ -22,7 +22,7 @@ import type { Edition } from './edition'
 
 const jumps = {
   cabinet: ['Plan du cabinet', 'cabinet'],
-  couleurs: ['En consultation', 'consultation'],
+  couleurs: ['Palette de séance', 'couleurs'],
   aligneur: ['Suivi des aligneurs', 'parcours'],
   schema: ['Schéma du dossier', 'schema'],
   particules: ['Voir le cristal', 'cristal'],

@@ -44,8 +44,13 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     await invitePage.goto('/app/plan?piece=soins')
     const room = invitePage.locator('.pv-work')
     await expect(room.getByRole('link', { name: 'Cahier de liaison' })).toBeVisible()
-    await expect(room).not.toContainText(/Préparer une consultation|Consulter les images/)
+    await expect(room).not.toContainText(
+      /Préparer une consultation|Consulter les images|Palettes de séance/,
+    )
     await expect(room).toContainText('0 en séance')
+    await invitePage.goto('/app/plan?piece=laboratoire')
+    await expect(room.getByRole('link', { name: 'Stock à vérifier' })).toBeVisible()
+    await expect(room).not.toContainText('Reprendre des modèles')
     await invitePage.goto('/app/aide?sujet=presentation')
     await expect(
       invitePage.getByRole('status').filter({ hasText: 'indisponible avec votre accès' }),

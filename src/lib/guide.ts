@@ -162,6 +162,37 @@ export const stories: Record<Topic['slug'], Story> = {
       ],
     ],
   },
+  departs: {
+    title: ['Après la séance,', 'le départ.'],
+    description:
+      'Jade quitte le fauteuil. Au secrétariat, un membre de l’équipe prend le relais pour vérifier son prochain rendez-vous et les échéances.',
+    parts: [
+      [
+        'Prévenir ses collègues',
+        'Choisissez le passage de Jade, puis « Je m’en occupe ». Les autres postes voient aussitôt qui suit son départ.',
+        54,
+        88,
+        28,
+        90,
+      ],
+      [
+        'Remettre une date',
+        'Remettez la carte du prochain rendez-vous. Son code QR permet d’ajouter l’heure à un agenda sans indiquer le nom ni le motif.',
+        64,
+        64,
+        59,
+        52,
+      ],
+      [
+        'Finaliser le départ',
+        'Vérifiez les échéances, puis relisez le départ. S’il reste une date à trouver, vous pouvez créer un rappel pour l’équipe.',
+        90,
+        89,
+        79,
+        84,
+      ],
+    ],
+  },
   equipe: {
     title: ['Une équipe,', 'un tableau.'],
     description:
@@ -410,6 +441,37 @@ export const stories: Record<Topic['slug'], Story> = {
       ],
     ],
   },
+  couleurs: {
+    title: ['La palette', 'de la séance.'],
+    description:
+      'Au cabinet, un enfant choisit ses couleurs. Le jour du rendez-vous, l’équipe retrouve ses préférences sur une arcade 3D fictive.',
+    parts: [
+      [
+        'La bonne séance',
+        'Dans Familles, ouvrez Couleurs et sélectionnez une palette. Vérifiez le dossier et l’heure du rendez-vous.',
+        59,
+        23,
+        70,
+        21,
+      ],
+      [
+        'Les attaches en détail',
+        'Faites tourner le modèle et choisissez « Séparer » pour voir chaque élastique à côté de son attache.',
+        43,
+        35,
+        34,
+        32,
+      ],
+      [
+        'Une teinte par position',
+        'Sélectionnez un numéro pour lire le nom de la couleur. La palette exprime une préférence. Le praticien confirme le matériel en séance.',
+        56,
+        62,
+        68,
+        60,
+      ],
+    ],
+  },
   finances: {
     title: ['Les comptes,', 'au fil des visites.'],
     description:
@@ -500,6 +562,37 @@ export const stories: Record<Topic['slug'], Story> = {
         61,
         72,
         88,
+      ],
+    ],
+  },
+  reprise: {
+    title: ['Vos pièces,', 'bien classées.'],
+    description:
+      'Le cabinet change de logiciel. Retrouvez une arcade 3D, une photo et un PDF dans les dossiers qui leur correspondent.',
+    parts: [
+      [
+        'Un premier aperçu',
+        'Ouvrez la première ligne du lot d’essai pour faire tourner le modèle en 3D.',
+        36,
+        48,
+        70,
+        47,
+      ],
+      [
+        'Vérifier le dossier',
+        'Comparez le nom, la référence et la nature de chaque pièce. Décochez ce qui ne doit pas être repris.',
+        51,
+        56,
+        52,
+        66,
+      ],
+      [
+        'Relire le lot',
+        '« Vérifier le lot » regroupe les pièces par patient. Relisez les accès avant de confirmer l’import.',
+        84,
+        78,
+        82,
+        94,
       ],
     ],
   },

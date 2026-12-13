@@ -22,7 +22,7 @@ import { sampleIndex } from './examples'
 import { Verify } from './Verify'
 import './files.css'
 
-type Props = { close: () => void; openReport: (run: ImportRun) => void }
+type Props = { close: () => void; openReport: (run: ImportRun) => void; sample?: boolean }
 function Folder() {
   return (
     <div className="oi-folder" aria-hidden="true">
@@ -45,7 +45,15 @@ function Folder() {
     </div>
   )
 }
-function SelectDocuments({ ready, close }: { ready: (source: FileSource) => void; close: () => void }) {
+function SelectDocuments({
+  ready,
+  close,
+  sample,
+}: {
+  ready: (source: FileSource) => void
+  close: () => void
+  sample: boolean
+}) {
   const { patients, clinic } = useWorkspace()
   const [progress, track] = useState<Reading>()
   const [drag, over] = useState(false)
@@ -60,7 +68,16 @@ function SelectDocuments({ ready, close }: { ready: (source: FileSource) => void
     work.current?.terminate()
     work.current = null
   }
-  useEffect(() => cancel, [])
+  useEffect(() => {
+    // A guide link may open the fictional lot for review. Defer until after
+    // mount so that a cancelled or replayed effect does not build it twice.
+    const current = generation.current
+    if (sample)
+      queueMicrotask(() => {
+        if (current === generation.current) example(false)
+      })
+    return cancel
+  }, [])
   async function start(files: File[]) {
     if (!files.length || work.current) return
     cancel()
@@ -301,10 +318,11 @@ function SelectDocuments({ ready, close }: { ready: (source: FileSource) => void
   )
 }
 
-export default function DocumentImport({ close, openReport }: Props) {
+export default function DocumentImport({ close, openReport, sample = false }: Props) {
   const [source, show] = useState<FileSource>()
+  const [initial, setInitial] = useState(sample)
   const library = useResource<OriginalIndex>('/transfer/files', !!source)
-  if (!source) return <SelectDocuments ready={show} close={close} />
+  if (!source) return <SelectDocuments ready={show} close={close} sample={initial} />
   if (library.isPending || !library.data || library.error)
     return (
       <Modal title="Vérification des dossiers" onClose={close}>
@@ -325,7 +343,10 @@ export default function DocumentImport({ close, openReport }: Props) {
       source={source}
       index={library.data}
       close={close}
-      restart={() => show(undefined)}
+      restart={() => {
+        setInitial(false)
+        show(undefined)
+      }}
       openReport={openReport}
     />
   )

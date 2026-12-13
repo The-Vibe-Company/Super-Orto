@@ -58,19 +58,35 @@ try {
               }),
             )
       }
+      if (t.slug === 'departs') {
+        await page.locator('.exit-ticket').waitFor()
+        await page.evaluate(() => document.fonts.ready)
+        if (mobile)
+          await page.locator('.exit-ticket').evaluate((el) =>
+            window.scrollTo({
+              top: el.getBoundingClientRect().top + scrollY - 87,
+              behavior: 'instant',
+            }),
+          )
+      }
+      if (t.slug === 'couleurs') {
+        await page.locator('.wish-tools').waitFor({ timeout: 15000 })
+        await page.getByRole('button', { name: 'Séparer', exact: true }).click()
+      }
+      if (t.slug === 'reprise') {
+        await page.locator('.oi-line.ready.selected').nth(2).waitFor({ timeout: 12000 })
+      }
       if (t.slug === 'passages') {
         await page.getByRole('button', { name: 'Passage suivant' }).click()
         await page.locator('.station-line canvas[data-pose=still]').waitFor({ timeout: 8000 })
         await page.evaluate(() => document.fonts.ready)
         if (mobile)
-          await page
-            .locator('.round-board')
-            .evaluate((e) =>
-              window.scrollTo({
-                top: e.getBoundingClientRect().top + scrollY - 87,
-                behavior: 'instant',
-              }),
-            )
+          await page.locator('.round-board').evaluate((e) =>
+            window.scrollTo({
+              top: e.getBoundingClientRect().top + scrollY - 87,
+              behavior: 'instant',
+            }),
+          )
       }
       if (t.slug === 'schema') {
         await page.locator('.oto[data-state=ready] canvas').waitFor({ timeout: 8000 })

@@ -266,7 +266,7 @@ test('Projection · les flèches agissent sur les bulles et le cristal, avec ret
   })
   await audit(page)
   const gallery = page.locator('.sh-collection')
-  const ids = ['cabinet', 'consultation', 'parcours', 'schema', 'cristal']
+  const ids = ['cabinet', 'couleurs', 'parcours', 'schema', 'cristal']
   for (const [i, s] of collection.entries()) {
     if (i > 0) await sky.press('ArrowRight')
     await expect(gallery).toHaveAttribute('data-active', s.key)

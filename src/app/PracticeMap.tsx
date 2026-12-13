@@ -8,6 +8,7 @@ import {
   BookHeart,
   Boxes,
   CalendarDays,
+  CalendarCheck,
   CalendarPlus,
   Check,
   ChevronDown,
@@ -17,9 +18,12 @@ import {
   Eye,
   EyeOff,
   FileClock,
+  FolderSync,
   Image,
   MessagesSquare,
+  Palette,
   Presentation,
+  Route,
   ShoppingCart,
   Truck,
   UserPlus,
@@ -316,6 +320,7 @@ export default function PracticeMap() {
         { label: 'Planifier un rendez-vous', icon: <CalendarPlus />, run: () => start({}) },
         { label: 'Créer un patient', icon: <UserPlus />, run: newPatient },
         { label: 'Agenda du jour', icon: <CalendarDays />, href: '/app/agenda?vue=jour&date=' + day },
+        { label: 'Passages du jour', icon: <Route />, href: '/app/passages?date=' + day },
         { label: 'Accéder à la caisse', icon: <Wallet />, href: '/app/finances?vue=cash' },
       ],
     },
@@ -332,6 +337,7 @@ export default function PracticeMap() {
           ? [{ label: 'Premier passage en attente', icon: <DoorOpen />, run: () => show(waiting[0]) }]
           : []),
         { label: 'Gérer les arrivées', icon: <Armchair />, href: '/app/accueil' },
+        { label: 'Préparer un départ', icon: <CalendarCheck />, href: '/app/departs' },
         { label: 'Demandes des familles', icon: <MessagesSquare />, href: '/app/familles' },
         { label: 'Préparer les relances', icon: <FileClock />, href: '/app/taches?vue=reminders' },
       ],
@@ -353,6 +359,7 @@ export default function PracticeMap() {
                 run: () => choose('consultation'),
               },
               { label: 'Consulter les images', icon: <Image />, run: () => choose('images') },
+              { label: 'Palettes de séance', icon: <Palette />, href: '/app/familles?vue=couleurs' },
             ]
           : [{ label: 'Cahier de liaison', icon: <BookHeart />, href: '/app/liaison' }]),
         { label: 'Patients du jour', icon: <UsersRound />, href: '/app/patients?groupe=jour' },
@@ -374,6 +381,9 @@ export default function PracticeMap() {
         { label: 'Stock à vérifier', icon: <Boxes />, href: '/app/stock?vue=low' },
         { label: 'Envois au laboratoire', icon: <Truck />, href: '/app/laboratoire?vue=send' },
         { label: 'Achats et livraisons', icon: <ShoppingCart />, href: '/app/stock?vue=orders' },
+        ...(clinic.role === 'owner'
+          ? [{ label: 'Reprendre des modèles', icon: <FolderSync />, href: '/app/reprise?vue=files' }]
+          : []),
       ],
     },
   }

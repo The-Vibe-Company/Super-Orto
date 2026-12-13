@@ -28,6 +28,12 @@ Télécharger la [présentation autonome](https://super-orto-production.up.railw
 
 Le film de 32 secondes, les objets 3D et les captures commentées restent dans le fichier. La bande-annonce se télécharge séparément. Les dossiers de travail n’y sont jamais ajoutés. Seule l’ouverture volontaire de la démo en ligne demande un accès Internet.
 
+### Retrouver les outils de chaque pièce
+
+La [maquette publique](https://super-orto-production.up.railway.app/cabinet-3d) propose cinq parcours par pièce, soit vingt écrans. Dans la [visite commentée](https://super-orto-production.up.railway.app/fonctionnalites), « Essayer cet écran » ouvre le module choisi dans le cabinet temporaire. Si une session personnelle est déjà ouverte, la page propose de retrouver ce cabinet ou d’utiliser une fenêtre privée pour la démo.
+
+Sur le [plan du cabinet connecté](https://super-orto-production.up.railway.app/app/plan), la réception ouvre les passages du jour. La salle d’attente mène aux départs. Dans la salle de soins, les praticiens et le responsable retrouvent les palettes. Dans le laboratoire, le responsable peut ouvrir la reprise des documents. Les exemples du guide ne sont pas chargés par ces raccourcis.
+
 ## Les gestes de la démo
 
 Chaque horaire de la [journée au cabinet](https://super-orto-production.up.railway.app/#fonctionnalites) permet de lancer un essai guidé. Le bouton « Me montrer » amène le focus sur la commande qu’on peut activer à la souris, au toucher ou avec Entrée. Les quatre étapes sont facultatives. La visite ne passe pas de commande et ne réserve aucun rendez-vous.
@@ -59,7 +65,7 @@ Le récapitulatif permet de refaire une étape, de passer à un autre moment ou 
 
 ### Passer du fauteuil au secrétariat
 
-Dans la [salle d’attente de démonstration](https://super-orto-production.up.railway.app/demo?module=accueil), cliquer sur « Départs ». Le lien [Départs](https://super-orto-production.up.railway.app/app/departs) fonctionne aussi depuis un compte. Une séance terminée au cabinet apparaît à la date du rendez-vous. Les anciennes visites importées restent hors de la file.
+Dans la [salle d’attente de démonstration](https://super-orto-production.up.railway.app/demo?module=accueil), cliquer sur « Départs » ou [essayer directement le passage de Jade](https://super-orto-production.up.railway.app/demo?module=departs). Le lien [Départs](https://super-orto-production.up.railway.app/app/departs) fonctionne aussi depuis un compte. Une séance terminée au cabinet apparaît à la date du rendez-vous. Les anciennes visites importées restent hors de la file.
 
 1. Sélectionner le passage. Le mode discret de l’accueil masque les noms et montants à l’ouverture. « Je m’en occupe » réserve le traitement de ce départ à un membre de l’équipe pour dix minutes. Il peut aussi le rendre à l’équipe avant la fin de ce délai.
 2. Vérifier la prochaine date, planifier une visite si nécessaire et contrôler les échéances exigibles aujourd’hui. Avec « Carte de rendez-vous », montrer le QR code, télécharger un fichier agenda ou imprimer jusqu’à trois cartes à découper sur A4. Le QR code contient un événement de calendrier sans nom, adresse, motif ni numéro de dossier. Il ne consulte pas le serveur. Après déplacement du créneau, il faut actualiser le calendrier de la famille et remettre une nouvelle carte.
@@ -113,6 +119,8 @@ La synthèse PDF reprend uniquement les événements choisis dans la sélection 
 
 ### Répéter une migration
 
+Pour examiner les écrans sans préparer de fichiers, [ouvrir un lot de trois exemples](https://super-orto-production.up.railway.app/demo?module=reprise). Les pièces sont proposées à la vérification, sans import automatique. On peut les examiner, les décocher et revenir au choix des fichiers.
+
 1. Ouvrir [Reprise](https://super-orto-production.up.railway.app/app/reprise) comme responsable d’un cabinet de test. Utiliser les modèles fictifs proposés, jamais un export réel de dossiers.
 2. Préparer les horaires, les fauteuils, les praticiens et les motifs. Importer les dossiers avant les notes et les rendez-vous. Conserver une référence d’origine unique par patient. Les lots sont limités à 500 lignes.
 3. Vérifier la détection des colonnes et contrôler les correspondances. Corriger les lignes ambiguës, les doublons et les chevauchements. Contrôler les lignes ignorées avant de valider.
@@ -153,7 +161,7 @@ La comparaison porte sur les fonctions décrites publiquement par les éditeurs.
 
 ## Choisir les couleurs au fauteuil ou à la maison
 
-La [démo Familles](https://super-orto-production.up.railway.app/demo?module=familles) propose trois choix fictifs dans « Couleurs ». Les exemples sont enregistrés au cabinet et ne créent aucun accès famille. Ouvrir une palette, tourner l’arcade et toucher « Séparer » pour observer le fil et les anneaux. Chaque numéro indique la teinte choisie.
+La [démo Familles](https://super-orto-production.up.railway.app/demo?module=familles) propose trois choix fictifs dans « Couleurs ». Le [lien de la séance](https://super-orto-production.up.railway.app/demo?module=couleurs) ouvre la première palette d’exemple disponible. Les exemples sont enregistrés au cabinet et ne créent aucun accès famille. Ouvrir une palette, tourner l’arcade et toucher « Séparer » pour observer le fil et les anneaux. Chaque numéro indique la teinte choisie.
 
 1. Avec le rôle responsable ou praticien, ouvrir « Couleurs » sur une séance à venir d’un dossier actif. Dans [Familles → Couleurs](https://super-orto-production.up.railway.app/app/familles?vue=couleurs), « Préparer les couleurs » permet aussi de sélectionner le patient et le rendez-vous.
 2. « Choisir au cabinet » garde la préférence sur la séance après confirmation. Les personnes qui ont accès à l’agenda familial ne la voient pas.

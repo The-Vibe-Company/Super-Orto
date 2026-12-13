@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   Check,
@@ -29,7 +29,7 @@ import { matchesPatient, patientName, reference, type PatientSummary } from '../
 import { timeText, type Visit } from '../../shared/planning'
 import { Avatar, Confirm, Empty, ErrorBox, Modal, Working } from '../components/Controls'
 import { BandStrip, ColourModel, PickColour, paletteName } from '../components/ColourChoice'
-import { useAction, useLiveResource, useWrite } from './context'
+import { useAction, useLiveResource, useWorkspace, useWrite } from './context'
 import { FamilyShare } from './Families'
 import { PatientPicker } from './PatientPicker'
 import { useFamilyDesk } from './useCabinet'
@@ -465,8 +465,10 @@ const tabs: Record<StatusFilter, string> = {
 }
 export default function ColourDesk({ patient }: { patient?: PatientSummary }) {
   useNow()
+  const { identity } = useWorkspace()
   const { people } = useVisits()
   const [params, setParams] = useSearchParams()
+  const sample = !patient && !!identity.user.demoUntil && params.get('exemple') === '1'
   const {
     isPending,
     isFetching,
@@ -508,6 +510,26 @@ export default function ColourDesk({ patient }: { patient?: PatientSummary }) {
         a.day.localeCompare(b.day) ||
         a.minute - b.minute,
     )
+  const illustration =
+    sample && list.find((w) => w.style && !w.linkId && !w.reason && people.get(w.patientId)?.isExample)
+  // Closing a native dialog can render before the router has removed the query.
+  const openedSample = useRef(false)
+  useEffect(() => {
+    if (!sample) openedSample.current = false
+    if (!illustration || openedSample.current || chosen || adding || isFetching) return
+    const example = people.get(illustration.patientId)
+    if (!example) return
+    openedSample.current = true
+    select({ patient: example, item: illustration })
+  }, [sample, illustration, people, chosen, adding, isFetching])
+  function dismiss() {
+    select(undefined)
+    if (sample) {
+      const next = new URLSearchParams(params)
+      next.delete('exemple')
+      setParams(next, { replace: true })
+    }
+  }
   function choose(visit: Visit) {
     const who = people.get(visit.patientId ?? '')
     if (!who) return
@@ -620,7 +642,7 @@ export default function ColourDesk({ patient }: { patient?: PatientSummary }) {
         </div>
       )}
       {adding && <ChooseVisit patient={patient} onClose={() => add(false)} choose={choose} />}
-      {chosen && <Session chosen={chosen} all={data} onClose={() => select(undefined)} />}
+      {chosen && <Session chosen={chosen} all={data} onClose={dismiss} />}
     </div>
   )
 }

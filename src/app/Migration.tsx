@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -242,13 +242,23 @@ function Correspondence({ run, all }: { run?: ImportRun; all: () => void }) {
 }
 
 export default function Migration() {
-  const { patients, clinic } = useWorkspace()
+  const { patients, clinic, identity } = useWorkspace()
+  const [params, setParams] = useSearchParams()
   const { visits } = useVisits()
   const { data: loose = [] } = useLiveResource<UnlinkedReferrer[]>('/directory/unlinked')
   const [mode, choose] = useSectionView(Object.keys(importKinds))
+  const sample = mode === 'files' && !!identity.user.demoUntil && params.get('exemple') === '1'
   const selectedKind = mode as ImportKind
   const [report, showReport] = useState<ImportRun>()
   const [importing, open] = useState(false)
+  function closeDocuments() {
+    open(false)
+    if (sample) {
+      const next = new URLSearchParams(params)
+      next.delete('exemple')
+      setParams(next, { replace: true })
+    }
+  }
   const [selected, select] = useState<ImportRun>()
   const { data: runs, isPending, error } = useLiveResource<ImportRun[]>('/transfer/runs')
   const [limit, more] = useState(7)
@@ -405,12 +415,13 @@ export default function Migration() {
       {importing && (mode === 'notes' || mode === 'visits') && (
         <HistoryImport kind={mode} close={() => open(false)} />
       )}
-      {importing && mode === 'files' && (
+      {(importing || sample) && mode === 'files' && (
         <Suspense fallback={<Working />}>
           <DocumentImport
-            close={() => open(false)}
+            sample={sample}
+            close={closeDocuments}
             openReport={(r) => {
-              open(false)
+              closeDocuments()
               showReport(r)
             }}
           />
