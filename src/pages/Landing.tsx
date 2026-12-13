@@ -88,7 +88,7 @@ export function Landing() {
             aria-label="Navigation principale"
             onClick={() => setMenu(false)}
           >
-            <a href="#outils">Fonctionnalités</a>
+            <Link to="/fonctionnalites">Fonctionnalités</Link>
             <a href="#fonctionnalites">Visite guidée</a>
             <a href="#imagerie">Démo 3D</a>
             <a href="#faq">FAQ</a>
@@ -141,8 +141,8 @@ export function Landing() {
         <Showcase />
         <p className="show-caption">
           <CirclePlay size={17} /> Sélectionnez un rendez-vous pour essayer le planning.{' '}
-          <Link to="/demo">
-            Explorer le cabinet complet <ArrowRight size={15} />
+          <Link to="/fonctionnalites">
+            Découvrir tous les écrans <ArrowRight size={15} />
           </Link>
         </p>
       </div>
@@ -202,6 +202,7 @@ export function Landing() {
       <footer className="land-width">
         <Brand small />
         <span>© {new Date().getFullYear()} Super Orto</span>
+        <Link to="/fonctionnalites">Fonctionnalités</Link>
         <Link to="/demo">Cabinet de démonstration</Link>
         <a href="#faq">Questions fréquentes</a>
         <a

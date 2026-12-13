@@ -1,0 +1,382 @@
+import type { Topic } from '../../shared/guide'
+type Highlight = [label: string, detail: string, x: number, y: number, phoneX: number, phoneY: number]
+export type Story = {
+  title: [string, string]
+  description: string
+  parts: [Highlight, Highlight, Highlight]
+}
+
+export const stories: Record<Topic['slug'], Story> = {
+  journee: {
+    title: ['La journée,', 'en un regard.'],
+    description:
+      'Camille ouvre le cabinet. Les arrivées, la séance en cours et les rappels de l’équipe l’attendent sur un seul écran.',
+    parts: [
+      [
+        'L’essentiel du matin',
+        'Ouvrez directement les rendez-vous, la salle d’attente ou les rappels depuis les compteurs.',
+        55,
+        40,
+        47,
+        37,
+      ],
+      [
+        'La séance en cours',
+        'Retrouvez la fiche du patient au fauteuil et consignez la suite de son traitement.',
+        90,
+        59,
+        84,
+        60,
+      ],
+      [
+        'Le fil des rendez-vous',
+        'Sélectionnez un jour, puis un patient pour préparer sa visite.',
+        50,
+        70,
+        78,
+        79,
+      ],
+    ],
+  },
+  agenda: {
+    title: ['Un agenda,', 'plusieurs fauteuils.'],
+    description:
+      'Un rendez-vous se décale pendant que le téléphone sonne. Retrouvez une place qui convient au patient et à l’équipe.',
+    parts: [
+      [
+        'Une place se libère',
+        'Consultez la liste d’attente et proposez les créneaux compatibles à une famille.',
+        59,
+        23,
+        82,
+        28,
+      ],
+      [
+        'Chacun sa vue',
+        'Organisez la journée par fauteuil ou par praticien et passez au mois pour anticiper les fermetures.',
+        76,
+        36,
+        82,
+        49,
+      ],
+      [
+        'Un changement de dernière minute',
+        'Déplacez une séance ou modifiez-la depuis sa fiche. Le planning vérifie les conflits avant de valider.',
+        70,
+        60,
+        67,
+        81,
+      ],
+    ],
+  },
+  accueil: {
+    title: ['De l’arrivée', 'au fauteuil.'],
+    description:
+      'À l’accueil, chaque membre de l’équipe voit qui attend, quel fauteuil est libre et qui a déjà été appelé.',
+    parts: [
+      [
+        'Les temps d’attente',
+        'Repérez les familles qui attendent et consultez la durée moyenne depuis leur arrivée.',
+        41,
+        29,
+        79,
+        31,
+      ],
+      [
+        'L’appel par numéro',
+        'Ouvrez un écran dédié à la salle d’attente et appelez le ticket sans afficher le nom du patient.',
+        74,
+        15,
+        28,
+        21,
+      ],
+      [
+        'Le passage en séance',
+        'Installez le patient au fauteuil prévu ou réaffectez-le si une autre place est disponible.',
+        64,
+        70,
+        82,
+        91,
+      ],
+    ],
+  },
+  equipe: {
+    title: ['Une équipe,', 'un tableau.'],
+    description:
+      'Le secrétariat et les praticiens se partagent les tâches, du rappel d’une famille au suivi d’un retour du labo.',
+    parts: [
+      [
+        'La priorité du jour',
+        'Repérez ce qui attend une réponse et ce qui a déjà été traité.',
+        45,
+        35,
+        34,
+        38,
+      ],
+      [
+        'La liste d’attente',
+        'Renseignez les disponibilités de chaque patient pour retrouver des candidats après une annulation.',
+        87,
+        34,
+        83,
+        39,
+      ],
+      [
+        'Du premier appel à la clôture',
+        'Attribuez les actions, suivez leur avancement et programmez les tâches récurrentes.',
+        53,
+        74,
+        85,
+        83,
+      ],
+    ],
+  },
+  dossier: {
+    title: ['Le dossier', 'de Louise.'],
+    description:
+      'Avant que Louise entre, retrouvez en quelques secondes son appareil, sa progression et les notes de l’équipe.',
+    parts: [
+      [
+        'D’un patient au suivant',
+        'Parcourez les patients du jour sans perdre la rubrique que vous consultez.',
+        90,
+        11,
+        81,
+        10,
+      ],
+      [
+        'Les étapes du traitement',
+        'Ouvrez le parcours pour retrouver les aligneurs remis et les contrôles à venir.',
+        48,
+        52,
+        54,
+        55,
+      ],
+      [
+        'La fiche de séance',
+        'Consignez une note, actualisez la progression et préparez une tâche de suivi au même endroit.',
+        83,
+        19,
+        45,
+        26,
+      ],
+    ],
+  },
+  parcours: {
+    title: ['Le traitement,', 'étape par étape.'],
+    description:
+      'Louise passe à son huitième aligneur. Toute l’équipe peut retrouver les remises, les dates et les étapes déjà validées.',
+    parts: [
+      [
+        'La progression',
+        'Visualisez le numéro en cours parmi les étapes définies par le praticien.',
+        39,
+        40,
+        43,
+        43,
+      ],
+      [
+        'Les remises',
+        'Sélectionnez le prochain lot et indiquez les arcades concernées, la référence et la date.',
+        42,
+        67,
+        65,
+        66,
+      ],
+      [
+        'Le plan de traitement',
+        'Consultez les dates prévues et préparez un récapitulatif PDF à remettre au patient.',
+        47,
+        85,
+        63,
+        86,
+      ],
+    ],
+  },
+  imagerie: {
+    title: ['Le modèle,', 'sous tous les angles.'],
+    description:
+      'Faites pivoter une arcade de démonstration. Dans le dossier, comparez deux photos ou annotez une copie en conservant l’original.',
+    parts: [
+      [
+        'Une vue en volume',
+        'Tournez l’arcade, zoomez et passez d’une vue de face à un profil.',
+        64,
+        41,
+        62,
+        34,
+      ],
+      [
+        'Le rendu au choix',
+        'Passez de la couleur au plâtre ou affichez le maillage du modèle.',
+        80,
+        72,
+        78,
+        64,
+      ],
+      [
+        'Un repère sur l’arcade',
+        'Sélectionnez un numéro pour situer une dent sur le modèle fictif. Cette illustration est destinée à la découverte.',
+        50,
+        79,
+        50,
+        73,
+      ],
+    ],
+  },
+  familles: {
+    title: ['Un seul trajet', 'pour la fratrie.'],
+    description:
+      'Jade et Zoé ont toutes les deux un contrôle après l’école. Retrouvez leur foyer et réservez les deux rendez-vous en une fois.',
+    parts: [
+      [
+        'Un contact commun',
+        'Regroupez les dossiers de votre choix et gardez les coordonnées et préférences au cabinet.',
+        51,
+        36,
+        53,
+        60,
+      ],
+      [
+        'Des visites groupées',
+        'Choisissez l’ordre, la durée et les motifs. Les visites peuvent se suivre ou avoir lieu en parallèle avec deux praticiens.',
+        49,
+        56,
+        28,
+        83,
+      ],
+      [
+        'Un agenda privé',
+        'Remettez un lien temporaire pour les dossiers choisis. Les notes et les règlements restent masqués.',
+        66,
+        56,
+        73,
+        83,
+      ],
+    ],
+  },
+  finances: {
+    title: ['Les comptes,', 'au fil des visites.'],
+    description:
+      'Du devis au règlement, retrouvez les échéances et vérifiez les totaux de la journée avant la clôture de caisse.',
+    parts: [
+      [
+        'Le devis en quelques gestes',
+        'Partez d’un modèle du cabinet, ajustez les lignes et répartissez les échéances.',
+        92,
+        14,
+        31,
+        20,
+      ],
+      [
+        'Le solde à régler',
+        'Retrouvez les devis acceptés, les montants à régler et les dates dépassées.',
+        79,
+        28,
+        82,
+        42,
+      ],
+      [
+        'La caisse du jour',
+        'Comptabilisez les règlements saisis par mode de paiement. La démo ne réalise aucun débit.',
+        34,
+        28,
+        49,
+        29,
+      ],
+    ],
+  },
+  atelier: {
+    title: ['Le laboratoire,', 'à temps.'],
+    description:
+      'Un dispositif est attendu pour la prochaine séance. Vérifiez la commande, le colis et sa réception depuis le même écran.',
+    parts: [
+      [
+        'Les envois',
+        'Regroupez les commandes pour un même laboratoire et préparez le bordereau PDF.',
+        38,
+        31,
+        49,
+        33,
+      ],
+      [
+        'Les délais à surveiller',
+        'Retrouvez les retours attendus et les séances à préparer avant l’arrivée du patient.',
+        61,
+        29,
+        23,
+        47,
+      ],
+      [
+        'Le suivi par dossier',
+        'Conservez les références de lot, le numéro de suivi et l’historique des changements.',
+        46,
+        71,
+        79,
+        85,
+      ],
+    ],
+  },
+  stock: {
+    title: ['Les réserves,', 'sous contrôle.'],
+    description:
+      'Retrouvez un lot avec son QR code, faites le point sur les quantités et préparez la commande du prochain réassort.',
+    parts: [
+      [
+        'Le comptage',
+        'Comparez le stock attendu au comptage physique et conservez un relevé des ajustements.',
+        33,
+        33,
+        49,
+        34,
+      ],
+      [
+        'Les alertes',
+        'Vérifiez les lots proches du seuil fixé ou dont la date approche.',
+        61,
+        29,
+        48,
+        48,
+      ],
+      [
+        'Les mouvements',
+        'Tracez les entrées, les sorties et les réceptions partielles des commandes.',
+        83,
+        61,
+        72,
+        88,
+      ],
+    ],
+  },
+  bilan: {
+    title: ['L’activité,', 'dans le détail.'],
+    description:
+      'À la fin du mois, faites le point sur les séances réalisées, les absences et les sommes enregistrées par le cabinet.',
+    parts: [
+      [
+        'La période à comparer',
+        'Choisissez une période et filtrez par praticien. Les indicateurs se comparent à la période précédente.',
+        40,
+        23,
+        56,
+        31,
+      ],
+      [
+        'Les variations au jour le jour',
+        'Passez des séances aux encaissements ou aux absences sur le graphique.',
+        52,
+        66,
+        55,
+        86,
+      ],
+      [
+        'Le bilan à emporter',
+        'Conservez les chiffres en PDF ou téléchargez les données au format CSV.',
+        91,
+        14,
+        77,
+        22,
+      ],
+    ],
+  },
+}

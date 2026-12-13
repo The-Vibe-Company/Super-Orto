@@ -8,9 +8,10 @@ import {
   LockKeyhole,
   Sparkles,
 } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { guestHours, type Identity } from '../../shared/models'
+import { findTopic, guidePath } from '../../shared/guide'
+import { guestHours, type Identity, type PatientSummary } from '../../shared/models'
 import { Brand } from '../components/Brand'
 import { ErrorBox } from '../components/Controls'
 import { api, queries } from '../lib/api'
@@ -20,6 +21,8 @@ type CurrentSession = { user: { isAnonymous?: boolean } } | null
 
 export default function DemoPage() {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const topic = findTopic(params.get('module'))
   const session = useQuery({
     queryKey: ['demo-entry'],
     queryFn: () => api<CurrentSession>('/auth/get-session'),
@@ -45,7 +48,19 @@ export default function DemoPage() {
       }
       const identity = await api<Identity>('/me')
       queries.setQueryData(['me'], identity)
-      navigate('/app/aujourdhui', { replace: true })
+      let destination = '/app/aujourdhui'
+      if (identity.user.demoUntil && topic) {
+        const base = '/clinics/' + identity.clinics[0].id
+        const people = topic.path.includes(':example')
+          ? await queries.fetchQuery({
+              queryKey: [base, '/patients'],
+              queryFn: () => api<PatientSummary[]>(base + '/patients'),
+              staleTime: 0,
+            })
+          : []
+        destination = guidePath(topic, people)
+      }
+      navigate(destination, { replace: true })
     } catch (e) {
       await session.refetch()
       setError((e as Error).message)
@@ -59,7 +74,7 @@ export default function DemoPage() {
         <section className="auth-section">
           <span className="trial-intro">
             <Sparkles size={16} />
-            Démonstration interactive
+            {topic && !existing ? topic.label + ' · Démonstration' : 'Démonstration interactive'}
           </span>
           <h1>
             {existing ? (
@@ -81,8 +96,11 @@ export default function DemoPage() {
           ) : (
             <>
               <p>
-                Vous êtes Camille Dumas, orthodontiste. Un patient attend au fauteuil, une famille
-                cherche un créneau et le laboratoire a une livraison à préparer.
+                {topic
+                  ? 'Vous êtes Camille Dumas, orthodontiste. Vous commencerez la visite dans « ' +
+                    topic.label +
+                    ' ». Vous pourrez ensuite explorer tout le cabinet.'
+                  : 'Vous êtes Camille Dumas, orthodontiste. Un patient attend au fauteuil, une famille cherche un créneau et le laboratoire a une livraison à préparer.'}
               </p>
               <ul className="trial-facts">
                 <li>
@@ -127,9 +145,9 @@ export default function DemoPage() {
             </small>
           )}
         </section>
-        <Link to="/" className="auth-back">
+        <Link to={topic ? '/fonctionnalites/' + topic.slug : '/'} className="auth-back">
           <ArrowLeft size={16} />
-          Retour à l’accueil
+          {topic ? 'Retour à la visite' : 'Retour à l’accueil'}
         </Link>
       </div>
       <aside className="auth-art" aria-hidden="true">
