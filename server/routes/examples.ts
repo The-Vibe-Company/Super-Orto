@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { logProgress, insertCare } from './treatment.ts'
 import type { PoolClient } from 'pg'
 import type { Context } from '../http.ts'
 import { addSupply, writeOrder } from './operations.ts'
@@ -114,6 +116,51 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
       true,
     )
     people.push(p)
+    if (appliance === 'Aligneurs') {
+      await logProgress(db, ctx, p.id, { ...p, step: 1 }, 'Début du suivi', p.startDate)
+      await insertCare(db, ctx, p.id, date(-42), {
+        kind: 'delivery',
+        first: 1,
+        last: 7,
+        arch: 'Haut et bas',
+        lot: 'AZ-001',
+        memo: '',
+        appliance,
+        total: p.total,
+      })
+      await insertCare(db, ctx, p.id, date(-7), {
+        kind: 'delivery',
+        first: 8,
+        last: 10,
+        arch: 'Haut et bas',
+        lot: 'AZ-002',
+        memo: 'Lot de démonstration.',
+        appliance,
+        total: p.total,
+      })
+      await logProgress(db, ctx, p.id, p, 'Progression', date(-6))
+      const series = randomUUID()
+      const start = i === 6 ? -2 : 3
+      for (let j = 0; j < 3; j++) {
+        const day = date(start + j * 12)
+        await insertCare(
+          db,
+          ctx,
+          p.id,
+          day,
+          {
+            kind: 'milestone',
+            title: 'Point d’étape',
+            step: j + 9,
+            appliance,
+            total: p.total,
+            memo: 'Calendrier fictif.',
+            initialDay: day,
+          },
+          series,
+        )
+      }
+    }
     if (i === 0 || i === 6) {
       for (const [j, file] of pictures.entries()) {
         await insertFile(

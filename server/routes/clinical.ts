@@ -1,3 +1,4 @@
+import { logProgress } from './treatment.ts'
 import { Router } from 'express'
 import type { PoolClient } from 'pg'
 import { pool, transaction } from '../db.ts'
@@ -134,6 +135,7 @@ clinicalRouter.post('/patients/:id/session', async (req, res) => {
       'UPDATE patients SET profile=$3,version=version+1,updated_at=now() WHERE clinic_id=$1 AND id=$2',
       [clinicId, id, updated],
     )
+    await logProgress(db, req.ctx, id, updated, 'Fiche de séance', input.date)
     if (input.task) {
       await insertTask(
         db,

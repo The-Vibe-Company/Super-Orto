@@ -96,6 +96,11 @@ export function useWalkthrough() {
     ...(patient && doctor
       ? [
           [
+            base + 'parcours',
+            'La progression de Louise',
+            'Consultez les aligneurs remis et validez une étape. Vous choisissez si le relevé met à jour son dossier.',
+          ],
+          [
             base + 'schema',
             'Le schéma de Louise',
             'Choisissez une ou plusieurs dents sur l’arcade et consignez une observation. L’historique conserve chaque modification.',

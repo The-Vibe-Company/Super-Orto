@@ -1,3 +1,4 @@
+import { treatmentRouter } from './routes/treatment.ts'
 import { offersRouter, bookingRouter } from './routes/offers.ts'
 import { familyRouter, familyPublic } from './routes/family.ts'
 import express from 'express'
@@ -63,6 +64,7 @@ app.use(
   teamRouter,
   transferRouter,
   clinicalRouter,
+  treatmentRouter,
   mediaRouter,
   financeRouter,
   coverageRouter,

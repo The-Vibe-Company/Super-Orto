@@ -63,6 +63,8 @@ export default function AuthPage({ mode }: { mode: Mode }) {
     setError('')
     try {
       if (signup || login) {
+        // Let Better Auth finish expiring a previous session before it starts a new one.
+        await api('/auth/get-session')
         await api(signup ? '/auth/sign-up/email' : '/auth/sign-in/email', 'POST', {
           ...(signup ? { name, callbackURL: window.location.origin + '/verification' + suffix } : {}),
           email,

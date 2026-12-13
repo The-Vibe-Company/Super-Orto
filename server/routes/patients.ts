@@ -1,3 +1,5 @@
+import { logProgress } from './treatment.ts'
+import { hasTreatmentChanged } from '../../shared/treatment.ts'
 import { today } from '../../shared/dates.ts'
 import { Router, type Request } from 'express'
 import { z } from 'zod'
@@ -90,6 +92,7 @@ patientsRouter.post('/patients', async (req, res) => {
   }
   const created = await transaction(async (db) => {
     const p = await insertPatient(db, req.ctx.clinicId, data)
+    if (data.total > 0 || data.startDate) await logProgress(db, req.ctx, p.id, data, 'Début du suivi')
     await audit(db, req.ctx, 'Dossier créé', p.id)
     return p
   })
@@ -139,6 +142,8 @@ patientsRouter.put('/patients/:id', async (req, res) => {
       WHERE clinic_id=$1 AND id=$2 RETURNING ${fields}`,
       [req.ctx.clinicId, id, profile],
     )
+    if (hasTreatmentChanged(current.profile, profile))
+      await logProgress(db, req.ctx, id, profile, 'Dossier')
     await audit(
       db,
       req.ctx,

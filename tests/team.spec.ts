@@ -53,6 +53,9 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     expect(detail.patient.plan).toBe('')
     expect(detail.patient.alert).toBe('')
     expect((await guest.api.get(root + '/activity')).status()).toBe(403)
+    expect((await guest.api.get(root + '/care')).status()).toBe(403)
+    expect((await guest.api.get(dossier + '/care')).status()).toBe(403)
+    expect((await guest.api.post(dossier + '/care', { data: {} })).status()).toBe(403)
     expect(
       (
         await guest.api.post(dossier + '/notes', {
@@ -101,7 +104,11 @@ test('Demande de réinitialisation et nouvelle connexion', async ({ page, baseUR
     password = next
     expect((await account.api.get('/api/me')).status()).toBe(401)
   } finally {
-    await account.api.post('/api/auth/sign-in/email', { data: { email: login, password } })
+    const response = await account.api.post('/api/auth/sign-in/email', {
+      data: { email: login, password },
+    })
+    expect(response.status()).toBe(200)
+    expect((await account.api.get('/api/me')).status()).toBe(200)
     account.user.password = password
     await removeTestAccount(account)
   }

@@ -1,3 +1,7 @@
+import { CareQueue } from './Treatment'
+import type { CareTask } from '../../shared/treatment'
+import { useResource } from './context'
+import { ErrorBox, Working } from '../components/Controls'
 import { Transfer } from './Transfer'
 import { ExampleButton } from './examples'
 import { useState } from 'react'
@@ -20,7 +24,7 @@ import {
   stagesKeys,
   type Profile,
 } from '../../shared/models'
-import { age, formatDay } from '../../shared/dates'
+import { age, formatDay, today } from '../../shared/dates'
 import { Avatar, Empty } from '../components/Controls'
 import { useWorkspace } from './context'
 
@@ -34,9 +38,13 @@ export function Stage({ stage }: { stage: Profile['stage'] }) {
 }
 const pageSize = 20
 export function Patients() {
-  const { patients, newPatient } = useWorkspace()
+  const { patients, newPatient, clinic } = useWorkspace()
+  const practitioner = clinic.role !== 'assistant'
+  const queue = useResource<CareTask[]>('/care', practitioner)
   const [params, setParams] = useSearchParams()
   const archived = params.get('vue') === 'archives'
+  const care = practitioner && params.get('vue') === 'parcours'
+  const pending = queue.data?.filter((item) => item.day <= today()).length || 0
   const [search, setSearch] = useState(''),
     [page, setPage] = useState(0),
     [filter, setFilter] = useState(''),
@@ -71,169 +79,192 @@ export function Patients() {
           <p>Retrouvez les dossiers et le suivi de vos patients.</p>
         </div>
         <div className="button-row">
-          <Transfer
-            ids={results.map((p) => p.id)}
-            onSuccess={() => {
-              select(false)
-              setOrder('recent')
-            }}
-          />
+          {!care && (
+            <Transfer
+              ids={results.map((p) => p.id)}
+              onSuccess={() => {
+                select(false)
+                setOrder('recent')
+              }}
+            />
+          )}
           {add}
         </div>
       </div>
       <div className="panel patient-list">
         <div className="tab-row">
-          <button aria-pressed={!archived} onClick={() => select(false)}>
+          <button aria-pressed={!archived && !care} onClick={() => select(false)}>
             En suivi <span>{count}</span>
           </button>
+          {practitioner && (
+            <button aria-pressed={care} onClick={() => setParams({ vue: 'parcours' })}>
+              Parcours {pending > 0 && <span>{pending}</span>}
+            </button>
+          )}
           <button aria-pressed={archived} onClick={() => select(true)}>
             Archivés <span>{patients.length - count}</span>
           </button>
         </div>
-        {(rows.length > 0 || !!search || !!filter) && (
-          <div className="list-filters">
-            <label className="search-field">
-              <Search size={17} />
-              <input
-                aria-label="Rechercher dans les patients"
-                type="search"
-                placeholder="Nom, téléphone, n° de dossier…"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value)
-                  setPage(0)
-                }}
-              />
-              {search && (
-                <button type="button" aria-label="Effacer la recherche" onClick={() => setSearch('')}>
-                  <X size={16} />
-                </button>
-              )}
-            </label>
-            <select
-              aria-label="Filtrer par statut"
-              value={filter}
-              onChange={(e) => {
-                setFilter(e.target.value)
-                setPage(0)
-              }}
-            >
-              <option value="">Tous les statuts</option>
-              {stagesKeys.map((s) => (
-                <option key={s} value={s}>
-                  {stages[s]}
-                </option>
-              ))}
-            </select>
-            <button
-              className="btn light"
-              onClick={() => {
-                setOrder(order === 'az' ? 'recent' : 'az')
-                setPage(0)
-              }}
-            >
-              <ArrowUpDown size={16} />
-              {order === 'az' ? 'Nom A–Z' : 'Récents'}
-            </button>
-          </div>
-        )}
-        {!results.length ? (
-          rows.length ? (
-            <Empty
-              icon={SearchX}
-              title="Aucun résultat"
-              action={
-                <button className="btn light" onClick={() => select(archived)}>
-                  Effacer les filtres
-                </button>
-              }
-            >
-              Essayez avec un autre nom ou numéro de téléphone.
-            </Empty>
-          ) : archived ? (
-            <Empty icon={UsersRound} title="Pas de dossier archivé">
-              Les dossiers archivés restent consultables et peuvent être restaurés.
-            </Empty>
+        {care ? (
+          queue.error ? (
+            <ErrorBox error={queue.error} />
+          ) : queue.isPending ? (
+            <Working />
           ) : (
-            <Empty
-              icon={UsersRound}
-              title="Votre premier dossier"
-              action={
-                <>
-                  <button className="btn light" onClick={newPatient}>
-                    <UserPlus size={17} />
-                    Ajouter un patient
-                  </button>
-                  <ExampleButton primary />
-                </>
-              }
-            >
-              Un prénom et un nom suffisent pour commencer. Vous pourrez compléter la fiche au fil des
-              séances. Utilisez des patients fictifs.
-            </Empty>
+            <CareQueue items={queue.data} />
           )
         ) : (
           <>
-            <div className="pt-row pt-head">
-              <span>Patient</span>
-              <span>Naissance</span>
-              <span>Contact</span>
-              <span>Suivi</span>
-              <span>Appareillage</span>
-            </div>
-            {results.slice(current * pageSize, (current + 1) * pageSize).map((p) => (
-              <Link className="pt-row" key={p.id} to={'/app/patients/' + p.id}>
-                <div className="person">
-                  <Avatar name={patientName(p)} color={p.number} size={39} />
-                  <div>
-                    <b>{patientName(p)}</b>
-                    <small>
-                      {reference(p.number)}
-                      {p.isExample ? ' · Exemple' : ''}
-                    </small>
-                  </div>
+            {(rows.length > 0 || !!search || !!filter) && (
+              <div className="list-filters">
+                <label className="search-field">
+                  <Search size={17} />
+                  <input
+                    aria-label="Rechercher dans les patients"
+                    type="search"
+                    placeholder="Nom, téléphone, n° de dossier…"
+                    value={search}
+                    onChange={(e) => {
+                      setSearch(e.target.value)
+                      setPage(0)
+                    }}
+                  />
+                  {search && (
+                    <button
+                      type="button"
+                      aria-label="Effacer la recherche"
+                      onClick={() => setSearch('')}
+                    >
+                      <X size={16} />
+                    </button>
+                  )}
+                </label>
+                <select
+                  aria-label="Filtrer par statut"
+                  value={filter}
+                  onChange={(e) => {
+                    setFilter(e.target.value)
+                    setPage(0)
+                  }}
+                >
+                  <option value="">Tous les statuts</option>
+                  {stagesKeys.map((s) => (
+                    <option key={s} value={s}>
+                      {stages[s]}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  className="btn light"
+                  onClick={() => {
+                    setOrder(order === 'az' ? 'recent' : 'az')
+                    setPage(0)
+                  }}
+                >
+                  <ArrowUpDown size={16} />
+                  {order === 'az' ? 'Nom A–Z' : 'Récents'}
+                </button>
+              </div>
+            )}
+            {!results.length ? (
+              rows.length ? (
+                <Empty
+                  icon={SearchX}
+                  title="Aucun résultat"
+                  action={
+                    <button className="btn light" onClick={() => select(archived)}>
+                      Effacer les filtres
+                    </button>
+                  }
+                >
+                  Essayez avec un autre nom ou numéro de téléphone.
+                </Empty>
+              ) : archived ? (
+                <Empty icon={UsersRound} title="Pas de dossier archivé">
+                  Les dossiers archivés restent consultables et peuvent être restaurés.
+                </Empty>
+              ) : (
+                <Empty
+                  icon={UsersRound}
+                  title="Votre premier dossier"
+                  action={
+                    <>
+                      <button className="btn light" onClick={newPatient}>
+                        <UserPlus size={17} />
+                        Ajouter un patient
+                      </button>
+                      <ExampleButton primary />
+                    </>
+                  }
+                >
+                  Un prénom et un nom suffisent pour commencer. Vous pourrez compléter la fiche au fil
+                  des séances. Utilisez des patients fictifs.
+                </Empty>
+              )
+            ) : (
+              <>
+                <div className="pt-row pt-head">
+                  <span>Patient</span>
+                  <span>Naissance</span>
+                  <span>Contact</span>
+                  <span>Suivi</span>
+                  <span>Appareillage</span>
                 </div>
-                <div className="pt-birth">
-                  {p.birthDate ? formatDay(p.birthDate) : '—'}
-                  <small>{age(p.birthDate)}</small>
+                {results.slice(current * pageSize, (current + 1) * pageSize).map((p) => (
+                  <Link className="pt-row" key={p.id} to={'/app/patients/' + p.id}>
+                    <div className="person">
+                      <Avatar name={patientName(p)} color={p.number} size={39} />
+                      <div>
+                        <b>{patientName(p)}</b>
+                        <small>
+                          {reference(p.number)}
+                          {p.isExample ? ' · Exemple' : ''}
+                        </small>
+                      </div>
+                    </div>
+                    <div className="pt-birth">
+                      {p.birthDate ? formatDay(p.birthDate) : '—'}
+                      <small>{age(p.birthDate)}</small>
+                    </div>
+                    <div className="pt-contact">
+                      {p.phone || p.guardianPhone || '—'}
+                      <small>{p.email || p.guardianName}</small>
+                    </div>
+                    <div>
+                      <Stage stage={p.stage} />
+                    </div>
+                    <div className="pt-device">{p.appliance}</div>
+                    <ChevronRight className="pt-arrow" size={17} />
+                  </Link>
+                ))}
+                <div className="pagination">
+                  <span>
+                    {results.length} dossier{results.length > 1 ? 's' : ''}
+                  </span>
+                  {last > 0 && (
+                    <div className="button-row">
+                      <button
+                        className="icon-btn"
+                        aria-label="Page précédente"
+                        disabled={!current}
+                        onClick={() => setPage(current - 1)}
+                      >
+                        <ChevronLeft size={17} />
+                      </button>
+                      {current + 1} / {last + 1}
+                      <button
+                        aria-label="Page suivante"
+                        className="icon-btn"
+                        disabled={current === last}
+                        onClick={() => setPage(current + 1)}
+                      >
+                        <ChevronRight size={17} />
+                      </button>
+                    </div>
+                  )}
                 </div>
-                <div className="pt-contact">
-                  {p.phone || p.guardianPhone || '—'}
-                  <small>{p.email || p.guardianName}</small>
-                </div>
-                <div>
-                  <Stage stage={p.stage} />
-                </div>
-                <div className="pt-device">{p.appliance}</div>
-                <ChevronRight className="pt-arrow" size={17} />
-              </Link>
-            ))}
-            <div className="pagination">
-              <span>
-                {results.length} dossier{results.length > 1 ? 's' : ''}
-              </span>
-              {last > 0 && (
-                <div className="button-row">
-                  <button
-                    className="icon-btn"
-                    aria-label="Page précédente"
-                    disabled={!current}
-                    onClick={() => setPage(current - 1)}
-                  >
-                    <ChevronLeft size={17} />
-                  </button>
-                  {current + 1} / {last + 1}
-                  <button
-                    aria-label="Page suivante"
-                    className="icon-btn"
-                    disabled={current === last}
-                    onClick={() => setPage(current + 1)}
-                  >
-                    <ChevronRight size={17} />
-                  </button>
-                </div>
-              )}
-            </div>
+              </>
+            )}
           </>
         )}
       </div>

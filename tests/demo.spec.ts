@@ -39,7 +39,15 @@ for (const width of [1440, 375]) {
       await page.goto('/app')
       await button(page, 'Commencer la visite').click()
       await expect(page).toHaveURL(/agenda/)
-      for (const to of ['accueil', 'schema', 'documents', 'famille', 'finances', 'activite']) {
+      for (const to of [
+        'accueil',
+        'parcours',
+        'schema',
+        'documents',
+        'famille',
+        'finances',
+        'activite',
+      ]) {
         await noOverflow(page)
         await button(page, 'Suite').click()
         await expect(page).toHaveURL(new RegExp(to))

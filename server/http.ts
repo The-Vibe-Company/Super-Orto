@@ -43,8 +43,12 @@ export const sameOrigin: RequestHandler = (req, res, next) => {
   }
   next()
 }
-export const loggedIn: RequestHandler = async (req, _res, next) => {
-  const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) })
+export const loggedIn: RequestHandler = async (req, res, next) => {
+  const { headers, response: session } = await auth.api.getSession({
+    headers: fromNodeHeaders(req.headers),
+    returnHeaders: true,
+  })
+  for (const cookie of headers.getSetCookie()) res.append('Set-Cookie', cookie)
   if (!session) throw new HttpError(401, 'Veuillez vous reconnecter.')
   const { id, name, email, emailVerified } = session.user
   if (session.user.isAnonymous) {

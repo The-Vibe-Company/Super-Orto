@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowUpRight,
+  Route,
   CalendarCheck2,
   Check,
   ClipboardList,
@@ -19,6 +20,7 @@ import { Modal } from '../components/Controls'
 import type { Role } from '../../shared/models'
 export const sections = [
   { id: 'dossier', title: 'Dossier', icon: UserRound },
+  { id: 'parcours', title: 'Parcours', icon: Route },
   { id: 'notes', title: 'Notes', icon: NotebookPen },
   { id: 'schema', title: 'Schéma dentaire', icon: ScanLine },
   { id: 'rdv', title: 'Rendez-vous', icon: CalendarCheck2 },
@@ -31,7 +33,7 @@ export const sections = [
   { id: 'historique', title: 'Historique', icon: History },
 ]
 export const availableSections = (role: Role) =>
-  sections.filter((s) => role !== 'assistant' || s.id !== 'schema')
+  sections.filter((s) => role !== 'assistant' || !['schema', 'parcours'].includes(s.id))
 export function PatientSections({
   tab,
   change,

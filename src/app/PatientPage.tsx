@@ -1,3 +1,4 @@
+import { Treatment } from './Treatment'
 import { PatientSections, availableSections } from './PatientSections'
 import { Families } from './Families'
 import { Lab } from './Lab'
@@ -414,6 +415,11 @@ export function PatientPage() {
               </dl>
               <Data name="Objectifs">{p.goals}</Data>
               <Data name="Plan de traitement">{p.plan}</Data>
+              {clinic.role !== 'assistant' && (
+                <button className="link care-open" onClick={() => setParams({ onglet: 'parcours' })}>
+                  Voir le parcours <ChevronRight size={16} />
+                </button>
+              )}
             </section>
             <Notes notes={notes.slice(0, 3)} />
             {notes.length > 3 && (
@@ -445,6 +451,7 @@ export function PatientPage() {
           actions={<ReportButton dossier={data} />}
         />
       )}
+      {tab === 'parcours' && <Treatment key={p.id} patient={p} />}
       {tab === 'rdv' && <PatientVisits patient={p} />}
       {tab === 'famille' && <Families key={p.id} patient={p} />}
       {tab === 'laboratoire' && (
