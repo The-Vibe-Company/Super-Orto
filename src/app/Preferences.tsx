@@ -1,3 +1,4 @@
+import { TwoFactorSettings, DevicePanel, refreshDevices } from './AccountSafety'
 import { EndTrial } from './Discovery'
 import { TemplateLibrary } from './NoteTemplates'
 import { Team } from './Team'
@@ -22,8 +23,7 @@ function SessionControls() {
   return (
     <>
       <div className="settings-extra">
-        <h3>Autres appareils</h3>
-        <p className="hint">Gardez cette connexion et fermez toutes les autres sessions du compte.</p>
+        <DevicePanel />
         <button className="btn light sm" onClick={() => setDialog('sessions')}>
           Déconnecter les autres appareils
         </button>
@@ -44,6 +44,7 @@ function SessionControls() {
           onClose={close}
           onConfirm={async () => {
             await api('/auth/revoke-other-sessions', 'POST')
+            await refreshDevices()
             toast.success('Les autres sessions ont été fermées')
           }}
         >
@@ -119,6 +120,7 @@ function MyAccount() {
         newPassword: values.newPassword,
         revokeOtherSessions: true,
       })
+      await refreshDevices()
       form.reset()
       toast.success('Mot de passe modifié')
     })
@@ -180,6 +182,7 @@ function MyAccount() {
             </>
           )}
         </div>
+        <TwoFactorSettings />
       </section>
       <section className="panel pad">
         <h2>

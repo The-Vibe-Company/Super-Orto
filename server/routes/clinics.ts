@@ -9,6 +9,55 @@ import { mailAvailable } from '../mail.ts'
 import { clinicSettingsSchema, versionSchema } from '../../shared/models.ts'
 
 export const accountRouter = Router()
+function deviceLabel(agent: string) {
+  const browser = /Edg[AiOS]*\//i.test(agent)
+    ? 'Edge'
+    : /Firefox|FxiOS/i.test(agent)
+      ? 'Firefox'
+      : /Chrome|CriOS/i.test(agent)
+        ? 'Chrome'
+        : /Safari/i.test(agent)
+          ? 'Safari'
+          : 'Navigateur'
+  const system = /iPad/i.test(agent)
+    ? 'iPad'
+    : /iPhone/i.test(agent)
+      ? 'iPhone'
+      : /Android/i.test(agent)
+        ? 'Android'
+        : /Windows/i.test(agent)
+          ? 'Windows'
+          : /Macintosh/i.test(agent)
+            ? 'Mac'
+            : /Linux/i.test(agent)
+              ? 'Linux'
+              : ''
+  return {
+    label: [browser, system].filter(Boolean).join(' · '),
+    mobile: /iPad|iPhone|Android|mobile/i.test(agent),
+  }
+}
+accountRouter.get('/me/devices', async (req, res) => {
+  if (req.actor.demoUntil) throw new HttpError(403, 'Fonction indisponible en démonstration.')
+  const { rows } = await pool.query(
+    `SELECT id, "createdAt", "expiresAt", "userAgent", id=$2 AS current FROM session
+       WHERE "userId"=$1 AND "expiresAt">now() ORDER BY current DESC, "createdAt" DESC`,
+    [req.actor.id, req.sessionId],
+  )
+  res.json(rows.map(({ userAgent, ...info }) => ({ ...info, ...deviceLabel(userAgent || '') })))
+})
+accountRouter.delete('/me/devices/:id', async (req, res) => {
+  if (req.actor.demoUntil) throw new HttpError(403, 'Fonction indisponible en démonstration.')
+  const id = z.string().min(1).max(128).parse(req.params.id)
+  if (id === req.sessionId)
+    throw new HttpError(409, 'Utilisez le bouton de déconnexion pour quitter cet appareil.')
+  await pool.query('DELETE FROM session WHERE id=$1 AND "userId"=$2 AND id<>$3', [
+    id,
+    req.actor.id,
+    req.sessionId,
+  ])
+  res.json({ ok: true })
+})
 accountRouter.get('/me', async (req, res) => {
   const user = req.actor
   const clinics = await transaction(async (db) => {

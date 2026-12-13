@@ -11,6 +11,7 @@ declare global {
   namespace Express {
     interface Request {
       actor: Account
+      sessionId: string
       ctx: Context
     }
   }
@@ -51,11 +52,13 @@ export const loggedIn: RequestHandler = async (req, res, next) => {
   for (const cookie of headers.getSetCookie()) res.append('Set-Cookie', cookie)
   if (!session) throw new HttpError(401, 'Veuillez vous reconnecter.')
   const { id, name, email, emailVerified } = session.user
+  req.sessionId = session.session.id
   if (session.user.isAnonymous) {
     const until = new Date(session.user.createdAt.getTime() + guestHours * 3600000)
     if (Date.now() >= until.getTime()) throw new HttpError(401, 'Votre démonstration a pris fin.')
     req.actor = { id, name, email: '', emailVerified: false, demoUntil: until.toISOString() }
-  } else req.actor = { id, name, email, emailVerified }
+  } else
+    req.actor = { id, name, email, emailVerified, twoFactorEnabled: !!session.user.twoFactorEnabled }
   next()
 }
 export const inClinic: RequestHandler = async (req, _res, next) => {

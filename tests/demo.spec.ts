@@ -79,7 +79,7 @@ test('Un compte existant garde son propre cabinet lors d’une visite de /demo',
     await page.goto('/demo')
     await expect(button(page, 'Retrouver mon cabinet')).toBeVisible()
     await button(page, 'Retrouver mon cabinet').click()
-    await expect(page.getByRole('heading', { name: /Faites le tour/ })).toBeVisible()
+    await expect(button(page, 'Charger les exemples')).toBeVisible()
     expect(await (await account.api.get(account.root + '/patients')).json()).toHaveLength(0)
     expect((await account.api.post('/api/auth/sign-in/anonymous', { data: {} })).status()).toBe(409)
     expect((await (await account.api.get('/api/me')).json()).clinics[0].id).toBe(account.clinic)

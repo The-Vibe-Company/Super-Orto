@@ -6,10 +6,19 @@ export type Role = keyof typeof roles
 export const guestHours = 2
 export type Account = {
   demoUntil?: string
+  twoFactorEnabled?: boolean
   id: string
   name: string
   email: string
   emailVerified: boolean
+}
+export type AccountDevice = {
+  id: string
+  current: boolean
+  label: string
+  mobile: boolean
+  createdAt: string
+  expiresAt: string
 }
 export type Member = { id: string; name: string; email: string; role: Role }
 export type ClinicRef = { id: string; name: string; role: Role }

@@ -47,6 +47,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@better-auth/utils": "^0.5.2",
     "@playwright/test": "^1.66.0",
     "@types/compression": "^1.8.1",
     "@types/express": "^5.0.6",

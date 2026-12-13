@@ -4,6 +4,7 @@ import { pool } from './db.ts'
 import { mailAvailable, sendMail } from './mail.ts'
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api'
 import { anonymous } from 'better-auth/plugins/anonymous'
+import { twoFactor } from 'better-auth/plugins/two-factor'
 import { guestHours } from '../shared/models.ts'
 
 const secret = process.env.BETTER_AUTH_SECRET
@@ -20,10 +21,20 @@ export const auth = betterAuth({
   database: pool,
   plugins: [
     anonymous({ generateName: () => 'Camille Dumas', emailDomainName: 'demo.super-orto.invalid' }),
+    twoFactor({
+      issuer: 'Super Orto',
+      skipVerificationOnEnable: false,
+      backupCodeOptions: { storeBackupCodes: 'encrypted' },
+    }),
   ],
   trustedOrigins: [appUrl],
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path.startsWith('/two-factor/')) {
+        const current = await getSessionFromCtx(ctx, { disableRefresh: true })
+        if (current?.user.isAnonymous)
+          throw new APIError('FORBIDDEN', { message: 'Fonction indisponible en démonstration.' })
+      }
       if (ctx.path === '/sign-in/anonymous' && (await getSessionFromCtx(ctx, { disableRefresh: true })))
         throw new APIError('CONFLICT', { message: 'Un cabinet est déjà ouvert sur cet appareil.' })
     }),

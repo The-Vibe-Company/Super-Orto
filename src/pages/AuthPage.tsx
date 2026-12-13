@@ -29,12 +29,21 @@ export default function AuthPage({ mode }: { mode: Mode }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
+  const [factor, setFactor] = useState<'totp' | 'backup' | ''>('')
   const signup = mode === 'signup',
     login = mode === 'login',
     reset = mode === 'reset',
     verified = mode === 'verified'
   const invalid = !!params.get('error') || (reset && !params.get('token'))
-  const [title, subtitle, button] = screens[mode]
+  const [title, subtitle, button] = factor
+    ? [
+        'Vérifier la connexion',
+        factor === 'totp'
+          ? 'Ouvrez votre application d’authentification et saisissez le code Super Orto.'
+          : 'Saisissez un des codes de secours conservés lors de l’activation. Il ne sera valable qu’une fois.',
+        'Vérifier',
+      ]
+    : screens[mode]
   const ref = params.get('invitation')
   const invite = ref && /^[a-f0-9-]{36}$/i.test(ref) ? ref : null
   const suffix = invite ? '?invitation=' + encodeURIComponent(invite) : ''
@@ -63,13 +72,31 @@ export default function AuthPage({ mode }: { mode: Mode }) {
     setError('')
     try {
       if (signup || login) {
-        // Let Better Auth finish expiring a previous session before it starts a new one.
-        await api('/auth/get-session')
-        await api(signup ? '/auth/sign-up/email' : '/auth/sign-in/email', 'POST', {
-          ...(signup ? { name, callbackURL: window.location.origin + '/verification' + suffix } : {}),
-          email,
-          password,
-        })
+        if (factor) {
+          const code = String(values.get('code') || '').trim()
+          await api('/auth/two-factor/verify-' + (factor === 'totp' ? 'totp' : 'backup-code'), 'POST', {
+            code,
+            trustDevice: false,
+          })
+        } else {
+          // Expire any previous session before starting a new sign-in.
+          await api('/auth/get-session')
+          const next = await api<{ twoFactorRedirect?: boolean }>(
+            signup ? '/auth/sign-up/email' : '/auth/sign-in/email',
+            'POST',
+            {
+              ...(signup
+                ? { name, callbackURL: window.location.origin + '/verification' + suffix }
+                : {}),
+              email,
+              password,
+            },
+          )
+          if (next.twoFactorRedirect) {
+            setFactor('totp')
+            return
+          }
+        }
         queries.clear()
         const channel = new BroadcastChannel('super-orto-session')
         channel.postMessage('signed-in')
@@ -140,6 +167,58 @@ export default function AuthPage({ mode }: { mode: Mode }) {
                 <ArrowRight size={18} />
               </Link>
             </div>
+          ) : factor ? (
+            <>
+              <h1>
+                {title}
+                <span>.</span>
+              </h1>
+              <p>{subtitle}</p>
+              <form onSubmit={submit} key={factor}>
+                <label className="field">
+                  {factor === 'totp' ? 'Code à 6 chiffres' : 'Code de secours'}
+                  <input
+                    autoFocus
+                    required
+                    autoComplete="one-time-code"
+                    name="code"
+                    inputMode={factor === 'totp' ? 'numeric' : 'text'}
+                    pattern={factor === 'totp' ? '[0-9]{6}' : undefined}
+                    maxLength={factor === 'totp' ? 6 : 64}
+                    placeholder={factor === 'totp' ? '000000' : ''}
+                    spellCheck={false}
+                    autoCapitalize="none"
+                  />
+                </label>
+                <ErrorBox error={error} />
+                <button className="pill" disabled={busy}>
+                  {button}
+                  {busy ? <LoaderCircle className="spin" size={18} /> : <ArrowRight size={18} />}
+                </button>
+                <button
+                  type="button"
+                  className="link"
+                  disabled={busy}
+                  onClick={() => {
+                    setFactor(factor === 'totp' ? 'backup' : 'totp')
+                    setError('')
+                  }}
+                >
+                  {factor === 'totp' ? 'Utiliser un code de secours' : 'Utiliser l’application'}
+                </button>
+                <button
+                  type="button"
+                  className="link"
+                  disabled={busy}
+                  onClick={() => {
+                    setFactor('')
+                    setError('')
+                  }}
+                >
+                  Reprendre la connexion
+                </button>
+              </form>
+            </>
           ) : (
             <>
               <h1>
