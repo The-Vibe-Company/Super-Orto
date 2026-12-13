@@ -32,6 +32,8 @@ Pour montrer le site en quelques secondes, la [bande-annonce 3D](https://super-o
 
 Pour explorer les écrans, la [visite commentée](https://super-orto-production.up.railway.app/fonctionnalites), le [film](https://super-orto-production.up.railway.app/film), l’[immersion 3D](https://super-orto-production.up.railway.app/immersion), l’[atelier des couleurs](https://super-orto-production.up.railway.app/couleurs) et la [consultation fictive](https://super-orto-production.up.railway.app/consultation) sont publics. La [présentation](https://super-orto-production.up.railway.app/presentation) de 30 scènes existe aussi en [un fichier HTML autonome](https://super-orto-production.up.railway.app/super-orto-presentation.html) d’environ 23 Mo avec le film, la maquette 3D, les écrans commentés, [les cinq objets interactifs](https://super-orto-production.up.railway.app/presentation#galerie) et [le cristal en onze lamelles](https://super-orto-production.up.railway.app/presentation#cristal). Les liens vers l’application nécessitent une connexion.
 
+Depuis le [téléphone de la famille](https://super-orto-production.up.railway.app/#famille), confirmer la venue de Jade, avancer au jour J puis signaler l’arrivée. Appeler Jade au fauteuil depuis la carte de réception. Choisir ensuite un horaire pour Zoé. Les deux exemples fonctionnent sans compte, sans réserver de rendez-vous dans le cabinet.
+
 ## Développement
 
 Pour reproduire le déploiement, prévoir Node.js 24, npm, Docker accessible et un navigateur Chromium pour les tests.

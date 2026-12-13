@@ -299,6 +299,14 @@ Les six emplacements possibles partagent une surface WebGL 2. À chaque changeme
 
 Sur [la page d’accueil](https://super-orto-production.up.railway.app/#fauteuils), choisir « Fauteuils 3D » dans la démonstration du cabinet. Les passages et la frise sont ceux du logiciel. L’exemple fixe propose deux organisations des neuf mêmes séances. Le changement de configuration déplace les fauteuils dans la scène et garde le même instant du passage en cours. Les deux configurations utilisent le même modèle, chargé une seule fois à l’ouverture de l’onglet. Les portraits de Jade et Zoé viennent de la planche d’illustrations du cabinet fictif.
 
+### Le téléphone des familles
+
+Sur [l’accueil](https://super-orto-production.up.railway.app/#famille), faire glisser le haut du téléphone de gauche à droite. Le bouton « Retourner » fonctionne aussi au clavier. Confirmer le rendez-vous de Jade, passer au jour J, annoncer son arrivée, puis appeler son numéro depuis le cabinet. Pour Zoé, choisir entre les deux heures. Les [étapes de ce scénario](../shared/relay.ts) sont indépendantes de toute donnée de cabinet.
+
+Le [boîtier](../src/relay/casing.ts) est un maillage original de 25 696 triangles. Les bords métalliques, les touches, les objectifs et leur verre ont leurs propres profils. Le [programme de rendu](../src/relay/silver.frag) calcule les reflets à partir des normales et de la direction du regard. Il dessine aussi le sourire gravé au dos. Les boutons à l’écran sont des éléments HTML. Ils utilisent [la même transformation](../src/relay/phone.ts) et la même perspective que le verre, y compris pendant une rotation tactile.
+
+Le fond, les portraits et la façade reprennent les illustrations du site. La scène se charge à l’approche du cadre. La rotation s’arrête au repos et hors champ. En cas de perte du contexte WebGL, d’économie de données ou de navigateur incompatible, le cadre en CSS garde les mêmes commandes et l’état du rendez-vous.
+
 ### Présentation en ligne et hors connexion
 
 La [présentation du cabinet Azur](https://super-orto-production.up.railway.app/presentation) fonctionne au clavier ou à la souris. Utiliser les flèches pour passer d’une scène à l’autre, S pour le sommaire, L pour la boucle muette et F pour le plein écran si le navigateur le permet. La touche Fin ouvre l’invitation par QR code. La boucle des 30 scènes dure environ six minutes. Dans le sommaire, les flèches déplacent la sélection. Les touches Début et Fin rejoignent la première et la dernière scène. Appuyer sur Entrée pour ouvrir la scène choisie. Une intervention sur un repère permet de s’arrêter pour expliquer l’écran.

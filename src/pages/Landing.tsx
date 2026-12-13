@@ -11,9 +11,11 @@ import { AlignerTracker } from '../components/Aligner'
 import { SearchDemo } from '../components/SearchDemo'
 import { CabinetPreview } from '../components/CabinetPreview'
 import { ImagingDemo } from '../components/ImagingDemo'
+import type { Child } from '../../shared/relay'
 import '../styles/prism.css'
 import '../styles/landing.css'
 
+const Relay = lazy(() => import('../relay/Relay'))
 const Pavilion = lazy(() => import('./PavilionPage').then((m) => ({ default: m.Tour })))
 
 const questions = [
@@ -76,6 +78,8 @@ export function Landing() {
   }, [menu])
   const [step, setStep] = useState(8)
   const [pavilion, nearPavilion] = useNear<HTMLDivElement>(270)
+  const [family, nearFamily] = useNear<HTMLDivElement>(380)
+  const [selection, selectChild] = useState<{ child: Child }>()
   const [tracker, nearTracker] = useNear<HTMLElement>()
   return (
     <div className="landing" id="haut" data-finish={scene.finish}>
@@ -179,7 +183,7 @@ export function Landing() {
               avec « Martin ».
             </p>
           </div>
-          <SearchDemo />
+          <SearchDemo step={step} open={(child) => selectChild({ child })} />
         </article>
         <article ref={tracker} className={'feature-treatment' + (nearTracker ? ' ready' : '')}>
           <div className="feature-intro">
@@ -190,18 +194,17 @@ export function Landing() {
           </div>
           <AlignerTracker step={step} setStep={setStep} />
         </article>
-        <Link to="/fonctionnalites/familles" className="feature-home">
-          <div className="feature-intro">
-            <h2>
-              Et à la <em>maison ?</em>
-            </h2>
-            <p>Les parents retrouvent les rendez-vous de la fratrie sur leur téléphone.</p>
-            <span>
-              Découvrir l’espace famille <ArrowUpRight size={17} />
-            </span>
-          </div>
-          <img src="/famille.webp" alt="" loading="lazy" decoding="async" width="760" height="504" />
-        </Link>
+        <div className="relay-bay" ref={family} id="famille">
+          <Suspense
+            fallback={
+              <Link className="relay-hold" to="/fonctionnalites/familles">
+                Découvrir l’espace famille
+              </Link>
+            }
+          >
+            {nearFamily && <Relay selection={selection} />}
+          </Suspense>
+        </div>
       </section>
       <DayTour step={step} setStep={setStep} />
       <ImagingDemo />

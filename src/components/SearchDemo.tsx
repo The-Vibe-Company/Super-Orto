@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowUpRight, Command, Search, X } from 'lucide-react'
+import type { Child } from '../../shared/relay'
 const patients = [
   ['Jade Martin', 'Aligneurs', 'Camille Martin', '8 / 14', 'blue'],
   ['Lina Dupuis', 'Contention', 'Pierre Dupuis', '2 / 3', 'mint'],
   ['Zoé Martin', 'Multi-attaches', 'Camille Martin', '3 / 6', 'lilac'],
   ['Anna Dumont', 'Bilan initial', 'Hélène Dumont', '1 / 1', 'apricot'],
 ]
-export function SearchDemo() {
+export function SearchDemo({ step, open }: { step: number; open: (child: Child) => void }) {
   const [query, setQuery] = useState('Martin')
   const [active, setActive] = useState<string[] | undefined>()
   const results = patients.filter((p) =>
@@ -29,10 +30,19 @@ export function SearchDemo() {
             <div className={'show-avatar ' + active[4]}>{active[0].split(' ').map((t) => t[0])}</div>
             <h3>{active[0]}</h3>
             <p>
-              {active[1]} · {active[3]}
+              {active[1]} · {active === patients[0] ? step + ' / 14' : active[3]}
             </p>
             <small>Responsable</small>
             <strong>{active[2]}</strong>
+            {(active === patients[0] || active === patients[2]) && (
+              <a
+                className="sample-family"
+                href="#famille"
+                onClick={() => open(active === patients[0] ? 0 : 1)}
+              >
+                Voir côté famille <ArrowUpRight size={15} />
+              </a>
+            )}
           </div>
         ) : (
           <>

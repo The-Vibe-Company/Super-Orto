@@ -63,6 +63,15 @@ Le récapitulatif permet de refaire une étape, de passer à un autre moment ou 
 | Logistique | Commander au fournisseur, réceptionner partiellement, compter les lots et imprimer des étiquettes. Suivre une commande au laboratoire jusqu’à sa remise. | Les numéros de suivi, les envois et les réceptions sont saisis manuellement. Les QR codes de stock renvoient à une vue authentifiée. |
 | Fermeture | Vérifier les tâches, les appels et la caisse, préparer une remise, examiner la trésorerie et l’activité. | Les montants, indicateurs, relevés, remises et dépenses de l’essai restent fictifs. L’export des données ne constitue pas un dépôt comptable. |
 
+### Essayer le téléphone de la famille
+
+1. Sur [l’accueil du site](https://super-orto-production.up.railway.app/#famille), confirmer la présence de Jade sur l’écran du téléphone. Dans la carte de réception, avancer au jour J. Signaler l’arrivée sur le téléphone et confirmer que la famille est sur place.
+2. À la réception, appeler Jade au fauteuil 1. Le téléphone reprend le numéro A01 et affiche la destination.
+3. Sélectionner Zoé. Choisir 16 h 30 ou 17 h 30 et confirmer la réservation. Revenir à Jade pour retrouver son appel. Le bouton de reprise à côté de « Accueil du cabinet » remet les deux parcours à zéro.
+4. Pour repartir de la recherche, ouvrir [les deux dossiers Martin](https://super-orto-production.up.railway.app/#outils) et choisir « Voir côté famille » dans le dossier souhaité.
+
+Ces raccourcis illustrent des situations fictives. Ils ne réservent aucun créneau dans le logiciel et n’envoient aucun rappel. Pour essayer les fonctions sur des dossiers fictifs, ouvrir [Familles dans la démo](https://super-orto-production.up.railway.app/demo?module=familles).
+
 ### Passer du fauteuil au secrétariat
 
 Dans la [salle d’attente de démonstration](https://super-orto-production.up.railway.app/demo?module=accueil), cliquer sur « Départs » ou [essayer directement le passage de Jade](https://super-orto-production.up.railway.app/demo?module=departs). Le lien [Départs](https://super-orto-production.up.railway.app/app/departs) fonctionne aussi depuis un compte. Une séance terminée au cabinet apparaît à la date du rendez-vous. Les anciennes visites importées restent hors de la file.
