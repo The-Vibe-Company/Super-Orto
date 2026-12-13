@@ -136,6 +136,7 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     expect((await (await api.get(briefing)).json())[0].pending).toBe(2)
     expect((await (await guest.api.get(briefing)).json())[0].pending).toBe(1)
     expect((await guest.api.get(root + '/letters')).status()).toBe(403)
+    expect((await guest.api.post(root + '/letters/batch', { data: {} })).status()).toBe(403)
     expect((await guest.api.get(root + '/letters/' + person.id)).status()).toBe(403)
     expect((await guest.api.get(root + '/letters/' + person.id + '/events')).status()).toBe(403)
     expect(

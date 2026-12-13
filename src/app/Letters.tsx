@@ -16,10 +16,12 @@ import {
   MailPlus,
   Search,
   ListPlus,
+  Printer,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import type { Contact } from '../../shared/directory'
 import { MailDesk } from './MailDesk'
+import { LetterBatch } from './LetterBatch'
 import { LetterLog, LogLetterEvent } from './LetterHistory'
 import {
   dueDay,
@@ -90,20 +92,8 @@ function LetterDetail({
   const { run, error, busy } = useAction()
   const v = l.info
   async function output(save = false) {
-    const { makeReport } = await import('../lib/report')
-    const file = await makeReport({
-      clinic: {
-        ...clinic,
-        name: v.clinicName,
-        settings: { ...clinic.settings, address: v.address, phone: v.phone },
-      },
-      title: v.subject,
-      subtitle: v.identity,
-      date: v.date,
-      author: l.approvedBy ?? v.author,
-      blocks: [{ heading: 'À l’attention de', text: v.recipient }, { text: v.body }],
-      notice: 'Courrier de démonstration · Aucune transmission automatique.',
-    })
+    const { makeLetter } = await import('../lib/report')
+    const file = await makeLetter(clinic, l)
     const filename = 'courrier-' + v.date + '-' + l.id.slice(0, 8) + '.pdf'
     if (save) {
       await api(url + '/patients/' + l.patientId + '/files', 'POST', undefined, {
@@ -326,6 +316,7 @@ function LetterDesk({ patient: p }: { patient?: Patient }) {
   const [search, query] = useState('')
   const [filter, choose] = useState('')
   const [sort, order] = useState('recent')
+  const [batch, prepare] = useState(false)
   const { data: current, error: detailError } = useResource<Letter>('/letters/' + selected, !!selected)
   const day = today()
   function pick(value: string) {
@@ -351,6 +342,9 @@ function LetterDesk({ patient: p }: { patient?: Patient }) {
     )
   if (sort === 'patient') letters.sort((a, b) => a.info.identity.localeCompare(b.info.identity, 'fr'))
   if (sort === 'date') letters.sort((a, b) => b.info.date.localeCompare(a.info.date))
+  const ready = letters.filter(
+    (l) => l.status === 'ready' && people.has(l.patientId) && !people.get(l.patientId)?.archivedAt,
+  )
   const due = list.filter((l) => lateLetter(l, day)).length
   function close() {
     setDraft(undefined)
@@ -446,6 +440,12 @@ function LetterDesk({ patient: p }: { patient?: Patient }) {
               Tout afficher
             </button>
           )}
+          {!p && ready.length > 0 && (
+            <button className="link inline-icon" onClick={() => prepare(true)}>
+              <Printer size={15} />
+              Impression groupée
+            </button>
+          )}
           <select aria-label="Trier les courriers" value={sort} onChange={(e) => order(e.target.value)}>
             <option value="recent">Dernière activité</option>
             <option value="deadline">Échéance de réponse</option>
@@ -513,6 +513,7 @@ function LetterDesk({ patient: p }: { patient?: Patient }) {
           </Modal>
         ))
       )}
+      {batch && <LetterBatch items={ready} close={() => prepare(false)} />}
       {templates && <LetterTemplates onClose={() => show(false)} />}
     </>
   )

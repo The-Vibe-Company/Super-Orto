@@ -6,6 +6,7 @@ import {
   letterTemplateSchema,
   letterActionSchema,
   letterEventSchema,
+  letterBatchSchema,
   letterUpdates,
   letterStates,
   allowedLetterAction,
@@ -323,4 +324,64 @@ letterRouter.post('/letters/:id/events', async (req, res) => {
     return out
   })
   res.status(201).json(updated)
+})
+
+letterRouter.post('/letters/batch', async (req, res) => {
+  requirePractitioner(req)
+  const { items, action, confirmed, day, channel } = letterBatchSchema.parse(req.body)
+  const { clinicId } = req.ctx
+  const result = await transaction(async (db) => {
+    await scheduleLock(db, clinicId)
+    const { rows } = await db.query<Letter>(
+      `SELECT ${action === 'print' ? fields : summaryFields} FROM letters
+    WHERE clinic_id=$1 AND id=ANY($2::uuid[]) AND status='ready'
+    ORDER BY id FOR UPDATE`,
+      [clinicId, items.map((l) => l.id)],
+    )
+    const byId = new Map(rows.map((l) => [l.id, l]))
+    const selected = items.map(({ id, version }) => {
+      const l = byId.get(id)
+      if (!l || l.version !== version)
+        throw new HttpError(
+          409,
+          'Au moins un courrier a changé. Vérifiez la sélection avant de réessayer.',
+        )
+      return l
+    })
+    const patients = [...new Set(selected.map((l) => l.patientId))]
+    const valid = await db.query(
+      'SELECT id FROM patients WHERE clinic_id=$1 AND id=ANY($2::uuid[]) AND archived_at IS NULL ORDER BY id FOR SHARE',
+      [clinicId, patients],
+    )
+    if (valid.rows.length !== patients.length) throw conflict()
+    const count = selected.length
+    if (action === 'deliver' && confirmed) {
+      if (selected.some((l) => l.info.date > day))
+        throw new HttpError(422, 'La remise ne peut pas précéder la date d’un courrier.')
+      const ids = selected.map((l) => l.id)
+      await db.query(
+        `INSERT INTO letter_events(clinic_id,patient_id,letter_id,actor_id,kind,happened_on,channel,memo)
+       SELECT clinic_id,patient_id,id,$3,'delivered',$4,$5,'' FROM letters
+       WHERE clinic_id=$1 AND id=ANY($2::uuid[])`,
+        [clinicId, ids, req.actor.id, day, channel],
+      )
+      await db.query(
+        "UPDATE letters SET version=version+1,status='delivered',delivered_at=now(),updated_at=now() WHERE clinic_id=$1 AND id=ANY($2::uuid[])",
+        [clinicId, ids],
+      )
+      await db.query(
+        "INSERT INTO events(clinic_id,actor_id,action,patient_id) SELECT $1,$2,'Remise groupée de courriers',unnest($3::uuid[])",
+        [clinicId, req.actor.id, patients],
+      )
+      await audit(db, req.ctx, 'Remise de courriers · ' + count)
+      return { count }
+    }
+    if (action === 'labels') {
+      await audit(db, req.ctx, 'Préparation des étiquettes de courrier · ' + count)
+      return { labels: selected.map((l) => l.info.recipient) }
+    }
+    await audit(db, req.ctx, 'Préparation du PDF de courriers · ' + count)
+    return { letters: selected }
+  })
+  res.json(result)
 })

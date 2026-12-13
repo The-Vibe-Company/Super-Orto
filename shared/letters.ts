@@ -198,3 +198,26 @@ export type LetterEvent = Omit<LetterEventInput, 'version' | 'document'> & {
   fileTitle: string | null
 }
 export const dueDay = (l: LetterOverview) => l.replyDue || l.info.replyBy
+
+export const letterBatchMax = 30
+export const letterBatchSchema = z
+  .object({
+    items: z
+      .array(z.object({ id: idSchema, version: versionSchema }).strict())
+      .min(1)
+      .max(letterBatchMax),
+    action: z.enum(['print', 'labels', 'deliver']),
+    day: optionalDate,
+    channel: z.enum(letterChannels).default('Non précisé'),
+    confirmed: z.boolean().default(false),
+  })
+  .strict()
+  .refine(({ items }) => new Set(items.map((l) => l.id)).size === items.length, {
+    message: 'Choisissez chaque courrier une seule fois.',
+  })
+  .refine(
+    ({ action, day, confirmed, channel }) =>
+      action !== 'deliver' || (confirmed && !!day && day <= today() && channel !== 'Téléphone'),
+    { message: 'Précisez la date et confirmez la remise effective des documents.' },
+  )
+export type LetterBatchAction = z.output<typeof letterBatchSchema>['action']

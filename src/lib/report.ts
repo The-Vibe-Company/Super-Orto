@@ -4,6 +4,7 @@ import fontkit from '@pdf-lib/fontkit'
 import regularUrl from '@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff?url'
 import boldUrl from '@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff?url'
 import { formatDay, today } from '../../shared/dates'
+import type { Letter } from '../../shared/letters'
 import type { Clinic } from '../../shared/models'
 
 export type ReportBlock =
@@ -27,10 +28,15 @@ const ink = rgb(0.04, 0.12, 0.25),
 const [width, height] = PageSizes.A4
 const margin = 43,
   bodyWidth = width - 2 * margin
+const cachedFonts = new Map<string, ArrayBuffer>()
 const read = async (url: string) => {
+  const existing = cachedFonts.get(url)
+  if (existing) return existing.slice(0)
   const response = await fetch(url)
   if (!response.ok) throw new Error('Impossible de charger la police du document. Réessayez.')
-  return response.arrayBuffer()
+  const font = await response.arrayBuffer()
+  cachedFonts.set(url, font)
+  return font.slice(0)
 }
 function wrap(text: string, font: PDFFont, size: number, max: number) {
   const out: string[] = []
@@ -292,4 +298,87 @@ export async function makeLabels(clinic: Clinic, items: Supply[]) {
     put(s.expiry ? 'Date · ' + formatDay(s.expiry) : 'Super Orto', 83, bold, muted, 8)
   }
   return new Blob([new Uint8Array(await doc.save())], { type: 'application/pdf' })
+}
+
+export function makeLetter(clinic: Clinic, l: Letter) {
+  const v = l.info
+  return makeReport({
+    clinic: {
+      ...clinic,
+      name: v.clinicName,
+      settings: { ...clinic.settings, address: v.address, phone: v.phone },
+    },
+    title: v.subject,
+    subtitle: v.identity,
+    date: v.date,
+    author: l.approvedBy ?? v.author,
+    blocks: [{ heading: 'À l’attention de', text: v.recipient }, { text: v.body }],
+    notice: 'Courrier de démonstration · Aucune transmission automatique.',
+  })
+}
+
+export async function makeLetterBatch(
+  clinic: Clinic,
+  letters: Letter[],
+  duplex: boolean,
+  progress: (value: number) => void,
+) {
+  const batch = await PDFDocument.create()
+  batch.setTitle('Courriers du cabinet')
+  batch.setCreator('Super Orto')
+  for (const [index, l] of letters.entries()) {
+    if (duplex && batch.getPageCount() % 2) batch.addPage(PageSizes.A4)
+    const source = await PDFDocument.load(await (await makeLetter(clinic, l)).arrayBuffer())
+    const pages = await batch.copyPages(source, source.getPageIndices())
+    pages.forEach((page) => batch.addPage(page))
+    progress(index + 1)
+  }
+  return new Blob([new Uint8Array(await batch.save())], { type: 'application/pdf' })
+}
+
+// A4, 14 labels, across then down. A partially used sheet can start at any position.
+export async function makeAddressLabels(recipients: string[], offset: number) {
+  const sheet = await PDFDocument.create()
+  sheet.setTitle('Étiquettes des correspondants')
+  sheet.setCreator('Super Orto')
+  sheet.registerFontkit(fontkit)
+  const font = await sheet.embedFont(await read(regularUrl), { subset: true })
+  const allowed = new Set(font.getCharacterSet())
+  const mm = 72 / 25.4
+  const w = 99.1 * mm,
+    h = 38.1 * mm,
+    xGap = 2.5 * mm
+  const left = (width - 2 * w - xGap) / 2,
+    top = (height - 7 * h) / 2
+  let page = sheet.addPage(PageSizes.A4)
+  for (const [index, recipient] of recipients.entries()) {
+    const spot = offset + index
+    if (spot > 0 && spot % 14 === 0) page = sheet.addPage(PageSizes.A4)
+    const x = left + (spot % 2) * (w + xGap)
+    const y = height - top - Math.floor((spot % 14) / 2) * h
+    const text = recipient.normalize('NFC').replace(/[\r\u00a0\u202f\t]/g, ' ')
+    if ([...text].some((c) => c !== '\n' && !allowed.has(c.codePointAt(0)!)))
+      throw new Error(
+        'Caractère non pris en charge dans l’adresse n° ' +
+          (index + 1) +
+          '. Vérifiez les coordonnées avant d’imprimer.',
+      )
+    let size = 11
+    const width = w - 12 * mm
+    let lines = wrap(text, font, size, width)
+    while (lines.length * (size + 2) > h - 8 * mm && size > 8) {
+      size -= 0.5
+      lines = wrap(text, font, size, width)
+    }
+    if (lines.length * (size + 2) > h - 8 * mm)
+      throw new Error(
+        'L’adresse n° ' +
+          (index + 1) +
+          ' est trop longue pour une étiquette. Retirez ce courrier de la sélection.',
+      )
+    const first = y - (h - lines.length * (size + 2)) / 2
+    for (const [j, line] of lines.entries())
+      page.drawText(line, { font, size, x: x + 6 * mm, y: first - size - j * (size + 2), color: ink })
+  }
+  return new Blob([new Uint8Array(await sheet.save())], { type: 'application/pdf' })
 }
