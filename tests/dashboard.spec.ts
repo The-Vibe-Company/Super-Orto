@@ -77,3 +77,47 @@ test('Illustrations de dossiers facultatives sur téléphone', async ({ baseURL,
     await removeTestAccount(a)
   }
 })
+test('Première ouverture, création et réorganisation des raccourcis du poste', async ({
+  baseURL,
+  page,
+}) => {
+  const account = await connect(page, baseURL!)
+  try {
+    await page.setViewportSize({ width: 320, height: 780 })
+    await page.goto('/app')
+    await page.getByRole('button', { name: /Importer des dossiers fictifs/ }).click()
+    await expect(page.getByRole('dialog')).toContainText('Télécharger le modèle')
+    await page.keyboard.press('Escape')
+    await button(page, 'Personnaliser mon espace').click()
+    await page.getByRole('button', { name: /Mes raccourcis/ }).click()
+    const list = page.locator('.pins-options')
+    for (const name of [
+      'Caisse',
+      'Liste d’attente',
+      'Questionnaires',
+      'Premières visites',
+      'Patients du jour',
+    ]) {
+      await list.getByRole('button', { name, exact: true }).click()
+      await noOverflow(page)
+    }
+    await expect(list.getByRole('button').first()).toBeDisabled()
+    await button(page, 'Retirer Premières visites').click()
+    await button(page, 'Avancer Liste d’attente').click()
+    await button(page, 'Terminer').click()
+    await page.reload()
+    const pins = page.getByRole('navigation', { name: 'Mes raccourcis' }).getByRole('link')
+    await expect(pins).toHaveText(['Liste d’attente', 'Caisse', 'Questionnaires', 'Patients du jour'])
+    await noOverflow(page)
+    await button(page, 'Charger les exemples').click()
+    await button(page, 'Charger 16 patients').click()
+    await expect(page.locator('.first-day')).toHaveCount(0)
+    await expect(page.locator('.spotlight')).toBeVisible()
+    await pins.last().click()
+    await expect(page).toHaveURL(/patients\?groupe=jour/)
+    await expect(page.getByText('Sacha Robin').first()).toBeVisible()
+    await noOverflow(page)
+  } finally {
+    await removeTestAccount(account)
+  }
+})

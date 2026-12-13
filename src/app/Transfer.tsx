@@ -22,7 +22,7 @@ import '../styles/transfer.css'
 
 const save = (contents: string, name: string) =>
   download(contents, 'text/csv;charset=utf-8', 'super-orto-' + name + '.csv')
-function PatientImport({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
+export function PatientImport({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
   const { patients } = useWorkspace()
   const write = useWrite()
   const [accepted, setAccepted] = useState(false)

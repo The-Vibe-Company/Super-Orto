@@ -374,7 +374,10 @@ function Shell() {
           {tour.bar}
           <Routes>
             <Route index element={<Navigate to="aujourdhui" replace />} />
-            <Route path="aujourdhui" element={<Home theme={look.theme} customize={look.customize} />} />
+            <Route
+              path="aujourdhui"
+              element={<Home theme={look.theme} customize={look.customize} shortcuts={look.shortcuts} />}
+            />
             <Route path="agenda" element={<Agenda />} />
             <Route path="accueil" element={<WaitingRoom />} />
             <Route path="liaison" element={<Liaison />} />

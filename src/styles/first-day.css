@@ -1,0 +1,283 @@
+.first-day {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(325px, 1fr);
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+.test-day,
+.setup-day {
+  padding: clamp(20px, 1.8vw, 32px) clamp(21px, 2.1vw, 36px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.studio .first-day .test-day {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(closest-side at 25% 35%, #fff, transparent 100%),
+    linear-gradient(112deg, #fff 33%, #f0f7ff 85%, #dfefff);
+}
+.test-day:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(#4378bf4d 0.85px, transparent 1px) 0 0/12px 12px;
+  mask-image: linear-gradient(105deg, transparent 67%, #000);
+}
+.sample-faces {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  width: fit-content;
+}
+.sample-faces span {
+  margin-left: -9px;
+  box-shadow:
+    0 0 0 3px white,
+    0 5px 13px #204a930e;
+  transition: transform 0.18s ease;
+}
+.sample-faces span:first-child {
+  margin-left: 0;
+}
+.sample-faces span:last-child {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  color: #164ac3;
+  background: #e6eeff;
+}
+.sample-faces span:hover {
+  transform: translateY(-4px);
+}
+.first-day .test-day h2 {
+  display: block;
+  font-size: clamp(27px, 2.15vw, 36px);
+  letter-spacing: -0.055em;
+  font-weight: 660;
+  margin: 0;
+}
+.test-day h2 em {
+  font: italic 1.16em/1 var(--serif);
+  letter-spacing: -0.02em;
+  color: #1052de;
+}
+.test-day p {
+  margin: 8px 0 18px;
+  font-size: 14px;
+  max-width: 455px;
+  line-height: 1.55;
+  color: var(--body);
+  text-wrap: pretty;
+}
+.first-day .setup-day {
+  padding-block: 14px;
+  justify-content: space-evenly;
+}
+.setup-day .section-title {
+  margin: 0;
+}
+.first-day .setup-day h2 {
+  font-size: 19px;
+  margin: 0;
+}
+.setup-day > a,
+.setup-day > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  text-align: left;
+  padding-block: 9px;
+  line-height: 1.32;
+}
+.setup-day > a + button,
+.setup-day > button + a {
+  border-top: 1px solid var(--line);
+}
+.setup-day > a:hover,
+.setup-day > button:hover {
+  color: var(--blue);
+}
+.setup-day > a > svg,
+.setup-day > button > svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.setup-day b,
+.setup-day small {
+  display: block;
+  letter-spacing: -0.015em;
+}
+.setup-day small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.setup-day .stat-symbol {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+.day-pins,
+.pins-options,
+.edit-pins,
+.pins-selected > div,
+.day-pins > a,
+.day-pins > button,
+.pins-options > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.day-pins,
+.pins-options {
+  flex-wrap: wrap;
+}
+.day-pins {
+  margin-bottom: var(--gap);
+  gap: 9px;
+}
+.day-pins > a,
+.day-pins > button,
+.pins-options > button,
+.edit-pins {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  border-radius: 30px;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: 0 1px 3px #142c5507;
+  color: #31486c;
+  padding: 9px 14px;
+}
+.day-pins > a svg,
+.pins-options button svg,
+.edit-pins svg,
+.pins-selected > div > svg {
+  color: var(--blue);
+}
+.day-pins > button {
+  padding: 9px;
+}
+.day-pins > a:hover,
+.day-pins > button:hover,
+.pins-options > button:hover:not(:disabled),
+.edit-pins:hover {
+  color: #134abe;
+  background: #edf4ff;
+  border-color: #86acff;
+}
+.edit-pins {
+  margin-top: 18px;
+  border-radius: 14px;
+  width: 100%;
+  padding: 14px 16px;
+}
+.edit-pins span {
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 13px;
+}
+.pins-selected {
+  display: grid;
+  gap: 6px;
+  margin-block: 16px;
+}
+.pins-selected > div {
+  background: var(--tint);
+  padding: 5px 9px 5px 14px;
+  border-radius: 12px;
+  gap: 3px;
+}
+.pins-selected b {
+  margin: 0 auto 0 7px;
+  font-size: 13.6px;
+}
+.pins-selected .icon-btn {
+  width: 32px;
+  height: 32px;
+}
+.pins-selected button:disabled,
+.pins-options button:disabled {
+  opacity: 0.42;
+}
+.pins-options {
+  margin-bottom: 23px;
+}
+.pins-options > button {
+  padding: 8px 12px;
+  font-size: 12.5px;
+  gap: 5px;
+}
+@media (max-width: 980px) {
+  .first-day {
+    grid-template-columns: 1fr 1fr;
+  }
+  .setup-day > a,
+  .setup-day > button {
+    gap: 9px;
+  }
+  .setup-day small {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 710px) {
+  .first-day {
+    grid-template-columns: 1fr;
+  }
+  .setup-day > a,
+  .setup-day > button {
+    padding-block: 12px;
+  }
+  .day-pins {
+    gap: 6px;
+  }
+  .day-pins a,
+  .day-pins button {
+    font-size: 12px;
+    gap: 6px;
+    padding: 8px 11px;
+  }
+  .first-day .test-day h2 {
+    font-size: 27px;
+  }
+  .test-day p {
+    font-size: 13px;
+  }
+  .setup-day small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .pins-selected > div {
+    padding-inline: 7px;
+  }
+  .pins-selected b {
+    font-size: 12.5px;
+  }
+  .pins-selected .icon-btn {
+    width: 27px;
+  }
+  .setup-day > a > svg,
+  .setup-day > button > svg {
+    display: none;
+  }
+}

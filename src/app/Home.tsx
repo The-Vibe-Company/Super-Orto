@@ -34,7 +34,7 @@ import {
 } from '../../shared/planning'
 import { Avatar, ErrorBox, Working } from '../components/Controls'
 import { useAction, useWorkspace, useWrite } from './context'
-import { ExampleButton } from './examples'
+import { FirstDay } from './FirstDay'
 import { RecallList, TaskForm, TaskRow } from './Tasks'
 import { useNow, useTasks, useVisits } from './usePlanning'
 import { VisitBadge, VisitForm, VisitDetails } from './Visits'
@@ -66,7 +66,15 @@ function useToday() {
     expected,
   }
 }
-export function Home({ theme, customize }: { theme: Theme; customize: () => void }) {
+export function Home({
+  theme,
+  customize,
+  shortcuts,
+}: {
+  theme: Theme
+  customize: () => void
+  shortcuts: React.ReactNode
+}) {
   const { identity, newPatient, patients, clinic } = useWorkspace()
   const { stamp, day, visits, people, error, isPending, list, waiting, seated, expected } = useToday()
   const { tasks, error: taskError } = useTasks()
@@ -118,25 +126,8 @@ export function Home({ theme, customize }: { theme: Theme; customize: () => void
         <ThemeButton onClick={customize} />
       </header>
       <ErrorBox error={error || taskError} />
-      {firstTime && clinic.role === 'owner' && (
-        <section className="start-panel">
-          <div>
-            <h2>
-              Faites le tour du <em>cabinet.</em>
-            </h2>
-            <p>
-              Explorez une journée avec 16 patients fictifs, des séances et des tâches déjà prêtes. Vous
-              pourrez tout retirer depuis les paramètres.
-            </p>
-            <div className="button-row">
-              <ExampleButton />
-              <Link to="/app/parametres?onglet=cabinet">
-                Configurer mon cabinet <ArrowRight size={16} />
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
+      {shortcuts}
+      {firstTime && clinic.role === 'owner' && <FirstDay />}
       <div className="overview-counts">
         {metrics.map(({ to, title, value }, i) => (
           <Link className="panel" to={to} key={title}>

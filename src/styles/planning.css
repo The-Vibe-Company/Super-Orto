@@ -27,49 +27,6 @@
 .greeting > div:first-child {
   min-width: 0;
 }
-.start-panel {
-  border-radius: 20px;
-  overflow: hidden;
-  background:
-    linear-gradient(99deg, #09235dc9, #16418fa6 48%, #1841ad12 85%),
-    url('/reflets.webp') center 65% / cover;
-  color: #fff;
-  padding: clamp(23px, 3vw, 39px);
-  margin-bottom: 20px;
-}
-.start-panel > div {
-  max-width: 480px;
-}
-.start-panel h2 {
-  font-size: clamp(30px, 3.2vw, 45px);
-  font-weight: 625;
-  letter-spacing: -0.052em;
-}
-.start-panel h2 em {
-  font: italic 1.16em/1 var(--serif);
-  letter-spacing: -0.03em;
-}
-.start-panel p {
-  font-size: 15px;
-  line-height: 1.55;
-  margin: 13px 0 24px;
-  color: #f5f8ff;
-  text-wrap: pretty;
-}
-.start-panel a {
-  font-size: 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  font-weight: 600;
-}
-.start-panel a:hover {
-  text-decoration: underline;
-}
-.start-panel .button-row {
-  gap: 8px 20px;
-}
 .overview-counts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1034,13 +991,6 @@
   }
   .overview-counts b {
     font-size: 23px;
-  }
-  .start-panel {
-    background-position: 34% 50%;
-    background-image: linear-gradient(99deg, #09235dc9, #16418fa6 80%), url('/reflets.webp');
-  }
-  .start-panel p {
-    font-size: 14px;
   }
   .greeting .button-row .btn,
   .agenda-top .btn,
