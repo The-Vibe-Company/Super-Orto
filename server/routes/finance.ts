@@ -102,7 +102,7 @@ financeRouter.post('/quotes', async (req, res) => {
   })
   res.status(201).json(result)
 })
-async function lockQuote(db: PoolClient, clinicId: string, id: string, version: number) {
+export async function lockQuote(db: PoolClient, clinicId: string, id: string, version: number) {
   await scheduleLock(db, clinicId)
   const { rows } = await db.query<Quote>(
     'SELECT ' + fields + ' FROM quotes WHERE clinic_id=$1 AND id=$2 FOR UPDATE',
@@ -152,6 +152,17 @@ financeRouter.patch('/quotes/:id', async (req, res) => {
         409,
         'Des règlements existent sur ce devis. Vérifiez le solde avant toute annulation.',
       )
+    if (status === 'cancelled') {
+      const remaining = await db.query(
+        'SELECT 1 FROM bills WHERE clinic_id=$1 AND quote_id=$2 HAVING sum(amount)>0',
+        [clinicId, id],
+      )
+      if (remaining.rowCount)
+        throw new HttpError(
+          409,
+          'Émettez les avoirs correspondant aux factures avant d’annuler le devis.',
+        )
+    }
     const { rows } = await db.query(
       'UPDATE quotes SET status=$3,version=version+1 WHERE clinic_id=$1 AND id=$2 RETURNING ' + fields,
       [clinicId, id, status],

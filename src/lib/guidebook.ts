@@ -760,10 +760,25 @@ const book: Guide[] = [
     cta: 'Consulter le catalogue',
   },
   {
+    id: 'factures',
+    title: 'Établir une facture ou un avoir',
+    area: 'Finances',
+    tags: 'factures avoirs émettre facturation créditer corriger registre PDF destinataire',
+    steps: [
+      'Le praticien ouvre un devis accepté, choisit Facturer et vérifie le destinataire ainsi que la date de prestation.',
+      'Choisissez une échéance, le solde ou une répartition par ligne. Vérifiez l’aperçu avant émission. La pièce numérotée conserve les coordonnées à cette date.',
+      'Ouvrez une facture dans le registre pour la télécharger. Le praticien peut créer un avoir, indiquer un motif et corriger une ou plusieurs lignes, partiellement ou en totalité.',
+    ],
+    tip: 'Ces pièces de démonstration n’ont aucune valeur fiscale. Les règlements sont saisis séparément. Le registre exporte les lignes filtrées sans les noms.',
+    to: '/app/finances?vue=bills',
+    cta: 'Ouvrir le registre',
+    story: 'finances',
+  },
+  {
     id: 'reglements',
     title: 'Enregistrer un règlement',
     area: 'Finances',
-    tags: 'payer encaisser entrer saisir règlement montant paiement reçu facture argent chèque espèces carte virement solde partiel échéance',
+    tags: 'payer encaisser entrer saisir règlement montant paiement reçu argent chèque espèces carte virement solde partiel échéance',
     steps: [
       'Ouvrez le devis accepté et contrôlez le solde du dossier.',
       'Ajoutez le montant reçu, la date et le mode de règlement. Vérifiez ces éléments avant d’enregistrer.',
@@ -1137,6 +1152,7 @@ export function currentGuide(list: Guide[], path: string, params: URLSearchParam
     section = params.get('onglet')
   if (screen === '/app/patients/:id') {
     if (view === 'presentation') return byId('presentation') ?? byId('dossier')!
+    if (section === 'finances' && view === 'bills') return byId('factures')!
     if (view === '3d') return byId('modele') ?? byId('documents')!
     const patientAreas: Record<string, string> = {
       documents: byId('photos') ? 'photos' : 'documents',

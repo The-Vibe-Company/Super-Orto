@@ -15,7 +15,7 @@ export type Report = {
   title: string
   subtitle?: string
   date?: string
-  clinic: Clinic
+  clinic: { name: string; settings: Pick<Clinic['settings'], 'address' | 'phone'> }
   author?: string
   blocks: ReportBlock[]
   notice?: string

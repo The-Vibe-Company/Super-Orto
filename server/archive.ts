@@ -85,6 +85,13 @@ const datasets: Dataset[] = [
     spreadsheet: true,
   },
   {
+    source: 'bills',
+    fields:
+      'id,patient_id,quote_id,number,author_id,issued_on,parent_id,amount,portions,snapshot,created_at',
+    one: patient,
+    spreadsheet: true,
+  },
+  {
     source: 'receipts',
     fields:
       'id,patient_id,quote_id,number,author_id,paid_on,amount,method,payer,memo,reversal_of,bundle_id,created_at',
@@ -168,7 +175,7 @@ const datasets: Dataset[] = [
   {
     source: 'clinics',
     fields:
-      'id,name,settings,next_number,next_quote,next_payment,next_deposit,next_count,next_purchase,version,created_at',
+      'id,name,settings,next_number,next_quote,next_bill,next_payment,next_deposit,next_count,next_purchase,version,created_at',
     where: 'id=$1',
   },
   {

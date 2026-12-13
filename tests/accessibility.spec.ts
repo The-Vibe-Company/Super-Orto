@@ -53,6 +53,7 @@ for (const width of [1440, 390]) {
         'correspondants',
         'correspondants/courriers',
         'finances',
+        'finances?vue=bills',
         'finances?vue=accounts',
         'finances?vue=treasury',
         'accords',

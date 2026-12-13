@@ -1,3 +1,4 @@
+import { Invoices } from './Invoices'
 import { useFinance } from './useCabinet'
 import { PatientStatement, Statements } from './Statements'
 import { Deposits } from './Deposits'
@@ -44,6 +45,7 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
   const people = new Map(patients.map((p) => [p.id, p]))
   const tabs = [
     ['quotes', 'Devis'],
+    ['bills', 'Factures'],
     ['dues', 'Échéances'],
     ['late', 'En retard'],
     ...(!patient
@@ -189,7 +191,9 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
           ))}
         </div>
         <div className="finance-body">
-          {tab === 'deposits' ? (
+          {tab === 'bills' ? (
+            <Invoices patient={patient} quotes={ledger.quotes} onSelect={select} />
+          ) : tab === 'deposits' ? (
             <Deposits ledger={ledger} />
           ) : tab === 'accounts' ? (
             <Statements lines={lines} onSelect={select} />

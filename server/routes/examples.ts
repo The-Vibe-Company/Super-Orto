@@ -15,12 +15,13 @@ import { labSchema, stockSchema } from '../../shared/operations.ts'
 import { coverageSchema } from '../../shared/coverage.ts'
 import { insertCoverage } from './coverage.ts'
 import { quoteSchema, splitAmount, type PaymentMethod } from '../../shared/finance.ts'
+import { issueInvoice } from './billing.ts'
 import { insertQuote, recordPayment } from './finance.ts'
 import { readFile } from 'node:fs/promises'
 import { inspectFile, insertFile } from './media.ts'
 import { insertChartEntry } from './clinical.ts'
 import { Router } from 'express'
-import { profileSchema, type Patient } from '../../shared/models.ts'
+import { patientName, profileSchema, type Patient } from '../../shared/models.ts'
 import { taskSchema, visitSchema, type VisitStatus, type Slot } from '../../shared/planning.ts'
 import { now, today } from '../../shared/dates.ts'
 import { transaction } from '../db.ts'
@@ -369,6 +370,8 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
       )
     ).rows.map((r) => r.day),
   )
+  const billingVersion = (await db.query('SELECT version FROM clinics WHERE id=$1', [clinicId])).rows[0]
+    .version
   for (const i of [0, 1, 2, 3, 4, 6, 9, 10, 14]) {
     const p = people[i]
     const status = i === 2 ? 'draft' : i === 14 ? 'sent' : 'accepted'
@@ -387,6 +390,18 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
       }),
       status,
     )
+    if ([1, 3, 4, 6, 10].includes(i)) {
+      await issueInvoice(db, ctx, q, {
+        version: q.version,
+        patientVersion: p.version,
+        clinicVersion: billingVersion,
+        recipient: patientName(p),
+        address: [p.address, [p.zip, p.city].filter(Boolean).join(' ')].filter(Boolean).join('\n'),
+        note: '',
+        performedOn: date(when),
+        portions: [{ line: 0, amount: i === 4 ? amount * 4 : amount }],
+      })
+    }
     if (status === 'accepted' && ![9, 10].includes(i) && !closedDays.has(date(when))) {
       await recordPayment(db, clinicId, ctx.user.id, q, {
         date: date(when),

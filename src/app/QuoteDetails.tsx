@@ -1,3 +1,5 @@
+import { BillFlow, QuoteBills } from './Billing'
+import { addAmounts, type Bill } from '../../shared/billing'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Banknote, ChevronRight, Copy, Download, FileText, Pencil, Receipt, Undo2 } from 'lucide-react'
@@ -18,7 +20,7 @@ import { formatDay, today } from '../../shared/dates'
 import { patientName, reference, type PatientSummary } from '../../shared/models'
 import type { ReportBlock } from '../lib/report'
 import { Avatar, Confirm, ErrorBox, Modal } from '../components/Controls'
-import { useAction, useWorkspace, useWrite } from './context'
+import { useAction, useWorkspace, useWrite, useResource } from './context'
 import { downloadReport } from './Reports'
 import { QuoteForm } from './QuoteForm'
 import { PaymentForm } from './PaymentForm'
@@ -69,6 +71,9 @@ export function QuoteDetails({
   const { quote: q, total, paid, balance, late, schedule, payments } = line
   const allowed = clinic.role !== 'assistant' && !p.archivedAt
   const accepted = q.status === 'accepted'
+  const docs = useResource<Bill[]>('/bills?quote=' + q.id, accepted || q.status === 'cancelled')
+  const [piece, viewPiece] = useState<string>()
+  const billed = addAmounts(docs.data || [])
   const no = quoteNumber(q.number)
   const compensated = new Set(payments.map((p) => p.reversalOf))
   function exportFile(payment?: Payment) {
@@ -130,6 +135,7 @@ export function QuoteDetails({
   function focus(newQuote: Quote) {
     onSelect(newQuote.id)
   }
+  if (piece !== undefined) return <BillFlow quote={q} id={piece} onClose={() => viewPiece(undefined)} />
   if (dialog === 'copy' || dialog === 'edit')
     return (
       <QuoteForm
@@ -163,6 +169,12 @@ export function QuoteDetails({
             <Download size={16} />
             Devis PDF
           </button>
+          {accepted && allowed && docs.data && billed < total && q.date <= today() && (
+            <button className="btn light" type="button" onClick={() => viewPiece('')}>
+              <Receipt size={16} />
+              Facturer
+            </button>
+          )}
           {accepted && balance > 0 && !p.archivedAt && (
             <button className="btn" onClick={() => setDialog('pay')}>
               <Banknote size={16} />
@@ -252,6 +264,10 @@ export function QuoteDetails({
             </div>
           ))}
         </div>
+        {docs.data && !!docs.data.length && (
+          <QuoteBills bills={docs.data} quote={q} onSelect={viewPiece} />
+        )}
+        <ErrorBox error={docs.error} />
         {!!payments.length && (
           <div>
             <h3>Journal des règlements</h3>
@@ -310,7 +326,7 @@ export function QuoteDetails({
               Dupliquer
             </button>
             {quoteTransitions[q.status]
-              .filter((s) => s !== 'accepted' && !(paid && s === 'cancelled'))
+              .filter((s) => s !== 'accepted' && !((paid || billed) && s === 'cancelled'))
               .map((s) => (
                 <button
                   key={s}

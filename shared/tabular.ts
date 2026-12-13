@@ -38,7 +38,12 @@ export type ExportProfile = {
 export function csv(rows: (string | number)[][]) {
   return (
     '\ufeff' +
-    Papa.unparse(rows, { delimiter: ';', newline: '\r\n', escapeFormulae: /^[\s\uFEFF]*[=+@\-\t\r]/ })
+    // Keep signed French amounts numeric in spreadsheets. Only the exact decimal format is exempt.
+    Papa.unparse(rows, {
+      delimiter: ';',
+      newline: '\r\n',
+      escapeFormulae: /^(?!-\d{1,15},\d{2}$)[\s\uFEFF]*[=+@\-\t\r]/,
+    })
   )
 }
 export function profileRows(rows: ExportProfile[]) {

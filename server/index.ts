@@ -24,6 +24,7 @@ import { operationsRouter } from './routes/operations.ts'
 import { routineRouter } from './routes/routine.ts'
 import { coverageRouter } from './routes/coverage.ts'
 import { depositRouter } from './routes/deposits.ts'
+import { billingRouter } from './routes/billing.ts'
 import { financeRouter } from './routes/finance.ts'
 import { mediaRouter } from './routes/media.ts'
 import { clinicalRouter } from './routes/clinical.ts'
@@ -90,6 +91,7 @@ app.use(
   treatmentRouter,
   mediaRouter,
   financeRouter,
+  billingRouter,
   depositRouter,
   expenseRouter,
   coverageRouter,

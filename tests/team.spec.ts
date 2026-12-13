@@ -166,6 +166,9 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     ).toBe(403)
     expect((await guest.api.get(root + '/care')).status()).toBe(403)
     expect((await guest.api.get(dossier + '/care')).status()).toBe(403)
+    const bills = root + '/quotes/' + person.id + '/bills'
+    expect((await guest.api.post(bills, { data: {} })).status()).toBe(403)
+    expect((await guest.api.post(bills + '/' + person.id + '/credits', { data: {} })).status()).toBe(403)
     expect((await guest.api.post(dossier + '/care', { data: {} })).status()).toBe(403)
     expect(
       (
