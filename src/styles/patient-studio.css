@@ -758,3 +758,40 @@
 .studio .has-dates .pt-next small {
   font-weight: 500;
 }
+.patient-day .present-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  min-width: 36px;
+  margin-left: auto;
+  padding: 0 15px;
+  border-radius: 40px;
+  border: 1px solid #d6e5fc;
+  background: #e9f2ff;
+  color: #154eb0;
+  font-size: 13px;
+  font-weight: 645;
+  letter-spacing: -0.02em;
+  transition: background 0.16s ease;
+}
+.patient-day .present-button:hover {
+  background: #d6e9ff;
+}
+@media (max-width: 550px) {
+  .patient-day .present-button span {
+    display: none;
+  }
+  .patient-day .present-button {
+    padding: 0;
+  }
+  .patient-day:has(.present-button) .day-patients span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}

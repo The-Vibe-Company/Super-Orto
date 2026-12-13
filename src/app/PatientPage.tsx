@@ -16,7 +16,7 @@ import { VoiceField } from '../components/Dictation'
 import { PatientDay } from './PatientDay'
 import { PatientSections, availableSections } from './PatientSections'
 import { ReportButton } from './Reports'
-import { useState, Suspense, type FormEvent, type ReactNode } from 'react'
+import { useState, lazy, Suspense, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   Archive,
@@ -54,6 +54,8 @@ import { PatientVisits } from './Visits'
 import { PatientTasks } from './Tasks'
 import { SessionForm } from './SessionForm'
 import { TemplatePicker } from './NoteTemplates'
+
+const Consultation = lazy(() => import('./Consultation'))
 
 function NoteForm({ patient, onClose }: { patient: Patient; onClose: () => void }) {
   const { clinic } = useWorkspace()
@@ -292,7 +294,11 @@ function PatientRecord({ id }: { id: string }) {
   }
   return (
     <>
-      <PatientDay patient={p} tab={tab} />
+      <PatientDay
+        patient={p}
+        tab={tab}
+        present={clinic.role !== 'assistant' && !archived ? () => setDialog('present') : undefined}
+      />
       <header className="page-title patient-header">
         <div className="person">
           <Avatar name={patientName(p)} size={62} portrait={p.portrait} color={p.number} />
@@ -480,6 +486,17 @@ function PatientRecord({ id }: { id: string }) {
       )}
       {(dialog === 'edit' || dialog === 'treatment') && (
         <PatientForm patient={p} initial={dialog === 'edit' ? 0 : 2} onClose={close} onSaved={close} />
+      )}
+      {dialog === 'present' && clinic.role !== 'assistant' && (
+        <Suspense
+          fallback={
+            <Modal title="En consultation" onClose={close}>
+              <Working />
+            </Modal>
+          }
+        >
+          <Consultation patient={p} onClose={close} />
+        </Suspense>
       )}
       {dialog === 'session' && <SessionForm patient={p} onClose={close} />}
       {dialog === 'note' && <NoteForm patient={p} onClose={close} />}

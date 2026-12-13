@@ -200,7 +200,7 @@ export function ModelView({ url, embedded = false }: { url?: string; embedded?: 
         <div className="model-notice">
           <span>
             <Hand size={14} />
-            {embedded
+            {embedded && !url
               ? 'Faites glisser le modèle ou sélectionnez une dent.'
               : 'Glissez pour tourner · Pincez ou utilisez la molette pour zoomer'}
           </span>

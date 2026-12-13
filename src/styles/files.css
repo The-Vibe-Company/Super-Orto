@@ -1,6 +1,3 @@
-.modal.extra-wide {
-  width: min(1150px, calc(100vw - 32px));
-}
 .files-filter,
 .file-selection > div,
 .viewer-heading {
@@ -188,17 +185,6 @@
   min-width: 100%;
   width: auto;
   height: auto;
-}
-@media (max-width: 600px) {
-  .modal.extra-wide {
-    width: calc(100vw - 12px);
-  }
-  .extra-wide .modal-body {
-    padding-inline: 13px;
-  }
-  .extra-wide .modal-inside h2 {
-    font-size: 17px;
-  }
 }
 .doc-stl {
   width: 100%;

@@ -1,6 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3 } from 'lucide-react'
+import {
+  ArrowLeft,
+  CalendarDays,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Presentation,
+} from 'lucide-react'
 import { today } from '../../shared/dates'
 import { patientName, type Patient } from '../../shared/models'
 import { isSkipped, timeText } from '../../shared/planning'
@@ -8,7 +16,15 @@ import { Avatar, Modal, Empty } from '../components/Controls'
 import { useVisits } from './usePlanning'
 import { VisitBadge } from './Visits'
 
-export function PatientDay({ patient: p, tab }: { patient: Patient; tab: string }) {
+export function PatientDay({
+  patient: p,
+  tab,
+  present,
+}: {
+  patient: Patient
+  tab: string
+  present?: () => void
+}) {
   const { visits, people } = useVisits()
   const [open, show] = useState(false)
   const day = today()
@@ -37,6 +53,18 @@ export function PatientDay({ patient: p, tab }: { patient: Patient; tab: string 
       <Link className="back" to={'/app/patients' + (p.archivedAt ? '?vue=archives' : '')}>
         <ArrowLeft size={15} /> Patients
       </Link>
+      {present && (
+        <button
+          type="button"
+          className="present-button"
+          title="Présenter le suivi"
+          aria-haspopup="dialog"
+          aria-label="Présenter le suivi"
+          onClick={present}
+        >
+          <Presentation size={16} /> <span>Présenter</span>
+        </button>
+      )}
       <div>
         {index >= 0 && jump(-1)}
         <button className="day-patients" onClick={() => show(true)} aria-haspopup="dialog">

@@ -375,3 +375,17 @@ body:has(dialog[open]) {
 .portrait-picker button:hover {
   transform: translateY(-2px);
 }
+.modal.extra-wide {
+  width: min(1150px, calc(100vw - 32px));
+}
+@media (max-width: 600px) {
+  .modal.extra-wide {
+    width: calc(100vw - 12px);
+  }
+  .extra-wide .modal-body {
+    padding-inline: 13px;
+  }
+  .extra-wide .modal-inside h2 {
+    font-size: 17px;
+  }
+}
