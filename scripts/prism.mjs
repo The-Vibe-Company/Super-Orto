@@ -27,14 +27,7 @@ try {
       return still()
     })
     render.dispose()
-    const smile = (x, y, z) => {
-      const tube = (radius, height) => {
-        const side = Math.sqrt(x * x + Math.min(y - height, 0) ** 2) - radius
-        const rise = Math.max(y - height, 0)
-        return Math.sqrt(side * side + z * z + rise * rise) - 0.143
-      }
-      return Math.min(tube(0.925, 0.416), tube(0.476, 0.56))
-    }
+    const { smile } = await import('/src/prism/smile.ts')
     const emblem = prism(canvas, sculpture(smile), false)
     emblem.render({ ...initial, angles: { x: 0.16, y: -0.39, z: -0.28 }, zoom: 1.415 })
     images.push(still())

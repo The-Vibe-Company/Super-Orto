@@ -19,6 +19,7 @@ const BookingStatus = lazy(() =>
   import('./pages/BookingPage').then((m) => ({ default: m.BookingStatus })),
 )
 const GuidePage = lazy(() => import('./pages/GuidePage'))
+const FilmPage = lazy(() => import('./pages/FilmPage'))
 const DemoPage = lazy(() => import('./pages/DemoPage'))
 const AuthPage = lazy(() => import('./pages/AuthPage'))
 const FamilyPage = lazy(() => import('./pages/FamilyPage'))
@@ -44,6 +45,7 @@ createRoot(document.getElementById('root')!).render(
                 <Route key={path} path={path} element={<AuthPage key={mode} mode={mode} />} />
               ))}
               <Route path="/fonctionnalites/:slug?" element={<GuidePage />} />
+              <Route path="/film" element={<FilmPage />} />
               <Route path="/demo" element={<DemoPage />} />
               <Route path="/consultation" element={<ConsultationDemo />} />
               <Route path="/rdv/:slug" element={<BookingPage />} />

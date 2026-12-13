@@ -164,3 +164,23 @@ node scripts/share.mjs
 - [Orbites](../public/orbite.webp) et [sillage lumineux](../public/sillage.webp) sont dessinés par le [générateur de filaments](../scripts/aurora.mjs).
 - [Cristal](../public/cristal.webp), [nacre](../public/nacre.webp) et [empreinte](../public/empreinte.webp) sont trois rendus fixes du même objet. Ils restent disponibles sans WebGL. [La signature en verre](../public/sourire.webp) est obtenue avec le même moteur et les deux arcs du logo.
 - [La carte de partage](../public/partage.jpg) est composée à partir du texte, de la marque et du rendu de la vitrine, en 1 200 × 630 pixels.
+
+### Film de présentation
+
+Le film de 32 secondes existe en [paysage](../public/super-orto.mp4) et en [portrait](../public/super-orto-vertical.mp4). Les titres, les modèles et les appareils sont recadrés pour chaque format. Les pistes audio et les [sous-titres](../public/super-orto.vtt) ont les mêmes repères. La [partition originale](../scripts/film/music.mjs) génère les notes, les percussions et les ambiances en stéréo, sans échantillon externe.
+
+Le [rendu](../scripts/film/stage.mjs) réutilise la [signature](../src/prism/smile.ts), la molaire, le modèle illustratif de l’arcade et les écrans du parcours de démonstration. La tablette et le téléphone sont des [objets 3D avec écrans texturés](../scripts/film/hardware.mjs). Le numéro de salle et la confirmation de la visite de Zoé sont issus du cabinet fictif temporaire créé localement. Les dates de ces captures dépendent du jour de génération.
+
+La régénération est facultative. Prévoir Chromium avec WebGL 2, FFmpeg avec libx264, FFprobe et environ 1,5 Go disponibles dans le dossier du projet. Après avoir lancé `npm run dev`, exécuter dans un deuxième terminal à la racine du dépôt.
+
+```sh
+node scripts/film/phone.mjs
+node scripts/film/music.mjs
+node scripts/film/render.mjs rendu
+node scripts/film/render.mjs portrait rendu
+node scripts/film/encode.mjs
+```
+
+- Sans l’option `rendu`, le script dépose huit images de contrôle dans `tmp/film`. Pour préparer un aperçu portrait à deux instants, exécuter `node scripts/film/render.mjs portrait 2.4 14.8`.
+- En cas d’interruption du calcul, ajouter `suite` aux commandes de rendu pour garder les images déjà terminées.
+- Les captures d’écran du cabinet sont dans `public/visite`. Pour les actualiser, générer d’abord le parcours. Vérifier la concordance des chiffres du suivi et des positions des commandes avant de reproduire le film.

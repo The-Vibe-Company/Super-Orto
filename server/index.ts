@@ -15,7 +15,7 @@ import express from 'express'
 import compression from 'compression'
 import helmet from 'helmet'
 import { toNodeHandler } from 'better-auth/node'
-import { auth, prepareAuth, purgeExpiredDemos } from './auth.ts'
+import { auth, appUrl, prepareAuth, purgeExpiredDemos } from './auth.ts'
 import { pool, migrate } from './db.ts'
 import { sameOrigin, loggedIn, inClinic, errors } from './http.ts'
 import { accountRouter, clinicRouter } from './routes/clinics.ts'
@@ -129,6 +129,32 @@ app.get(['/', '/index.html'], async (_req, res) => {
       '<link rel="preload" as="image" fetchpriority="high" href="/cristal-mini.webp" media="(max-width: 580px)"></head>',
   )
   res.set('Cache-Control', 'no-cache').type('html').send(landing)
+})
+// Provide the film's share card to clients that do not execute the application.
+let film: string | undefined
+app.get('/film', async (_req, res) => {
+  const title = 'Super Orto · Le cabinet en 32 secondes'
+  const description =
+    'Découvrez le planning, l’accueil, le suivi des aligneurs et l’imagerie 3D du Cabinet Azur, avec des patients fictifs.'
+  film ??= (await readFile('dist/index.html', 'utf8'))
+    .replace(/<title>.*?<\/title>/, '<title>' + title + '</title>')
+    .replace(/(<meta property="og:title" content=")[^"]+/, '$1' + title)
+    .replace(
+      /(<meta (?:name="description"|property="og:description") content=")[^"]+/g,
+      '$1' + description,
+    )
+    .replace(
+      '<meta property="og:type" content="website" />',
+      [
+        '<meta property="og:type" content="video.other" />',
+        '<meta property="og:url" content="' + appUrl + '/film" />',
+        '<meta property="og:video" content="' + appUrl + '/super-orto.mp4" />',
+        '<meta property="og:video:type" content="video/mp4" />',
+        '<meta property="og:video:width" content="1920" />',
+        '<meta property="og:video:height" content="1080" />',
+      ].join('\n    '),
+    )
+  res.set('Cache-Control', 'no-cache').type('html').send(film)
 })
 app.use(express.static('dist', { index: false, maxAge: '1h' }))
 app.get('/{*path}', (_req, res) => {

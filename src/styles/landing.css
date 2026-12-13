@@ -49,12 +49,35 @@
     radial-gradient(ellipse 34% 26% at 8% 52%, #66c4ff 4%, transparent),
     linear-gradient(180deg, #03091c 12%, #092869 38%, #daeaff 63%, #fff 92%);
 }
-.window-title h2,
-.window-title .land-label {
+.window-title h2 {
   color: white;
 }
-.window-title .land-label {
-  color: #abd6ff;
+.watch-film {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  gap: 9px;
+  padding: 0 16px;
+  border: 1px solid #cae4ff52;
+  font-size: 14px;
+  font-weight: 580;
+  color: #e7f2ff;
+  background: #d2edff0a;
+  letter-spacing: -0.02em;
+  border-radius: 40px;
+  margin-bottom: 23px;
+  transition: background 0.22s;
+}
+.watch-film:hover {
+  background: #cae4ff20;
+}
+.watch-film span {
+  padding-left: 11px;
+  border-left: 1px solid #cae4ff52;
+  margin-left: 3px;
+  color: #b6d6ff;
+  font-weight: 500;
 }
 .window-title h2 em,
 .end-cta h2 em {

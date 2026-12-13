@@ -435,6 +435,15 @@
     gap: 9px;
   }
 }
+@media (min-width: 851px) and (max-width: 1190px) {
+  .land-header nav {
+    gap: clamp(13px, 1.67vw, 21px);
+    margin-left: 0;
+  }
+  .land-header nav a {
+    white-space: nowrap;
+  }
+}
 @media (max-width: 850px) {
   .land-header .mobile-signup {
     display: flex;

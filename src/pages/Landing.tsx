@@ -89,6 +89,9 @@ export function Landing() {
             <Link to="/fonctionnalites">Fonctionnalités</Link>
             <a href="#fonctionnalites">Visite guidée</a>
             <a href="#imagerie">Imagerie 3D</a>
+            <Link to="/film" state={{ play: true }}>
+              Le film
+            </Link>
             <a href="#faq">FAQ</a>
             <Link to="/inscription" className="mobile-signup">
               Créer un compte <ArrowUpRight size={17} />
@@ -242,6 +245,9 @@ export function Landing() {
           <Brand small />
           <span>© {new Date().getFullYear()} Super Orto</span>
           <Link to="/fonctionnalites">Fonctionnalités</Link>
+          <Link to="/film" state={{ play: true }}>
+            Le film
+          </Link>
           <Link to="/consultation">En consultation</Link>
           <Link to="/connexion">Connexion</Link>
           <a href="#faq">FAQ</a>

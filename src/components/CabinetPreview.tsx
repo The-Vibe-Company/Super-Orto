@@ -63,7 +63,9 @@ export function CabinetPreview() {
   return (
     <section className="preview-stage" id="cabinet" aria-labelledby="preview-title">
       <div className="window-title">
-        <span className="land-label">Découvrez Super Orto</span>
+        <Link className="watch-film" to="/film" state={{ play: true }}>
+          <CirclePlay size={18} /> Regarder le film <span>32 s</span>
+        </Link>
         <h2 id="preview-title">
           Le cabinet <em>en action.</em>
         </h2>
