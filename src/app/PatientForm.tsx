@@ -13,7 +13,7 @@ import {
   type Profile,
 } from '../../shared/models'
 import { today } from '../../shared/dates'
-import { ErrorBox, Modal } from '../components/Controls'
+import { Avatar, ErrorBox, Modal } from '../components/Controls'
 import { useAction, useWorkspace, useWrite } from './context'
 
 const tabs = ['Identité', 'Entourage', 'Traitement']
@@ -231,6 +231,33 @@ export function PatientForm({
             {field('address', 'Adresse', { span: true, limit: 250 })}
             {field('zip', 'Code postal', { limit: 15 })}
             {field('city', 'Ville')}
+            <details className="portrait-picker full">
+              <summary>
+                <Avatar
+                  name={[values.firstName, values.lastName].filter(Boolean).join(' ') || 'A B'}
+                  size={34}
+                  portrait={values.portrait}
+                />
+                {values.portrait ? 'Changer l’illustration' : 'Choisir une illustration'}
+              </summary>
+              <div>
+                {Array.from({ length: 17 }, (_, portrait) => (
+                  <button
+                    type="button"
+                    aria-pressed={values.portrait === portrait}
+                    key={portrait}
+                    aria-label={portrait ? 'Illustration ' + portrait : 'Initiales'}
+                    onClick={() => update('portrait', portrait)}
+                  >
+                    <Avatar
+                      name={[values.firstName, values.lastName].filter(Boolean).join(' ') || 'A B'}
+                      size={42}
+                      portrait={portrait}
+                    />
+                  </button>
+                ))}
+              </div>
+            </details>
           </>
         )}
         {tab === 1 && (

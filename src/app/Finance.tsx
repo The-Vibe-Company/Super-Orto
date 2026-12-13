@@ -196,7 +196,14 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
                     <div key={q.id} className="finance-row">
                       <button onClick={() => select(q.id)}>
                         <div className="person">
-                          {!patient && <Avatar name={patientName(p)} color={p.number} size={38} />}
+                          {!patient && (
+                            <Avatar
+                              name={patientName(p)}
+                              portrait={p.portrait}
+                              color={p.number}
+                              size={38}
+                            />
+                          )}
                           <div>
                             <b>{patient ? q.title : patientName(p)}</b>
                             <small>

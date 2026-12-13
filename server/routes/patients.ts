@@ -46,7 +46,7 @@ const clinicalKeys = [
 ] as const
 function patient(row: Record<string, unknown> & { profile: Profile }, role: Role): Patient {
   const { profile, ...data } = row
-  const result = { ...data, ...profile } as Patient
+  const result = { ...data, ...profile, portrait: profile.portrait ?? 0 } as Patient
   if (role === 'assistant') for (const key of hidden) result[key] = ''
   return result
 }
@@ -76,6 +76,7 @@ patientsRouter.get('/patients', async (req, res) => {
   const { rows } = await pool.query(
     `SELECT id,number,version,referrer_id AS "referrerId",is_example AS "isExample",archived_at AS "archivedAt",
     created_at AS "createdAt",updated_at AS "updatedAt",
+    COALESCE((profile->>'portrait')::int,0) AS portrait,
     profile->>'firstName' AS "firstName",profile->>'lastName' AS "lastName",
     profile->>'birthDate' AS "birthDate",profile->>'phone' AS phone,profile->>'email' AS email,
     profile->>'guardianName' AS "guardianName",profile->>'guardianPhone' AS "guardianPhone",

@@ -1,3 +1,4 @@
+import { useAppearance } from './Appearance'
 import { Liaison, LiaisonButton } from './Liaison'
 import { Sync } from './Sync'
 import { Letters } from './Letters'
@@ -15,7 +16,7 @@ import { Stock } from './Inventory'
 import { CoveragePanel } from './Coverage'
 import { Finance } from './Finance'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
@@ -69,16 +70,18 @@ import { useTasks, useVisits } from './usePlanning'
 import { today } from '../../shared/dates'
 import '../styles/practice.css'
 import '../styles/planning.css'
+import '../styles/studio.css'
+import '../styles/dashboard.css'
 
 const navigation = [
-  { icon: LayoutDashboard, label: 'Aujourd’hui', to: '/app/aujourdhui' },
+  { group: 'Au quotidien', icon: LayoutDashboard, label: 'Aujourd’hui', to: '/app/aujourdhui' },
   { icon: CalendarDays, label: 'Agenda', to: '/app/agenda' },
   { icon: Armchair, label: 'Salle d’attente', to: '/app/accueil' },
   { icon: UsersRound, label: 'Patients', to: '/app/patients' },
   { icon: ClipboardCheck, label: 'Tâches', to: '/app/taches' },
-  { icon: MessagesSquare, label: 'Familles', to: '/app/familles' },
+  { group: 'Relations', icon: MessagesSquare, label: 'Familles', to: '/app/familles' },
   { icon: BookUser, label: 'Correspondants', to: '/app/correspondants' },
-  { icon: Wallet, label: 'Finances', to: '/app/finances' },
+  { group: 'Gestion', icon: Wallet, label: 'Finances', to: '/app/finances' },
   { icon: FileCheck2, label: 'Prise en charge', to: '/app/accords' },
   { icon: Truck, label: 'Laboratoire', to: '/app/laboratoire' },
   { icon: Boxes, label: 'Stock', to: '/app/stock' },
@@ -157,7 +160,11 @@ function QuickFind({ onClose, onAdd }: { onClose: () => void; onAdd: (type: stri
               onClick={() => go(i)}
               onPointerMove={() => setIndex(i)}
             >
-              {p ? <Avatar name={label} color={p.number} size={33} /> : <Icon size={18} />}
+              {p ? (
+                <Avatar name={label} portrait={p.portrait} color={p.number} size={33} />
+              ) : (
+                <Icon size={18} />
+              )}
               <span>
                 {label}
                 {p && (
@@ -181,6 +188,7 @@ function Shell() {
   const { identity, clinic, openSearch } = useWorkspace()
   const { user } = identity
   const tour = useWalkthrough()
+  const look = useAppearance()
   const invites = useInvitations(user.emailVerified)
   const { visits } = useVisits(),
     { tasks } = useTasks()
@@ -213,7 +221,11 @@ function Shell() {
     return () => window.removeEventListener('keydown', key)
   }, [])
   return (
-    <div className={'practice' + (mobile ? ' mobile-nav' : '')}>
+    <div
+      className={'practice studio' + (mobile ? ' mobile-nav' : '') + (look.narrow ? ' rail-only' : '')}
+      data-scene={look.theme}
+    >
+      {look.picker}
       {mobile && (
         <button
           className="nav-veil"
@@ -232,7 +244,12 @@ function Shell() {
             <X size={20} />
           </button>
         </div>
-        <button className="clinic-switch" onClick={() => setSwitcher(true)}>
+        <button
+          className="clinic-switch"
+          title={clinic.name + ' · ' + roles[clinic.role]}
+          aria-label={clinic.name + ' · ' + roles[clinic.role]}
+          onClick={() => setSwitcher(true)}
+        >
           <span className="clinic-symbol">
             <Building2 size={18} />
           </span>
@@ -243,23 +260,44 @@ function Shell() {
           <ChevronsUpDown size={16} />
         </button>
         <nav aria-label="Cabinet">
-          {navigation.map(({ icon: Icon, label, to }) => (
-            <NavLink key={to} to={to} onClick={() => setMobile(false)}>
-              <Icon size={19} />
-              {label}
-              {!!alerts[to] && <span className="nav-count">{alerts[to]}</span>}
-            </NavLink>
+          {navigation.map(({ icon: Icon, label, to, group }) => (
+            <Fragment key={to}>
+              {group && (
+                <span className="nav-group" aria-hidden="true">
+                  {group}
+                </span>
+              )}
+              <NavLink
+                to={to}
+                title={label}
+                aria-label={label + (alerts[to] ? ' · ' + alerts[to] : '')}
+                onClick={() => setMobile(false)}
+              >
+                <Icon size={19} />
+                <span className="nav-label">{label}</span>
+                {!!alerts[to] && <span className="nav-count">{alerts[to]}</span>}
+              </NavLink>
+            </Fragment>
           ))}
         </nav>
         <div className="sidebar-end">
-          <button className="sandbox-tag" onClick={() => setHelp(true)}>
+          <button
+            className="sandbox-tag"
+            title="Patients fictifs uniquement"
+            aria-label="Version d’essai · Patients fictifs uniquement"
+            onClick={() => setHelp(true)}
+          >
             <FlaskConical size={17} />
             <span>
               Version d’essai<small>Patients fictifs uniquement</small>
             </span>
           </button>
           <div className="account-line">
-            <button onClick={() => navigate('/app/parametres')}>
+            <button
+              title={user.name}
+              aria-label={'Paramètres de ' + user.name}
+              onClick={() => navigate('/app/parametres')}
+            >
               <Avatar name={user.name} size={35} color={1} />
               <span>
                 {user.name}
@@ -290,9 +328,12 @@ function Shell() {
           >
             <Menu size={23} />
           </button>
+          {look.toggle}
           <button className="search-trigger" onClick={openSearch}>
             <Search size={18} />
-            <span>Rechercher un patient…</span>
+            <span>
+              Rechercher un patient<span className="search-extra">, une action</span>…
+            </span>
             <kbd>
               <Command size={12} /> K
             </kbd>
@@ -322,12 +363,17 @@ function Shell() {
             </button>
           </div>
         </header>
-        {user.demoUntil && <TrialBar until={user.demoUntil} />}
+        {user.demoUntil && (
+          <TrialBar
+            until={user.demoUntil}
+            tour={location.pathname === '/app/aujourdhui' && !tour.active ? tour : undefined}
+          />
+        )}
         <main className="app-main">
           {tour.bar}
           <Routes>
             <Route index element={<Navigate to="aujourdhui" replace />} />
-            <Route path="aujourdhui" element={<Home tour={tour} />} />
+            <Route path="aujourdhui" element={<Home theme={look.theme} customize={look.customize} />} />
             <Route path="agenda" element={<Agenda />} />
             <Route path="accueil" element={<WaitingRoom />} />
             <Route path="liaison" element={<Liaison />} />

@@ -176,7 +176,7 @@ export function QuoteDetails({
     >
       <div className="stack quote-details">
         <Link to={'/app/patients/' + p.id + '?onglet=finances'} onClick={onClose} className="person">
-          <Avatar name={patientName(p)} color={p.number} size={39} />
+          <Avatar name={patientName(p)} portrait={p.portrait} color={p.number} size={39} />
           <div>
             <b>{patientName(p)}</b>
             <small>{reference(p.number)} · Ouvrir le dossier</small>

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  ArrowRight,
   ArrowUpRight,
   Box,
   Check,
@@ -57,7 +56,7 @@ export function EndTrial({ create = false, compact = false }: { create?: boolean
   )
 }
 
-export function TrialBar({ until }: { until: string }) {
+export function TrialBar({ until, tour }: { until: string; tour?: Walkthrough }) {
   return (
     <div className="trial-bar">
       <span>
@@ -67,6 +66,7 @@ export function TrialBar({ until }: { until: string }) {
           <span className="trial-info"> · Patients fictifs uniquement</span>
         </span>
       </span>
+      {tour && <TourStart tour={tour} />}
       <div>
         <EndTrial create />
         <EndTrial compact />
@@ -182,27 +182,19 @@ export function useWalkthrough() {
   }
 }
 export type Walkthrough = ReturnType<typeof useWalkthrough>
-export function TourStart({ tour }: { tour: Walkthrough }) {
+function TourStart({ tour }: { tour: Walkthrough }) {
   return (
-    <div className="tour-begin">
-      <div>
-        <CirclePlay size={26} />
-        <div>
-          <h2>Premiers pas au cabinet</h2>
-          <p>Laissez-vous guider de l’accueil au bilan de la journée.</p>
-        </div>
-      </div>
-      <div>
-        {tour.modelPath && (
-          <Link className="btn sm light" to={tour.modelPath}>
-            <Box size={16} />
-            Voir en 3D
-          </Link>
-        )}
-        <button className="btn sm" onClick={tour.start}>
-          Commencer la visite <ArrowRight size={16} />
-        </button>
-      </div>
+    <div className="trial-actions">
+      {tour.modelPath && (
+        <Link to={tour.modelPath}>
+          <Box size={16} />
+          Voir en 3D
+        </Link>
+      )}
+      <button onClick={tour.start}>
+        <CirclePlay size={16} />
+        Commencer la visite
+      </button>
     </div>
   )
 }

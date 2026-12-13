@@ -499,7 +499,7 @@ export function CareQueue({ items }: { items: CareTask[] }) {
           >
             <span className={item.day < today() ? 'late' : ''}>{dateLabel(item.day)}</span>
             <div className="person">
-              <Avatar name={patientName(p)} color={p.number} size={35} />
+              <Avatar name={patientName(p)} portrait={p.portrait} color={p.number} size={35} />
               <div>
                 <b>{patientName(p)}</b>
                 <small>

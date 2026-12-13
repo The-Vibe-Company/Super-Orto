@@ -29,7 +29,12 @@ export function PatientPicker({
       {patient ? (
         <div className="picked">
           <div className="person">
-            <Avatar name={patientName(patient)} color={patient.number} size={33} />
+            <Avatar
+              name={patientName(patient)}
+              portrait={patient.portrait}
+              color={patient.number}
+              size={33}
+            />
             <div>
               <b>{patientName(patient)}</b>
               <small>
@@ -91,7 +96,7 @@ export function PatientPicker({
                     setFocused(false)
                   }}
                 >
-                  <Avatar name={patientName(p)} color={p.number} size={29} />
+                  <Avatar name={patientName(p)} portrait={p.portrait} color={p.number} size={29} />
                   <span>
                     {patientName(p)}
                     <small>

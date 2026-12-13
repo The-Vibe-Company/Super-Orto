@@ -326,7 +326,7 @@ export function PatientPage() {
       </Link>
       <header className="page-title patient-header">
         <div className="person">
-          <Avatar name={patientName(p)} size={62} color={p.number} />
+          <Avatar name={patientName(p)} size={62} portrait={p.portrait} color={p.number} />
           <div>
             <h1>{patientName(p)}</h1>
             <p>

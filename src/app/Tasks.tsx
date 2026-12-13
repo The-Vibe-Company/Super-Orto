@@ -320,7 +320,7 @@ export function RecallList({ limit }: { limit?: number }) {
         pending.slice(0, limit).map(({ patient: p, reason, day }) => (
           <div className="recall-line" key={p.id}>
             <Link to={'/app/patients/' + p.id} className="person">
-              <Avatar name={patientName(p)} color={p.number} size={36} />
+              <Avatar name={patientName(p)} portrait={p.portrait} color={p.number} size={36} />
               <div>
                 <b>{patientName(p)}</b>
                 <small>

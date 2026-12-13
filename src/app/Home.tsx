@@ -1,5 +1,7 @@
 import { ScreenButton, CallTicket } from './Reception'
-import { TourStart, type Walkthrough } from './Discovery'
+import { ThemeButton, type Theme } from './Appearance'
+import { DayBook, Spotlight } from './DayBook'
+import { Sun, ArrowUpRight } from 'lucide-react'
 import { DailyCheck } from './Routine'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -30,7 +32,7 @@ import {
   type Visit,
   type VisitStatus,
 } from '../../shared/planning'
-import { Avatar, Empty, ErrorBox, Working } from '../components/Controls'
+import { Avatar, ErrorBox, Working } from '../components/Controls'
 import { useAction, useWorkspace, useWrite } from './context'
 import { ExampleButton } from './examples'
 import { RecallList, TaskForm, TaskRow } from './Tasks'
@@ -64,62 +66,58 @@ function useToday() {
     expected,
   }
 }
-export function Home({ tour }: { tour: Walkthrough }) {
+export function Home({ theme, customize }: { theme: Theme; customize: () => void }) {
   const { identity, newPatient, patients, clinic } = useWorkspace()
-  const { stamp, day, visits, people, error, isPending, list, done, waiting, seated, expected } =
-    useToday()
+  const { stamp, day, visits, people, error, isPending, list, waiting, seated, expected } = useToday()
   const { tasks, error: taskError } = useTasks()
   const [book, setBook] = useState(false),
     [selected, select] = useState<Visit>(),
     [add, setAdd] = useState(false)
-  const [all, setAll] = useState(false)
   const live = [...seated, ...waiting, ...expected]
-  const queue = all || !live.length ? list : live
   const toDo = tasks.filter((t) => !t.doneAt)
   const call = recalls(patients, visits)
-  const name = identity.user.name.trim().split(' ')[0]
+  const name = identity.user.name
+    .trim()
+    .replace(/^(?:Dr|Pr|Dre|Prof|Docteur)\.?\s+/i, '')
+    .split(' ')[0]
   const firstTime = patients.length === 0
   const metrics = [
-    {
-      to: '/app/agenda?vue=jour',
-      title: 'Rendez-vous',
-      value: list.length,
-      icon: CalendarDays,
-      tone: 'blue',
-    },
-    { to: '/app/accueil', title: 'En attente', value: waiting.length, icon: Hourglass, tone: 'apricot' },
-    { to: '/app/accueil', title: 'Au fauteuil', value: seated.length, icon: Armchair, tone: 'lilac' },
-    {
-      to: '/app/taches?vue=recall',
-      title: 'À rappeler',
-      value: call.length,
-      icon: PhoneCall,
-      tone: 'mint',
-    },
+    { to: '/app/agenda?vue=jour', title: 'Rendez-vous', value: list.length },
+    { to: '/app/accueil', title: 'En attente', value: waiting.length },
+    { to: '/app/accueil', title: 'Au fauteuil', value: seated.length },
+    { to: '/app/taches?vue=recall', title: 'À rappeler', value: call.length },
   ]
   return (
-    <>
-      <header className="page-title greeting">
+    <div className={'day-home theme-' + theme}>
+      <header className={'seaside scene-' + theme}>
         <div>
-          <p>{capitalize(stamp.toFormat('cccc d LLLL yyyy'))}</p>
+          <p>
+            <Sun size={17} />
+            {capitalize(stamp.toFormat('cccc d LLLL yyyy'))}
+          </p>
           <h1>
             {stamp.hour >= 18 ? 'Bonsoir' : 'Bonjour'}
-            {name ? ', ' + name : ''}
-            <span>.</span>
+            {name ? ', ' : ''}
+            {name && <em>{name}.</em>}
           </h1>
+          <div className="button-row">
+            <button className="btn" aria-label="Nouveau rendez-vous" onClick={() => setBook(true)}>
+              <CalendarPlus size={17} />
+              <span>
+                <span className="verb">Nouveau </span>rendez-vous
+              </span>
+            </button>
+            <button className="btn light" aria-label="Nouveau patient" onClick={newPatient}>
+              <UserPlus size={17} />
+              <span>
+                <span className="verb">Nouveau </span>patient
+              </span>
+            </button>
+          </div>
         </div>
-        <div className="button-row">
-          <button className="btn light" onClick={newPatient}>
-            <UserPlus size={17} />
-            Nouveau patient
-          </button>
-          <button className="btn" onClick={() => setBook(true)}>
-            <CalendarPlus size={17} />
-            Nouveau rendez-vous
-          </button>
-        </div>
+        <ThemeButton onClick={customize} />
       </header>
-      {!!identity.user.demoUntil && !firstTime && !tour.active && <TourStart tour={tour} />}
+      <ErrorBox error={error || taskError} />
       {firstTime && clinic.role === 'owner' && (
         <section className="start-panel">
           <div>
@@ -139,99 +137,30 @@ export function Home({ tour }: { tour: Walkthrough }) {
           </div>
         </section>
       )}
-      <ErrorBox error={error || taskError} />
       <div className="overview-counts">
-        {metrics.map(({ to, title, value, icon: Icon, tone }) => (
+        {metrics.map(({ to, title, value }, i) => (
           <Link className="panel" to={to} key={title}>
-            <span className={'stat-symbol ' + tone}>
-              <Icon size={20} />
-            </span>
+            <span className={'glass-icon glass-' + i} aria-hidden="true" />
             <div>
               <b>{isPending ? '–' : value}</b>
               <small>{title}</small>
             </div>
-            <ChevronRight size={16} />
+            <ArrowUpRight size={16} />
           </Link>
         ))}
       </div>
-      <DailyCheck key={day} day={day} />
       <div className="dashboard-layout">
-        <section className="panel pad today-panel">
-          <div className="section-title">
-            <h2>
-              <CalendarDays size={18} />
-              La journée
-            </h2>
-            <Link to="/app/agenda?vue=jour" className="link inline-icon">
-              Agenda <ArrowRight size={15} />
-            </Link>
-          </div>
-          {!!list.length && (
-            <div className="progress-day">
-              <div className="progress-track">
-                {list.map((v) => (
-                  <i
-                    key={v.id}
-                    className={'p-' + v.status}
-                    title={timeText(v.minute) + ' · ' + states[v.status]}
-                  />
-                ))}
-              </div>
-              <div>
-                <span>
-                  {done.length} sur {list.length} terminé{done.length === 1 ? '' : 's'}
-                </span>
-                {!!done.length && !!live.length && (
-                  <button className="link" onClick={() => setAll(!all)}>
-                    {all ? 'Séances restantes' : 'Toute la journée'}
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-          {isPending ? (
-            <Working />
-          ) : queue.length ? (
-            <div className="today-list">
-              {queue.map((v) => {
-                const p = people.get(v.patientId!)
-                if (!p) return null
-                return (
-                  <button key={v.id} onClick={() => select(v)}>
-                    <time>
-                      {timeText(v.minute)}
-                      <small>{v.length} min</small>
-                    </time>
-                    <div className="person">
-                      <Avatar size={37} color={p.number} name={patientName(p)} />
-                      <div>
-                        <b>{patientName(p)}</b>
-                        <small>
-                          {v.kind} · Fauteuil {v.chair}
-                        </small>
-                      </div>
-                    </div>
-                    <VisitBadge status={v.status} />
-                    <ChevronRight size={16} />
-                  </button>
-                )
-              })}
-            </div>
-          ) : (
-            <Empty
-              icon={CalendarDays}
-              title="L’agenda est libre aujourd’hui"
-              action={
-                <Link className="btn light sm" to="/app/agenda">
-                  Voir la semaine <ArrowRight size={15} />
-                </Link>
-              }
-            >
-              Sélectionnez un créneau pour réserver la prochaine séance.
-            </Empty>
-          )}
-        </section>
+        <DayBook
+          today={day}
+          visits={visits}
+          loading={isPending}
+          people={people}
+          onVisit={select}
+          live={live}
+        />
         <aside className="stack">
+          <Spotlight visits={live} people={people} onVisit={select} />
+          <DailyCheck key={day} day={day} />
           <section className="panel pad dashboard-aside">
             <div className="section-title">
               <h2>
@@ -278,7 +207,7 @@ export function Home({ tour }: { tour: Walkthrough }) {
       {selected && <VisitDetails item={selected} onClose={() => select(undefined)} />}
       {add && <TaskForm draft={{}} onClose={() => setAdd(false)} />}
       {book && <VisitForm draft={{ day }} onClose={() => setBook(false)} />}
-    </>
+    </div>
   )
 }
 function Arrival({
@@ -311,7 +240,7 @@ function Arrival({
   return (
     <article className="queue-card panel">
       <Link className="person" to={'/app/patients/' + p.id}>
-        <Avatar color={p.number} name={patientName(p)} size={39} />
+        <Avatar portrait={p.portrait} color={p.number} name={patientName(p)} size={39} />
         <div>
           <b>{patientName(p)}</b>
           <small>

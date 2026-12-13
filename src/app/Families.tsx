@@ -201,7 +201,7 @@ export function FamilyShare({
           return p ? (
             <div className="family-share-row" key={id}>
               <div className="person">
-                <Avatar name={patientName(p)} color={p.number} size={34} />
+                <Avatar name={patientName(p)} portrait={p.portrait} color={p.number} size={34} />
                 <b>{patientName(p)}</b>
               </div>
               <label className="field">
@@ -382,7 +382,7 @@ function RequestCard({
     <article className="family-request">
       <div className="case-head">
         <Link className="person" to={'/app/patients/' + p.id + '?onglet=famille'}>
-          <Avatar name={patientName(p)} color={p.number} size={38} />
+          <Avatar name={patientName(p)} portrait={p.portrait} color={p.number} size={38} />
           <div>
             <b>{patientName(p)}</b>
             <small>Reçue le {formatDay(r.createdAt, "dd/LL/yyyy 'à' HH:mm")}</small>

@@ -313,7 +313,7 @@ export function CoveragePanel({ patient }: { patient?: PatientSummary }) {
                   <article className="coverage-case" key={c.id}>
                     <div className="case-head">
                       <Link className="person" to={'/app/patients/' + p.id + '?onglet=accords'}>
-                        <Avatar name={patientName(p)} color={p.number} size={38} />
+                        <Avatar name={patientName(p)} portrait={p.portrait} color={p.number} size={38} />
                         <div>
                           <b>{patientName(p)}</b>
                           <small>

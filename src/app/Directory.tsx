@@ -200,7 +200,7 @@ function ContactCard({
         )}
         {matches.map((p) => (
           <Link className="person" key={p.id} to={'/app/patients/' + p.id}>
-            <Avatar name={patientName(p)} size={33} color={p.number} />
+            <Avatar name={patientName(p)} size={33} portrait={p.portrait} color={p.number} />
             <div>
               <b>{patientName(p)}</b>
               <small>

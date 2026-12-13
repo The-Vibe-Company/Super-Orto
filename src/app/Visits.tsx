@@ -397,7 +397,7 @@ export function VisitDetails({
       <div className="stack appointment-detail">
         {p && (
           <Link className="person" onClick={onClose} to={'/app/patients/' + p.id}>
-            <Avatar name={patientName(p)} size={45} color={p.number} />
+            <Avatar name={patientName(p)} size={45} portrait={p.portrait} color={p.number} />
             <div>
               <b>{patientName(p)}</b>
               <small>Ouvrir le dossier</small>

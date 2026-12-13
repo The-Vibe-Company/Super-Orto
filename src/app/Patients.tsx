@@ -213,7 +213,7 @@ export function Patients() {
                 {results.slice(current * pageSize, (current + 1) * pageSize).map((p) => (
                   <Link className="pt-row" key={p.id} to={'/app/patients/' + p.id}>
                     <div className="person">
-                      <Avatar name={patientName(p)} color={p.number} size={39} />
+                      <Avatar name={patientName(p)} portrait={p.portrait} color={p.number} size={39} />
                       <div>
                         <b>{patientName(p)}</b>
                         <small>

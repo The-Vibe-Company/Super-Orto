@@ -59,6 +59,7 @@ const phone = z
 export const profileSchema = z
   .object({
     firstName: name,
+    portrait: z.number().int().min(0).max(16).default(0),
     lastName: name,
     birthDate: optionalDate.refine((d) => !d || (d >= '1900-01-01' && d <= today()), {
       message: 'Vérifiez la date de naissance.',
@@ -107,6 +108,7 @@ export type PatientSummary = Pick<
   | 'referrerId'
   | 'id'
   | 'number'
+  | 'portrait'
   | 'version'
   | 'firstName'
   | 'lastName'

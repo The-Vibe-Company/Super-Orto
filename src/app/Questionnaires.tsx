@@ -446,7 +446,7 @@ export function Questionnaires({ patient, links, term }: Props) {
           const p = byId.get(q.patientId)!
           return (
             <button key={q.id} className="form-row" onClick={() => open(q.id)}>
-              <Avatar name={patientName(p)} color={p.number} size={38} />
+              <Avatar name={patientName(p)} portrait={p.portrait} color={p.number} size={38} />
               <span>
                 <b>{q.spec.title}</b>
                 <small>

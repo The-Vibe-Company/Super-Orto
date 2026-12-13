@@ -43,7 +43,32 @@ export function Empty({
     </div>
   )
 }
-export function Avatar({ name, size = 40, color = 0 }: { name: string; size?: number; color?: number }) {
+export function Avatar({
+  name,
+  size = 40,
+  color = 0,
+  portrait = 0,
+}: {
+  name: string
+  size?: number
+  color?: number
+  portrait?: number
+}) {
+  if (portrait > 0 && portrait <= 16) {
+    const x = (portrait - 1) % 4,
+      y = Math.floor((portrait - 1) / 4)
+    return (
+      <span
+        aria-hidden="true"
+        className="avatar portrait"
+        style={{
+          width: size,
+          height: size,
+          backgroundPosition: (x * 100) / 3 + '% ' + (y * 100) / 3 + '%',
+        }}
+      />
+    )
+  }
   return (
     <span
       aria-hidden="true"

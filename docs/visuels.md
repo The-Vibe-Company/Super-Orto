@@ -65,3 +65,42 @@ Use case: editorial product photography for the sample library of a beautiful Fr
 ```text
 Create a paired editorial photograph for the previous artificial educational dental study cast. Keep the exact same camera, teeth, crop, lighting, background color and base. Edit just one feature. Add a single transparent, glossy, colorless clear plastic orthodontic aligner tray fitted over the teeth on this artificial plaster display model. It must hug each tooth tightly like a thin transparent shell and stop at the edge of the teeth. Make the transparent aligner clearly visible, with window specular highlights catching the polished plastic surface and crisp pale blue glints along the upper edge. Keep the plaster base a perfectly matte white, no plastic on the base or palate, absolutely no human, no flesh or blood or medical scene, no label, no writing. This is a showroom display, not a medical photograph. Same 3:2 proportions and dimensions. Photorealistic macro editorial quality.
 ```
+
+## L’espace du cabinet
+
+Les trois planches de l’espace connecté viennent du même outil intégré. Le paysage et les portraits sont imaginaires. Une illustration associée à un patient est un repère visuel facultatif qui ne permet pas de confirmer son identité.
+
+### La Côte d’Azur
+
+[riviera.webp](../public/riviera.webp)
+
+```text
+Create a stunning original contemporary editorial illustration as a panoramic art banner for a premium French productivity app. ONLY the illustration, no UI. Extra-wide 3:1 aspect ratio. A timeless, impossibly luminous early sunny morning on the French Riviera, looking out across the Mediterranean east from high above the coast of Villefranche-sur-Mer and the Cap Ferrat peninsula. A gorgeous small white sailing boat with its tiny reflection and fine wake, on shimmering turquoise and luminous cornflower blue water in the middle. In the RIGHT THIRD a cluster of exquisite tiny white and buttercream Mediterranean villas with sun-warm apricot terracotta roofs tucked into the hillside between pines and a few tall slender Italian cypresses cascading down to a gorgeous bright rocky cove. One large sculptural deep ultramarine blue-green umbrella pine reaches into the picture from the upper right corner like a Japanese woodcut. A few accents of coral bougainvillea down in the bottom right corner. A coastal path winds between the villas. Farther away three layers of hazy lavender-blue promontories in atmospheric perspective sweeping down to the sea on the right, and toward the left an open vista of luminous milky ice-blue sky meeting the water at the horizon, with a handful of tiny white distant sails. Place the main sailboat at x=54%, y=54%. Two tiny graceful dark gulls in flight over the sea. The entire left third is almost completely empty, very soft palest powder blue and airy, fading away to ivory pale blue at the left edge, for an unobtrusive place for future text. Bright sky with a few exquisitely shaped thin streaks of soft luminous white lazy clouds. A refined hand-crafted graphic illustration by a virtuoso French travel poster artist, chic and very sophisticated with a light print grain, very rich and vivid Mediterranean blues, mint, cobalt and soft periwinkle accents, sunlight glints like confetti across the water. Beautiful calm fresh feeling of a summer morning. Scene has exquisite stylised details, elegant confident reductive shapes, subtle gradients, printed gouache textures and shifting depths, a luxury vacation editorial. No harsh outlines, no flat vector clip art, no 3D plastic, no photography. No type, letters, signage, text, interface, numbers, watermark, frame, border or logo. Full-bleed elegant panoramic art, landscape 3:1 aspect.
+```
+
+### Galerie de portraits
+
+[portraits.webp](../public/portraits.webp)
+
+```text
+A single perfectly aligned contact sheet with SIXTEEN beautifully illustrated French character avatar portraits in an exact, seamless 4 by 4 regular square grid, four columns and four rows with no gaps, a separate person per cell. SQUARE image. The sixteen squares are the exact same size. This is a polished avatar atlas for an editorial calendar app. Each cell has its own solid different pale pastel colored background (peach, sky, mint, lilac, pale coral) extending to its very edges, NO outlines or divider lines between cells. Absolutely NO lettering, no circular frames or circles. In EACH cell a striking head-and-shoulders portrait of a unique fictional cute young person. Put EACH subject's eyes exactly in the center of ITS square. Tight, close-up crop, fully visible hair. Shoulders cut by bottom of each cell. Each avatar will be used at very small size so simple strong identifiable shapes and silhouettes. Art style of a chic contemporary French seaside travel poster illustrator, a little like a refined colorful hand-painted animated movie, hand-painted gouache, graphic, confident simplified organic vector portrait shapes, exquisite playful editorial illustration, lively expressions, fine grain, angular bright lighting with peach and violet shadows. Clean, colourful and bold. No photo, no 3D, no line art, no realism. All sixteen are different faces. Joyful gentle close-mouthed smiles. Casual everyday T-shirts, sweaters, a diversity of lovely French people.
+The exact layout:
+Row 1: a young woman with brown bangs and long hair wearing a mint T-shirt, a young man with dark brown wavy hair wearing a cobalt T-shirt, a girl with a black ponytail and yellow sweater, a redhead girl with freckles and a coral T-shirt.
+Row 2: blond boy with a blue sweater, dark-skinned boy with small curls and a green T-shirt, young woman with wavy long black hair and an ivory top, a tan girl with a brown bob wearing lilac.
+Row 3: young man with glasses in a red sweater, blonde young woman in green, black girl with curly hair in a yellow sweater, a young man with curly brown hair in navy.
+Row 4: a girl with ginger hair in a ponytail wearing blue, blond boy with glasses in orange, brown-skinned boy with black curly hair in light blue, girl with brown bangs and lilac top.
+FOUR evenly spaced columns. FOUR evenly spaced rows. Square tiles with no spacing and no border at all, flush to the edge of the image. No text.
+```
+
+### Objets du tableau de bord
+
+[objets.webp](../public/objets.webp)
+
+```text
+A 2 by 2 square contact sheet, exactly FOUR highly polished, dimensional 3D app icons isolated on a 100% pure snow white (#FFFFFF) seamless flat background, unframed. A cohesive luxurious product design system for a sophisticated French orthodontist calendar app. Each simple, iconic, delightful miniature is made of translucent frosted acrylic, glossy enamel, clear luminous tinted glass, accented with rich deep-colored reflective edges and specular highlights. Visually bold sculptural silhouettes, soft subtle contact shadow, premium 3D studio renders like a series of beautifully designed translucent collectible objects. Each appears to float, slight three-quarter tilt in perspective, product design editorial studio lighting, glossy edge detail, understated high-end craft. Not a cartoon, no faces, no border, no UI, no letters or words or numbers, no logos or watermark. Each centered precisely in its quarter on a perfect regular grid, no separator lines, within the middle 72 percent of its cell, generous even pure WHITE (#ffffff) space on all sides. Square image 1:1, exactly two rows and two columns:
+TOP LEFT: an absolutely clear recognizable miniature desk calendar page with a deep cobalt blue glass header strip and two cobalt blue binder loops on its top, pale sky blue frosted base, sparse 3 by 2 grid of small beautiful cobalt dots on the face.
+TOP RIGHT: hourglass timepiece, two beautiful translucent tangerine disks with clear golden orange hourglass in between, and sparkling apricot sand flowing. No side pillars.
+BOTTOM LEFT: a recognizable miniature reclining DENTAL CHAIR with purple periwinkle cushions, a raised inclined seat back with a little headrest, long reclined footrest, a translucent violet pedestal with a flat base underneath. Side view. NO other objects around the chair.
+BOTTOM RIGHT: single retro telephone HANDSET hovering diagonally from top left to bottom right, brilliant translucent teal mint green glass sleek rounded old style telephone receiver. Only the curved handset with the two bulges at both ends. No wire, no additional shapes around it.
+All four objects are roughly the same visual size, exactly evenly centered and space around them. White background. No text.
+```

@@ -146,6 +146,7 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
       clinicId,
       profileSchema.parse({
         firstName,
+        portrait: i + 1,
         lastName,
         appliance,
         stage,

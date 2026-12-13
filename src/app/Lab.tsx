@@ -276,7 +276,7 @@ function LabCard({
     <article className="panel lab-card">
       <div className="case-head">
         <Link className="person" to={'/app/patients/' + p.id + '?onglet=laboratoire'}>
-          <Avatar name={patientName(p)} color={p.number} size={36} />
+          <Avatar name={patientName(p)} portrait={p.portrait} color={p.number} size={36} />
           <div>
             <b>{patientName(p)}</b>
             <small>{o.supplier}</small>

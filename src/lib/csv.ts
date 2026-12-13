@@ -35,6 +35,7 @@ export const columns = {
   alert: 'Vigilance',
   goals: 'Objectifs',
   plan: 'Plan de traitement',
+  portrait: 'Illustration du dossier',
 } as const satisfies Record<keyof Profile, string>
 export const keys = Object.keys(columns) as (keyof Profile)[]
 export type Mapping = (keyof Profile | '')[]
@@ -164,7 +165,8 @@ function normalizeValue(key: keyof Profile, v: string) {
   if (key === 'stage')
     return stagesKeys.find((k) => k === value || normalize(stages[k]) === normalize(value)) ?? value
   if (key === 'appliance') return appliances.find((k) => normalize(k) === normalize(value)) ?? value
-  if (key === 'step' || key === 'total') return /^\d+$/.test(value) ? Number(value) : NaN
+  if (key === 'step' || key === 'total' || key === 'portrait')
+    return /^\d+$/.test(value) ? Number(value) : NaN
   return value
 }
 export function reviewSheet(sheet: Parsed, existing: PatientKey[]) {
