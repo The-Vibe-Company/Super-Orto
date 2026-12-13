@@ -223,7 +223,15 @@ function ContactInfo({ p }: { p: Patient }) {
         <Data name="E-mail du contact">
           {p.guardianEmail && <a href={'mailto:' + p.guardianEmail}>{p.guardianEmail}</a>}
         </Data>
-        <Data name="Correspondant">{p.referrer}</Data>
+        <Data name="Correspondant">
+          {p.referrerId ? (
+            <Link className="link" to={'/app/correspondants?fiche=' + p.referrerId}>
+              {p.referrer}
+            </Link>
+          ) : (
+            p.referrer
+          )}
+        </Data>
         <Data name="Informations administratives">{p.comment}</Data>
       </dl>
       {!!relative.length && (

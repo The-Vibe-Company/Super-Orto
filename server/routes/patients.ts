@@ -1,3 +1,4 @@
+import { readContact } from './directory.ts'
 import { logProgress } from './treatment.ts'
 import { hasTreatmentChanged } from '../../shared/treatment.ts'
 import { today } from '../../shared/dates.ts'
@@ -31,7 +32,7 @@ export async function reopenAfterDeletion(db: PoolClient, ctx: Request['ctx'], p
     await audit(db, ctx, 'Caisses de démonstration rouvertes après effacement · ' + reopened.rowCount)
 }
 export const patientsRouter = Router({ mergeParams: true })
-const fields = `id,number,profile,version,is_example AS "isExample",archived_at AS "archivedAt",
+const fields = `id,number,profile,version,referrer_id AS "referrerId",is_example AS "isExample",archived_at AS "archivedAt",
   created_at AS "createdAt",updated_at AS "updatedAt"`
 const hidden = ['alert', 'plan', 'goals'] as const
 const clinicalKeys = [
@@ -62,17 +63,18 @@ export async function insertPatient(
   clinicId: string,
   profile: Profile,
   example = false,
+  referrerId: string | null = null,
 ): Promise<Patient> {
   const { rows } = await db.query(
     `WITH serial AS (UPDATE clinics SET next_number=next_number+1 WHERE id=$1 RETURNING next_number-1 AS n)
-    INSERT INTO patients(clinic_id,profile,number,is_example) SELECT $1,$2,n,$3 FROM serial RETURNING ${fields}`,
-    [clinicId, profile, example],
+    INSERT INTO patients(clinic_id,profile,number,is_example,referrer_id) SELECT $1,$2,n,$3,$4 FROM serial RETURNING ${fields}`,
+    [clinicId, profile, example, referrerId],
   )
   return patient(rows[0], 'owner')
 }
 patientsRouter.get('/patients', async (req, res) => {
   const { rows } = await pool.query(
-    `SELECT id,number,version,is_example AS "isExample",archived_at AS "archivedAt",
+    `SELECT id,number,version,referrer_id AS "referrerId",is_example AS "isExample",archived_at AS "archivedAt",
     created_at AS "createdAt",updated_at AS "updatedAt",
     profile->>'firstName' AS "firstName",profile->>'lastName' AS "lastName",
     profile->>'birthDate' AS "birthDate",profile->>'phone' AS phone,profile->>'email' AS email,
@@ -85,13 +87,21 @@ patientsRouter.get('/patients', async (req, res) => {
   res.json(rows)
 })
 patientsRouter.post('/patients', async (req, res) => {
-  const data = profileSchema.parse(req.body)
+  const { referrerId, ...profile } = z
+    .object({ referrerId: idSchema.nullable().optional() })
+    .passthrough()
+    .parse(req.body)
+  const data = profileSchema.parse(profile)
   if (req.ctx.role === 'assistant') {
     const defaults = profileSchema.parse({ firstName: data.firstName, lastName: data.lastName })
     if ([...hidden, ...clinicalKeys].some((k) => data[k] !== defaults[k])) requirePractitioner(req)
   }
   const created = await transaction(async (db) => {
-    const p = await insertPatient(db, req.ctx.clinicId, data)
+    if (referrerId) {
+      await db.query('SELECT id FROM clinics WHERE id=$1 FOR UPDATE', [req.ctx.clinicId])
+      data.referrer = (await readContact(db, req.ctx.clinicId, referrerId)).name
+    }
+    const p = await insertPatient(db, req.ctx.clinicId, data, false, referrerId ?? null)
     if (data.total > 0 || data.startDate) await logProgress(db, req.ctx, p.id, data, 'Début du suivi')
     await audit(db, req.ctx, 'Dossier créé', p.id)
     return p
@@ -122,25 +132,40 @@ patientsRouter.get('/patients/:id', async (req, res) => {
 })
 patientsRouter.put('/patients/:id', async (req, res) => {
   const id = idSchema.parse(req.params.id)
-  const { profile, version } = z
-    .object({ profile: profileSchema, version: versionSchema })
+  const { profile, version, referrerId } = z
+    .object({
+      profile: profileSchema,
+      version: versionSchema,
+      referrerId: idSchema.nullable().optional(),
+    })
     .parse(req.body)
   const updated = await transaction(async (db) => {
+    await db.query('SELECT id FROM clinics WHERE id=$1 FOR UPDATE', [req.ctx.clinicId])
     const { rows } = await db.query(
-      'SELECT profile,archived_at,version FROM patients WHERE clinic_id=$1 AND id=$2 FOR UPDATE',
+      'SELECT profile,archived_at,version,referrer_id FROM patients WHERE clinic_id=$1 AND id=$2 FOR UPDATE',
       [req.ctx.clinicId, id],
     )
     const current = rows[0]
     if (!current) throw absent()
     if (current.version !== version || current.archived_at) throw conflict()
+    const attached =
+      referrerId === undefined
+        ? profile.referrer === current.profile.referrer
+          ? current.referrer_id
+          : null
+        : referrerId
+    if (attached)
+      profile.referrer = (
+        await readContact(db, req.ctx.clinicId, attached, attached === current.referrer_id)
+      ).name
     if (req.ctx.role === 'assistant') {
       if (clinicalKeys.some((key) => current.profile[key] !== profile[key])) requirePractitioner(req)
       for (const key of hidden) profile[key] = current.profile[key]
     }
     const result = await db.query(
-      `UPDATE patients SET profile=$3,version=version+1,updated_at=now()
+      `UPDATE patients SET profile=$3,referrer_id=$4,version=version+1,updated_at=now()
       WHERE clinic_id=$1 AND id=$2 RETURNING ${fields}`,
-      [req.ctx.clinicId, id, profile],
+      [req.ctx.clinicId, id, profile, attached],
     )
     if (hasTreatmentChanged(current.profile, profile))
       await logProgress(db, req.ctx, id, profile, 'Dossier')

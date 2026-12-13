@@ -93,6 +93,7 @@ export const profileSchema = z
   })
 export type Profile = z.output<typeof profileSchema>
 export type Patient = Profile & {
+  referrerId?: string | null
   id: string
   number: number
   version: number
@@ -103,6 +104,7 @@ export type Patient = Profile & {
 }
 export type PatientSummary = Pick<
   Patient,
+  | 'referrerId'
   | 'id'
   | 'number'
   | 'version'

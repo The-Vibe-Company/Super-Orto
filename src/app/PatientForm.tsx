@@ -1,3 +1,4 @@
+import { ReferrerPicker } from './ContactFields'
 import { useState, type FormEvent } from 'react'
 import { Check, FlaskConical, LoaderCircle, UserRound, TriangleAlert } from 'lucide-react'
 import { toast } from 'sonner'
@@ -38,6 +39,7 @@ export function PatientForm({
       ? cleanProfile(patient)
       : { ...profileSchema.parse({ firstName: '_', lastName: '_' }), firstName: '', lastName: '' },
   )
+  const [referrerId, setReferrer] = useState(patient?.referrerId ?? null)
   const [tab, setTab] = useState(initial)
   const [allowDuplicate, setAllow] = useState(false)
   const { busy, run, error, setError } = useAction()
@@ -148,8 +150,9 @@ export function PatientForm({
         ? await write<Patient>('/patients/' + patient.id, 'PUT', {
             version: patient.version,
             profile: parsed.data,
+            referrerId,
           })
-        : await write<Patient>('/patients', 'POST', parsed.data)
+        : await write<Patient>('/patients', 'POST', { ...parsed.data, referrerId })
       toast.success(patient ? 'Dossier mis à jour' : 'Patient ajouté')
       onSaved(saved)
     })
@@ -239,7 +242,14 @@ export function PatientForm({
             })}
             {field('guardianPhone', 'Téléphone du contact', { type: 'tel', limit: 35 })}
             {field('guardianEmail', 'E-mail du contact', { type: 'email', limit: 254 })}
-            {field('referrer', 'Correspondant ou praticien adresseur', { span: true, limit: 150 })}
+            <ReferrerPicker
+              id={referrerId}
+              value={values.referrer}
+              set={(id, name) => {
+                setReferrer(id)
+                update('referrer', name)
+              }}
+            />
             {field('comment', 'Informations administratives', { area: true, span: true })}
           </>
         )}

@@ -1,0 +1,214 @@
+.directory-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 20px;
+}
+.directory-list {
+  overflow: hidden;
+}
+.directory-list header {
+  padding: 18px;
+  display: grid;
+  gap: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.directory-list header > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.directory-list select {
+  font-size: 13px;
+  color: var(--body);
+  min-height: 36px;
+  padding: 7px 10px;
+}
+.directory-list header .check-line {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.directory-list > .person {
+  width: 100%;
+  padding: 18px;
+  text-align: left;
+  border-bottom: 1px solid #ecf1f8;
+}
+.directory-list > .person:last-of-type {
+  border: 0;
+}
+.directory-list > .person:hover,
+.directory-list > .person[aria-pressed='true'] {
+  background: #f4f8ff;
+}
+.directory-list > .person[aria-pressed='true'] {
+  box-shadow: inset 3px 0 var(--blue);
+  color: #144ec8;
+}
+.directory-list .person > div,
+.contact-cases .person > div {
+  min-width: 0;
+  flex: 1;
+}
+.directory-list .person > svg,
+.contact-cases .person > svg {
+  color: #7a92b1;
+}
+.directory-count,
+.contact-cases h3 small {
+  display: inline-block;
+  font:
+    620 12px/1.35 'DM Sans Variable',
+    sans-serif;
+  letter-spacing: -0.01em;
+  color: #395985;
+  background: #eef3fb;
+  border-radius: 7px;
+  padding: 3px 7px;
+}
+.contact-card {
+  overflow: hidden;
+  position: sticky;
+  top: 88px;
+}
+.directory-back {
+  display: none;
+}
+.contact-identity {
+  padding: 26px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: linear-gradient(130deg, #f9fcff, #eaf4ff);
+}
+.contact-identity > div {
+  flex: 1;
+  min-width: 0;
+}
+.contact-identity h2 {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+.contact-identity p {
+  font-size: 14px;
+  color: var(--body);
+  margin-top: 5px;
+}
+.contact-identity .icon-btn {
+  background: white;
+  border: 1px solid var(--line);
+}
+.contact-data,
+.contact-cases {
+  padding: 21px 26px;
+  display: grid;
+  gap: 11px;
+}
+.contact-data > * {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  color: var(--body);
+}
+.contact-data svg {
+  margin-top: 3px;
+  color: #7690ad;
+  flex-shrink: 0;
+}
+.contact-data a:hover,
+.contact-cases a:hover b,
+.contact-foot button:hover {
+  color: var(--blue);
+}
+.contact-data p {
+  white-space: pre-wrap;
+  padding: 10px 12px;
+  background: #f6f9fd;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.contact-cases {
+  border-top: 1px solid var(--line);
+}
+.contact-cases header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+.contact-cases h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+}
+.contact-cases .link {
+  font-size: 13px;
+}
+.contact-cases > .person {
+  padding: 6px 0;
+}
+.contact-cases > .person b {
+  font-size: 14px;
+}
+.contact-foot {
+  border-top: 1px solid var(--line);
+  padding: 17px 26px;
+}
+.contact-foot button {
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (max-width: 1180px) {
+  .directory-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: 13px;
+  }
+  .contact-data,
+  .contact-identity,
+  .contact-cases,
+  .contact-foot {
+    padding: 18px;
+  }
+  .directory-list > .person,
+  .directory-list header {
+    padding: 15px;
+  }
+}
+@media (max-width: 780px) {
+  .directory-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .directory-grid:not(.detail) .contact-card,
+  .directory-grid.detail .directory-list {
+    display: none;
+  }
+  .directory-back {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 14px;
+    padding: 14px 18px;
+  }
+  .directory-grid .directory-list > .person[aria-pressed='true'] {
+    box-shadow: none;
+    background: white;
+    color: var(--ink);
+  }
+  .contact-card {
+    position: static;
+  }
+  .contact-identity {
+    padding: 18px 15px;
+    gap: 12px;
+  }
+  .contact-identity h2 {
+    font-size: 19px;
+  }
+}

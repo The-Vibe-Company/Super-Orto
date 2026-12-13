@@ -1059,3 +1059,14 @@ progress::-moz-progress-bar {
     font-size: 13px;
   }
 }
+.referrer-field {
+  display: grid;
+  gap: 8px;
+}
+.referrer-field .button-row select {
+  flex: 1;
+  min-width: 120px;
+  font-size: 13px;
+  min-height: 37px;
+  padding-block: 6px;
+}

@@ -1,3 +1,5 @@
+import { Directory } from './Directory'
+import { BookUser } from 'lucide-react'
 import { OnlineBookings } from './OnlineBookings'
 import { useWalkthrough, EndTrial, TrialBar } from './Discovery'
 import { MessagesSquare } from 'lucide-react'
@@ -72,6 +74,7 @@ const navigation = [
   { icon: UsersRound, label: 'Patients', to: '/app/patients' },
   { icon: ClipboardCheck, label: 'Tâches', to: '/app/taches' },
   { icon: MessagesSquare, label: 'Familles', to: '/app/familles' },
+  { icon: BookUser, label: 'Correspondants', to: '/app/correspondants' },
   { icon: Wallet, label: 'Finances', to: '/app/finances' },
   { icon: FileCheck2, label: 'Prise en charge', to: '/app/accords' },
   { icon: Truck, label: 'Laboratoire', to: '/app/laboratoire' },
@@ -322,6 +325,7 @@ function Shell() {
             <Route path="taches" element={<Tasks />} />
             <Route path="familles" element={<Families />} />
             <Route path="familles/premiere-visite" element={<OnlineBookings />} />
+            <Route path="correspondants" element={<Directory />} />
             <Route path="finances" element={<Finance />} />
             <Route path="accords" element={<CoveragePanel />} />
             <Route path="laboratoire" element={<Lab />} />

@@ -1,3 +1,5 @@
+import { contactSchema, lookup } from '../../shared/directory.ts'
+import { insertContact } from './directory.ts'
 import { addExpenseSchema } from '../../shared/expenses.ts'
 import { insertExpenses } from './expenses.ts'
 import { randomUUID } from 'node:crypto'
@@ -77,6 +79,52 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
     clinicId,
   ])
   if (exists.rowCount) throw new HttpError(409, 'Des exemples sont déjà présents dans le cabinet.')
+  const demoContacts = []
+  for (const [name, specialty, practice, city, email, phone] of [
+    [
+      'Dr A. Exemple',
+      'Chirurgie dentaire',
+      'Cabinet des Batignolles',
+      'Paris',
+      'adresseur@example.com',
+      '00 00 00 00 80',
+    ],
+    [
+      'Lou Legrand',
+      'Orthophonie',
+      'Maison du parc',
+      'Clichy',
+      'orthophonie@example.com',
+      '00 00 00 00 81',
+    ],
+    [
+      'Dr Camille Dubois',
+      'Pédodontie',
+      'Les Petits Sourires',
+      'Courbevoie',
+      'pediatrie@example.com',
+      '00 00 00 00 82',
+    ],
+    ['Dr L. Fontaine', 'ORL', 'Centre Azur', 'Paris', 'orl@example.com', '00 00 00 00 83'],
+  ]) {
+    const info = contactSchema.parse({
+      name,
+      practice,
+      specialty,
+      city,
+      email,
+      phone,
+      notes: 'Correspondant fictif.',
+    })
+    const saved = await db.query(
+      'SELECT id FROM correspondents WHERE clinic_id=$1 AND lookup=$2 AND archived_at IS NULL',
+      [clinicId, lookup(info)],
+    )
+    demoContacts.push({
+      id: saved.rows[0]?.id ?? (await insertContact(db, clinicId, info, true)).id,
+      name,
+    })
+  }
   const people: Patient[] = []
   for (const [i, name] of names.entries()) {
     const [firstName, lastName] = name.split(' ')
@@ -89,6 +137,7 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
           : i === 11
             ? 'observation'
             : 'active'
+    const referrer = i % 3 ? demoContacts[i % 4] : undefined
     const p = await insertPatient(
       db,
       clinicId,
@@ -106,7 +155,7 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
         guardianName: [0, 15].includes(i) ? 'Camille Martin' : '',
         guardianPhone: [0, 15].includes(i) ? '00 00 00 00 90' : '',
         relationship: [0, 15].includes(i) ? 'Parent' : '',
-        referrer: i % 2 ? 'Dr A. Exemple' : '',
+        referrer: referrer?.name ?? '',
         startDate: stage === 'consultation' ? '' : date(-80 - i * 10),
         endDate: stage === 'consultation' ? '' : date(100 + i * 9),
         step: appliance === 'Aligneurs' ? 8 : stage === 'active' ? 2 : 0,
@@ -116,6 +165,7 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
         goals: i === 0 ? 'Revoir ensemble les étapes du traitement.' : '',
       }),
       true,
+      referrer?.id ?? null,
     )
     people.push(p)
     if (appliance === 'Aligneurs') {
@@ -483,6 +533,11 @@ examplesRouter.delete('/examples', async (req, res) => {
     await scheduleLock(db, req.ctx.clinicId)
     await reopenAfterDeletion(db, req.ctx)
     await db.query('DELETE FROM patients WHERE clinic_id=$1 AND is_example', [req.ctx.clinicId])
+    await db.query(
+      `DELETE FROM correspondents c WHERE c.clinic_id=$1 AND c.is_example
+      AND NOT EXISTS(SELECT 1 FROM patients p WHERE p.clinic_id=c.clinic_id AND p.referrer_id=c.id)`,
+      [req.ctx.clinicId],
+    )
     await db.query('DELETE FROM supplies WHERE clinic_id=$1 AND is_example', [req.ctx.clinicId])
     await db.query('DELETE FROM expenses WHERE clinic_id=$1 AND is_example', [req.ctx.clinicId])
     await audit(db, req.ctx, 'Exemples retirés')

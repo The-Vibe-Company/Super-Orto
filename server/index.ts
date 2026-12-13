@@ -1,3 +1,4 @@
+import { directoryRouter } from './routes/directory.ts'
 import { receptionRouter, receptionPublic } from './routes/reception.ts'
 import { closuresRouter } from './routes/closures.ts'
 import { bookingPublic, bookingRouter as onlineRequests } from './routes/booking.ts'
@@ -84,6 +85,7 @@ app.use(
   planningRouter,
   closuresRouter,
   receptionRouter,
+  directoryRouter,
   examplesRouter,
 )
 app.use('/api', (_req, res) => {
