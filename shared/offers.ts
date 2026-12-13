@@ -1,4 +1,5 @@
 import { periodsOn, covers } from './hours.ts'
+import { plannedPassages } from './reasons.ts'
 import { z } from 'zod'
 import { at, today } from './dates.ts'
 import { idSchema, versionSchema, type Settings } from './models.ts'
@@ -113,6 +114,8 @@ export function openings(
         chair: v.chair,
         patientId: task.patientId,
         practitionerId: a.practitionerId || v.practitionerId,
+        passages:
+          a.practitionerId || v.practitionerId ? plannedPassages(s, a.kind, a.length) : undefined,
         kind: a.kind,
         length: a.length,
         remark: '',
@@ -165,6 +168,7 @@ export function findOptions(
         chair: 1,
         patientId,
         practitionerId: a.practitionerId,
+        passages: a.practitionerId ? plannedPassages(settings, a.kind, a.length) : undefined,
         remark: '',
         kind: a.kind,
       }

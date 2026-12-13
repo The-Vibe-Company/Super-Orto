@@ -1,4 +1,6 @@
 import { gaps, periodsOn } from '../../shared/hours'
+import { doctorMinutes, splitTime } from '../../shared/passages'
+import { passageText } from '../lib/passageText'
 import { useAgendaOptions, DayGrouping } from './AgendaOptions'
 import '../styles/planner.css'
 import { CancellationMatch } from './Offers'
@@ -424,6 +426,7 @@ export function Agenda() {
                             <b>{title(v)}</b>
                             <small>
                               {v.kind} · {v.length} min · Fauteuil {v.chair}
+                              {splitTime(v) && ' · Praticien ' + passageText(v, v.minute)}
                             </small>
                           </span>
                           <VisitBadge status={v.status} />
@@ -560,6 +563,14 @@ export function Agenda() {
                     {layout(c.visits).map(({ v, lane, size }) => {
                       const movable = ['scheduled', 'confirmed'].includes(v.status)
                       const height = v.length * px - 3
+                      const split = splitTime(v)
+                      const detail =
+                        v.kind +
+                        ' · Fauteuil ' +
+                        v.chair +
+                        ' · ' +
+                        states[v.status] +
+                        (split ? ' · Praticien ' + passageText(v, v.minute) : '')
                       const hasPicture =
                         size === 1 && view === 'day' && height >= 43 && !!patient(v) && !options.mask
                       return (
@@ -572,12 +583,13 @@ export function Agenda() {
                             (v.status === 'done' ? ' finished' : '') +
                             (height < 43 ? ' short' : '') +
                             (height < 28 ? ' tiny' : '') +
+                            (split ? ' split-time' : '') +
                             (hasPicture ? ' pictured' : '')
                           }
-                          aria-description={v.kind + ' · Fauteuil ' + v.chair + ' · ' + states[v.status]}
+                          aria-description={detail}
                           draggable={movable}
                           onClick={() => select(v)}
-                          title={title(v) + ' · ' + v.kind + ' · ' + states[v.status]}
+                          title={title(v) + ' · ' + detail}
                           onDragStart={(e) => {
                             e.dataTransfer.effectAllowed = 'move'
                             e.dataTransfer.setData('text/plain', 'Déplacer le rendez-vous')
@@ -595,6 +607,19 @@ export function Agenda() {
                           }}
                         >
                           {hasPicture && portrait(v, height >= 55 ? 34 : 29)}
+                          {split && (
+                            <i aria-hidden="true" className="cal-passages">
+                              {v.passages?.map((p) => (
+                                <i
+                                  key={p.start}
+                                  style={{
+                                    top: (p.start / v.length) * 100 + '%',
+                                    height: ((p.end - p.start) / v.length) * 100 + '%',
+                                  }}
+                                />
+                              ))}
+                            </i>
+                          )}
                           <b>
                             {v.status === 'done' ? (
                               <Check size={13} />
@@ -609,6 +634,7 @@ export function Agenda() {
                           {height >= 43 && (
                             <span>
                               {timeText(v.minute)} · {v.kind}
+                              {split && ' · Prat. ' + doctorMinutes(v) + ' min'}
                             </span>
                           )}
                           {height >= 68 && (

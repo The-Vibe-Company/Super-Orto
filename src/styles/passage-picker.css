@@ -1,0 +1,313 @@
+.passage-choice,
+.passage-info {
+  --time-ink: #172856;
+  --time-blue: #134ed2;
+  --time-soft: #52658a;
+  font:
+    500 13px/1.45 'DM Sans Variable',
+    sans-serif;
+  color: var(--time-ink);
+  min-width: 0;
+  width: 100%;
+  background: linear-gradient(108deg, #f6faff, #fcfdff);
+  border: 1px solid #d6e1f4;
+  border-radius: 16px;
+}
+.passage-choice {
+  container-type: inline-size;
+}
+.passage-choice.is-split,
+.passage-info {
+  background:
+    radial-gradient(ellipse at 87% 4%, #e0ebff66, transparent 58%),
+    linear-gradient(110deg, #f1f8ff, #f8f9ff);
+  border-color: #cddffb;
+}
+.passage-choice.is-open {
+  background: white;
+  border-color: #c2d6f7;
+  box-shadow: 0 6px 21px #1f55b409;
+}
+.passage-title,
+.passage-selection,
+.passage-presets,
+.passage-help,
+.passage-help button,
+.passage-info > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.passage-title {
+  width: 100%;
+  padding: 12px 14px;
+  min-height: 64px;
+  gap: 12px;
+  text-align: left;
+  border-radius: 15px;
+}
+.passage-title:focus-visible {
+  outline-offset: 3px;
+}
+.passage-title:hover {
+  background: #659ffe0e;
+}
+.passage-clock {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #d9e8ff, #e9eaff);
+  color: var(--time-blue);
+  border: 1px solid #cfe0ff;
+  box-shadow: inset 1px 1px 1px #fff8;
+}
+.is-split .passage-clock {
+  background:
+    radial-gradient(ellipse at 22% 0, #62c4ff55, transparent 65%),
+    linear-gradient(135deg, #347aff, #194cdf 55%, #5f5ce1);
+  color: #fff;
+  box-shadow:
+    inset 1px 1px 3px #ffffff52,
+    0 3px 7px #184ed329;
+}
+.passage-overview {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  flex: auto;
+}
+.passage-overview > span:first-child {
+  font-size: 14px;
+  letter-spacing: -0.025em;
+  font-weight: 650;
+}
+.passage-overview > span:first-child span {
+  color: var(--time-soft);
+  font-weight: 500;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.passage-overview strong {
+  margin-left: 5px;
+  color: var(--time-blue);
+  font-weight: 710;
+  white-space: nowrap;
+}
+.passage-overview > span:last-child,
+.passage-info > span,
+.passage-help,
+.passage-panel p,
+.passage-selection > span {
+  color: var(--time-soft);
+  font-size: 12px;
+  line-height: 1.55;
+  font-weight: 490;
+  margin: 0;
+}
+.passage-overview > span:last-child,
+.passage-info > span {
+  font-variant-numeric: tabular-nums;
+}
+.passage-bar {
+  display: block;
+  width: clamp(54px, 21%, 170px);
+  height: 9px;
+  position: relative;
+  background: #d7e3f7;
+  box-shadow: inset 0 1px 2px #1c51a815;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.passage-bar i {
+  position: absolute;
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(95deg, #3571fe, #1886eb 45%, #6765ed);
+  box-shadow:
+    inset 0 1px 1px #fff3,
+    inset 0 -1px 1px #0001;
+}
+.passage-title > svg {
+  color: var(--time-soft);
+  flex: none;
+  transition: transform 0.23s;
+}
+.passage-title[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+.passage-panel {
+  padding: 0 16px 15px;
+}
+.passage-panel p {
+  padding: 11px 0 12px;
+  border-top: 1px solid #e4ecfa;
+  font-size: 13px;
+}
+.passage-presets {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 17px;
+}
+.passage-presets button {
+  font-size: 12px;
+  color: #294a83;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-weight: 610;
+  min-height: 32px;
+  padding: 7px 11px;
+  background: white;
+  border-radius: 24px;
+  border: 1px solid #cfdbef;
+}
+.passage-presets button:hover,
+.passage-presets [aria-pressed='true'] {
+  color: var(--time-blue);
+  border-color: #90b6ff;
+  background: #eaf3ff;
+}
+.passage-selection,
+.passage-help,
+.passage-info > div {
+  justify-content: space-between;
+}
+.passage-selection b,
+.passage-info b {
+  font-size: 13px;
+  font-weight: 670;
+  letter-spacing: -0.01em;
+}
+.passage-selection > span {
+  color: var(--time-blue);
+  font-weight: 600;
+}
+.passage-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(71px, 1fr));
+  gap: 6px;
+  margin: 9px 0 11px;
+}
+.passage-steps button {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #435475;
+  border-radius: 10px;
+  background: #f3f6fc;
+  border: 1px solid #dce5f4;
+  font-weight: 620;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.passage-steps i {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 5px;
+  background: white;
+  border: 1px solid #aebede;
+}
+.passage-steps button[aria-pressed='true'] {
+  color: white;
+  border-color: #2865e7;
+  box-shadow:
+    0 3px 7px #1e50d01a,
+    inset 1px 1px 2px #e2fbff3d;
+  background:
+    radial-gradient(ellipse at 5% 0, #3f86f9 0, transparent 78%),
+    linear-gradient(108deg, #1260d4, #2548cc);
+}
+.passage-steps button[aria-pressed='true'] i {
+  border-color: #c0e0fc7a;
+  background: #ffffff20;
+}
+.passage-steps button[aria-pressed='true']:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.passage-steps button:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+.passage-help {
+  flex-wrap: wrap;
+  gap: 3px 9px;
+}
+.passage-help span {
+  flex: 1 1 270px;
+}
+.passage-help button {
+  min-height: 32px;
+}
+.passage-info {
+  padding: 12px 15px;
+}
+.passage-info > div {
+  color: #154bbe;
+  margin-bottom: 3px;
+}
+.passage-info > div b {
+  flex: 1;
+}
+.passage-info > span {
+  display: block;
+  font-size: 13px;
+}
+@container (max-width:425px) {
+  .passage-title {
+    gap: 9px;
+    padding: 11px 12px;
+  }
+  .passage-title .passage-bar {
+    display: none;
+  }
+  .passage-overview > span:first-child {
+    font-size: 13px;
+  }
+  .passage-overview strong {
+    margin-left: 2px;
+  }
+  .passage-clock {
+    width: 32px;
+    height: 32px;
+  }
+  .passage-panel {
+    padding: 0 12px 12px;
+  }
+  .passage-panel p {
+    font-size: 12px;
+  }
+  .passage-presets button {
+    min-height: 34px;
+  }
+}
+@container (max-width:307px) {
+  .passage-title {
+    gap: 6px;
+    padding: 10px;
+  }
+  .passage-clock {
+    display: none;
+  }
+  .passage-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .passage-steps button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .passage-steps i {
+    width: 14px;
+    height: 14px;
+  }
+  .passage-selection b,
+  .passage-selection > span {
+    font-size: 11.5px;
+  }
+}

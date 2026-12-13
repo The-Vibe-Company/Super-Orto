@@ -294,6 +294,37 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     )
     expect(await (await api.get(discussions + '/count')).json()).toEqual({ unread: 1, urgent: 1 })
     expect((await (await api.get(link)).json()).messages).toHaveLength(2)
+    const second = await (
+      await api.post(root + '/patients', { data: { firstName: 'Ami', lastName: 'Exemple' } })
+    ).json()
+    // Two different team members try to reserve the same practitioner at once.
+    const alternating = {
+      day: now().startOf('week').plus({ weeks: 12 }).toISODate()!,
+      minute: 540,
+      length: 30,
+      kind: 'Contrôle',
+      practitionerId: (await (await api.get('/api/me')).json()).user.id,
+      passages: [
+        { start: 0, end: 10 },
+        { start: 20, end: 30 },
+      ],
+    }
+    const requests = await Promise.all(
+      [api, guest.api].map((client, i) =>
+        client.post(root + '/visits', {
+          data: { slot: { ...alternating, chair: i + 1, patientId: i ? second.id : person.id } },
+        }),
+      ),
+    )
+    expect(requests.map((r) => r.status()).sort()).toEqual([201, 409])
+    const free = requests[0].status() === 201 ? 2 : 1
+    const delayed = {
+      ...alternating,
+      chair: free,
+      patientId: free === 2 ? second.id : person.id,
+      passages: [{ start: 10, end: 20 }],
+    }
+    expect((await guest.api.post(root + '/visits', { data: { slot: delayed } })).status()).toBe(201)
     expect(
       (
         await api.patch(root + '/members', {
@@ -302,9 +333,11 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
       ).status(),
     ).toBe(200)
     expect((await guest.api.get(discussions + '/' + privateNote.id)).status()).toBe(200)
-    const second = await (
-      await api.post(root + '/patients', { data: { firstName: 'Ami', lastName: 'Exemple' } })
-    ).json()
+    const assigned = await api.post(root + '/visits', {
+      data: { slot: { ...delayed, minute: 650, practitionerId: who } },
+    })
+    expect(assigned.status()).toBe(201)
+    const [laterVisit] = await assigned.json()
     expect(
       (
         await api.post(root + '/households', {
@@ -367,6 +400,12 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
       ).status(),
     ).toBe(200)
     expect((await guest.api.get(dossier)).status()).toBe(404)
+    const retained = await (await api.get(root + '/visits')).json()
+    expect(retained.find((v: { id: string }) => v.id === laterVisit.id)).toMatchObject({
+      practitionerId: null,
+      passages: null,
+      version: laterVisit.version + 1,
+    })
     expect((await (await api.get(root)).json()).settings.staff).toBeUndefined()
   } finally {
     await removeTestAccount(guest)

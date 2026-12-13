@@ -1,4 +1,7 @@
-import { reasonFor, reasonNames } from '../../shared/reasons'
+import { reasonFor, reasonNames, plannedPassages } from '../../shared/reasons'
+import { splitTime } from '../../shared/passages'
+import { PassagePicker } from './PassagePicker'
+import { passageText } from '../lib/passageText'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -19,7 +22,14 @@ import {
 import { at, formatDay, capitalize, today } from '../../shared/dates'
 import { preferenceLabels, type Preference } from '../../shared/family'
 import type { Household } from '../../shared/households'
-import { groupDays, groupTime, type GroupMember, type GroupSearch } from '../../shared/groupVisits'
+import {
+  groupDays,
+  groupTime,
+  distributeGroup,
+  canRunTogether,
+  type GroupMember,
+  type GroupSearch,
+} from '../../shared/groupVisits'
 import { patientName, type PatientSummary } from '../../shared/models'
 import { timeText, type Slot, type Visit } from '../../shared/planning'
 import { iCalendar } from '../../shared/calendar'
@@ -49,7 +59,11 @@ const weekdays = [
 const durations = Array.from({ length: 47 }, (_, i) => 10 + i * 5)
 function appointmentKey(slots: Slot[]) {
   return slots
-    .map((s) => [s.day, s.minute, s.chair, s.patientId, s.length, s.practitionerId, s.kind].join('/'))
+    .map((s) =>
+      [s.day, s.minute, s.chair, s.patientId, s.length, s.practitionerId, s.kind, passageText(s)].join(
+        '/',
+      ),
+    )
     .join('|')
 }
 function Summary({ slots }: { slots: Slot[] }) {
@@ -75,6 +89,7 @@ function Summary({ slots }: { slots: Slot[] }) {
                 <small>
                   {s.kind} · {clinic.members.find((m) => m.id === s.practitionerId)?.name}
                 </small>
+                {splitTime(s) && <small>Passages · {passageText(s, s.minute)}</small>}
               </div>
               <small>Fauteuil {s.chair}</small>
             </div>
@@ -167,6 +182,7 @@ export function GroupPlanner({ home, members, onClose, onShare }: Props) {
         practitionerId: providers[i]?.id ?? '',
         kind,
         length: reasonFor(settings, kind).length,
+        passages: plannedPassages(settings, kind, reasonFor(settings, kind).length) ?? null,
         enabled: true,
       }
     }),
@@ -186,11 +202,12 @@ export function GroupPlanner({ home, members, onClose, onShare }: Props) {
     () =>
       choices
         .filter((c) => c.enabled)
-        .map(({ patientId, practitionerId, kind, length }) => ({
+        .map(({ patientId, practitionerId, kind, length, passages }) => ({
           patientId,
           practitionerId: parallel ? practitionerId : practitioner,
           kind,
           length,
+          passages,
         })),
     [choices, parallel, practitioner],
   )
@@ -204,10 +221,14 @@ export function GroupPlanner({ home, members, onClose, onShare }: Props) {
   const focus = days.find((d) => d.day === day) || days[0]
   const picked = focus?.options.find((s) => appointmentKey(s) === selected)
   const span = groupTime(requested, parallel)
-  const constrained = requested.length > Math.min(providers.length, settings.chairs)
+  const distribution = distributeGroup(
+    requested,
+    providers.map((m) => m.id),
+  )
+  const constrained = requested.length > settings.chairs || !distribution
   const providerConflict =
     requested.some(({ practitionerId }) => !providers.some((p) => p.id === practitionerId)) ||
-    (parallel && new Set(requested.map((r) => r.practitionerId)).size !== requested.length)
+    (parallel && !canRunTogether(requested))
   function reset() {
     select('')
     changeDay('')
@@ -220,7 +241,7 @@ export function GroupPlanner({ home, members, onClose, onShare }: Props) {
       setChoices(
         choices.map((c) => ({
           ...c,
-          practitionerId: providers[requested.findIndex((m) => m.patientId === c.patientId)]?.id ?? '',
+          practitionerId: distribution?.find((m) => m.patientId === c.patientId)?.practitionerId ?? '',
         })),
       )
   }
@@ -303,9 +324,11 @@ export function GroupPlanner({ home, members, onClose, onShare }: Props) {
           </div>
           <p className="hint">
             {constrained
-              ? 'Les visites en parallèle demandent un praticien et un fauteuil par personne.'
+              ? requested.length > settings.chairs
+                ? 'Les visites en parallèle demandent un fauteuil par personne.'
+                : 'Pour arriver ensemble, ajoutez un praticien ou décalez ses passages ci-dessous.'
               : parallel
-                ? 'Même heure d’arrivée, un binôme praticien et fauteuil par patient.'
+                ? 'Même heure d’arrivée, un fauteuil par patient. Les passages d’un même praticien doivent être distincts.'
                 : 'Un seul praticien et un même fauteuil pour tout le groupe.'}
           </p>
           {!parallel && (
@@ -391,7 +414,12 @@ export function GroupPlanner({ home, members, onClose, onShare }: Props) {
                           value={c.kind}
                           onChange={(e) => {
                             const kind = e.target.value as Slot['kind']
-                            change(i, { kind, length: reasonFor(settings, kind).length })
+                            const length = reasonFor(settings, kind).length
+                            change(i, {
+                              kind,
+                              length,
+                              passages: plannedPassages(settings, kind, length) ?? null,
+                            })
                           }}
                         >
                           {reasonNames(settings, c.kind).map((k) => (
@@ -401,7 +429,7 @@ export function GroupPlanner({ home, members, onClose, onShare }: Props) {
                         <select
                           aria-label={'Durée pour ' + name}
                           value={c.length}
-                          onChange={(e) => change(i, { length: Number(e.target.value) })}
+                          onChange={(e) => change(i, { length: Number(e.target.value), passages: null })}
                         >
                           {durations.map((n) => (
                             <option value={n} key={n}>
@@ -410,6 +438,11 @@ export function GroupPlanner({ home, members, onClose, onShare }: Props) {
                           ))}
                         </select>
                       </div>
+                      <PassagePicker
+                        value={c}
+                        change={(passages) => change(i, { passages })}
+                        template={plannedPassages(settings, c.kind, c.length)}
+                      />
                       {parallel && (
                         <select
                           aria-label={'Praticien pour ' + name}
@@ -486,8 +519,7 @@ export function GroupPlanner({ home, members, onClose, onShare }: Props) {
             <p className="hint">Réduisez le groupe ou choisissez des visites à la suite.</p>
           ) : providerConflict ? (
             <p className="warning-line">
-              Choisissez un praticien disponible pour chaque patient. Les visites en parallèle demandent
-              des praticiens distincts.
+              Choisissez un praticien disponible pour chaque patient ou décalez ses passages.
             </p>
           ) : !focus ? (
             <div className="siblings-empty">
@@ -512,7 +544,7 @@ export function GroupPlanner({ home, members, onClose, onShare }: Props) {
                     type="button"
                     key={d.day}
                     aria-pressed={d.day === focus.day}
-                    aria-label={formatDay(d.day, 'cccc d LLLL')}
+                    title={formatDay(d.day, 'cccc d LLLL yyyy')}
                     onClick={() => {
                       changeDay(d.day)
                       select('')

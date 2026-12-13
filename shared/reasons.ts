@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { passagesSchema, timingFits, splitTime } from './passages.ts'
 
 // Appointment records keep their own label and duration. A catalogue change
 // only supplies new defaults and a consistent tint for the whole practice.
@@ -45,9 +46,11 @@ export const reasonSchema = z
     name: reasonName,
     length: z.number().int().min(10).max(240).multipleOf(5),
     color: z.enum(reasonColors),
+    passages: passagesSchema.nullish(),
     hidden: z.boolean().default(false),
   })
   .strict()
+  .refine(timingFits, 'Les passages doivent tenir dans la durée du rendez-vous.')
 export type Reason = z.output<typeof reasonSchema>
 type Preferences = { motifs?: Reason[] }
 export const builtIn = (name: string): name is (typeof baseReasons)[number] =>
@@ -116,12 +119,19 @@ export function allowedReason({ motifs = [] }: Preferences, name: string, existi
     motifs.some((m) => m.name === name && (!m.hidden || m.name === existing))
   )
 }
+// A changed duration starts with a full reservation. Never stretch an existing
+// pattern to fit a different interval or re-apply a new default to an old visit.
+export function plannedPassages({ motifs }: Preferences, kind: string, length: number) {
+  const item = motifs?.find((m) => m.name === kind && m.length === length)
+  return item && splitTime(item) ? item.passages : undefined
+}
 // Only custom entries and changed defaults need storing.
 export function updateCatalogue({ motifs = [] }: Preferences, next: Reason) {
   const rest = motifs.filter((m) => m.name !== next.name)
   if (
     builtIn(next.name) &&
     !next.hidden &&
+    !splitTime(next) &&
     next.color === visitKinds[next.name].color &&
     next.length === visitKinds[next.name].length
   )

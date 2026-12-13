@@ -1,4 +1,6 @@
 import { periodsOn, covers } from './hours.ts'
+import { doctorOverlap } from './passages.ts'
+import { plannedPassages } from './reasons.ts'
 import { z } from 'zod'
 import { at, today } from './dates.ts'
 import type { Preference } from './family.ts'
@@ -29,11 +31,44 @@ export const groupSchema = z
           )
         : slots.every((s) => s.minute === slots[0].minute) &&
           new Set(slots.map((s) => s.chair)).size === slots.length &&
-          new Set(slots.map((s) => s.practitionerId)).size === slots.length,
+          canRunTogether(slots),
     { message: 'Vérifiez les horaires, les fauteuils et les praticiens du groupe.' },
   )
 export type GroupRequest = z.output<typeof groupSchema>
-export type GroupMember = Pick<Slot, 'kind' | 'length'> & { patientId: string; practitionerId: string }
+export type GroupMember = Pick<Slot, 'kind' | 'length' | 'passages'> & {
+  patientId: string
+  practitionerId: string
+}
+export function canRunTogether(members: Pick<Slot, 'length' | 'passages' | 'practitionerId'>[]) {
+  return members.every((m, i) =>
+    members
+      .slice(0, i)
+      .every(
+        (other) =>
+          m.practitionerId !== other.practitionerId ||
+          !doctorOverlap({ ...m, minute: 0 }, { ...other, minute: 0 }),
+      ),
+  )
+}
+// For up to six people, try different practitioners first. Reuse an assigned
+// practitioner only where the family has chosen compatible visit patterns.
+export function distributeGroup(members: GroupMember[], practitioners: string[]) {
+  if (members.length > 6) return null
+  const ids = [...new Set(practitioners)].slice(0, members.length)
+  const placed: GroupMember[] = []
+  function assign(i: number): boolean {
+    if (i === members.length) return true
+    const assigned = new Set(placed.map((p) => p.practitionerId))
+    const next = ids.find((id) => !assigned.has(id))
+    for (const id of next ? [next, ...assigned] : assigned) {
+      placed.push({ ...members[i], practitionerId: id })
+      if (canRunTogether(placed) && assign(i + 1)) return true
+      placed.pop()
+    }
+    return false
+  }
+  return assign(0) ? placed : null
+}
 export type GroupSearch = {
   from: string
   mode: GroupRequest['mode']
@@ -86,6 +121,9 @@ export function groupDays(
   time = currentMinute(),
 ): GroupDay[] {
   const parallel = search.mode === 'parallel'
+  members = members.map((m) =>
+    m.passages === undefined ? { ...m, passages: plannedPassages(settings, m.kind, m.length) } : m,
+  )
   const first = at(search.from < firstDay ? firstDay : search.from)
   const duration = groupTime(members, parallel)
   if (
@@ -97,7 +135,7 @@ export function groupDays(
       (m) => !m.practitionerId || !Number.isInteger(m.length) || m.length < 10 || m.length > 240,
     ) ||
     new Set(members.map((m) => m.patientId)).size !== members.length ||
-    new Set(members.map((m) => m.practitionerId)).size !== (parallel ? members.length : 1)
+    (parallel ? !canRunTogether(members) : new Set(members.map((m) => m.practitionerId)).size !== 1)
   )
     return []
   const chairs =

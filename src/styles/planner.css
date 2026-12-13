@@ -526,3 +526,30 @@
 .calendar-settings .agenda-legend + a {
   margin-top: 14px;
 }
+/* Right edge follows the same vertical time scale as the full chair reservation. */
+.studio .cal-event.split-time,
+.cal-event.split-time {
+  padding-right: 17px;
+}
+.cal-event .cal-passages {
+  position: absolute;
+  right: 4px;
+  inset-block: 3px;
+  width: 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #ffffffee;
+  box-shadow: 0 0 0 1px #0f256c1a;
+  pointer-events: none;
+}
+.cal-passages > i {
+  position: absolute;
+  inset-inline: 0;
+  border-radius: 3px;
+  background: currentColor;
+}
+.cal-event.tiny .cal-passages {
+  right: 3px;
+  inset-block: 1px;
+  width: 5px;
+}

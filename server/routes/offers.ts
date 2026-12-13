@@ -43,7 +43,7 @@ export async function publicChoices(db: PoolClient, l: Grant): Promise<PublicOff
   if (!rows.length) return []
   const days = Array.from(new Set(rows.flatMap((r) => r.choices.map((c) => c.day))))
   const visits = await db.query<Visit>(
-    `SELECT to_char(day,'YYYY-MM-DD') AS day,minute,length,chair,practitioner_id AS "practitionerId",patient_id AS "patientId",status
+    `SELECT to_char(day,'YYYY-MM-DD') AS day,minute,length,passages,chair,practitioner_id AS "practitionerId",patient_id AS "patientId",status
    FROM visits WHERE clinic_id=$1 AND day=ANY($2::date[]) AND status NOT IN ('cancelled','missed')`,
     [l.clinicId, days],
   )

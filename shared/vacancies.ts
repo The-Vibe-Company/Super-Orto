@@ -1,5 +1,6 @@
 import { at } from './dates.ts'
 import { gaps, periodsOn } from './hours.ts'
+import { blockedStarts, type Passages } from './passages.ts'
 import type { Settings } from './models.ts'
 import { fitsPreference, standardAvailability } from './offers.ts'
 import {
@@ -21,6 +22,7 @@ export type VacancyQuery = Pick<
   'length' | 'earliest' | 'latest' | 'days' | 'from' | 'until'
 > & {
   doctors: string[]
+  passages?: Passages | null
   chair?: number
   patientId?: string | null
 }
@@ -59,22 +61,24 @@ export function vacancyWeek(
     // are alternatives and must not be added together as bookable capacity.
     for (const practitionerId of new Set(doctors)) {
       const periods = periodsOn(settings, day, practitionerId)
+      const reserved = events
+        .filter((v) => v.practitionerId === practitionerId)
+        .flatMap((v) => blockedStarts(v, query))
       for (const chair of chairs) {
+        // The chair and the patient remain busy for the entire appointment,
+        // even when a practitioner moves between several chairs.
         const busy = events
-          .filter(
-            (v) =>
-              v.chair === chair ||
-              v.practitionerId === practitionerId ||
-              (patientId && v.patientId === patientId),
-          )
-          .map((v) => ({ start: v.minute, end: v.minute + v.length }))
+          .filter((v) => v.chair === chair || (patientId && v.patientId === patientId))
+          .map((v) => ({ start: v.minute - length + 1, end: v.minute + v.length }))
+          .concat(reserved)
+          .sort((a, b) => a.start - b.start)
         const place = { chair, practitionerId }
         for (const work of periods) {
           const left = Math.max(min, work.start),
             right = Math.min(latest, work.end)
           if (left + length > right) continue
-          for (const gap of gaps(busy, left, right)) {
-            for (let t = Math.ceil(gap.start / 5) * 5; t + length <= gap.end; t += 5) {
+          for (const gap of gaps(busy, left, right - length + 1)) {
+            for (let t = Math.ceil(gap.start / 5) * 5; t < gap.end; t += 5) {
               const options = byTime.get(t)
               if (options) options.push(place)
               else byTime.set(t, [place])

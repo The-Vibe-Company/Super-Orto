@@ -1,4 +1,6 @@
-import { reasonFor, reasonNames, allowedReason } from '../../shared/reasons'
+import { reasonFor, reasonNames, allowedReason, plannedPassages } from '../../shared/reasons'
+import type { Passages } from '../../shared/passages'
+import { PassagePicker, PassageInfo } from './PassagePicker'
 import { useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
@@ -141,6 +143,9 @@ function Explorer({
   const [length, resize] = useState<number>(
     initial?.availability?.length ?? preset?.length ?? reasonFor(settings, kind).length,
   )
+  const [passages, choosePassages] = useState<Passages | null>(
+    () => plannedPassages(settings, kind, length) ?? null,
+  )
   const [chair, setChair] = useState(initialChair)
   const [doctor, setDoctor] = useState(initial?.availability?.practitionerId || initialDoctor)
   const ranges =
@@ -179,6 +184,7 @@ function Explorer({
       earliest,
       latest,
       length,
+      passages,
       patientId,
       chair,
       doctors: doctor ? ids.filter((id) => id === doctor) : ids,
@@ -214,6 +220,7 @@ function Explorer({
     earliest,
     latest,
     length,
+    passages,
     patientId,
     chair,
     doctor,
@@ -231,7 +238,7 @@ function Explorer({
   const active =
     pick && dayChoices.find((s) => sameStart(s, pick) && s.options.some((o) => sameRoom(pick, o)))
   const slot: Slot | undefined =
-    pick && active && !stale ? { ...pick, kind, length, patientId, remark: '' } : undefined
+    pick && active && !stale ? { ...pick, kind, length, passages, patientId, remark: '' } : undefined
   const times = active
     ? dayChoices.filter((t) => Math.floor(t.minute / 60) === Math.floor(active.minute / 60))
     : []
@@ -337,6 +344,9 @@ function Explorer({
                 const value = e.target.value as Slot['kind']
                 setKind(value)
                 resize(reasonFor(settings, value).length)
+                choosePassages(
+                  plannedPassages(settings, value, reasonFor(settings, value).length) ?? null,
+                )
                 resetShelf()
               }}
             >
@@ -352,6 +362,7 @@ function Explorer({
               value={length}
               onChange={(e) => {
                 resize(+e.target.value)
+                choosePassages(null)
                 resetShelf()
               }}
             >
@@ -414,6 +425,14 @@ function Explorer({
               </button>
             )}
           </div>
+          <PassagePicker
+            value={{ length, passages }}
+            template={plannedPassages(settings, kind, length)}
+            change={(next) => {
+              choosePassages(next)
+              resetShelf()
+            }}
+          />
           {task && (
             <div className="vacancy-criteria">
               <AlarmClock size={16} />
@@ -553,6 +572,7 @@ function Explorer({
                       <Dial minute={slot.minute} />
                     </div>
                     <div className="vacancy-actions">
+                      <PassageInfo value={slot} minute={slot.minute} />
                       <div className="vacancy-subtitle">
                         <h2>Choisir l’heure</h2>
                         <button className="link" onClick={back}>
@@ -657,7 +677,14 @@ function Explorer({
                               setDoctor('')
                               choosePeriod(0)
                               setKind('Contrôle')
-                              resize(20)
+                              resize(reasonFor(settings, 'Contrôle').length)
+                              choosePassages(
+                                plannedPassages(
+                                  settings,
+                                  'Contrôle',
+                                  reasonFor(settings, 'Contrôle').length,
+                                ) ?? null,
+                              )
                               go(today)
                             }}
                           >

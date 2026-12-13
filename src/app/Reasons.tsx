@@ -28,6 +28,8 @@ import {
   type Reason,
 } from '../../shared/reasons'
 import { timeText } from '../../shared/planning'
+import { splitTime } from '../../shared/passages'
+import { PassageInfo, PassagePicker } from './PassagePicker'
 import { Confirm, ErrorBox, Modal } from '../components/Controls'
 import { useAction, useWorkspace, useWrite } from './context'
 import '../styles/reasons.css'
@@ -56,6 +58,19 @@ function Preview({ item }: { item: Reason }) {
             <small>
               {timeText(start)} – {timeText(start + duration)} · {duration} min
             </small>
+            {splitTime(item) && (
+              <i className="reason-passages">
+                {item.passages?.map((p) => (
+                  <i
+                    key={p.start}
+                    style={{
+                      top: (p.start / duration) * 100 + '%',
+                      height: ((p.end - p.start) / duration) * 100 + '%',
+                    }}
+                  />
+                ))}
+              </i>
+            )}
           </div>
         </div>
       </div>
@@ -104,7 +119,11 @@ function Editor({
   const defaults = original && builtIn(original.name) ? visitKinds[original.name] : null
   const old = version !== clinic.version && !busy
   function patch(next: Partial<Reason>) {
-    show((prev) => ({ ...prev, ...next }))
+    show((prev) => ({
+      ...prev,
+      ...(next.length !== undefined && next.length !== prev.length ? { passages: null } : {}),
+      ...next,
+    }))
     setError('')
   }
   async function persist(motif: Reason) {
@@ -227,9 +246,11 @@ function Editor({
             {defaults ? (
               <button
                 className="link inline-icon"
-                disabled={item.length === defaults.length && item.color === defaults.color}
+                disabled={
+                  item.length === defaults.length && item.color === defaults.color && !splitTime(item)
+                }
                 type="button"
-                onClick={() => patch(defaults)}
+                onClick={() => patch({ ...defaults, passages: null })}
               >
                 <RotateCcw size={15} />
                 Réglages d’origine
@@ -253,6 +274,7 @@ function Editor({
               leurs horaires.
             </p>
           </div>
+          <PassagePicker catalogue value={item} change={(passages) => patch({ passages })} />
           {(old || error) && (
             <div className="full">
               <ErrorBox
@@ -371,6 +393,7 @@ export function Reasons() {
                   {m.name}
                 </b>
                 {!builtIn(m.name) && <small>Cabinet</small>}
+                {splitTime(m) && <small>Passages</small>}
               </span>
               <span>
                 <Clock3 size={14} />
@@ -389,6 +412,7 @@ export function Reasons() {
                 Aperçu de l’agenda
               </div>
               <Preview item={selected} />
+              <PassageInfo value={selected} />
             </>
           )}
           <div className="reason-foot">

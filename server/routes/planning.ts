@@ -7,6 +7,7 @@ import { z } from 'zod'
 import type { PoolClient } from 'pg'
 import { clinicSettingsSchema, idSchema, versionSchema } from '../../shared/models.ts'
 import {
+  isFree,
   states,
   statusSchema,
   taskSchema,
@@ -23,7 +24,7 @@ import { activePatient } from './patients.ts'
 
 export const planningRouter = Router({ mergeParams: true })
 const fields = `id,patient_id AS "patientId",practitioner_id AS "practitionerId",to_char(day,'YYYY-MM-DD') AS day,
- ticket,called_at AS "calledAt",family_arrival AS "familyArrival",closure_id AS "closureId",minute,length,chair,kind,remark,status,version,arrived_at AS "arrivedAt",started_at AS "startedAt",ended_at AS "endedAt"`
+ ticket,called_at AS "calledAt",family_arrival AS "familyArrival",closure_id AS "closureId",minute,length,passages,chair,kind,remark,status,version,arrived_at AS "arrivedAt",started_at AS "startedAt",ended_at AS "endedAt"`
 const taskFields = `id,patient_id AS "patientId",assignee_id AS "assigneeId",title,category,detail,urgent,availability,
 to_char(due_on,'YYYY-MM-DD') AS "dueOn",done_at AS "doneAt",version,started_at AS "startedAt",
 series_id AS "seriesId",series_position AS "seriesPosition",series_length AS "seriesLength",cadence`
@@ -52,24 +53,39 @@ export async function member(
 }
 // The clinic row is locked until commit. Two requests cannot both claim a free interval.
 export async function assertFree(db: PoolClient, clinicId: string, v: Slot, id: string | null = null) {
-  const { rows } = await db.query(
-    `SELECT chair,patient_id FROM visits WHERE clinic_id=$1 AND day=$2
+  // All writers hold the clinic's schedule lock. Several overlapping chair
+  // reservations can now refer to one practitioner, so check every candidate.
+  const { rows } = await db.query<Visit>(
+    `SELECT ${fields} FROM visits WHERE clinic_id=$1 AND day=$2
     AND minute < $3 AND minute+length > $4 AND status NOT IN ('cancelled','missed')
-    AND (chair=$5 OR patient_id=$6 OR practitioner_id=$7) AND id IS DISTINCT FROM $8 LIMIT 1`,
+    AND (chair=$5 OR patient_id=$6 OR practitioner_id=$7) AND id IS DISTINCT FROM $8
+    ORDER BY (patient_id=$6) DESC NULLS LAST,(chair=$5) DESC,minute,chair`,
     [clinicId, v.day, v.minute + v.length, v.minute, v.chair, v.patientId, v.practitionerId, id],
   )
-  if (rows.length) {
+  const other = rows.find((row) => !isFree(v, row))
+  if (other) {
     const reason =
-      v.patientId && rows[0].patient_id === v.patientId
+      v.patientId && other.patientId === v.patientId
         ? 'Ce patient a déjà un rendez-vous'
-        : rows[0].chair === v.chair
+        : other.chair === v.chair
           ? 'Ce fauteuil est déjà réservé'
           : 'Ce praticien est déjà réservé'
     throw new HttpError(409, reason + ' sur ce créneau le ' + at(v.day).toFormat('dd/LL/yyyy') + '.')
   }
 }
 function slotValues(clinicId: string, s: Slot) {
-  return [clinicId, s.patientId, s.practitionerId, s.day, s.minute, s.length, s.chair, s.kind, s.remark]
+  return [
+    clinicId,
+    s.patientId,
+    s.practitionerId,
+    s.day,
+    s.minute,
+    s.length,
+    s.chair,
+    s.kind,
+    s.remark,
+    s.passages ? JSON.stringify(s.passages) : null,
+  ]
 }
 export async function finishWaiting(
   db: PoolClient,
@@ -91,11 +107,11 @@ export async function insertVisit(
 ) {
   await assertFree(db, clinicId, v)
   const { rows } = await db.query(
-    `INSERT INTO visits(clinic_id,patient_id,practitioner_id,day,minute,length,chair,kind,remark,status,arrived_at,started_at,ended_at)
-  VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,
-    CASE WHEN $10 IN ('waiting','seated','done') THEN now()-interval '8 minutes' END,
-    CASE WHEN $10 IN ('seated','done') THEN now()-interval '4 minutes' END,
-    CASE WHEN $10='done' THEN now() END)
+    `INSERT INTO visits(clinic_id,patient_id,practitioner_id,day,minute,length,chair,kind,remark,passages,status,arrived_at,started_at,ended_at)
+  VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,
+    CASE WHEN $11 IN ('waiting','seated','done') THEN now()-interval '8 minutes' END,
+    CASE WHEN $11 IN ('seated','done') THEN now()-interval '4 minutes' END,
+    CASE WHEN $11='done' THEN now() END)
   RETURNING ${fields}`,
     [...slotValues(clinicId, v), status],
   )
@@ -181,9 +197,9 @@ planningRouter.put('/visits/:id', async (req, res) => {
     requirePresence(settings, slot)
     await assertFree(db, clinicId, slot, id)
     const { rows } = await db.query(
-      `UPDATE visits SET closure_id=NULL,practitioner_id=$3,day=$4,minute=$5,length=$6,chair=$7,kind=$8,remark=$9,
+      `UPDATE visits SET closure_id=NULL,practitioner_id=$3,day=$4,minute=$5,length=$6,chair=$7,kind=$8,remark=$9,passages=$10,
         updated_at=now(),version=version+1,status='scheduled',arrived_at=NULL,started_at=NULL,ended_at=NULL
-        WHERE clinic_id=$1 AND patient_id IS NOT DISTINCT FROM $2 AND id=$10 AND version=$11
+        WHERE clinic_id=$1 AND patient_id IS NOT DISTINCT FROM $2 AND id=$11 AND version=$12
         AND status IN ('scheduled','confirmed','cancelled','missed') RETURNING ${fields}`,
       [...slotValues(clinicId, slot), id, version],
     )

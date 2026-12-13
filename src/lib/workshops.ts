@@ -46,7 +46,7 @@ export const workshops = [
         instruction:
           'Ouvrez « Planifier ensemble » et regardez les horaires proposés. Fermez sans réserver.',
         result:
-          'Les rendez-vous peuvent se suivre ou commencer en même temps si deux praticiens et deux fauteuils sont libres.',
+          'Avec deux fauteuils et des passages décalés, les deux enfants peuvent arriver ensemble. Vous pouvez aussi les recevoir à la suite.',
       },
     ],
   },

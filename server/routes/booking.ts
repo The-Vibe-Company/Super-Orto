@@ -23,6 +23,7 @@ import {
 } from '../../shared/booking.ts'
 import { activePatient, insertPatient } from './patients.ts'
 import { insertVisit, member, calendarLock, scheduleLock } from './planning.ts'
+import { doctorTimes, type Timed } from '../../shared/passages.ts'
 import { digest } from './familyGrant.ts'
 
 export const bookingPublic = Router()
@@ -192,10 +193,10 @@ async function available(db: PoolClient, slug: string, lock = false) {
   const config = portalSchema.parse(row.settings)
   const calendar = await withStaff(db, row.id, clinicSettingsSchema.parse(row.calendar))
   const first = today()
-  const { rows: busy } = await db.query(
-    `SELECT to_char(day,'YYYY-MM-DD') AS day,minute,length FROM visits
+  const { rows: busy } = await db.query<Timed & { day: string }>(
+    `SELECT to_char(day,'YYYY-MM-DD') AS day,minute,length,CASE WHEN chair=$5 THEN NULL ELSE passages END AS passages FROM visits
     WHERE clinic_id=$1 AND day BETWEEN $2 AND $3 AND (practitioner_id=$4 OR chair=$5) AND status NOT IN ('cancelled','missed')
-    UNION ALL SELECT to_char(day,'YYYY-MM-DD'),minute,length FROM booking_requests
+    UNION ALL SELECT to_char(day,'YYYY-MM-DD'),minute,length,NULL::jsonb FROM booking_requests
     WHERE clinic_id=$1 AND day BETWEEN $2 AND $3 AND state='pending'`,
     [
       row.id,
@@ -211,7 +212,16 @@ async function available(db: PoolClient, slug: string, lock = false) {
     introduction: config.introduction,
     length: config.length,
     version: row.version,
-    slots: offeredSlots(config, calendar, busy, first),
+    // The prospective first visit reserves the full slot. Never expose a
+    // chair, a name or the internal distribution of practitioner time.
+    slots: offeredSlots(
+      config,
+      calendar,
+      busy.flatMap((v) =>
+        doctorTimes(v).map(({ start, end }) => ({ day: v.day, minute: start, length: end - start })),
+      ),
+      first,
+    ),
   }
   return { clinicId: row.id, config, publicInfo }
 }

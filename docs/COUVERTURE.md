@@ -76,6 +76,25 @@ Le responsable ouvre [Paramètres → Motifs](https://super-orto-production.up.r
 
 Pour essayer le raccourci, créer « Suivi numérique » avec une durée de 35 minutes. Saisir « RDV suivi numérique Louise mardi à 14 h » dans Ctrl K ou ⌘ K. Ajouter « 45 min » pour ajuster uniquement cette séance. Une modification ultérieure du motif ne déplace aucun rendez-vous. La première visite publique a sa propre configuration.
 
+### Organiser les passages du praticien
+
+Par défaut, un praticien affecté à un rendez-vous est réservé pendant toute sa durée. Les [disponibilités](https://super-orto-production.up.railway.app/demo?module=disponibilites), le formulaire de rendez-vous et les réservations en famille permettent de sélectionner ses passages par tranches de cinq minutes. Le fauteuil et le patient restent réservés du début à la fin. Les horaires du cabinet et les plages de présence du praticien doivent toujours couvrir la séance entière dans les suggestions.
+
+Pour essayer, ouvrir « Familles → Foyers → Planifier ensemble » dans le [cabinet fictif](https://super-orto-production.up.railway.app/demo?module=familles). Préparer les deux séances suivantes avec un seul praticien.
+
+| Patient | Durée | Temps praticien | Exemple pour une arrivée à 9 h |
+|---|---|---|---|
+| Jade | 40 min | 10 min au début et 10 min à la fin | Fauteuil 1, passages de 9 h à 9 h 10 puis de 9 h 30 à 9 h 40 |
+| Zoé | 30 min | Décocher les 10 premières minutes | Fauteuil 2, passage de 9 h 10 à 9 h 30 |
+
+Choisir « En parallèle » et un horaire libre. Les deux rendez-vous sont créés ensemble. Le contrôle des places est refait à la validation, y compris si un autre membre de l’équipe vient de réserver. Cette répartition décrit des horaires. Elle ne prescrit ni soin ni délégation d’acte.
+
+Le responsable peut enregistrer ces passages dans un motif. Les nouvelles séances reprennent le modèle à durée identique. Un changement de durée dans le formulaire rétablit la séance entière. Les rendez-vous déjà pris conservent leurs passages quand le motif change. Les demandes de première visite en ligne réservent toujours la séance entière, et les pages destinées aux familles ne donnent aucun détail sur le temps praticien.
+
+Le planning PDF de l’équipe montre les heures de passage. Le CSV les indique dans « Passages praticien » lorsqu’au moins une séance est fractionnée. Cette colonne peut compléter le modèle de reprise des rendez-vous, par exemple avec `09:00-09:10 / 09:30-09:40` pour un rendez-vous à 9 h de 40 minutes. Laisser la colonne vide réserve toute la séance. Le CSV simplifié de l’agenda ne contient ni les références de dossier ni les motifs requis par la reprise. Le calendrier iCalendar reste limité aux horaires complets.
+
+La distinction entre durée au fauteuil et passages du praticien est également documentée dans [OrthoTrac](https://help.carestreamdental.com/rh/web/server/OrthoTrac/projects_responsive/OH_OR215/ScDrTime.htm) et [Ortho2](https://help.ortho2.com/scheduling/about_yourschedule).
+
 ### Relire un dossier et préparer une transmission
 
 Ouvrir la [chronologie de la démo](https://super-orto-production.up.railway.app/demo?module=chronologie) ou cliquer sur « Voir la chronologie » dans un dossier. On peut aussi saisir « Chronologie Louise » dans Ctrl K ou ⌘ K. Le graphique regroupe les événements par période. Cliquer sur une barre pour choisir la période puis sur une rubrique pour réduire la sélection. La recherche porte également sur le texte des notes accessibles. Les rendez-vous à venir dès demain ont une vue séparée. « Tout » inclut toutes les dates.

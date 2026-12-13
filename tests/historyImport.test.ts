@@ -13,6 +13,7 @@ import {
   reviewVisits,
 } from '../src/lib/historyCsv.ts'
 import { now } from '../shared/dates.ts'
+import { csvPassages } from '../src/lib/passageText.ts'
 const patient: Identifiers = {
   id: randomUUID(),
   number: 56,
@@ -34,6 +35,40 @@ const clinic = {
   ],
   settings: clinicSettingsSchema.parse({}),
 }
+test('La reprise conserve les passages explicites, vérifie les plages et laisse les anciennes séances entières', () => {
+  const day = now().startOf('week').plus({ weeks: 2 }).toISODate()!
+  const check = (windows: string, staff = 'Anne Eté') =>
+    reviewVisits(
+      parseVisits(
+        [
+          'N° patient;Date;Heure;Durée;Motif;Fauteuil;Praticien;Passages praticien',
+          'ab-030;' + day + ';9h;30;Controle;1;Anne Eté;9h – 9h10 · 9h20 - 09:30',
+          'ea-031;' + day + ';9h;30;Contrôle;2;' + staff + ';' + windows,
+        ].join('\n'),
+      ),
+      patients,
+      clinic,
+      [],
+    )
+  const [a, b] = check('09:10-09:20')
+  assert.equal(a.error, '')
+  assert.equal(b.error, '')
+  assert.equal(csvPassages(a.record!.slot), '09:00-09:10 / 09:20-09:30')
+  assert.equal(csvPassages(b.record!.slot), '09:10-09:20')
+  assert.deepEqual(b.record?.slot.passages, [{ start: 10, end: 20 }])
+  assert.match(check('')[1].error, /Praticien déjà/)
+  assert.match(check(csvPassages(a.record!.slot))[1].error, /Praticien déjà/)
+  assert.match(check('9h10-9h20', '')[1].error, /Indiquez le praticien/)
+  for (const raw of [
+    '9h',
+    '09:10-09:16',
+    '09:10-09:35',
+    '9h20-9h10',
+    '9h10-9h15 /',
+    '9h10-9h20 | 9h15-9h25',
+  ])
+    assert.match(check(raw)[1].error, /Vérifiez les passages/)
+})
 test('Les dossiers historiques sont résolus sans ambiguïté et toutes les indications doivent concorder', () => {
   const header = 'Référence source;N° Super Orto;Prénom;Nom;Naissance;Date;Note;Catégorie;Auteur'
   const row = ';;Leo;Noel;14/7/2011;02/04/2022;Démonstration;Bilan;Dr Exemple'

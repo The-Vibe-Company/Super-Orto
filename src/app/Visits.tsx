@@ -1,4 +1,5 @@
-import { reasonFor, reasonNames } from '../../shared/reasons'
+import { plannedPassages, reasonFor, reasonNames } from '../../shared/reasons'
+import { PassageInfo, PassagePicker } from './PassagePicker'
 import { duringAbsence } from '../../shared/hours'
 import { SlotSearch } from './SlotSearch'
 import type { TaskRef } from '../../shared/offers'
@@ -88,6 +89,14 @@ export function VisitForm({
       chair: draft.chair ?? edit?.chair ?? 1,
       remark: draft.remark ?? edit?.remark ?? '',
     }
+    if (base.practitionerId && kind !== 'Indisponibilité') {
+      base.passages =
+        draft.passages !== undefined
+          ? draft.passages
+          : edit
+            ? edit.passages
+            : plannedPassages(settings, kind, base.length)
+    }
     if (!edit && draft.minute === undefined) {
       return (
         suggestSlots(
@@ -106,7 +115,14 @@ export function VisitForm({
   const [count, setCount] = useState(1),
     [interval, setInterval] = useState(4)
   const update = (patch: Partial<Slot>) => {
-    set((v) => ({ ...v, ...patch }))
+    set((v) => {
+      const next = { ...v, ...patch }
+      if (!next.practitionerId || next.kind === 'Indisponibilité') next.passages = null
+      else if (v.kind !== next.kind || (!v.practitionerId && !edit))
+        next.passages = plannedPassages(settings, next.kind, next.length)
+      else if (next.length !== v.length) next.passages = null
+      return next
+    })
     setError('')
   }
   const block = values.kind === 'Indisponibilité'
@@ -126,7 +142,7 @@ export function VisitForm({
       return
     }
     void run(async () => {
-      const slot = block ? { ...values, patientId: null } : values
+      const slot = block ? { ...values, patientId: null, passages: null } : values
       const first = edit
         ? await write<Visit>('/visits/' + edit.id, 'PUT', { slot, version: edit.version, requestId })
         : (await write<Visit[]>('/visits', 'POST', { slot, count, interval, task }))[0]
@@ -287,6 +303,14 @@ export function VisitForm({
             )}
           </div>
         )}
+        {!block && values.practitionerId && (
+          <PassagePicker
+            value={values}
+            minute={values.minute}
+            template={plannedPassages(settings, values.kind, values.length)}
+            change={(passages) => update({ passages })}
+          />
+        )}
         {overlap || tooLate || absence ? (
           <div className="full">
             <ErrorBox
@@ -298,7 +322,11 @@ export function VisitForm({
                   : overlap
                     ? 'Créneau déjà pris le ' +
                       formatDay(overlap.day) +
-                      ' pour ce fauteuil, ce patient ou ce praticien.'
+                      (overlap.patientId && overlap.patientId === values.patientId
+                        ? ' pour ce patient.'
+                        : overlap.chair === values.chair
+                          ? ' pour ce fauteuil.'
+                          : ' pour ce praticien. Vérifiez les heures de passage.')
                     : 'Le créneau doit se terminer à 22 h au plus tard.'
               }
             />
@@ -478,6 +506,7 @@ export function VisitDetails({
             </span>
           )}
         </div>
+        {p && practitioner && <PassageInfo value={v} minute={v.minute} />}
         {p && <VisitLab visit={v} onClose={onClose} />}
         <ErrorBox error={error} />
         {!p?.archivedAt && (

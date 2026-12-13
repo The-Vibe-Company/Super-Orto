@@ -563,3 +563,19 @@
     transition: none;
   }
 }
+.reason-passages {
+  position: absolute;
+  right: 5px;
+  inset-block: 6px;
+  width: 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #0b26741a;
+  background: #fff;
+}
+.reason-passages > i {
+  position: absolute;
+  inset-inline: 0;
+  border-radius: 4px;
+  background: currentColor;
+}

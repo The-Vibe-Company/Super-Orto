@@ -139,7 +139,7 @@ transferHistoryRouter.post('/transfer/import/visits', async (req, res) => {
     const practitioners = new Set(staff.rows.map((r) => r.user_id))
     const events = await db.query<Occupied>(
       `SELECT patient_id AS "patientId",practitioner_id AS "practitionerId",to_char(day,'YYYY-MM-DD') AS day,
-       minute,length,chair,kind,status FROM visits WHERE clinic_id=$1 AND day=ANY($2::date[])`,
+       minute,length,passages,chair,kind,status FROM visits WHERE clinic_id=$1 AND day=ANY($2::date[])`,
       [clinicId, [...new Set(rows.map((r) => r.slot.day))]],
     )
     const review = calendarReview(events.rows, settings)
@@ -152,10 +152,10 @@ transferHistoryRouter.post('/transfer/import/visits', async (req, res) => {
     const importId = await beginImport(db, req.ctx, 'visits', rows.length)
     // Historical statuses carry no fabricated arrival, chair time or end timestamp.
     await db.query(
-      `INSERT INTO visits(clinic_id,patient_id,practitioner_id,day,minute,length,chair,kind,remark,status,import_id)
-       SELECT $1,r."patientId",r."practitionerId",r.day,r.minute,r.length,r.chair,r.kind,r.remark,r.status,$3
+      `INSERT INTO visits(clinic_id,patient_id,practitioner_id,day,minute,length,chair,kind,remark,status,import_id,passages)
+       SELECT $1,r."patientId",r."practitionerId",r.day,r.minute,r.length,r.chair,r.kind,r.remark,r.status,$3,r.passages
        FROM jsonb_to_recordset($2::jsonb) AS r("patientId" uuid,"practitionerId" text,day date,
-          minute smallint,length smallint,chair smallint,kind text,remark text,status text)`,
+          minute smallint,length smallint,chair smallint,kind text,remark text,status text,passages jsonb)`,
       [clinicId, JSON.stringify(rows.map((r) => ({ ...r.slot, status: r.status }))), importId],
     )
     await logHistory(db, req.ctx, rows, 'Rendez-vous')

@@ -1,4 +1,5 @@
 import { covers, periodsOn } from './hours.ts'
+import { doctorOverlap, passagesSchema, timingFits } from './passages.ts'
 import { z } from 'zod'
 import type { Cadence } from './worklist.ts'
 import { at, now, today } from './dates.ts'
@@ -25,11 +26,15 @@ export const visitSchema = z
     day: daySchema,
     minute: z.number().int().min(360).max(1310),
     length: z.number().int().min(10).max(960),
+    passages: passagesSchema.nullish(),
     chair: z.number().int().min(1).max(6),
     kind: reasonName,
     remark: z.string().trim().max(800).default(''),
   })
   .strict()
+  .refine((v) => !v.passages || (!!v.patientId && !!v.practitionerId && timingFits(v)), {
+    message: 'Les passages nécessitent un patient et un praticien. Vérifiez la durée de la séance.',
+  })
   .refine((v) => v.minute + v.length <= 1320, { message: 'Le rendez-vous doit se terminer avant 22 h.' })
   .refine((v) => (v.kind === 'Indisponibilité') === (v.patientId === null), {
     message: 'Sélectionnez un patient pour ce rendez-vous.',
@@ -125,7 +130,7 @@ export const isFree = (a: Slot, b: Slot & Pick<Visit, 'status'>) =>
   a.minute + a.length <= b.minute ||
   (a.chair !== b.chair &&
     (!a.patientId || a.patientId !== b.patientId) &&
-    (!a.practitionerId || a.practitionerId !== b.practitionerId))
+    (!a.practitionerId || a.practitionerId !== b.practitionerId || !doctorOverlap(a, b)))
 export function inOpeningHours(slot: Slot, s: Settings) {
   return covers(periodsOn(s, slot.day, slot.practitionerId), slot.minute, slot.minute + slot.length)
 }

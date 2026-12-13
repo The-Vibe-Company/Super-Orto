@@ -2,6 +2,8 @@ import { reasonFor, reasonNames, reasonKey } from '../../shared/reasons.ts'
 import { formatDay, now, today } from '../../shared/dates.ts'
 import { noteKinds, patientName, plain, reference, type Clinic } from '../../shared/models.ts'
 import { states, suggestSlots, timeText, type Visit, type Slot } from '../../shared/planning.ts'
+import { csvPassages } from './passageText.ts'
+import { passagesSchema, splitTime, timingFits } from '../../shared/passages.ts'
 import {
   calendarReview,
   importVisitStates,
@@ -41,6 +43,7 @@ export const visitLabels = {
   kind: 'Motif',
   chair: 'Fauteuil',
   practitioner: 'Praticien',
+  passages: 'Passages praticien',
   status: 'Statut',
   remark: 'Commentaire',
 }
@@ -85,6 +88,7 @@ export const parseVisits = (raw: string) =>
     kind: ['type', 'libellé', 'type de rendez-vous'],
     chair: ['poste', 'n° fauteuil', 'salle'],
     practitioner: ['nom du praticien', 'orthodontiste', 'médecin'],
+    passages: ['passages du praticien', 'horaires praticien', 'horaires du praticien'],
     status: ['état', 'état du rdv'],
     remark: ['remarque', 'détails', 'note'],
   })
@@ -109,6 +113,17 @@ export function asTime(raw: string, duration = false) {
   if (!match) return NaN
   const minutes = Number(match[2] || match[3] || 0)
   return minutes > 59 ? NaN : Number(match[1]) * 60 + minutes
+}
+function asPassages(raw: string, minute: number, length: number) {
+  if (!raw) return null
+  const parsed = passagesSchema.safeParse(
+    raw.split(/[·/|]/).map((range) => {
+      const times = range.split(/[-–—]/)
+      if (times.length !== 2) return null
+      return { start: asTime(times[0].trim()) - minute, end: asTime(times[1].trim()) - minute }
+    }),
+  )
+  return parsed.success && timingFits({ length, passages: parsed.data }) ? parsed.data : undefined
 }
 export function matchKey(row: Record<BaseKey, string>): Match | null {
   const match = /^(?:P-?)?(\d+)$/i.exec(row.number)
@@ -247,6 +262,12 @@ export function reviewVisits(
       if (r.practitioner && staff.length !== 1)
         return 'Praticien inconnu ou ambigu. Vérifiez le nom ou l’adresse e-mail.'
       const chair = /^(?:fauteuil\s*)?(\d+)$/i.exec(r.chair)
+      const minute = asTime(r.minute)
+      const length = asTime(r.length, true)
+      const passages = asPassages(r.passages, minute, length)
+      if (passages === undefined)
+        return 'Vérifiez les passages du praticien. Pour 30 min à 9 h, indiquez par exemple 09:00-09:10 / 09:20-09:30.'
+      if (passages && !r.practitioner) return 'Indiquez le praticien qui effectue ces passages.'
       const result = visitRowSchema.safeParse({
         ...base,
         status,
@@ -254,8 +275,9 @@ export function reviewVisits(
           patientId: base.patientId,
           practitionerId: r.practitioner ? staff[0].id : null,
           day: normalizeDate(r.day),
-          minute: asTime(r.minute),
-          length: asTime(r.length, true),
+          minute,
+          length,
+          passages,
           kind,
           chair: chair ? Number(chair[1]) : NaN,
           remark: r.remark,
@@ -285,7 +307,8 @@ export function reviewVisits(
       ' · F' +
       r.slot.chair +
       ' · ' +
-      states[r.status],
+      states[r.status] +
+      (splitTime(r.slot) ? ' · Praticien ' + csvPassages(r.slot) : ''),
     check,
   )
 }
@@ -343,6 +366,7 @@ export function historyTemplate(
       'Motif',
       'Fauteuil',
       'Praticien',
+      'Passages praticien',
       'Statut',
       'Commentaire',
     ],
@@ -354,6 +378,7 @@ export function historyTemplate(
       next.length,
       next.kind,
       next.chair,
+      '',
       '',
       'Planifié',
       'Exemple de reprise',

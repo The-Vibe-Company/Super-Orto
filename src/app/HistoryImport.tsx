@@ -67,7 +67,7 @@ export function HistoryImport({ kind, close }: { kind: 'notes' | 'visits'; close
         Reliez chaque ligne par sa référence d’origine, son numéro Super Orto ou ses nom, prénom et date
         de naissance. Si plusieurs informations sont fournies, elles doivent toutes concorder.
         {kind === 'visits'
-          ? ' Utilisez les dates au format 15/06/2026 et les heures au format 09:30. Pour les rendez-vous passés, renseignez Terminé, Absent ou Annulé. Le praticien peut être indiqué par son nom ou son e-mail.'
+          ? ' Utilisez les dates au format 15/06/2026 et les heures au format 09:30. Pour les rendez-vous passés, renseignez Terminé, Absent ou Annulé. Indiquez le praticien par son nom ou son e-mail. La colonne facultative « Passages praticien » accepte des plages de cinq minutes, par exemple 09:00-09:10 / 09:20-09:30. Laissez-la vide pour réserver le praticien sur toute la séance.'
           : ' La catégorie par défaut est « Séance ». L’auteur d’origine sera signalé comme provenant de l’import.'}
         {!people && (
           <strong className="migration-tip">

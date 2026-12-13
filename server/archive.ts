@@ -28,7 +28,7 @@ const datasets: Dataset[] = [
   {
     source: 'visits',
     fields:
-      'id,patient_id,practitioner_id,day,minute,length,chair,kind,remark,status,arrived_at,started_at,ended_at,version,created_at,updated_at,ticket,called_at,family_arrival,closure_id,import_id',
+      'id,patient_id,practitioner_id,day,minute,length,chair,kind,remark,status,arrived_at,started_at,ended_at,version,created_at,updated_at,ticket,called_at,family_arrival,closure_id,import_id,passages',
     one: patient,
     spreadsheet: true,
   },

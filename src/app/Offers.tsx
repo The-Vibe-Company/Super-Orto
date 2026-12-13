@@ -1,4 +1,6 @@
-import { reasonFor, reasonNames } from '../../shared/reasons'
+import { reasonFor, reasonNames, plannedPassages } from '../../shared/reasons'
+import { splitTime } from '../../shared/passages'
+import { passageText } from '../lib/passageText'
 import { useState, Suspense, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -42,7 +44,13 @@ import { PatientPicker } from './PatientPicker'
 import '../styles/offers.css'
 
 const weekdays = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
-const slotLabel = (s: Slot) => dateLabel(s.day) + ' · ' + timeText(s.minute) + ' · F' + s.chair
+const slotLabel = (s: Slot) =>
+  dateLabel(s.day) +
+  ' · ' +
+  timeText(s.minute) +
+  ' · F' +
+  s.chair +
+  (splitTime(s) ? ' · Praticien ' + passageText(s, s.minute) : '')
 const key = (s: Slot) => s.day + '-' + s.minute
 const same = (a: Slot, b: Slot) => key(a) === key(b)
 export function AvailabilityFields({
@@ -420,6 +428,9 @@ export function OfferModal({
                       length: a.length,
                       patientId: p.id,
                       practitionerId: a.practitionerId,
+                      passages: a.practitionerId
+                        ? plannedPassages(clinic.settings, a.kind, a.length)
+                        : undefined,
                       remark: '',
                     })
                   }

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { splitTime } from '../../shared/passages'
+import { csvPassages, passageText } from '../lib/passageText'
 import {
   CalendarDays,
   CalendarOff,
@@ -134,11 +136,11 @@ export function CalendarExport({ range, heading, filter, title, onClose }: Expor
   const label = (v: Visit) =>
     v.patientId ? (names ? title(v) : 'Rendez-vous') : names ? title(v) : 'Plage bloquée'
   const columns = ['Horaire', 'Fauteuil', names ? 'Nom ou libellé' : 'Créneau', 'Praticien', 'État']
-  const rows = (v: Visit) => [
+  const rows = (v: Visit, withTimes: boolean) => [
     timeText(v.minute) + ' – ' + timeText(v.minute + v.length),
     chair(v),
     label(v),
-    provider(v),
+    provider(v) + (withTimes && splitTime(v) ? ' · ' + passageText(v, v.minute) : ''),
     v.patientId ? states[v.status] : 'Bloqué',
   ]
   function output(format: 'ics' | 'pdf' | 'csv') {
@@ -149,12 +151,21 @@ export function CalendarExport({ range, heading, filter, title, onClose }: Expor
           'text/calendar;charset=utf-8',
           filename + '.ics',
         )
-      if (format === 'csv')
+      if (format === 'csv') {
+        const detail = list.some(splitTime)
         download(
-          csv([['Date', ...columns], ...list.map((v) => [formatDay(v.day), ...rows(v)])]),
+          csv([
+            ['Date', ...columns, ...(detail ? ['Passages praticien'] : [])],
+            ...list.map((v) => [
+              formatDay(v.day),
+              ...rows(v, false),
+              ...(detail ? [csvPassages(v)] : []),
+            ]),
+          ]),
           'text/csv;charset=utf-8',
           filename + '.csv',
         )
+      }
       if (format === 'pdf')
         await downloadReport(
           {
@@ -165,7 +176,7 @@ export function CalendarExport({ range, heading, filter, title, onClose }: Expor
             blocks: [...groupVisits(list, (v) => v.day)].map(([key, events]) => ({
               heading: capitalize(formatDay(key, 'cccc d LLLL')),
               columns,
-              rows: events.map(rows),
+              rows: events.map((v) => rows(v, true)),
               widths: [19, 11, 30, 23, 17],
             })),
             notice: 'Horaires de Paris · Document de travail réservé à l’équipe du cabinet.',
