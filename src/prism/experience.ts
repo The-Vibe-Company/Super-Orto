@@ -19,7 +19,7 @@ export function mountSculpture(
     speed = 0,
     sampled = 0,
     budget = 0,
-    maxSize = 1220
+    quality = 0
   let active = true,
     moving = false,
     live = false,
@@ -33,6 +33,11 @@ export function mountSculpture(
   function wake() {
     if (!active || !engine || frame || outside || document.hidden) return
     frame = requestAnimationFrame(draw)
+  }
+  function visibility() {
+    last = 0
+    if (document.hidden) release()
+    else wake()
   }
   function stop() {
     if (!active) return
@@ -49,7 +54,7 @@ export function mountSculpture(
     window.removeEventListener('pointermove', look)
     window.removeEventListener('blur', release)
     window.removeEventListener('scroll', scroll)
-    document.removeEventListener('visibilitychange', wake)
+    document.removeEventListener('visibilitychange', visibility)
     engine?.dispose()
   }
   function fail() {
@@ -57,18 +62,42 @@ export function mountSculpture(
     stop()
     setState('fallback')
   }
+  let width = canvas.clientWidth
   function dimensions() {
+    width = canvas.clientWidth
+    wake()
+  }
+  function resolution() {
+    // When the user pauses, restore the full-resolution multi-bounce render.
+    const level = moving || drag ? quality : 0
+    const cap = [1220, 860, 635, 475][level]
     const target = Math.min(
-      maxSize,
-      Math.max(256, Math.round(canvas.clientWidth * Math.min(Math.max(1.55, devicePixelRatio), 2))),
+      cap,
+      Math.max(256, Math.round(width * Math.min(Math.max(1.55, devicePixelRatio), 2))),
     )
     if (canvas.width !== target || canvas.height !== target) canvas.width = canvas.height = target
-    wake()
+    return level >= 2
+  }
+  function sample(delta: number) {
+    if (slow || !moving || drag || !delta) return
+    if (++sampled === 1) return
+    budget += Math.min(190, delta)
+    if (sampled < (quality === 0 ? 5 : 10)) return
+    const mean = budget / (sampled - 1)
+    sampled = budget = 0
+    if (quality === 0 && mean >= 61) quality = 2
+    else if (quality < 3 && mean > 44) quality++
+    else if (quality === 3 && mean > 105) {
+      slow = true
+      freeze()
+      pause()
+    }
   }
   const resize = new ResizeObserver(dimensions)
   const observe = new IntersectionObserver(([entry]) => {
     outside = !entry.isIntersecting
     if (!outside) {
+      scroll()
       last = 0
       wake()
     } else release()
@@ -77,25 +106,12 @@ export function mountSculpture(
     frame = 0
     if (!engine || !active || outside || document.hidden) return
     const dt = last ? clamp((now - last) / 1000, 0.002, 0.083) : 0
-    if (moving && last && now - last < 24) {
+    // Don't queue more work if the last frame is still running on the GPU.
+    if (engine.pending() || (moving && !drag && last && now - last < 23)) {
       wake()
       return
     }
-    // A renderer that cannot keep up should stay responsive to deliberate
-    // input instead of queuing automatic frames in the background.
-    if (moving && last && sampled < 13 && !slow) {
-      if (++sampled > 3) budget += Math.min(180, now - last)
-      if (sampled === 13 && budget > 695) {
-        maxSize = 700
-        slow = true
-        moving = false
-        pause()
-        dimensions()
-      } else if (sampled === 13 && budget > 440) {
-        maxSize = 820
-        dimensions()
-      }
-    }
+    sample(last ? now - last : 0)
     last = now
     if (moving) elapsed += dt
     if (!drag && moving && Math.abs(speed) > 0.025) {
@@ -119,7 +135,7 @@ export function mountSculpture(
     pose.zoom = 1 - 0.195 * scroll + 0.015 * Math.sin(wave)
     pose.clock = elapsed
     pose.reveal = moving ? clamp((elapsed - change) * 1.25, 0, 1) : 1
-    engine.render(pose)
+    engine.render(pose, resolution())
     if (!live) {
       live = true
       setState('interactive')
@@ -171,11 +187,20 @@ export function mountSculpture(
     wake()
   }
   function release() {
-    dest.mx = dest.my = speed = 0
+    if (moving) dest.mx = dest.my = 0
+    speed = 0
     drag = null
+  }
+  function freeze() {
+    moving = false
+    release()
+    Object.assign(dest, angle)
+    change = -5
   }
   function reset() {
     release()
+    dest.mx = dest.my = 0
+    if (!moving) dest.scroll = 0
     dest.yaw = dest.pitch = 0
     angle.yaw %= Math.PI * 2
     if (angle.yaw > Math.PI) angle.yaw -= Math.PI * 2
@@ -210,7 +235,7 @@ export function mountSculpture(
       window.addEventListener('pointermove', look, { passive: true })
       window.addEventListener('scroll', scroll, { passive: true })
       window.addEventListener('blur', release)
-      document.addEventListener('visibilitychange', wake)
+      document.addEventListener('visibilitychange', visibility)
       scroll()
       dimensions()
     } catch {
@@ -221,12 +246,11 @@ export function mountSculpture(
     stop,
     reset,
     play(animate: boolean) {
-      moving = animate
-      if (moving) scroll()
-      else {
-        release()
-        dest.scroll = 0
-      }
+      if (moving === animate) return
+      if (animate) {
+        moving = true
+        scroll()
+      } else freeze()
       last = 0
       wake()
     },

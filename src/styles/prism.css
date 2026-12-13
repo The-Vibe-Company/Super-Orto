@@ -293,6 +293,9 @@
 .sculpture[data-state='interactive'] img {
   visibility: hidden;
 }
+.sculpture[data-state='fallback'] canvas {
+  display: none;
+}
 .prism-hint {
   left: 0;
   gap: 9px;
@@ -772,19 +775,23 @@
   .hero-copy {
     animation: appear-home 0.9s cubic-bezier(0.15, 0.83, 0.31, 1) both;
   }
-  .sculpture:not(.still) .prism-dust i {
+  .sculpture .prism-dust i {
     animation: buoy 5.4s ease-in-out infinite alternate;
   }
-  .sculpture:not(.still) .prism-dust i:nth-child(even) {
+  .sculpture .prism-dust i:nth-child(even) {
     animation-delay: -2.7s;
     animation-duration: 3.9s;
   }
-  .sculpture:not(.still) .prism-dust i:nth-child(3n) {
+  .sculpture .prism-dust i:nth-child(3n) {
     animation-delay: -1.3s;
     animation-duration: 7.8s;
   }
-  .sculpture:not(.still) .prism-shape {
+  .sculpture .prism-shape {
     animation: hover-glass 6.7s ease-in-out infinite;
+  }
+  .sculpture.still .prism-shape,
+  .sculpture.still .prism-dust i {
+    animation-play-state: paused;
   }
 }
 @keyframes appear-home {
@@ -854,5 +861,17 @@
   }
   .hero-copy > p {
     font-size: clamp(16px, 1.96svh, 20px);
+  }
+}
+
+@media (max-width: 580px) {
+  .sculpture-art:before {
+    background-image: url('/sillage-mini.webp');
+  }
+  .sculpture-art:after {
+    background-image: url('/orbite-mini.webp');
+  }
+  .night-end .end-cta.near .land-width:before {
+    background-image: url('/sillage-mini.webp');
   }
 }

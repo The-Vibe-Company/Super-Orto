@@ -125,7 +125,8 @@ let landing: string | undefined
 app.get(['/', '/index.html'], async (_req, res) => {
   landing ??= (await readFile('dist/index.html', 'utf8')).replace(
     '</head>',
-    '<link rel="preload" as="image" fetchpriority="high" href="/cristal.webp"></head>',
+    '<link rel="preload" as="image" fetchpriority="high" href="/cristal.webp" media="(width > 580px)">' +
+      '<link rel="preload" as="image" fetchpriority="high" href="/cristal-mini.webp" media="(max-width: 580px)"></head>',
   )
   res.set('Cache-Control', 'no-cache').type('html').send(landing)
 })

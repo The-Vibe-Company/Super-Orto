@@ -65,14 +65,19 @@ export function Sculpture() {
           <i />
         </div>
         <div className="prism-shape">
-          <img
-            src={'/' + materials[supported ? 0 : material][1] + '.webp'}
-            alt={supported ? '' : 'Sculpture d’une molaire en trois dimensions'}
-            width="1280"
-            height="1280"
-            fetchPriority="high"
-            draggable="false"
-          />
+          <picture>
+            {(supported || material === 0) && (
+              <source media="(max-width: 580px)" srcSet="/cristal-mini.webp" />
+            )}
+            <img
+              src={'/' + materials[supported ? 0 : material][1] + '.webp'}
+              alt={supported ? '' : 'Sculpture d’une molaire en trois dimensions'}
+              width="1280"
+              height="1280"
+              fetchPriority="high"
+              draggable="false"
+            />
+          </picture>
           <canvas
             aria-hidden={!supported}
             role="slider"

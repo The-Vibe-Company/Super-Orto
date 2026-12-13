@@ -1,3 +1,5 @@
+import envVertex from './studio.vert?raw'
+import envPixel from './studio.frag?raw'
 import sparkVertex from './sparks.vert?raw'
 import sparkPixel from './sparks.frag?raw'
 import vertex from './surface.vert?raw'
@@ -60,7 +62,9 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
     diameter = gl.getUniformLocation(lights, 'edge'),
     time = gl.getUniformLocation(lights, 'clock'),
     magnification = gl.getUniformLocation(lights, 'zoom')
+  const room = environment(gl)
   gl.useProgram(program)
+  gl.uniform1i(gl.getUniformLocation(program, 'room'), 1)
   for (const [index, data] of [model.positions, model.normals].entries()) {
     const buf = gl.createBuffer()!
     buffers.push(buf)
@@ -86,6 +90,7 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
   const uniform = (name: string) => gl.getUniformLocation(program, name)
   gl.uniform3fv(uniform('extent'), model.size)
   gl.uniform1i(uniform('volume'), 0)
+  const economy = uniform('economy')
   const turn = uniform('turn'),
     light = uniform('light'),
     zoom = uniform('zoom'),
@@ -94,8 +99,13 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
     previous = uniform('previous'),
     reveal = uniform('reveal')
   const count = model.faces.length
+  let submitted: WebGLSync | null = null
   return {
-    render(pose: Pose) {
+    pending() {
+      return submitted !== null && gl.clientWaitSync(submitted, 0, 0) === gl.TIMEOUT_EXPIRED
+    },
+    render(pose: Pose, lightweight = false) {
+      gl.deleteSync(submitted)
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
       const matrix = rotation(pose.angles)
@@ -103,6 +113,7 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
       gl.uniformMatrix3fv(turn, false, matrix)
       gl.uniform3f(light, pose.lightX, pose.lightY, 0)
       gl.uniform1i(finish, pose.finish)
+      gl.uniform1i(economy, lightweight ? 1 : 0)
       gl.uniform1f(zoom, pose.zoom)
       gl.uniform1f(clock, pose.clock)
       gl.uniform1i(previous, pose.previous)
@@ -121,8 +132,11 @@ export function prism(canvas: HTMLCanvasElement, model: Sculpture, sparkle = tru
         gl.disable(gl.BLEND)
         gl.enable(gl.DEPTH_TEST)
       }
+      submitted = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
     },
     dispose() {
+      gl.deleteSync(submitted)
+      gl.deleteTexture(room)
       gl.deleteTexture(texture)
       for (const buf of buffers) gl.deleteBuffer(buf)
       gl.deleteProgram(program)
@@ -152,4 +166,39 @@ function compile(gl: WebGL2RenderingContext, vertex: string, pixel: string) {
     throw new Error(error || gl.getProgramInfoLog(program) || 'WebGL')
   }
   return program
+}
+
+// Bake the studio just once. The glass may sample it many times per ray.
+// Square-root encoding preserves the soft, dim gradients and very bright
+// highlights in a universally renderable eight-bit texture.
+function environment(gl: WebGL2RenderingContext) {
+  const size = 384
+  const scene = compile(gl, envVertex, envPixel)
+  gl.useProgram(scene)
+  const face = gl.getUniformLocation(scene, 'face')
+  const target = gl.createFramebuffer()
+  const room = gl.createTexture()
+  gl.activeTexture(gl.TEXTURE1)
+  gl.bindTexture(gl.TEXTURE_CUBE_MAP, room)
+  gl.texStorage2D(gl.TEXTURE_CUBE_MAP, 1, gl.RGBA8, size, size)
+  gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, target)
+  gl.viewport(0, 0, size, size)
+  for (let i = 0; i < 6; i++) {
+    gl.framebufferTexture2D(
+      gl.FRAMEBUFFER,
+      gl.COLOR_ATTACHMENT0,
+      gl.TEXTURE_CUBE_MAP_POSITIVE_X + i,
+      room,
+      0,
+    )
+    gl.uniform1i(face, i)
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+  gl.deleteFramebuffer(target)
+  gl.deleteProgram(scene)
+  gl.activeTexture(gl.TEXTURE0)
+  return room
 }

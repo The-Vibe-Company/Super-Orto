@@ -1,5 +1,6 @@
 import { useNear } from '../lib/useNear'
-import { useEffect, useState } from 'react'
+import { useThemeColor } from '../lib/useThemeColor'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Play, ArrowRight, ArrowUpRight, Menu, Plus, ArrowDown, ArrowUp, X } from 'lucide-react'
 import { Brand } from '../components/Brand'
@@ -39,6 +40,7 @@ const questions = [
   ],
 ]
 export function Landing() {
+  useThemeColor('#060d21')
   useEffect(() => {
     document.title = 'Super Orto • Logiciel pour cabinets d’orthodontie'
     const target = document.getElementById(location.hash.slice(1))
@@ -46,22 +48,26 @@ export function Landing() {
   }, [])
   const [closing, near] = useNear<HTMLElement>()
   const [menu, setMenu] = useState(false)
+  const keyboardMenu = useRef(false)
   useEffect(() => {
     if (!menu) return
+    if (keyboardMenu.current) document.querySelector<HTMLAnchorElement>('#links a')?.focus()
     function close(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         setMenu(false)
         document.querySelector<HTMLButtonElement>('.menu-toggle')?.focus()
       }
     }
-    function outside(e: PointerEvent) {
+    function outside(e: PointerEvent | FocusEvent) {
       if (!(e.target as HTMLElement).closest('.land-header')) setMenu(false)
     }
     window.addEventListener('keydown', close)
     window.addEventListener('pointerdown', outside)
+    window.addEventListener('focusin', outside)
     return () => {
       window.removeEventListener('keydown', close)
       window.removeEventListener('pointerdown', outside)
+      window.removeEventListener('focusin', outside)
     }
   }, [menu])
   const [step, setStep] = useState(8)
@@ -101,7 +107,10 @@ export function Landing() {
               aria-controls="links"
               aria-expanded={menu}
               aria-label={menu ? 'Fermer le menu' : 'Ouvrir le menu'}
-              onClick={() => setMenu(!menu)}
+              onClick={(event) => {
+                keyboardMenu.current = event.detail === 0
+                setMenu(!menu)
+              }}
             >
               {menu ? <X /> : <Menu />}
             </button>

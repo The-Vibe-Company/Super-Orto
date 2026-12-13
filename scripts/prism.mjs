@@ -37,11 +37,17 @@ try {
     return images
   })
   for (const [index, name] of ['cristal', 'nacre', 'empreinte', 'sourire'].entries()) {
-    const output = await sharp(Buffer.from(images[index], 'base64'))
-      .resize(1280)
-      .webp({ quality: 93, alphaQuality: 94, effort: 6 })
-      .toFile('public/' + name + '.webp')
-    console.log(name, output.size)
+    const image = sharp(Buffer.from(images[index], 'base64'))
+    const sizes = name === 'cristal' ? [1280, 790] : [name === 'sourire' ? 1024 : 1280]
+    for (const size of sizes) {
+      const asset = name + (size === 790 ? '-mini' : '')
+      const output = await image
+        .clone()
+        .resize(size)
+        .webp({ quality: name === 'empreinte' ? 91 : 88, alphaQuality: 94, effort: 6 })
+        .toFile('public/' + asset + '.webp')
+      console.log(asset, output.size)
+    }
   }
 } finally {
   await browser.close()

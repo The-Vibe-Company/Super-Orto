@@ -70,10 +70,16 @@ function sheet(width, height, offsetX, offsetY, quality = 1.6) {
   async function save(name) {
     const buf = Buffer.alloc(w * h * 3)
     for (let i = 0; i < buf.length; i++) buf[i] = Math.round(255 - 255 * exp(-data[i]))
-    const result = await sharp(buf, { raw: { width: w, height: h, channels: 3 } })
-      .webp({ quality: 93, effort: 6, smartSubsample: true })
-      .toFile('public/' + name + '.webp')
-    console.log(name, result.size)
+    const image = sharp(buf, { raw: { width: w, height: h, channels: 3 } })
+    for (const mobile of [false, true]) {
+      const asset = name + (mobile ? '-mini' : '')
+      const result = await image
+        .clone()
+        .resize({ width: Math.round(w * (mobile ? 0.51 : 0.9)) })
+        .webp({ quality: mobile ? 81 : 85, effort: 6, smartSubsample: true })
+        .toFile('public/' + asset + '.webp')
+      console.log(asset, result.size)
+    }
   }
   return { paint, save, star }
 }
