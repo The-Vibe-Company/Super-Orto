@@ -1,3 +1,4 @@
+import { VoiceField } from '../components/Dictation'
 import { useRef, useState, type FormEvent } from 'react'
 import { Check, ChevronRight, FilePenLine, Files, MailPlus, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -369,16 +370,16 @@ export function LetterForm({ draft, onClose, onSaved }: FormProps) {
               Objet du courrier
               <input required maxLength={130} value={subject} onChange={(e) => title(e.target.value)} />
             </label>
-            <label className="field full">
-              Texte du courrier
-              <textarea
-                required
-                rows={8}
-                maxLength={12000}
-                value={body}
-                onChange={(e) => text(e.target.value)}
-              />
-            </label>
+            <VoiceField
+              label="Texte du courrier"
+              full
+              required
+              rows={8}
+              maxLength={12000}
+              value={body}
+              onChange={(e) => text(e.target.value)}
+              onText={text}
+            />
             <p className="hint full">
               Relisez les noms et les dates après toute modification. Le courrier sera conservé ici pour
               validation par un praticien. Aucun message ne sera envoyé.

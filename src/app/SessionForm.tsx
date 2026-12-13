@@ -1,3 +1,4 @@
+import { VoiceField } from '../components/Dictation'
 import { useState, type FormEvent } from 'react'
 import { Check, ChevronLeft, ChevronRight, ClipboardPenLine } from 'lucide-react'
 import { toast } from 'sonner'
@@ -126,24 +127,27 @@ export function SessionForm({ patient, onClose, onSaved, visit }: SessionProps &
             <progress value={step} max={p.total} aria-label="Progression du traitement" />
           </div>
         )}
-        <label className="field full">
-          Actes et points abordés
-          <textarea
-            name="performed"
-            data-focus
-            required
-            maxLength={3000}
-            placeholder="Décrire la séance…"
-          />
-        </label>
-        <label className="field">
-          Observations
-          <textarea name="observations" maxLength={2000} placeholder="Éléments à retenir" />
-        </label>
-        <label className="field">
-          Prochaine séance
-          <textarea name="upcoming" maxLength={1500} placeholder="Points à reprendre" />
-        </label>
+        <VoiceField
+          label="Actes et points abordés"
+          full
+          name="performed"
+          data-focus
+          required
+          maxLength={3000}
+          placeholder="Décrire la séance…"
+        />
+        <VoiceField
+          label="Observations"
+          name="observations"
+          maxLength={2000}
+          placeholder="Éléments à retenir"
+        />
+        <VoiceField
+          label="Prochaine séance"
+          name="upcoming"
+          maxLength={1500}
+          placeholder="Points à reprendre"
+        />
         <label className="field">
           Contrôle à prévoir
           <input

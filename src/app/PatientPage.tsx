@@ -1,3 +1,4 @@
+import { VoiceField } from '../components/Dictation'
 import { PatientDay } from './PatientDay'
 import { Letters } from './Letters'
 import { Treatment } from './Treatment'
@@ -108,17 +109,16 @@ function NoteForm({ patient, onClose }: { patient: Patient; onClose: () => void 
         <label className="field full">
           Titre <input name="title" placeholder="Facultatif" maxLength={150} />
         </label>
-        <label className="field full">
-          Note
-          <textarea
-            name="body"
-            placeholder="Consignez les points importants…"
-            data-focus
-            required
-            maxLength={8000}
-            rows={6}
-          />
-        </label>
+        <VoiceField
+          label="Note"
+          full
+          name="body"
+          placeholder="Consignez les points importants…"
+          data-focus
+          required
+          maxLength={8000}
+          rows={6}
+        />
         <div className="full">
           <ErrorBox error={error} />
         </div>

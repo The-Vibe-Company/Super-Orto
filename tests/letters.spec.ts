@@ -34,7 +34,7 @@ test('Courrier personnalisé · de la fiche du correspondant au PDF, classement 
       .getByRole('combobox', { name: 'Partir d’un modèle' })
       .selectOption({ label: 'Avec retour' })
     await expect(page.getByLabel('Objet du courrier')).toHaveValue('Retour pour Jade Martin')
-    await expect(page.getByLabel('Texte du courrier')).toHaveValue(
+    await expect(page.getByRole('textbox', { name: 'Texte du courrier', exact: true })).toHaveValue(
       'Bonjour Dr A. Exemple, je vous écris au sujet de Jade',
     )
     await page.getByLabel('Réponse attendue le').fill(today())

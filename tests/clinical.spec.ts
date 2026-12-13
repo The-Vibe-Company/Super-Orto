@@ -30,7 +30,9 @@ test('Schéma des deux dentures, fiche de séance et tâche persistent', async (
     await expect(button(page, 'Dent 11 · Attache')).toBeVisible()
     await button(page, 'Fiche de séance').click()
     await button(page, 'Étape suivante').click()
-    await page.getByLabel('Actes et points abordés').fill('Suivi de démonstration')
+    await page
+      .getByRole('textbox', { name: 'Actes et points abordés', exact: true })
+      .fill('Suivi de démonstration')
     await button(page, '6 sem.').click()
     await page.getByLabel('Créer aussi un rappel').check()
     await button(page, 'Enregistrer la séance').click()
@@ -62,7 +64,9 @@ test('Fin au fauteuil et note en une opération avec version', async ({ page, ba
     const card = page.locator('.queue-card').filter({ hasText: 'Sacha Robin' })
     await card.getByRole('button', { name: 'Détails' }).click()
     await button(page, 'Fiche de séance').click()
-    await page.getByLabel('Actes et points abordés').fill('Séance au fauteuil')
+    await page
+      .getByRole('textbox', { name: 'Actes et points abordés', exact: true })
+      .fill('Séance au fauteuil')
     await button(page, 'Enregistrer et terminer').click()
     await expect(page.getByRole('dialog')).toContainText('Prochain contrôle')
     const visits = await (await api.get(root + '/visits')).json()

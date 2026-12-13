@@ -1,0 +1,85 @@
+.voice-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #194fb5;
+  background: #edf4ff;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.voice-trigger.compact {
+  width: 33px;
+  height: 33px;
+  flex-shrink: 0;
+  padding: 0;
+  justify-content: center;
+}
+.voice-trigger:hover {
+  color: #1651d1;
+  background: #dfebff;
+}
+.voice-pad {
+  background: radial-gradient(ellipse at 30% 5%, #f7faff, #ecf4ff 65%, #e0eaff);
+  border-radius: 16px;
+  padding: 24px;
+  display: grid;
+  justify-items: center;
+  gap: 15px;
+  text-align: center;
+  color: #143670;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.voice-pad.live {
+  background: radial-gradient(ellipse at 30% 0%, #fffbfc, #fff3ef 60%, #ffe4dd);
+  color: #893132;
+}
+.voice-meter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 43px;
+  justify-content: center;
+}
+.voice-meter i {
+  width: 5px;
+  border-radius: 6px;
+  background: #568bf0;
+  height: 12px;
+  transform-origin: center;
+}
+.voice-meter i:nth-child(3n) {
+  height: 27px;
+}
+.voice-meter i:nth-child(4n) {
+  height: 20px;
+}
+.voice-meter i:nth-child(7n) {
+  height: 36px;
+}
+.live .voice-meter i {
+  background: #e25957;
+  animation: input-level 0.96s infinite alternate ease-in-out;
+}
+@keyframes input-level {
+  0% {
+    transform: scaleY(0.5);
+  }
+  40% {
+    transform: scaleY(1.05);
+  }
+  70% {
+    transform: scaleY(0.6);
+  }
+  100% {
+    transform: scaleY(1.32);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live .voice-meter i {
+    animation: none;
+  }
+}

@@ -1,3 +1,4 @@
+import { DictationButton } from '../components/Dictation'
 import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -423,6 +424,12 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
               }
             }}
           />
+          <DictationButton
+            name="Dicter la recherche"
+            compact
+            limit={220}
+            onInsert={(v) => fill(v.replaceAll(/\s+/g, ' '))}
+          />
           {text && (
             <button
               type="button"
@@ -464,7 +471,10 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
                 id={'choice-' + i}
                 className={selected === i ? 'on' : ''}
                 onClick={go}
-                onPointerMove={() => focus(i)}
+                onPointerMove={() => {
+                  choose(true)
+                  focus(i)
+                }}
               >
                 {p ? (
                   <Avatar name={patientName(p)} portrait={p.portrait} color={p.number} size={36} />
