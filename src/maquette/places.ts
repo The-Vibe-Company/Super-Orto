@@ -22,9 +22,9 @@ export const rooms = [
     frame: { focus: [-3.1, 1.202, 2.246], span: 5.86, altitude: 0.363, yaw: 0.62, light: 0, back: 0 },
     actions: [
       ['agenda', 'Planifier un rendez-vous'],
+      ['disponibilites', 'Trouver un créneau'],
       ['finances', 'Préparer un devis'],
       ['journee', 'Voir ma journée'],
-      ['dossier', 'Ouvrir un dossier'],
     ],
   },
   {
@@ -37,6 +37,7 @@ export const rooms = [
     frame: { focus: [3.05, 0.647, 2.023], span: 5.754, altitude: 0.626, yaw: 1.04, light: 0, back: 0 },
     actions: [
       ['accueil', 'Accueillir un patient'],
+      ['dossier', 'Ouvrir un dossier'],
       ['familles', 'Réunir une fratrie'],
       ['equipe', 'Répartir les tâches'],
     ],
@@ -53,7 +54,7 @@ export const rooms = [
       ['consultation', 'Présenter la consultation'],
       ['imagerie', 'Manipuler un modèle 3D'],
       ['schema', 'Annoter le schéma 3D'],
-      ['parcours', 'Suivre les aligneurs'],
+      ['chronologie', 'Relire la chronologie'],
     ],
   },
   {
@@ -66,6 +67,7 @@ export const rooms = [
     frame: { focus: [2.91, 1.356, -2.62], yaw: 0.257, altitude: 0.403, span: 5.94, light: 0, back: 1 },
     actions: [
       ['atelier', 'Suivre les commandes'],
+      ['parcours', 'Suivre les aligneurs'],
       ['stock', 'Contrôler les stocks'],
       ['bilan', 'Consulter le bilan'],
     ],

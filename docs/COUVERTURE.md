@@ -31,7 +31,7 @@ Pour essayer le raccourci, créer « Suivi numérique » avec une durée de 35 m
 
 ### Relire un dossier et préparer une transmission
 
-Dans le [dossier de démonstration](https://super-orto-production.up.railway.app/demo?module=dossier), cliquer sur « Voir la chronologie ». On peut aussi saisir « Chronologie Louise » dans Ctrl K ou ⌘ K. Le graphique regroupe les événements par période. Cliquer sur une barre pour choisir la période puis sur une rubrique pour réduire la sélection. La recherche porte également sur le texte des notes accessibles. Les rendez-vous à venir dès demain ont une vue séparée. « Tout » inclut toutes les dates.
+Ouvrir la [chronologie de la démo](https://super-orto-production.up.railway.app/demo?module=chronologie) ou cliquer sur « Voir la chronologie » dans un dossier. On peut aussi saisir « Chronologie Louise » dans Ctrl K ou ⌘ K. Le graphique regroupe les événements par période. Cliquer sur une barre pour choisir la période puis sur une rubrique pour réduire la sélection. La recherche porte également sur le texte des notes accessibles. Les rendez-vous à venir dès demain ont une vue séparée. « Tout » inclut toutes les dates.
 
 Les dates affichées sont celles des événements, y compris les dates des notes importées et les échéances des travaux de laboratoire. Les états sont ceux du jour de consultation. Le journal des actions présente les 100 dernières saisies. Une annotation ou une modification du schéma permet de rouvrir la version correspondante. Le bouton de retour replace le curseur dans la chronologie tant que le même dossier reste ouvert. Les accès dépendent du rôle.
 

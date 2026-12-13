@@ -44,6 +44,20 @@ try {
       await page.addStyleTag({
         content: '.trial-bar{display:none!important}.app-sidebar .trial-note{display:none!important}',
       })
+      if (['disponibilites', 'chronologie'].includes(t.slug)) {
+        const target = page.locator(t.slug === 'disponibilites' ? '.vacancy-board' : '.trace-view')
+        await target.waitFor({ timeout: 8000 })
+        await page.evaluate(() => document.fonts.ready)
+        if (t.slug === 'chronologie' || mobile)
+          await page
+            .locator(t.slug === 'disponibilites' ? '.vacancy-pills' : '.trace-view')
+            .evaluate((e) =>
+              window.scrollTo({
+                top: e.getBoundingClientRect().top + scrollY - 82,
+                behavior: 'instant',
+              }),
+            )
+      }
       if (t.slug === 'schema') {
         await page.locator('.oto[data-state=ready] canvas').waitFor({ timeout: 8000 })
         await page.evaluate(() => document.fonts.ready)

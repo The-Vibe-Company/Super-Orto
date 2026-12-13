@@ -69,6 +69,37 @@ export const stories: Record<Topic['slug'], Story> = {
       ],
     ],
   },
+  disponibilites: {
+    title: ['Sept jours,', 'une place.'],
+    description:
+      'Après l’école et avant la fermeture du cabinet, quelle place reste-t-il pour un contrôle de vingt minutes ?',
+    parts: [
+      [
+        'À la sortie de l’école',
+        'Choisissez « Après 16 h ». La recherche tient compte des horaires de l’équipe, des pauses et des absences.',
+        35,
+        36,
+        81,
+        12,
+      ],
+      [
+        'Une semaine en couleurs',
+        'Chaque case donne le premier départ de l’heure. Plus le bleu est soutenu, plus il y a de choix.',
+        46,
+        90,
+        43,
+        65,
+      ],
+      [
+        'Le rendez-vous qui convient',
+        'Choisissez une heure et un fauteuil. Réservez ou proposez jusqu’à trois créneaux à la famille depuis le dossier sélectionné.',
+        79,
+        63,
+        30,
+        36,
+      ],
+    ],
+  },
   accueil: {
     title: ['De l’arrivée', 'au fauteuil.'],
     description:
@@ -252,6 +283,37 @@ export const stories: Record<Topic['slug'], Story> = {
         20,
         85,
         25,
+      ],
+    ],
+  },
+  chronologie: {
+    title: ['Le dossier,', 'au fil du temps.'],
+    description:
+      'Une photo, un rendez-vous, une note du mois dernier… Reconstituez le fil du suivi de Louise et préparez une synthèse.',
+    parts: [
+      [
+        'Revenir à une période',
+        'Choisissez une barre pour relire un mois. Basculez sur les événements à venir pour préparer la suite.',
+        81,
+        32,
+        69,
+        48,
+      ],
+      [
+        'Retrouver un détail',
+        'Filtrez par rubrique ou cherchez un mot. Rouvrez une photo annotée ou un schéma 3D dans sa version de l’époque.',
+        44,
+        49,
+        49,
+        65,
+      ],
+      [
+        'Préparer un relais',
+        'Cochez les événements utiles à la transmission. Le nom, la date de naissance et le texte des notes sont facultatifs.',
+        91,
+        18,
+        59,
+        26,
       ],
     ],
   },

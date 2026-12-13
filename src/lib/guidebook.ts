@@ -163,6 +163,7 @@ const book: Guide[] = [
     tip: 'Retenir une heure ne la réserve pas. Le cabinet vérifie encore sa disponibilité à la confirmation. Aucun message externe n’est envoyé.',
     to: '/app/disponibilites',
     cta: 'Voir les disponibilités',
+    story: 'disponibilites',
   },
   {
     id: 'deplacer',
@@ -353,7 +354,7 @@ const book: Guide[] = [
     tip: 'Les dates importées peuvent être antérieures à l’ouverture du dossier. Les statuts affichés sont les statuts actuels. L’archive complète se télécharge séparément avec un compte responsable.',
     to: '/app/patients/:id?onglet=historique',
     cta: 'Voir la chronologie',
-    story: 'dossier',
+    story: 'chronologie',
   },
   {
     id: 'schema',

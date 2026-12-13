@@ -95,6 +95,10 @@ test('Chaque aperçu retrouve le bon module de la même démonstration temporair
       } else if (t.slug === 'schema') {
         await expect(page.locator('.oto-rail button')).toHaveCount(32)
         await expect(button(page, 'Vue 3D')).toHaveAttribute('aria-pressed', 'true')
+      } else if (t.slug === 'chronologie') {
+        await expect(page.locator('.trace-chart')).toBeVisible()
+      } else if (t.slug === 'disponibilites') {
+        await expect(button(page, 'Après 16 h')).toBeVisible()
       } else if (t.slug === 'consultation') {
         await expect(page.getByRole('dialog', { name: 'Présenter le suivi' })).toBeVisible()
         await button(page, 'Fermer').click()

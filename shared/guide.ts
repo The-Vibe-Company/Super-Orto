@@ -6,6 +6,7 @@ export const guestHours = 2
 export const topics = [
   { slug: 'journee', label: 'Ma journée', group: 'Au quotidien', path: 'aujourdhui' },
   { slug: 'agenda', label: 'Agenda', group: 'Au quotidien', path: 'agenda?vue=jour' },
+  { slug: 'disponibilites', label: 'Disponibilités', group: 'Au quotidien', path: 'disponibilites' },
   { slug: 'accueil', label: 'Salle d’attente', group: 'Au quotidien', path: 'accueil' },
   { slug: 'equipe', label: 'Tâches', group: 'Au quotidien', path: 'taches' },
   { slug: 'dossier', label: 'Dossier patient', group: 'Au fauteuil', path: 'patients/:example' },
@@ -26,6 +27,12 @@ export const topics = [
     label: 'Schéma 3D',
     group: 'Au fauteuil',
     path: 'patients/:example?onglet=schema&vue=3d',
+  },
+  {
+    slug: 'chronologie',
+    label: 'Chronologie',
+    group: 'Au fauteuil',
+    path: 'patients/:example?onglet=historique',
   },
   {
     slug: 'consultation',
