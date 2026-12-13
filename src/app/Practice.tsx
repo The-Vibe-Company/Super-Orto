@@ -1,3 +1,4 @@
+import { NetworkNotice } from '../components/NetworkNotice'
 import { FailureBoundary } from '../components/FailureBoundary'
 import '../styles/clinical.css'
 import {
@@ -56,7 +57,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { roles, type Clinic, type Identity, type PatientSummary } from '../../shared/models'
-import { api, ApiError, queries, signOut, leavingSession } from '../lib/api'
+import { api, ApiError, keepLoaded, queries, signOut, leavingSession } from '../lib/api'
 import { Brand } from '../components/Brand'
 import { Avatar, Empty, ErrorBox, Modal, Working } from '../components/Controls'
 import { WorkspaceContext, useWorkspace, useLiveResource } from './context'
@@ -306,6 +307,7 @@ function Shell() {
           />
         )}
         <main className="app-main" id="espace-cabinet" tabIndex={-1}>
+          <NetworkNotice />
           {tour.bar}
           <FailureBoundary screen={location.pathname + location.search}>
             <Suspense fallback={<Working label="Ouverture de la rubrique…" />}>
@@ -428,16 +430,20 @@ function Cabinet({ identity, id }: { identity: Identity; id: string }) {
   const [search, setSearch] = useState(false),
     [create, setCreate] = useState(false)
   const navigate = useNavigate()
-  const clinic = useQuery({
-    queryKey: [url, ''],
-    queryFn: () => api<Clinic>(url),
-    refetchInterval: 60_000,
-  })
-  const patients = useQuery({
-    queryKey: [url, '/patients'],
-    queryFn: () => api<PatientSummary[]>(url + '/patients'),
-    refetchInterval: 60_000,
-  })
+  const clinic = keepLoaded(
+    useQuery({
+      queryKey: [url, ''],
+      queryFn: () => api<Clinic>(url),
+      refetchInterval: 60_000,
+    }),
+  )
+  const patients = keepLoaded(
+    useQuery({
+      queryKey: [url, '/patients'],
+      queryFn: () => api<PatientSummary[]>(url + '/patients'),
+      refetchInterval: 60_000,
+    }),
+  )
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -458,7 +464,13 @@ function Cabinet({ identity, id }: { identity: Identity; id: string }) {
   }, [roleChanged])
   if (roleChanged) return <Working />
   if (clinic.error || patients.error) return <Failure error={clinic.error || patients.error} />
-  if (!clinic.data || !patients.data) return <Working label="Ouverture du cabinet…" />
+  if (!clinic.data || !patients.data)
+    return (
+      <>
+        <NetworkNotice />
+        <Working label="Ouverture du cabinet…" />
+      </>
+    )
   return (
     <WorkspaceContext.Provider
       key={clinic.data.role}
@@ -514,11 +526,13 @@ function Failure({ error }: { error: Error | null }) {
 export default function Practice() {
   const route = useLocation()
   const lot = route.pathname === '/app/stock' ? stockTarget(new URLSearchParams(route.search)) : null
-  const identity = useQuery({
-    queryKey: ['me'],
-    queryFn: () => api<Identity>('/me'),
-    refetchInterval: 60_000,
-  })
+  const identity = keepLoaded(
+    useQuery({
+      queryKey: ['me'],
+      queryFn: () => api<Identity>('/me'),
+      refetchInterval: 60_000,
+    }),
+  )
   useEffect(() => {
     const reset = () => {
       if (leavingSession) return
@@ -553,7 +567,13 @@ export default function Practice() {
       />
     )
   if (identity.error) return <Failure error={identity.error} />
-  if (!identity.data) return <Working label="Connexion au cabinet…" />
+  if (!identity.data)
+    return (
+      <>
+        <NetworkNotice />
+        <Working label="Connexion au cabinet…" />
+      </>
+    )
   const clinic =
     identity.data.clinics.find((c) => c.id === (scanned ?? sessionStorage.getItem('clinic'))) ??
     identity.data.clinics[0]

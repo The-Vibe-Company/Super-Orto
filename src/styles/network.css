@@ -1,0 +1,43 @@
+.network-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 18px;
+  background: #fff6e8;
+  color: #733a0d;
+  border: 1px solid #f1d6b7;
+  border-radius: 17px;
+  font-size: 14px;
+  line-height: 1.45;
+  margin-bottom: 18px;
+  text-align: left;
+}
+.network-notice > svg {
+  flex: none;
+}
+.network-notice > div {
+  flex: auto;
+}
+.network-notice p {
+  font-size: 13px;
+  color: #72451b;
+}
+.network-notice .btn {
+  flex: none;
+}
+.modal-body > .network-notice {
+  border-radius: 13px;
+}
+@media (max-width: 620px) {
+  .network-notice {
+    display: grid;
+    grid-template-columns: 19px minmax(0, 1fr);
+    align-items: start;
+    gap: 7px 10px;
+    padding: 12px;
+  }
+  .network-notice .btn {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

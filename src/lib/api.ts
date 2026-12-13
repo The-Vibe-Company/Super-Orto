@@ -11,6 +11,17 @@ export class ApiError extends Error {
     this.duplicateLines = duplicateLines
   }
 }
+export function transient(error: unknown) {
+  return (
+    error instanceof ApiError &&
+    (error.status === 0 || error.status === 408 || error.status === 429 || error.status >= 500)
+  )
+}
+// A failed background refresh shouldn't unmount a form. Only reuse a previous
+// result for this exact query, never on a session, access or not-found error.
+export function keepLoaded<T extends { data: unknown; error: Error | null }>(result: T): T {
+  return result.data !== undefined && transient(result.error) ? { ...result, error: null } : result
+}
 const authErrors: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: 'L’adresse e-mail ou le mot de passe est incorrect.',
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
@@ -59,7 +70,11 @@ export async function api<T = void>(
   } catch {
     throw new ApiError(0, 'Connexion interrompue. Vérifiez votre accès à Internet et réessayez.')
   }
-  const data = await response.json().catch(() => null)
+  if (response.status === 204) return undefined as T
+  const data = await response.json().catch(() => {
+    if (response.ok && !write) throw new ApiError(502, 'Réponse incomplète. Réessayez dans un instant.')
+    return null
+  })
   if (!response.ok) {
     if (response.status === 401 && !path.startsWith('/auth/') && path !== '/me')
       window.dispatchEvent(new Event('session-ended'))

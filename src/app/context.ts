@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { createContext, useContext, useState, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { Clinic, Identity, PatientSummary } from '../../shared/models'
-import { api, queries } from '../lib/api'
+import { api, queries, keepLoaded } from '../lib/api'
 
 export type Workspace = {
   identity: Identity
@@ -21,7 +21,7 @@ export function useWorkspace() {
 }
 export function useResource<T>(path: string, enabled = true) {
   const { url } = useWorkspace()
-  return useQuery({ queryKey: [url, path], queryFn: () => api<T>(url + path), enabled })
+  return keepLoaded(useQuery({ queryKey: [url, path], queryFn: () => api<T>(url + path), enabled }))
 }
 export function useWrite() {
   const { url } = useWorkspace()
@@ -54,12 +54,14 @@ export function useAction() {
 
 export function useLiveResource<T>(path: string, interval = 30_000) {
   const { url } = useWorkspace()
-  return useQuery({
-    queryKey: [url, path],
-    queryFn: () => api<T>(url + path),
-    refetchInterval: interval,
-    staleTime: 10_000,
-  })
+  return keepLoaded(
+    useQuery({
+      queryKey: [url, path],
+      queryFn: () => api<T>(url + path),
+      refetchInterval: interval,
+      staleTime: 10_000,
+    }),
+  )
 }
 
 export function useSectionView(values: readonly string[]) {

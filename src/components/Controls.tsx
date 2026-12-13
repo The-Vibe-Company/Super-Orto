@@ -1,3 +1,4 @@
+import { NetworkNotice } from './NetworkNotice'
 import { createPortal } from 'react-dom'
 import { useEffect, useId, useRef, useState, type ReactNode, type InputHTMLAttributes } from 'react'
 import { AlertCircle, ArrowRight, Eye, EyeOff, LoaderCircle, X, type LucideIcon } from 'lucide-react'
@@ -157,7 +158,10 @@ export function Modal({
             <X size={20} />
           </button>
         </header>
-        <div className="modal-body">{children}</div>
+        <div className="modal-body">
+          {location.pathname.startsWith('/app/') && <NetworkNotice />}
+          {children}
+        </div>
         {footer && <footer>{footer}</footer>}
       </div>
     </dialog>,
