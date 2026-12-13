@@ -52,6 +52,8 @@ for (const width of [1440, 390]) {
         'patients',
         'agenda',
         'disponibilites',
+        'passages',
+        'passages?exemple=1',
         'accueil',
         'departs',
         patient,

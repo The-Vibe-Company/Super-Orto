@@ -249,6 +249,10 @@ export function Agenda() {
               Disponibilités
             </Link>
             {' · '}
+            <Link to={'/app/passages?date=' + day} state={{ doctor: who }} className="link">
+              Passages
+            </Link>
+            {' · '}
             <Link to="/app/horaires" className="link">
               Horaires
             </Link>

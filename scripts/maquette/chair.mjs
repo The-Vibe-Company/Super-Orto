@@ -320,6 +320,11 @@ function builtins() {
   box(-1.36, 1.091, -3.43, 0.344, 0.038, 0.181, 0xb6daf2, ceramic, 0.017)
   box(-1.36, 0.995, -3.291, 0.167, 0.05, 0.009, 0x356cad, display)
 }
+export function seat() {
+  chaise()
+  arm()
+  sideUnit()
+}
 export function treatment() {
   room(3, () => {
     builtins()
@@ -329,9 +334,7 @@ export function treatment() {
       -1.639,
       1.058,
       () => {
-        chaise()
-        arm()
-        sideUnit()
+        seat()
         stool(-0.442, -1.535, 0x3f8fd9, 0.611, 0.331)
         stool(0.878, -1.386, 0x2159b6, 0.583, -0.59, false)
       },

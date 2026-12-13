@@ -23,6 +23,7 @@ test('Les mots des guides sont recherchés localement, avec ou sans accents et d
   for (const [text, guide] of [
     ['comment importer mes patients', 'reprise'],
     ['disponibilites', 'disponibilites'],
+    ['temps praticien', 'passages'],
     ['disponibilités du mois', 'mois'],
     ['Sécurité sociale', 'accords'],
     ['OU est la secu', 'accords'],
@@ -56,6 +57,7 @@ test('Les raccourcis d’aide suivent le rôle, la session et la rubrique en cou
     ['agenda?date=2026-03-08&vue=mois', 'mois'],
     ['agenda?vue=jour&par=praticien', 'agenda'],
     ['disponibilites?date=2026-03-08', 'disponibilites'],
+    ['passages?date=2027-01-11', 'passages'],
     ['horaires?vue=equipe', 'presences'],
     ['patients/123?onglet=documents', 'photos'],
     ['patients/123?onglet=documents&vue=3d', 'modele'],

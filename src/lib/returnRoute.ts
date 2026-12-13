@@ -16,6 +16,7 @@ const modules: Record<string, Entry> = {
     fields: { vue: ['jour', 'semaine', 'mois', 'liste'], date: day, par: ['praticien'] },
   },
   disponibilites: { label: 'Disponibilités', fields: { date: day } },
+  passages: { label: 'Passages du praticien', fields: { date: day, exemple: ['1'] } },
   horaires: { label: 'Horaires', fields: { vue: ['equipe'] } },
   accueil: { label: 'Salle d’attente', fields: { fauteuil: /^[1-6]$/ } },
   plan: {

@@ -338,6 +338,23 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     })
     expect(assigned.status()).toBe(201)
     const [laterVisit] = await assigned.json()
+    await page.goto('/app/passages?date=' + alternating.day)
+    await expect(page.locator('.turn-time')).toHaveCount(3)
+    await button(page, 'Afficher les noms').click()
+    await page.getByRole('combobox', { name: 'Praticien' }).selectOption(who)
+    await expect(page.locator('.turn-time')).toHaveCount(1)
+    await expect(page.locator('.round-clock time')).toHaveText('11:00')
+    await expect(button(page, 'Afficher les noms')).toBeVisible()
+    await expect(page.locator('.turn-open')).toHaveCount(0)
+    await button(page, 'Rendez-vous').click()
+    await expect(page.locator('#visit-form').getByRole('combobox', { name: 'Praticien' })).toHaveValue(
+      who,
+    )
+    await page.keyboard.press('Escape')
+    await page.getByRole('link', { name: 'Disponibilités', exact: true }).click()
+    await expect(
+      page.locator('.vacancy-filters').getByRole('combobox', { name: 'Praticien' }),
+    ).toHaveValue(who)
     expect(
       (
         await api.post(root + '/households', {

@@ -53,11 +53,11 @@ export const stories: Record<Topic['slug'], Story> = {
       ],
       [
         'Chacun sa vue',
-        'Organisez la journée par fauteuil ou par praticien et passez au mois pour anticiper les fermetures.',
-        76,
+        'Affichez la journée par fauteuil ou par praticien. Ouvrez « Passages » pour suivre les interventions prévues entre les fauteuils.',
+        55,
         36,
-        82,
-        49,
+        71,
+        52,
       ],
       [
         'Un changement de dernière minute',

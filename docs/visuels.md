@@ -275,6 +275,12 @@ node --test tests/pavilion.test.ts
 npx playwright test tests/pavilion.spec.ts
 ```
 
+### Les fauteuils de l’agenda
+
+« Agenda → Passages » réutilise le fauteuil de la salle de soins. Pour régénérer le modèle isolé, lancer `node scripts/maquette/build.mjs fauteuil`. La géométrie complète, son éclairage précalculé et ses normales occupent 98 ko dans `src/passages/seat.pack` pour 22 840 triangles. Avec le serveur de développement en cours, `node scripts/maquette/seat.mjs` produit les deux vues fixes de secours à partir du même modèle.
+
+Les six emplacements possibles partagent une surface WebGL 2. À chaque changement de passage, le socle s’allume et le fauteuil s’oriente vers le praticien. Les boutons, les libellés, la liste et la frise sont en HTML. Ils restent utilisables au clavier, en économie de données ou sans accélération graphique. Les mouvements se suspendent hors du cadre et respectent la préférence de réduction des animations.
+
 ### Présentation en ligne et hors connexion
 
 La [présentation du cabinet Azur](https://super-orto-production.up.railway.app/presentation) fonctionne au clavier ou à la souris. Utiliser les flèches pour passer d’une scène à l’autre, S pour le sommaire, L pour la boucle muette et F pour le plein écran si le navigateur le permet. La touche Fin ouvre l’invitation par QR code. La boucle des 26 scènes dure un peu plus de cinq minutes. Une intervention sur un repère permet de s’arrêter pour expliquer l’écran.

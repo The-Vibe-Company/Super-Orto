@@ -78,6 +78,12 @@ Pour essayer le raccourci, créer « Suivi numérique » avec une durée de 35 m
 
 ### Organiser les passages du praticien
 
+Ouvrir [l’exemple à deux fauteuils](https://super-orto-production.up.railway.app/app/passages?exemple=1) après connexion ou choisir « Agenda → Passages → Essayer sur deux fauteuils » dans la démo. Lancer la lecture à 9 h. Le praticien passe de Jade à Zoé à 9 h 10 et revient auprès de Jade à 9 h 30. L’exemple utilise des horaires fictifs et ne modifie aucun dossier.
+
+Pour préparer la journée du cabinet, quitter l’exemple, choisir la date et le praticien, puis sélectionner un fauteuil, un passage ou une heure sur la frise. Les couleurs vives indiquent le temps praticien. Les aplats clairs couvrent la réservation entière. Le zoom resserre la frise autour de l’heure choisie. « Maintenant » reprend le suivi de l’horloge pendant la journée en cours. Les présences et arrivées constatées se consultent en salle d’attente.
+
+Les numéros de dossier sont visibles par défaut. « Afficher les noms » permet d’ouvrir les fiches et d’attribuer les rendez-vous sans praticien. La liste remasque les noms après deux minutes, en changeant d’onglet du navigateur, de jour ou de praticien. Les exports PDF et CSV reprennent une ligne par passage, avec le numéro de dossier, sans nom de patient, motif ni remarque. Réserver ces documents à l’équipe.
+
 Par défaut, un praticien affecté à un rendez-vous est réservé pendant toute sa durée. Les [disponibilités](https://super-orto-production.up.railway.app/demo?module=disponibilites), le formulaire de rendez-vous et les réservations en famille permettent de sélectionner ses passages par tranches de cinq minutes. Le fauteuil et le patient restent réservés du début à la fin. Les horaires du cabinet et les plages de présence du praticien doivent toujours couvrir la séance entière dans les suggestions.
 
 Pour essayer, ouvrir « Familles → Foyers → Planifier ensemble » dans le [cabinet fictif](https://super-orto-production.up.railway.app/demo?module=familles). Préparer les deux séances suivantes avec un seul praticien.

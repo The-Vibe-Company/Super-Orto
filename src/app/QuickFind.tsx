@@ -10,6 +10,7 @@ import {
   ChevronRight,
   CircleHelp,
   Clock3,
+  Route,
   ClipboardList,
   CreditCard,
   Database,
@@ -128,6 +129,11 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
     { label: 'Nouvelle tâche', icon: ListPlus, go: () => open({ type: 'task', draft: {} }) },
     ...(pro ? [{ label: 'Nouveau devis', icon: FilePlus2, go: () => open({ type: 'quote' }) }] : []),
     { label: 'Cabinet en 3D · Plan et fauteuils', icon: Box, go: link('/app/plan') },
+    {
+      label: 'Passages du praticien · Temps entre les fauteuils',
+      icon: Route,
+      go: link('/app/passages'),
+    },
     { label: 'Briefing d’équipe · Préparer la journée', icon: ClipboardList, go: link('/app/briefing') },
     {
       label: 'Départs · Sortie du fauteuil et passage à l’accueil',

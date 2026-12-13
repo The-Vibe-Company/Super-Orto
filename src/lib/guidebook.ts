@@ -173,11 +173,11 @@ const book: Guide[] = [
     steps: [
       'Dans Disponibilités ou sur un rendez-vous avec un praticien désigné, ouvrez « Temps praticien ». Par défaut, le praticien est réservé sur toute la séance.',
       'Sélectionnez les tranches bleues de cinq minutes qui correspondent à ses passages. Vérifiez les heures. Si la durée de la séance change, le temps du praticien revient à la séance entière.',
-      'Le patient et le fauteuil restent réservés du début à la fin. Un deuxième rendez-vous sur un autre fauteuil est possible si les passages du praticien sont distincts.',
+      'Ouvrez « Passages » depuis l’agenda. Lancez la lecture ou choisissez une heure sur la frise. Vous pouvez essayer deux rendez-vous en parallèle avec « Essayer sur deux fauteuils ».',
     ],
-    tip: 'Le responsable peut enregistrer des passages dans les motifs. Les séances déjà réservées gardent leurs horaires. Les familles reçoivent uniquement la durée totale de chaque rendez-vous.',
-    to: '/app/disponibilites',
-    cta: 'Essayer les passages',
+    tip: 'Le patient et le fauteuil restent réservés du début à la fin. Le responsable peut enregistrer les passages dans les motifs. L’ordre de passage indique les horaires planifiés, même si les arrivées sont décalées.',
+    to: '/app/passages',
+    cta: 'Voir les passages',
     story: 'disponibilites',
   },
   {

@@ -19,6 +19,7 @@ import {
   PatientPage,
   Preferences,
   Agenda,
+  Passages,
   Availability,
   WaitingRoom,
   QuickFind,
@@ -97,6 +98,7 @@ const navigation = [
 const titles: Record<string, string> = {
   '/app/plan': 'Le cabinet en 3D',
   '/app/disponibilites': 'Disponibilités',
+  '/app/passages': 'Passages du praticien',
   '/app/aide': 'Guide du cabinet',
   '/app/horaires': 'Horaires du cabinet',
   '/app/reprise': 'Assistant de reprise',
@@ -360,6 +362,7 @@ function Shell() {
                 <Route path="aide" element={<HelpDesk tour={tour.start} />} />
                 <Route path="agenda" element={<Agenda />} />
                 <Route path="disponibilites" element={<Availability />} />
+                <Route path="passages" element={<Passages />} />
                 <Route path="horaires" element={<OfficeHours />} />
                 <Route path="accueil" element={<WaitingRoom />} />
                 <Route path="plan" element={<PracticeMap />} />

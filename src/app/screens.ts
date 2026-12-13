@@ -9,6 +9,7 @@ export const VisitPalette = lazy(() => import('./ColourDesk').then((m) => ({ def
 export const Departures = lazy(() => import('./Departures'))
 export const VisitCards = lazy(() => import('./VisitCards').then((m) => ({ default: m.VisitCards })))
 export const Availability = lazy(() => import('./Availability'))
+export const Passages = lazy(() => import('./Passages'))
 export const Reminders = lazy(() => import('./Reminders'))
 export const Briefing = lazy(() => import('./Briefing').then((m) => ({ default: m.Briefing })))
 export const Liaison = lazy(() => import('./Liaison').then((m) => ({ default: m.Liaison })))

@@ -14,6 +14,8 @@ Super Orto est une application web en français pour essayer la gestion d’un c
 4. Saisir « Schéma 3D de Louise », sélectionner des dents, renseigner un repère et ouvrir « Versions ». Essayer aussi « Présenter Louise » pour préparer une explication au fauteuil.
 5. Ouvrir l’aide avec F1. Pour essayer les imports avec un compte personnel, utiliser les fichiers fictifs proposés dans « Reprise ». Le responsable peut aussi charger les exemples depuis Paramètres → Cabinet.
 
+Dans l’[agenda de la démo](https://super-orto-production.up.railway.app/demo?module=agenda), ouvrir « Passages → Essayer sur deux fauteuils » et lancer la lecture. À 9 h 10, le praticien rejoint Zoé au fauteuil 2 avant de revenir vers Jade à 9 h 30. L’[exemple en 3D](https://super-orto-production.up.railway.app/app/passages?exemple=1) est aussi accessible après connexion.
+
 Dans les [disponibilités de la démo](https://super-orto-production.up.railway.app/demo?module=disponibilites), ouvrir « Temps praticien ». Réserver cinq minutes au début et à la fin d’une séance de vingt minutes, puis examiner les heures sur la grille. Le fauteuil reste réservé pendant toute la séance. Les [exemples de passages](docs/COUVERTURE.md#organiser-les-passages-du-praticien) expliquent comment faire venir deux enfants à la même heure.
 
 Dans la [salle d’attente d’essai](https://super-orto-production.up.railway.app/demo?module=accueil), cliquer sur « Départs ». Vérifier le prochain rendez-vous de Jade et ouvrir sa carte à scanner. Le QR code et le fichier agenda contiennent l’horaire sans nom ni motif. Terminer un passage ne déclenche aucun paiement ni envoi.

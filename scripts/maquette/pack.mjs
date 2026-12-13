@@ -1,16 +1,17 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { deflateRawSync } from 'node:zlib'
 import { reduce } from './reduce.mjs'
-export async function pack(raw, lit, model) {
+export async function pack(raw, lit, model, standalone = false) {
   const file = readFileSync(raw),
     lightFile = readFileSync(lit)
   const [count, plain, glass] = new Uint32Array(file.buffer, file.byteOffset, 4)
-  const { n, opaque, windows, positions, indices, colors } = await reduce(
-    new Float32Array(file.buffer, file.byteOffset + 16, count * 11),
-    new Float32Array(lightFile.buffer, lightFile.byteOffset, count * 7),
-    new Uint32Array(file.buffer, file.byteOffset + 16 + count * 44, plain + glass),
-    plain,
-  )
+  const points = new Float32Array(file.buffer, file.byteOffset + 16, count * 11)
+  const light = new Float32Array(lightFile.buffer, lightFile.byteOffset, count * 7)
+  const triangles = new Uint32Array(file.buffer, file.byteOffset + 16 + count * 44, plain + glass)
+  // An isolated chair can be seen from all angles, including the back.
+  const { n, opaque, windows, positions, indices, colors } = standalone
+    ? { n: count, opaque: plain, windows: glass, positions: points, indices: triangles, colors: light }
+    : await reduce(points, light, triangles, plain)
   const stream = new Uint8Array(16 + n * 18 + indices.length * 5)
   const view = new DataView(stream.buffer)
   view.setUint32(0, 0x53555033)

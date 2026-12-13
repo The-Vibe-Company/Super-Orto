@@ -1,3 +1,4 @@
+import { bindMesh } from './buffers'
 import { compile } from '../prism/program'
 import { camera, type View } from './camera'
 import type { PavilionMesh } from './unpack'
@@ -23,22 +24,7 @@ export function pavilion(canvas: HTMLCanvasElement, mesh: PavilionMesh) {
     turnPixel,
   )
   const halo = compile(gl, haloVertex, haloPixel)
-  const vertices = gl.createBuffer(),
-    indices = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, vertices)
-  gl.bufferData(gl.ARRAY_BUFFER, mesh.attributes, gl.STATIC_DRAW)
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices)
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW)
-  for (const [id, type, offset] of [
-    [0, gl.SHORT, 0],
-    [1, gl.BYTE, 6],
-    [2, gl.UNSIGNED_BYTE, 9],
-    [3, gl.UNSIGNED_BYTE, 12],
-    [4, gl.UNSIGNED_BYTE, 15],
-  ]) {
-    gl.enableVertexAttribArray(id)
-    gl.vertexAttribPointer(id, 3, type, id === 1, 18, offset)
-  }
+  const release = bindMesh(gl, mesh)
   function bind(pass: WebGLProgram) {
     const pointer = (name: string) => gl!.getUniformLocation(pass, name)
     const right = pointer('rightAxis'),
@@ -92,8 +78,7 @@ export function pavilion(canvas: HTMLCanvasElement, mesh: PavilionMesh) {
   return {
     draw,
     dispose() {
-      gl.deleteBuffer(indices)
-      gl.deleteBuffer(vertices)
+      release()
       gl.deleteProgram(program)
       gl.deleteProgram(halo)
       gl.deleteProgram(turning)
