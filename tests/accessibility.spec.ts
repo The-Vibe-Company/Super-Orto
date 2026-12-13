@@ -19,10 +19,18 @@ async function inspect(page: Page, screen: string) {
 }
 for (const width of [1440, 390]) {
   const size = { width, height: width > 600 ? 960 : 844 }
-  test('Accessibilité des cinq pages publiques à ' + width + ' px', async ({ page }) => {
+  test('Accessibilité des pages publiques à ' + width + ' px', async ({ page }) => {
     test.setTimeout(75000)
     await page.setViewportSize(size)
-    for (const route of ['/', '/connexion', '/inscription', '/demo', '/fonctionnalites']) {
+    for (const route of [
+      '/',
+      '/connexion',
+      '/inscription',
+      '/demo',
+      '/fonctionnalites',
+      '/cabinet-3d',
+      '/cabinet-3d?piece=soins&heure=soir',
+    ]) {
       await page.goto(route)
       await expect(page.locator('h1').first()).toBeVisible()
       await inspect(page, route)

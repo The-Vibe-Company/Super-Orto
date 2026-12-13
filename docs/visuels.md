@@ -215,3 +215,22 @@ La page [Immersion](../src/pages/ImmersionPage.tsx) se charge à la demande depu
 - Télécharger le PNG pour obtenir une image centrée sans interface, en 2 160 × 1 350 pixels ou 1 350 × 2 160 pixels selon l’orientation.
 
 Les [programmes graphiques](../src/immersion/draw.ts) dessinent les points et les filaments, puis composent leur halo à plusieurs niveaux de détail. [Le lecteur](../src/immersion/motion.ts) adapte la définition et le nombre de points au débit de l’appareil, suspend le calcul dans les onglets masqués et commence en pause si la réduction des animations est demandée. Sans WebGL 2 ou si le calcul échoue, les trois [vues fixes](../public/immersion/) restent consultables. Ces WebP et la vignette de partage proviennent du même moteur. Pour les régénérer, lancer le serveur local avec `npm run dev`, puis `node scripts/immersion.mjs` dans un second terminal. La machine de rendu doit disposer de Chromium et de WebGL 2.
+
+### Le cabinet en 3D
+
+La [visite du Cabinet Azur](https://super-orto-production.up.railway.app/cabinet-3d) est une maquette interactive originale. Les [quatre pièces](../src/maquette/places.ts) donnent accès aux treize parcours de démonstration. La vue de [la salle de soins au coucher du soleil](https://super-orto-production.up.railway.app/cabinet-3d?piece=soins&heure=soir) illustre le partage. Seuls la pièce et le choix jour ou soir sont transmis dans le lien.
+
+La [géométrie](../scripts/maquette/geometry.mjs), les [arcades et le parquet](../scripts/maquette/structure.mjs), [le mobilier de réception](../scripts/maquette/reception.mjs), [le fauteuil](../scripts/maquette/chair.mjs), [l’atelier](../scripts/maquette/lab.mjs) et les [objets](../scripts/maquette/props.mjs) sont dessinés par programme. Le [calcul de lumière](../scripts/maquette/bake.cpp) échantillonne les ombres et l’éclairage indirect dans les deux ambiances. La [réduction de géométrie](../scripts/maquette/reduce.mjs) tient compte des couleurs des deux éclairages pour préserver les ombres. Les coordonnées, normales, matières et couleurs quantifiées sont [regroupées](../scripts/maquette/pack.mjs) dans une ressource versionnée.
+
+Le navigateur [décompresse la scène](../src/maquette/loader.worker.ts) hors du fil principal et [la dessine en WebGL 2](../src/maquette/draw.ts). Pendant le mouvement, l’éclairage des surfaces solides est interpolé à partir des sommets. À l’arrêt, le rendu affine les reflets et les textures par pixel. La mer, les reflets sur l’eau, les lumières de la côte et le voilier sont calculés dans le [programme de fragment](../src/maquette/pavilion.frag). La touche Début ou le bouton « Recentrer » redresse la caméra. Les flèches permettent de pivoter. Échap revient à la vue d’ensemble depuis une pièce.
+
+Le modèle est chargé à l’approche de la section de la page d’accueil. Sur les appareils qui signalent une préférence pour l’économie de données, l’utilisateur peut activer lui-même la 3D. Si le navigateur ne dispose pas de WebGL 2, dix [vues fixes](../public/pavillon/) gardent les pièces et leurs outils accessibles. Toute l’illustration est indépendante des données du compte.
+
+Pour régénérer les ressources sur une machine disposant de Chromium avec WebGL 2, d’un compilateur C++20 et d’OpenMP, lancer le serveur local dans un autre terminal. Les deux premières commandes produisent le modèle puis les images et la vignette de partage. L’argument 0 ou 1 à la place de 2 permet un aperçu plus rapide. Ces outils de création ne sont pas nécessaires sur le serveur Railway.
+
+```sh
+node scripts/maquette/build.mjs 2
+node scripts/maquette/posters.mjs
+node --test tests/pavilion.test.ts
+npx playwright test tests/pavilion.spec.ts
+```

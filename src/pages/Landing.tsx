@@ -1,6 +1,6 @@
 import { useNear } from '../lib/useNear'
 import { useThemeColor } from '../lib/useThemeColor'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Play, ArrowRight, ArrowUpRight, Menu, Plus, ArrowDown, ArrowUp, X } from 'lucide-react'
 import { Brand } from '../components/Brand'
@@ -12,6 +12,8 @@ import { CabinetPreview } from '../components/CabinetPreview'
 import { ImagingDemo } from '../components/ImagingDemo'
 import '../styles/prism.css'
 import '../styles/landing.css'
+
+const Pavilion = lazy(() => import('../maquette/Pavilion'))
 
 const questions = [
   [
@@ -71,6 +73,7 @@ export function Landing() {
     }
   }, [menu])
   const [step, setStep] = useState(8)
+  const [pavilion, nearPavilion] = useNear<HTMLDivElement>(270)
   const [tracker, nearTracker] = useNear<HTMLElement>()
   return (
     <div className="landing" id="haut">
@@ -88,7 +91,7 @@ export function Landing() {
           >
             <Link to="/fonctionnalites">Fonctionnalités</Link>
             <a href="#fonctionnalites">Visite guidée</a>
-            <a href="#imagerie">Imagerie 3D</a>
+            <a href="#pavillon">Cabinet 3D</a>
             <Link to="/film" state={{ play: true }}>
               Le film
             </Link>
@@ -152,6 +155,13 @@ export function Landing() {
         </main>
       </div>
       <CabinetPreview />
+      <div className="pavilion-bay" id="pavillon" ref={pavilion}>
+        {nearPavilion && (
+          <Suspense fallback={null}>
+            <Pavilion />
+          </Suspense>
+        )}
+      </div>
       <section aria-label="Outils du cabinet" id="outils" className="features-grid land-width">
         <article className="feature-family">
           <div className="feature-intro">
@@ -252,6 +262,7 @@ export function Landing() {
           <Link to="/film" state={{ play: true }}>
             Le film
           </Link>
+          <Link to="/cabinet-3d">Le cabinet en 3D</Link>
           <Link to="/consultation">En consultation</Link>
           <Link to="/connexion">Connexion</Link>
           <a href="#faq">FAQ</a>

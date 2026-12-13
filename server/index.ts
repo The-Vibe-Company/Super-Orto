@@ -144,6 +144,20 @@ function shareCard(document: string, title: string, description: string) {
       '$1' + description,
     )
 }
+let pavilion: string | undefined
+app.get('/cabinet-3d', async (_req, res) => {
+  pavilion ??= shareCard(
+    await readFile('dist/index.html', 'utf8'),
+    'Super Orto · Le cabinet en 3D',
+    'Explorez quatre pièces du Cabinet Azur, de jour ou au coucher du soleil. Choisissez un outil pour l’essayer dans la démo.',
+  )
+    .replace(/(<meta property="og:image" content=")[^"]+/, '$1' + appUrl + '/pavillon/partage.jpg')
+    .replace(
+      /(<meta property="og:image:alt" content=")[^"]+/,
+      '$1Super Orto · Maquette en trois dimensions du cabinet au bord de la mer',
+    )
+  res.set('Cache-Control', 'no-cache').type('html').send(pavilion)
+})
 let immersion: string | undefined
 app.get('/immersion', async (_req, res) => {
   immersion ??= shareCard(

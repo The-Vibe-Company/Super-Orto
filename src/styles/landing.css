@@ -1481,3 +1481,19 @@
     padding-inline: 12px;
   }
 }
+
+/* Dimensions are known before the architectural model and its controls load. */
+.pavilion-bay {
+  width: min(94%, 1680px);
+  min-height: clamp(660px, 55vw, 950px);
+  margin: 0 auto var(--spacing);
+  border-radius: clamp(32px, 3.8vw, 66px);
+  background: #edf7ff;
+}
+@media (max-width: 850px) {
+  .pavilion-bay {
+    width: 93%;
+    min-height: clamp(670px, calc(475px + 66vw), 1000px);
+    border-radius: 29px;
+  }
+}
