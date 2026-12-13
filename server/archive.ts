@@ -87,9 +87,14 @@ const datasets: Dataset[] = [
   {
     source: 'lab_orders',
     fields:
-      'id,patient_id,visit_id,product,supplier,reference,due,status,comment,version,author_id,created_at,updated_at',
+      'id,patient_id,visit_id,product,supplier,reference,due,status,comment,tracking,lot,serial,version,author_id,created_at,updated_at',
     one: patient,
     spreadsheet: true,
+  },
+  {
+    source: 'lab_changes',
+    fields: 'patient_id,order_id,version,data,author_id,changed_at',
+    one: patient,
   },
   {
     source: 'stock_entries',

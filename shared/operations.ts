@@ -23,6 +23,9 @@ export const labSchema = z
     product: title(150),
     supplier: title(130),
     reference: text(90),
+    tracking: text(100),
+    lot: text(90),
+    serial: text(100),
     due: date,
     status: z.enum(labKeys),
     comment: text(1500),
@@ -143,3 +146,15 @@ export function lotCode(s: Pick<Supply, 'id'>) {
 export function stockLink(id: string, clinicId: string) {
   return '/app/stock?lot=' + id + '&cabinet=' + clinicId
 }
+
+export type LabChange = { version: number; data: LabInput; author: string | null; changedAt: string }
+export const labShipment = z
+  .object({
+    orders: z
+      .array(z.object({ id: idSchema, version: versionSchema }).strict())
+      .min(1)
+      .max(100)
+      .refine((rows) => new Set(rows.map((r) => r.id)).size === rows.length),
+    tracking: text(100),
+  })
+  .strict()

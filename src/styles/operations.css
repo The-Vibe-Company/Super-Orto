@@ -205,3 +205,112 @@
     border-radius: 8px;
   }
 }
+.ops-tools .list-filters {
+  flex-wrap: wrap;
+}
+.ops-tools .list-filters > select {
+  max-width: min(100%, 268px);
+}
+.lab-card .lab-ids {
+  color: #415b7a;
+  background: #f4f7fc;
+  line-height: 1.55;
+  border-radius: 11px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.lab-grid .lab-card .button-row {
+  gap: 4px;
+}
+.lab-grid .lab-card .button-row .icon-btn {
+  width: 31px;
+  height: 34px;
+}
+.lab-grid .lab-card .button-row .btn.sm {
+  padding-inline: 11px;
+}
+.lab-history {
+  position: relative;
+}
+.lab-history article {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  position: relative;
+  line-height: 1.48;
+  padding-bottom: 24px;
+}
+.lab-history article:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 37px;
+  left: 15px;
+  bottom: 6px;
+  border-left: 1.5px dashed #c3d6f1;
+}
+.lab-history article > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 31px;
+  height: 31px;
+  background: #edf3ff;
+  color: #1854c0;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.lab-history article:first-child > span {
+  background: var(--blue);
+  color: white;
+}
+.lab-history small {
+  display: block;
+  color: var(--muted);
+  margin: 2px 0 9px;
+  font-size: 12px;
+}
+.lab-history p {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin-top: 3px;
+}
+.lab-history .hint {
+  white-space: pre-wrap;
+}
+@media (max-width: 670px) {
+  .ops-tools .list-filters > .search-field {
+    flex-basis: 100%;
+  }
+  .ops-tools .list-filters > select {
+    width: 100%;
+    max-width: 100%;
+  }
+  .lab-grid .lab-card {
+    padding: 16px;
+  }
+  .lab-grid .lab-card .button-row .btn.sm {
+    font-size: 12px;
+  }
+}
+.lab-card > h3,
+.lab-card .person,
+.lab-history article > div {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (max-width: 370px) {
+  .lab-grid .lab-card .button-row {
+    justify-content: space-between;
+  }
+  .lab-grid .lab-card .button-row .btn.sm {
+    width: 100%;
+    margin-bottom: 4px;
+  }
+  .lab-grid .lab-card .button-row .icon-btn {
+    width: 22%;
+    background: #f5f8fc;
+    border-radius: 9px;
+  }
+}

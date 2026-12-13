@@ -1,7 +1,9 @@
+import { LabJournal, LabSummary } from './LabDesk'
 import { useSectionView } from './context'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  History,
   ArrowRight,
   CalendarCheck,
   Check,
@@ -53,7 +55,7 @@ const transitions: Partial<Record<LabState, [LabState, string]>> = {
   received: ['delivered', 'Marquer remis'],
 }
 function LabForm({
-  item,
+  item: initial,
   patient,
   onClose,
 }: {
@@ -61,6 +63,7 @@ function LabForm({
   patient?: PatientSummary
   onClose: () => void
 }) {
+  const [item] = useState(initial)
   const [patientId, choose] = useState(patient?.id || item?.patientId || null)
   const { visits } = useVisits()
   const { orders } = useLab()
@@ -195,6 +198,23 @@ function LabForm({
             Le rendez-vous précède le retour prévu.
           </p>
         )}
+        <label className="field">
+          N° de lot
+          <input name="lot" defaultValue={item?.lot} maxLength={90} placeholder="Facultatif" />
+        </label>
+        <label className="field">
+          N° de série
+          <input name="serial" defaultValue={item?.serial} maxLength={100} placeholder="Facultatif" />
+        </label>
+        <label className="field full">
+          N° de suivi du colis
+          <input
+            name="tracking"
+            defaultValue={item?.tracking}
+            maxLength={100}
+            placeholder="Facultatif"
+          />
+        </label>
         <label className="field full">
           Indications pour la commande
           <textarea name="comment" maxLength={1500} defaultValue={item?.comment} />
@@ -233,6 +253,9 @@ function LabCard({
       product: o.product,
       supplier: o.supplier,
       reference: o.reference,
+      tracking: o.tracking,
+      lot: o.lot,
+      serial: o.serial,
       due: o.due,
       status: next[0],
       comment: o.comment,
@@ -259,6 +282,9 @@ function LabCard({
               text: [
                 'Référence · ' + (o.reference || 'Non renseignée'),
                 'Retour prévu le ' + formatDay(o.due),
+                o.tracking && 'Suivi colis · ' + o.tracking,
+                o.lot && 'Lot · ' + o.lot,
+                o.serial && 'Numéro de série · ' + o.serial,
                 appointment && 'Rendez-vous le ' + formatDay(appointment.day),
               ]
                 .filter(Boolean)
@@ -308,6 +334,13 @@ function LabCard({
           {warning}
         </p>
       )}
+      {(o.lot || o.serial || o.tracking) && (
+        <p className="lab-ids">
+          {[o.lot && 'Lot ' + o.lot, o.serial && 'N° ' + o.serial, o.tracking && 'Colis ' + o.tracking]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      )}
       {o.comment && (
         <details>
           <summary>Indications</summary>
@@ -341,6 +374,14 @@ function LabCard({
         >
           <Download size={16} />
         </button>
+        <button
+          className="icon-btn"
+          aria-label="Historique de la commande"
+          title="Historique de la commande"
+          onClick={() => setDialog('history')}
+        >
+          <History size={16} />
+        </button>
         {!p.archivedAt && labOpen(o) && (
           <button
             className="icon-btn"
@@ -352,7 +393,8 @@ function LabCard({
           </button>
         )}
       </div>
-      {dialog === 'edit' && <LabForm item={o} onClose={() => setDialog('')} />}
+      {dialog === 'history' && <LabJournal item={o} onClose={() => setDialog('')} />}
+      {dialog === 'edit' && <LabForm key={o.id} item={o} onClose={() => setDialog('')} />}
       {dialog === 'task' && (
         <TaskForm
           draft={{
@@ -391,26 +433,37 @@ export function Lab({ patient }: { patient?: PatientSummary }) {
   const { orders, error, isPending } = useLab()
   const { visits, people } = useVisits()
   const [add, setAdd] = useState(false),
-    [filter, setFilter] = useSectionView(['open', 'check', 'closed', 'received']),
+    [filter, setFilter] = useSectionView(['open', 'check', 'closed', 'received', 'incoming', 'send']),
+    [vendor, changeVendor] = useState(''),
     [term, setTerm] = useState('')
   const all = orders.filter((o) => !patient || o.patientId === patient.id)
   const active = all.filter(labOpen),
     warnings = active.filter((o) => labInfo(o, visits).warning)
   const received = active.filter((o) => o.status === 'received')
+  const vendors = [...new Set(all.map((o) => o.supplier))].sort((a, b) => a.localeCompare(b, 'fr'))
+  const incoming = active.filter((o) => ['ordered', 'retry'].includes(o.status))
+  const pending = active.filter((o) => o.status === 'planned')
   const list = (
-    filter === 'closed'
-      ? all.filter((o) => !labOpen(o)).reverse()
-      : filter === 'check'
-        ? warnings
-        : filter === 'received'
-          ? received
-          : active
+    filter === 'incoming'
+      ? incoming
+      : filter === 'send'
+        ? pending
+        : filter === 'closed'
+          ? all.filter((o) => !labOpen(o)).reverse()
+          : filter === 'check'
+            ? warnings
+            : filter === 'received'
+              ? received
+              : active
   ).filter((o) => {
     const p = people.get(o.patientId)
     return (
       p &&
+      (!vendor || vendor === o.supplier) &&
       (matchesPatient(p, term) ||
-        plain([o.product, o.supplier, o.reference].join(' ')).includes(plain(term)))
+        plain([o.product, o.supplier, o.reference, o.serial, o.lot, o.tracking].join(' ')).includes(
+          plain(term),
+        ))
     )
   })
   return (
@@ -427,11 +480,24 @@ export function Lab({ patient }: { patient?: PatientSummary }) {
           </button>
         )}
       </div>
+      {!patient && (
+        <LabSummary
+          orders={all}
+          review={warnings.length}
+          view={(key) => {
+            setFilter(key)
+            setTerm('')
+            changeVendor('')
+          }}
+        />
+      )}
       <div className="panel ops-tools">
         <div className="tab-row">
           {[
             ['open', 'En cours', active.length],
             ['check', 'À vérifier', warnings.length],
+            ['send', 'À envoyer', pending.length],
+            ['incoming', 'En fabrication', incoming.length],
             ['received', 'Au cabinet', received.length],
             ['closed', 'Terminées', all.length - active.length],
           ].map(([k, label, n]) => (
@@ -449,9 +515,21 @@ export function Lab({ patient }: { patient?: PatientSummary }) {
               type="search"
               value={term}
               onChange={(e) => setTerm(e.target.value)}
-              placeholder="Patient, dispositif, laboratoire, référence…"
+              placeholder="Patient, dispositif, lot, série ou colis…"
             />
           </label>
+          {(vendors.length > 1 || !!vendor) && (
+            <select
+              aria-label="Filtrer par laboratoire"
+              value={vendor}
+              onChange={(e) => changeVendor(e.target.value)}
+            >
+              <option value="">Tous les laboratoires</option>
+              {vendors.map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          )}
         </div>
       </div>
       {isPending ? (

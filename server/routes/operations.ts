@@ -7,6 +7,7 @@ import { idSchema, versionSchema } from '../../shared/models.ts'
 import {
   labSchema,
   labStates,
+  labShipment,
   movementSchema,
   countSchema,
   countNumber,
@@ -18,7 +19,7 @@ import { activePatient } from './patients.ts'
 import { scheduleLock } from './planning.ts'
 
 export const operationsRouter = Router({ mergeParams: true })
-const labFields = `o.id,o.patient_id AS "patientId",o.visit_id AS "visitId",o.product,o.supplier,o.reference,
+const labFields = `o.id,o.patient_id AS "patientId",o.visit_id AS "visitId",o.product,o.supplier,o.reference,o.tracking,o.lot,o.serial,
   to_char(o.due,'YYYY-MM-DD') AS due,o.status,o.comment,o.version,u.name AS author,
   o.created_at AS "createdAt",o.updated_at AS "updatedAt"`
 operationsRouter.get('/lab', async (req, res) => {
@@ -55,15 +56,18 @@ export async function writeOrder(
     data.status,
     data.comment,
     userId,
+    data.tracking,
+    data.lot,
+    data.serial,
   ]
   const result = id
     ? await db.query(
-        `UPDATE lab_orders SET visit_id=$3,product=$4,supplier=$5,reference=$6,due=$7,status=$8,comment=$9,author_id=$10,
-      updated_at=now(),version=version+1 WHERE clinic_id=$1 AND patient_id=$2 AND id=$11 AND version=$12 RETURNING id`,
+        `UPDATE lab_orders SET visit_id=$3,product=$4,supplier=$5,reference=$6,due=$7,status=$8,comment=$9,author_id=$10,tracking=$11,lot=$12,serial=$13,
+      updated_at=now(),version=version+1 WHERE clinic_id=$1 AND patient_id=$2 AND id=$14 AND version=$15 RETURNING id`,
         [...params, id, version],
       )
     : await db.query(
-        'INSERT INTO lab_orders(clinic_id,patient_id,visit_id,product,supplier,reference,due,status,comment,author_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id',
+        'INSERT INTO lab_orders(clinic_id,patient_id,visit_id,product,supplier,reference,due,status,comment,author_id,tracking,lot,serial) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id',
         params,
       )
   if (!result.rowCount) throw conflict()
@@ -265,4 +269,36 @@ operationsRouter.post('/inventory/counts', async (req, res) => {
     return { ...record, changed: changed.rowCount }
   })
   res.status(201).json(result)
+})
+
+operationsRouter.get('/lab/:id/changes', async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT c.version,c.data,c.changed_at AS "changedAt",u.name AS author FROM lab_changes c
+ LEFT JOIN "user" u ON u.id=c.author_id WHERE clinic_id=$1 AND order_id=$2 ORDER BY version DESC`,
+    [req.ctx.clinicId, idSchema.parse(req.params.id)],
+  )
+  if (!rows.length) throw absent()
+  res.json(rows)
+})
+operationsRouter.post('/lab/ship', async (req, res) => {
+  const { clinicId } = req.ctx
+  const { orders, tracking } = labShipment.parse(req.body)
+  await transaction(async (db) => {
+    await scheduleLock(db, clinicId)
+    const { rows } = await db.query(
+      `WITH send AS (SELECT * FROM jsonb_to_recordset($2::jsonb) AS a(id uuid,version int))
+    UPDATE lab_orders o SET status='ordered',tracking=CASE WHEN $3='' THEN o.tracking ELSE $3 END,
+      version=o.version+1,author_id=$4,updated_at=now() FROM send i,patients p
+    WHERE o.clinic_id=$1 AND o.id=i.id AND o.version=i.version AND o.status='planned'
+      AND p.clinic_id=$1 AND p.id=o.patient_id AND p.archived_at IS NULL
+    RETURNING o.patient_id,o.supplier`,
+      [clinicId, JSON.stringify(orders), tracking, req.actor.id],
+    )
+    if (rows.length !== orders.length) throw conflict()
+    if (new Set(rows.map((r) => r.supplier)).size !== 1)
+      throw new HttpError(422, 'Regroupez les commandes par laboratoire.')
+    for (const id of new Set(rows.map((r) => r.patient_id)))
+      await audit(db, req.ctx, 'Envoi au laboratoire renseigné', id)
+  })
+  res.json({ ok: true })
 })
