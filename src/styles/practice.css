@@ -1070,3 +1070,48 @@ progress::-moz-progress-bar {
   min-height: 37px;
   padding-block: 6px;
 }
+.sync-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #527087;
+  font-weight: 550;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.sync-state:hover {
+  background: #f2f7fc;
+}
+.sync-state i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a5b2c4;
+  box-shadow: 0 0 0 3px #f1f5fb;
+}
+.sync-state.ready i {
+  background: #12a582;
+  box-shadow: 0 0 0 3px #e0faf0;
+}
+.sync-state.fallback i {
+  background: #bc7e26;
+  box-shadow: 0 0 0 3px #fff3da;
+}
+.sync-state.offline {
+  color: #ac3451;
+}
+@media (max-width: 850px) {
+  .sync-state span {
+    display: none;
+  }
+  .tool-end {
+    gap: 9px;
+  }
+}
+@media (max-width: 520px) {
+  .tool-end .sync-state:not(.offline) {
+    display: none;
+  }
+}

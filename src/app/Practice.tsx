@@ -1,3 +1,4 @@
+import { Sync } from './Sync'
 import { Letters } from './Letters'
 import { Directory } from './Directory'
 import { BookUser } from 'lucide-react'
@@ -293,6 +294,7 @@ function Shell() {
             </kbd>
           </button>
           <div className="tool-end">
+            <Sync />
             {!!invites.data?.length && (
               <Link
                 className="btn light sm"

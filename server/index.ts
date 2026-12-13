@@ -1,3 +1,4 @@
+import { liveRouter, listenForActivity, stopActivity } from './live.ts'
 import { letterRouter } from './routes/letters.ts'
 import { directoryRouter } from './routes/directory.ts'
 import { receptionRouter, receptionPublic } from './routes/reception.ts'
@@ -29,6 +30,7 @@ import { patientsRouter } from './routes/patients.ts'
 import { resolve } from 'node:path'
 
 await migrate(prepareAuth)
+listenForActivity()
 const purge = () => purgeExpiredDemos().catch(() => console.error('Nettoyage des essais à reprendre'))
 void purge()
 const cleanup = setInterval(purge, 5 * 60_000)
@@ -68,6 +70,7 @@ app.use('/api', loggedIn, express.json({ limit: '2mb' }), accountRouter, invitat
 app.use(
   '/api/clinics/:clinicId',
   inClinic,
+  liveRouter,
   clinicRouter,
   teamRouter,
   transferRouter,
@@ -103,5 +106,6 @@ const port = Number(process.env.PORT ?? 3109)
 const server = app.listen(port, '0.0.0.0', () => console.log('Super Orto · port', port))
 process.on('SIGTERM', () => {
   clearInterval(cleanup)
+  stopActivity()
   server.close(() => void pool.end())
 })
