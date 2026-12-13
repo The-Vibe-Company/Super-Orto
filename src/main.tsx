@@ -28,6 +28,7 @@ const ImmersionPage = lazy(() => import('./pages/ImmersionPage'))
 const DemoPage = lazy(() => import('./pages/DemoPage'))
 const AuthPage = lazy(() => import('./pages/AuthPage'))
 const FamilyPage = lazy(() => import('./pages/FamilyPage'))
+const DuoPage = lazy(() => import('./pages/DuoPage'))
 const InvitePage = lazy(() => import('./pages/InvitePage'))
 const Practice = lazy(() => import('./app/Practice'))
 const routes = {
@@ -64,6 +65,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="/questionnaire" element={<Questionnaire />} />
               <Route path="/salle" element={<DisplayPage />} />
               <Route path="/famille" element={<FamilyPage />} />
+              <Route path="/en-famille" element={<DuoPage />} />
               <Route path="/invitation/:id" element={<InvitePage />} />
               <Route path="/app/*" element={<Practice />} />
               <Route path="*" element={<Navigate to="/" replace />} />

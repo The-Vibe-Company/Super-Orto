@@ -72,6 +72,14 @@ Le récapitulatif permet de refaire une étape, de passer à un autre moment ou 
 
 Ces raccourcis illustrent des situations fictives. Ils ne réservent aucun créneau dans le logiciel et n’envoient aucun rappel. Pour essayer les fonctions sur des dossiers fictifs, ouvrir [Familles dans la démo](https://super-orto-production.up.railway.app/demo?module=familles).
 
+#### Essayer le même parcours sur deux appareils
+
+Sur l’ordinateur, ouvrir [la scène famille](https://super-orto-production.up.railway.app/#famille) et choisir « Jouer à deux ». Le téléphone virtuel se retourne et présente un QR code. Le bouton « Agrandir » facilite sa lecture. Le lien peut également s’ouvrir dans un second onglet.
+
+Sur le téléphone, scanner le code et choisir « Jouer la famille ». L’ordinateur garde le rôle de la réception. Le téléphone virtuel montre la dernière réponse confirmée de l’invité. Après une coupure, la démo se resynchronise quand le réseau revient. Garder les deux pages ouvertes, sans les recharger.
+
+La démo dure dix minutes à partir de la création du code. Un seul appareil peut accepter l’invitation. « Quitter le duo » sur l’un ou l’autre des écrans rend la main à l’ordinateur et laisse le dernier exemple à l’écran. Un nouveau duo a besoin d’un nouveau code. Cette démonstration utilise uniquement deux rendez-vous prédéfinis et ne donne aucun accès au cabinet.
+
 ### Passer du fauteuil au secrétariat
 
 Dans la [salle d’attente de démonstration](https://super-orto-production.up.railway.app/demo?module=accueil), cliquer sur « Départs » ou [essayer directement le passage de Jade](https://super-orto-production.up.railway.app/demo?module=departs). Le lien [Départs](https://super-orto-production.up.railway.app/app/departs) fonctionne aussi depuis un compte. Une séance terminée au cabinet apparaît à la date du rendez-vous. Les anciennes visites importées restent hors de la file.

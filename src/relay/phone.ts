@@ -10,7 +10,6 @@ type Grip = { id: number; x: number; yaw: number; dx: number }
 export function phone(stage: HTMLDivElement, face: (back: boolean) => void) {
   const rotator = stage.querySelector<HTMLDivElement>('.hand-model')!
   const canvas = stage.querySelector('canvas')!
-  const button = stage.querySelector<HTMLButtonElement>('.hand-turn')!
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   const data =
     matchMedia('(prefers-reduced-data: reduce)').matches ||
@@ -27,6 +26,7 @@ export function phone(stage: HTMLDivElement, face: (back: boolean) => void) {
     greeted = false,
     flipped = false
   let grip: Grip | undefined
+  let inviting = false
   let scale = 1
 
   function resize() {
@@ -37,11 +37,16 @@ export function phone(stage: HTMLDivElement, face: (back: boolean) => void) {
     const back = behind(yaw)
     if (back !== flipped) {
       flipped = back
-      if (stage.querySelector('.hand-side:focus-within')) button.focus({ preventScroll: true })
+      if (stage.querySelector('.hand-side:focus-within'))
+        stage.querySelector<HTMLButtonElement>('.hand-turn')?.focus({ preventScroll: true })
       face(back)
     }
-    const roll = 6.8 + 4 * Math.sin(((yaw - rest) * Math.PI) / 180)
-    const rotation = new DOMMatrix().rotate(0, 0, roll).rotate(6, 0, 0).rotate(0, yaw, 0)
+    const level = Math.min(1, 36 * (1 + Math.cos((yaw * Math.PI) / 180)))
+    const roll = (6.8 + 4 * Math.sin(((yaw - rest) * Math.PI) / 180)) * level
+    const rotation = new DOMMatrix()
+      .rotate(0, 0, roll)
+      .rotate(6 * level, 0, 0)
+      .rotate(0, yaw, 0)
     rotator.style.setProperty(
       '--phone-rotation',
       'perspective(' + perspective + 'px) ' + rotation.toString(),
@@ -80,10 +85,12 @@ export function phone(stage: HTMLDivElement, face: (back: boolean) => void) {
     }
   }
   function flip(front = false) {
+    if (inviting) return
     greeted = true
     setYaw(nearest(yaw, front || behind(target) ? rest : reverse))
   }
   function grab(event: PointerEvent) {
+    if (inviting) return
     greeted = true
     if (!event.isPrimary || event.button !== 0 || grip || (event.target as Element).closest('button,a'))
       return
@@ -172,6 +179,14 @@ export function phone(stage: HTMLDivElement, face: (back: boolean) => void) {
       .catch(fallback)
   return {
     flip,
+    invite(on: boolean) {
+      inviting = on
+      greeted = true
+      if (grip && stage.hasPointerCapture(grip.id)) stage.releasePointerCapture(grip.id)
+      grip = undefined
+      delete stage.dataset.grip
+      setYaw(nearest(yaw, on ? -180 : rest))
+    },
     stop() {
       disposed = true
       cancelAnimationFrame(frame)

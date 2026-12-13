@@ -34,6 +34,8 @@ Pour explorer les écrans, la [visite commentée](https://super-orto-production.
 
 Depuis le [téléphone de la famille](https://super-orto-production.up.railway.app/#famille), confirmer la venue de Jade, avancer au jour J puis signaler l’arrivée. Appeler Jade au fauteuil depuis la carte de réception. Choisir ensuite un horaire pour Zoé. Les deux exemples fonctionnent sans compte, sans réserver de rendez-vous dans le cabinet.
 
+À deux, cliquer sur « Jouer à deux », scanner le code qui apparaît au dos du téléphone, puis choisir « Jouer la famille » sur le second appareil. L’ordinateur suit les réponses et peut appeler le numéro d’attente. Le [mode à deux appareils](docs/COUVERTURE.md#essayer-le-même-parcours-sur-deux-appareils) dure dix minutes.
+
 ## Développement
 
 Pour reproduire le déploiement, prévoir Node.js 24, npm, Docker accessible et un navigateur Chromium pour les tests.

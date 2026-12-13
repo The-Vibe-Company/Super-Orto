@@ -307,6 +307,8 @@ Le [boîtier](../src/relay/casing.ts) est un maillage original de 25 696 trian
 
 Le fond, les portraits et la façade reprennent les illustrations du site. La scène se charge à l’approche du cadre. La rotation s’arrête au repos et hors champ. En cas de perte du contexte WebGL, d’économie de données ou de navigateur incompatible, le cadre en CSS garde les mêmes commandes et l’état du rendez-vous.
 
+En choisissant « Jouer à deux », on fait pivoter le téléphone jusqu’à présenter le verso de face. Le QR code se trouve sur la vitre arrière et s’agrandit à la demande. Sur le second appareil, le [même écran](../src/relay/FamilyScreen.tsx) occupe la largeur disponible. Les changements de rôle, la réservation et l’appel sont [synchronisés](../src/relay/useDuo.ts) pendant dix minutes. Le [serveur de la démo](../server/routes/relay.ts) conserve uniquement les états prédéfinis, le numéro de révision, les empreintes des liens temporaires et l’expiration dans une table distincte. Un code ne peut être accepté qu’une fois. L’essai local de la scène n’ouvre aucune connexion à ce service.
+
 ### Présentation en ligne et hors connexion
 
 La [présentation du cabinet Azur](https://super-orto-production.up.railway.app/presentation) fonctionne au clavier ou à la souris. Utiliser les flèches pour passer d’une scène à l’autre, S pour le sommaire, L pour la boucle muette et F pour le plein écran si le navigateur le permet. La touche Fin ouvre l’invitation par QR code. La boucle des 30 scènes dure environ six minutes. Dans le sommaire, les flèches déplacent la sélection. Les touches Début et Fin rejoignent la première et la dernière scène. Appuyer sur Entrée pour ouvrir la scène choisie. Une intervention sur un repère permet de s’arrêter pour expliquer l’écran.

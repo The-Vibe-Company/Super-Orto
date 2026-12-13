@@ -2,6 +2,7 @@ import { Router, type Response } from 'express'
 import { Client } from 'pg'
 import { pool } from './db.ts'
 import type { Context } from './http.ts'
+import { endScenes, wakeScene } from './relaySignal.ts'
 
 type Subscription = { res: Response; userId: string; role: Context['role'] }
 const streams = new Map<string, Set<Subscription>>()
@@ -52,6 +53,7 @@ export function listenForActivity() {
     listener = undefined
     online = false
     endStreams()
+    endScenes()
     void client.end().catch(() => {})
     reconnect = setTimeout(listenForActivity, 4000)
     reconnect.unref()
@@ -60,10 +62,11 @@ export function listenForActivity() {
   client.on('end', disconnect)
   client.on('notification', (n) => {
     if (n.channel === 'super_orto_updates' && n.payload) void notify(n.payload)
+    if (n.channel === 'super_orto_demo_family' && n.payload) wakeScene(n.payload)
   })
   void client
     .connect()
-    .then(() => client.query('LISTEN super_orto_updates'))
+    .then(() => client.query('LISTEN super_orto_updates; LISTEN super_orto_demo_family'))
     .then(() => {
       if (!stopped && client === listener) online = true
     })
@@ -74,6 +77,7 @@ export function stopActivity() {
   online = false
   clearTimeout(reconnect)
   endStreams()
+  endScenes()
   void listener?.end().catch(() => {})
 }
 

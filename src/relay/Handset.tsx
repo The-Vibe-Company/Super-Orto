@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { BatteryFull, Move3D, Rotate3D, Signal, Wifi } from 'lucide-react'
+import { BatteryFull, Maximize, Move3D, Rotate3D, Signal, Wifi } from 'lucide-react'
 import { Mark } from '../components/Mark'
 import { details, FamilyScreen, type SceneProps } from './FamilyScreen'
 import { phone } from './phone'
+import { QR, LargeCode } from './Invite'
 
-export function Handset(props: SceneProps) {
+export function Handset({ code, paired, ...props }: SceneProps & { code?: string; paired: boolean }) {
   const stage = useRef<HTMLDivElement>(null)
   const controls = useRef<ReturnType<typeof phone>>(undefined)
   const [back, face] = useState(false)
+  const [large, expand] = useState(false)
+  const formerCode = useRef(code)
   const previous = useRef(props.scene)
   const { step, before } = details(props.scene)
   const clock = ['today', 'waiting', 'called'].includes(step) ? before : '18:07'
@@ -19,6 +22,13 @@ export function Handset(props: SceneProps) {
       controls.current = undefined
     }
   }, [])
+  useEffect(() => {
+    if (code || formerCode.current) {
+      controls.current?.invite(!!code)
+      expand(false)
+    }
+    formerCode.current = code
+  }, [code])
   useEffect(() => {
     if (previous.current !== props.scene) controls.current?.flip(true)
     previous.current = props.scene
@@ -43,32 +53,55 @@ export function Handset(props: SceneProps) {
               <BatteryFull size={17} />
             </span>
           </div>
-          <FamilyScreen {...props} />
+          <FamilyScreen key={paired ? 'paired' : 'solo'} {...props} />
         </div>
-        <div className="hand-side hand-rear" inert={!back} aria-hidden="true">
+        <div className="hand-side hand-rear" inert={!back} aria-hidden={!code || !back}>
           <div className="hand-lenses">
             <i />
             <i />
           </div>
-          <Mark />
+          {code ? (
+            <button
+              type="button"
+              className="hand-qr"
+              aria-label="Afficher le code en grand"
+              onClick={() => expand(true)}
+            >
+              <QR code={code} />
+            </button>
+          ) : (
+            <Mark />
+          )}
           <b>Super Orto</b>
         </div>
       </div>
-      <button
-        type="button"
-        className="hand-turn"
-        onClick={() => controls.current?.flip()}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-            e.preventDefault()
-            controls.current?.flip()
-          }
-        }}
-        aria-label={back ? 'Voir l’écran des rendez-vous' : 'Retourner le téléphone'}
-      >
-        {back ? <Move3D size={17} /> : <Rotate3D size={17} />}
-        {back ? 'Voir l’écran' : 'Retourner'}
-      </button>
+      {code ? (
+        <button
+          type="button"
+          className="hand-turn"
+          onClick={() => expand(true)}
+          aria-label="Agrandir le QR code"
+        >
+          <Maximize size={17} /> Agrandir
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="hand-turn"
+          onClick={() => controls.current?.flip()}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+              e.preventDefault()
+              controls.current?.flip()
+            }
+          }}
+          aria-label={back ? 'Voir l’écran des rendez-vous' : 'Retourner le téléphone'}
+        >
+          {back ? <Move3D size={17} /> : <Rotate3D size={17} />}
+          {back ? 'Voir l’écran' : 'Retourner'}
+        </button>
+      )}
+      {code && large && <LargeCode code={code} close={() => expand(false)} />}
     </div>
   )
 }

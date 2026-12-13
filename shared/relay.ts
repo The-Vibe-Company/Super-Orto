@@ -54,3 +54,8 @@ export function nextScene(
   }
   return state !== next.visits[child] ? next : undefined
 }
+// Keys never form part of a public scene. Each screen keeps only its own handle.
+export type RelayView = { scene: RelayScene; revision: number; paired: boolean; remaining: number }
+export type RelayConnection = { key: string; view: RelayView }
+export type RelayInvitation = RelayConnection & { code: string }
+export type RelayResponse = { view: RelayView; accepted: boolean }

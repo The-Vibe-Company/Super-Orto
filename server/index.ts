@@ -1,4 +1,5 @@
 import { householdRouter } from './routes/households.ts'
+import { purgeScenes, relayPublic } from './routes/relay.ts'
 import { crystalPose, finishes } from '../shared/crystal.ts'
 import { questionnaireRouter, formPublic } from './routes/forms.ts'
 import { liaisonRouter } from './routes/liaison.ts'
@@ -48,7 +49,10 @@ import { readFile } from 'node:fs/promises'
 
 await migrate(prepareAuth)
 listenForActivity()
-const purge = () => purgeExpiredDemos().catch(() => console.error('Nettoyage des essais à reprendre'))
+const purge = () =>
+  Promise.all([purgeExpiredDemos(), purgeScenes()]).catch(() =>
+    console.error('Nettoyage des essais à reprendre'),
+  )
 void purge()
 const cleanup = setInterval(purge, 5 * 60_000)
 cleanup.unref()
@@ -84,6 +88,7 @@ app.use('/api/booking', bookingPublic)
 app.use('/api/screen', receptionPublic)
 app.use('/api/forms', formPublic)
 app.use('/api/family', familyPublic, bookingRouter)
+app.use('/api/duo', relayPublic)
 app.use('/api', loggedIn, express.json({ limit: '2mb' }), accountRouter, invitationsRouter)
 app.use(
   '/api/clinics/:clinicId',
