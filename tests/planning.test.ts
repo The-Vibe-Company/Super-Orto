@@ -84,3 +84,28 @@ test('Les rappels ignorent les patients archivés, terminés ou replanifiés', (
   assert.equal(recalls([patient], [visit], day, 620).length, 0)
   assert.equal(recalls([patient], [visit], day, 631).length, 1)
 })
+
+test('Une proposition de série respecte les conflits ultérieurs et peut se placer juste après une consultation', () => {
+  const first = { ...visit, patientId: q, practitionerId: null, chair: 1, minute: 930, length: 30 }
+  const later = {
+    ...first,
+    day: '2026-04-03',
+    minute: 960,
+    length: 30,
+    chair: 2,
+    practitionerId: slot.practitionerId,
+  }
+  const filters = {
+    adjacent: true,
+    oneChair: true,
+    weekdays: [5],
+    count: 3,
+    interval: 1,
+    earliest: 960,
+    latest: 1080,
+  }
+  const search = (list: Visit[]) => suggestSlots(slot, list, settings, undefined, day, 700, filters)
+  assert.deepEqual(search([first]), [{ ...slot, minute: 960 }])
+  assert.deepEqual(search([first, later]), [])
+  assert.deepEqual(search([first, { ...later, practitionerId: null }]), [{ ...slot, minute: 960 }])
+})

@@ -1,7 +1,9 @@
 import { CancellationMatch } from './Offers'
-import { useState, type DragEvent } from 'react'
+import { useState, useEffect, type DragEvent } from 'react'
 import {
   CalendarDays,
+  CalendarOff,
+  Download,
   Globe,
   CalendarPlus,
   Check,
@@ -28,8 +30,10 @@ import { Empty, ErrorBox, Working } from '../components/Controls'
 import { useWorkspace } from './context'
 import { useNow, useVisits } from './usePlanning'
 import { VisitBadge, VisitForm, VisitDetails } from './Visits'
+import { CalendarExport, Closures, MonthCalendar } from './CalendarTools'
 
-type View = 'day' | 'week' | 'list'
+const modes = { day: 'jour', week: 'semaine', month: 'mois', list: 'liste' } as const
+type View = keyof typeof modes
 const px = 1.76
 type Column = { day: string; chair?: number; visits: Visit[] }
 // Give simultaneous visits separate lanes, but let disjoint appointments use the entire column.
@@ -65,13 +69,8 @@ export function Agenda() {
   const day = date.toISODate()!
   const defaultView = window.matchMedia('(max-width:760px)').matches ? 'day' : 'week'
   const view: View =
-    params.get('vue') === 'jour'
-      ? 'day'
-      : params.get('vue') === 'semaine'
-        ? 'week'
-        : params.get('vue') === 'liste'
-          ? 'list'
-          : defaultView
+    (Object.keys(modes) as View[]).find((k) => params.get('vue') === modes[k]) ?? defaultView
+  const [tool, setTool] = useState<'export' | 'closures'>()
   const [selected, select] = useState<Visit>()
   const [draft, setDraft] = useState<EventDraft>()
   const [chair, setChair] = useState(0),
@@ -80,18 +79,47 @@ export function Agenda() {
     [target, setTarget] = useState('')
   const { settings } = clinic
   function go(newDay: string, mode: View = view) {
-    setParams({ date: newDay, vue: mode === 'day' ? 'jour' : mode === 'list' ? 'liste' : 'semaine' })
+    if (newDay >= '1900-01-01' && newDay <= '2100-12-31') setParams({ date: newDay, vue: modes[mode] })
   }
   function step(n: number) {
-    go(date.plus({ days: n * (view === 'day' ? 1 : 7) }).toISODate()!)
+    go(date.plus(view === 'month' ? { months: n } : { days: n * (view === 'day' ? 1 : 7) }).toISODate()!)
   }
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (
+        e.defaultPrevented ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.shiftKey ||
+        document.querySelector('dialog[open]') ||
+        (e.target instanceof Element &&
+          e.target.closest('input, textarea, select, [role=combobox], [contenteditable=true]'))
+      )
+        return
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault()
+        step(e.key === 'ArrowRight' ? 1 : -1)
+      } else if (e.key === 'Home') {
+        e.preventDefault()
+        go(today())
+      }
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
   const monday = date.startOf('week')
   const week = Array.from({ length: 7 }, (_, i) => monday.plus({ days: i }).toISODate()!)
   const range = visits.filter(
     (v) =>
-      (view === 'day' ? v.day === day : week.includes(v.day)) &&
+      (view === 'day'
+        ? v.day === day
+        : view === 'month'
+          ? v.day.slice(0, 7) === day.slice(0, 7)
+          : week.includes(v.day)) &&
+      (v.patientId || !isSkipped(v)) &&
       (!chair || v.chair === chair) &&
-      (!who || v.practitionerId === who),
+      (!who || v.practitionerId === who || (!v.patientId && !v.practitionerId)),
   )
   const shown = range.filter((v) => !isSkipped(v))
   const hours = {
@@ -135,7 +163,13 @@ export function Agenda() {
               ),
           )) ||
       1
-    setDraft({ day: c.day, minute, chair: num, visit: drop ? drag : undefined })
+    setDraft({
+      day: c.day,
+      minute,
+      chair: num,
+      visit: drop ? drag : undefined,
+      practitionerId: drop ? drag?.practitionerId : who || null,
+    })
     setDrag(undefined)
     setTarget('')
   }
@@ -149,9 +183,11 @@ export function Agenda() {
   const heading =
     view === 'day'
       ? capitalize(date.toFormat('cccc d LLLL yyyy'))
-      : (monday.month === monday.plus({ days: 6 }).month ? monday.day : monday.toFormat('d LLL')) +
-        ' – ' +
-        monday.plus({ days: 6 }).toFormat('d LLLL yyyy')
+      : view === 'month'
+        ? capitalize(date.toFormat('LLLL yyyy'))
+        : (monday.month === monday.plus({ days: 6 }).month ? monday.day : monday.toFormat('d LLL')) +
+          ' – ' +
+          monday.plus({ days: 6 }).toFormat('d LLLL yyyy')
   const add = () => setDraft({ day, chair: chair || 1, practitionerId: who || null })
   return (
     <>
@@ -160,7 +196,8 @@ export function Agenda() {
           <h1>Agenda</h1>
           <p>
             {shown.filter((v) => v.patientId).length} rendez-vous{' '}
-            {view === 'day' ? 'sur la journée' : 'sur la semaine'} · Heure de Paris
+            {view === 'day' ? 'sur la journée' : view === 'month' ? 'sur le mois' : 'sur la semaine'} ·
+            Heure de Paris
           </p>
         </div>
         <div className="button-row">
@@ -218,12 +255,14 @@ export function Agenda() {
               Aujourd’hui
             </button>
             <div className="switch-view">
-              {(['day', 'week', 'list'] as const).map((mode) => (
+              {(['day', 'week', 'month', 'list'] as const).map((mode) => (
                 <button key={mode} aria-pressed={view === mode} onClick={() => go(day, mode)}>
                   {mode === 'day' ? (
                     'Jour'
                   ) : mode === 'week' ? (
                     'Semaine'
+                  ) : mode === 'month' ? (
+                    'Mois'
                   ) : (
                     <>
                       <List size={15} /> Liste
@@ -261,7 +300,22 @@ export function Agenda() {
                 </option>
               ))}
           </select>
-          {range.length > shown.length && view !== 'list' && (
+          <div className="calendar-utilities">
+            <button type="button" className="btn sm light" onClick={() => setTool('closures')}>
+              <CalendarOff size={15} />
+              Fermetures
+            </button>
+            <button
+              type="button"
+              className="btn sm light"
+              onClick={() => setTool('export')}
+              disabled={!shown.length}
+            >
+              <Download size={15} />
+              Exporter
+            </button>
+          </div>
+          {range.length > shown.length && view !== 'list' && view !== 'month' && (
             <button className="link" onClick={() => go(day, 'list')}>
               Voir les absences et annulations
             </button>
@@ -270,6 +324,8 @@ export function Agenda() {
         <ErrorBox error={error} />
         {isPending ? (
           <Working />
+        ) : view === 'month' ? (
+          <MonthCalendar day={day} list={shown} chair={chair} open={(d) => go(d, 'day')} />
         ) : view === 'list' ? (
           <div className="week-list">
             {!range.length && (
@@ -457,6 +513,22 @@ export function Agenda() {
       </div>
       {selected && <VisitDetails item={selected} onClose={() => select(undefined)} onSaved={saved} />}
       {draft && <VisitForm draft={draft} onClose={() => setDraft(undefined)} onSaved={saved} />}
+      {tool === 'closures' && (
+        <Closures day={day} chair={chair} go={(d) => go(d, 'day')} onClose={() => setTool(undefined)} />
+      )}
+      {tool === 'export' && (
+        <CalendarExport
+          range={shown}
+          title={title}
+          heading={heading}
+          filter={
+            (chair ? 'Fauteuil ' + chair : 'Tous les fauteuils') +
+            ' · ' +
+            (clinic.members.find((m) => m.id === who)?.name ?? 'Tous les praticiens')
+          }
+          onClose={() => setTool(undefined)}
+        />
+      )}
     </>
   )
 }

@@ -1,0 +1,67 @@
+.suggestions .slot-filters {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.suggestions .slot-filters[aria-expanded='true'] {
+  color: white;
+  background: #2365e5;
+}
+.slot-options {
+  padding: 5px 0 16px;
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+}
+.slot-options > div {
+  display: flex;
+  gap: 6px;
+}
+.slot-options > div > * {
+  flex: 1;
+}
+.slot-options > div button {
+  font-weight: 550;
+  padding: 7px 4px;
+  line-height: 1.15;
+}
+.slot-options > div button:disabled {
+  background: transparent;
+}
+.slot-options > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.slot-options p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--body);
+}
+.suggestions .more-slots {
+  display: block;
+  margin: 11px auto 0;
+  color: #1154c5;
+  font-weight: 600;
+}
+@media (max-width: 500px) {
+  .slot-options > div {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .slot-options > div button {
+    font-size: 11px;
+    padding-inline: 3px;
+  }
+  .slot-options > div:nth-child(2) button {
+    flex: 1 0 45%;
+  }
+  .suggestions > span {
+    line-height: 1.3;
+  }
+}

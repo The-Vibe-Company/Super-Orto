@@ -1,3 +1,4 @@
+import { SlotSearch } from './SlotSearch'
 import type { TaskRef } from '../../shared/offers'
 import { MessagesSquare } from 'lucide-react'
 import { VisitLab } from './Lab'
@@ -17,7 +18,6 @@ import {
   MapPin,
   Pencil,
   Plus,
-  Sparkles,
   UserCheck,
   UserRound,
   XCircle,
@@ -33,6 +33,7 @@ import {
   kinds,
   states,
   suggestSlots,
+  seriesDays,
   timeText,
   timeValue,
   visitKinds,
@@ -94,8 +95,10 @@ export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFor
     setError('')
   }
   const block = values.kind === 'Indisponibilité'
-  const choices = values.day ? suggestSlots(values, visits, settings, edit?.id) : []
-  const overlap = visits.some((v) => v.id !== edit?.id && !isFree(values, v))
+  const series = new Set(seriesDays(values.day, count, interval))
+  const overlap = visits.find(
+    (v) => v.id !== edit?.id && series.has(v.day) && !isFree({ ...values, day: v.day }, v),
+  )
   const validTime = Number.isFinite(values.minute)
   const tooLate = values.minute + values.length > 1320
   function save(e: FormEvent<HTMLFormElement>) {
@@ -133,7 +136,12 @@ export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFor
           <button className="btn light" type="button" onClick={onClose}>
             Fermer
           </button>
-          <button className="btn" form="visit-form" disabled={busy || overlap || tooLate} type="submit">
+          <button
+            className="btn"
+            form="visit-form"
+            disabled={busy || !!overlap || tooLate}
+            type="submit"
+          >
             <Check size={17} />
             {edit
               ? 'Enregistrer'
@@ -266,7 +274,9 @@ export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFor
             <ErrorBox
               error={
                 overlap
-                  ? 'Créneau déjà pris pour ce fauteuil, ce patient ou ce praticien.'
+                  ? 'Créneau déjà pris le ' +
+                    formatDay(overlap.day) +
+                    ' pour ce fauteuil, ce patient ou ce praticien.'
                   : 'Le créneau doit se terminer à 22 h au plus tard.'
               }
             />
@@ -281,28 +291,14 @@ export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFor
             </p>
           )
         )}
-        {!block && !!choices.length && (
-          <div className="full suggestions">
-            <span>
-              <Sparkles size={16} />
-              Créneaux libres à partir du {formatDay(values.day, 'd LLL')}
-            </span>
-            <div>
-              {choices.map((v) => (
-                <button
-                  type="button"
-                  key={v.day + v.minute}
-                  onClick={() => update(v)}
-                  aria-pressed={
-                    v.day === values.day && values.minute === v.minute && v.chair === values.chair
-                  }
-                >
-                  {capitalize(formatDay(v.day, 'ccc d LLL'))} <b>{timeText(v.minute)}</b>
-                  <small>Fauteuil {v.chair}</small>
-                </button>
-              ))}
-            </div>
-          </div>
+        {!block && (
+          <SlotSearch
+            value={values}
+            skipId={edit?.id}
+            count={count}
+            interval={interval}
+            onChange={update}
+          />
         )}
         <label className="field full">
           {block ? 'Libellé' : 'Commentaire (facultatif)'}

@@ -45,6 +45,7 @@ export const visitSchema = z
   })
 export type Slot = z.output<typeof visitSchema>
 export type Visit = Slot & {
+  closureId?: string | null
   id: string
   version: number
   status: VisitStatus
@@ -130,6 +131,23 @@ export function inOpeningHours(slot: Slot, s: Settings) {
     (!s.lunch || slot.minute >= 14 * 60 || slot.minute + slot.length <= 12 * 60)
   )
 }
+export type SlotFilters = {
+  weekdays?: number[]
+  earliest?: number
+  latest?: number
+  oneChair?: boolean
+  count?: number
+  interval?: number
+  limit?: number
+  byDay?: number
+  horizon?: number
+  adjacent?: boolean
+}
+export function seriesDays(day: string, count: number, interval: number) {
+  const base = at(day)
+  if (!base.isValid) return []
+  return Array.from({ length: count }, (_, i) => base.plus({ weeks: i * interval }).toISODate()!)
+}
 export function suggestSlots(
   slot: Slot,
   all: Visit[],
@@ -137,29 +155,59 @@ export function suggestSlots(
   skipId?: string,
   firstDay = today(),
   time = currentMinute(),
+  filters: SlotFilters = {},
 ) {
   const start = at(slot.day < firstDay ? firstDay : slot.day)
   const result: Slot[] = []
-  const chairs = Array.from({ length: s.chairs }, (_, i) => ((i + slot.chair - 1) % s.chairs) + 1)
-  for (let i = 0; i < 60 && result.length < 4; i++) {
+  if (!start.isValid || slot.length < 10) return result
+  const chairs = filters.oneChair
+    ? [slot.chair]
+    : Array.from({ length: s.chairs }, (_, i) => ((i + slot.chair - 1) % s.chairs) + 1)
+  const days = new Map<string, Visit[]>()
+  for (const v of all) {
+    if (v.id === skipId || isSkipped(v) || v.day < firstDay) continue
+    if (!days.has(v.day)) days.set(v.day, [])
+    days.get(v.day)!.push(v)
+  }
+  const { count = 1, interval = 1, limit = 4, byDay = 2, horizon = 60 } = filters
+  const end = Math.min(s.close * 60, filters.latest ?? 1320)
+  for (let i = 0; i < horizon && result.length < limit; i++) {
     const d = start.plus({ days: i })
     const day = d.toISODate()!
-    if (!s.workdays.includes(d.weekday)) continue
-    const relevant = all.filter((v) => v.id !== skipId && v.day === day && !isSkipped(v))
-    let count = 0
-    const min = Math.max(s.open * 60, day === firstDay ? Math.ceil(time / 5) * 5 : 0)
+    if (!s.workdays.includes(d.weekday) || (filters.weekdays && !filters.weekdays.includes(d.weekday)))
+      continue
+    const dates = count > 1 ? seriesDays(day, count, interval) : [day]
+    if (dates.at(-1)! > '2100-12-31') break
+    const relevant = dates.flatMap((date) => days.get(date) ?? [])
+    let found = 0
+    const min = Math.max(
+      s.open * 60,
+      day === firstDay ? Math.ceil(time / 5) * 5 : 0,
+      filters.earliest ?? 0,
+    )
     for (
-      let minute = min;
-      minute + slot.length <= s.close * 60 && count < 2 && result.length < 4;
+      let minute = Math.ceil(min / 5) * 5;
+      minute + slot.length <= end && found < byDay && result.length < limit;
       minute += 5
     ) {
       if (s.lunch && minute < 14 * 60 && minute + slot.length > 12 * 60) continue
-      const chair = chairs.find((c) =>
-        relevant.every((v) => isFree({ ...slot, day, minute, chair: c }, v)),
-      )
+      const chair = chairs.find((c) => {
+        if (
+          filters.adjacent &&
+          !relevant.some(
+            (v) =>
+              v.day === day &&
+              v.patientId &&
+              v.chair === c &&
+              (v.minute + v.length === minute || v.minute === minute + slot.length),
+          )
+        )
+          return false
+        return relevant.every((v) => isFree({ ...slot, day: v.day, minute, chair: c }, v))
+      })
       if (!chair) continue
       result.push({ ...slot, minute, chair, day })
-      count++
+      found++
       minute += Math.max(30, slot.length) - 5
     }
   }

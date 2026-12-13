@@ -1,3 +1,4 @@
+import { closuresRouter } from './routes/closures.ts'
 import { bookingPublic, bookingRouter as onlineRequests } from './routes/booking.ts'
 import { expenseRouter } from './routes/expenses.ts'
 import { treatmentRouter } from './routes/treatment.ts'
@@ -79,6 +80,7 @@ app.use(
   offersRouter,
   patientsRouter,
   planningRouter,
+  closuresRouter,
   examplesRouter,
 )
 app.use('/api', (_req, res) => {

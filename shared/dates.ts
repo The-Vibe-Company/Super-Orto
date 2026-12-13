@@ -21,3 +21,7 @@ export function dateLabel(iso: string) {
   if (d.hasSame(now().minus({ days: 1 }), 'day')) return 'Hier'
   return capitalize(d.toFormat(d.year === now().year ? 'ccc d LLL' : 'd LLL yyyy'))
 }
+
+// A Paris wall-clock time is independent of the number of hours since midnight on a DST change.
+export const atMinute = (day: string, minute: number) =>
+  at(day).set({ hour: Math.floor(minute / 60), minute: minute % 60 })

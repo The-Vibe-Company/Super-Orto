@@ -20,7 +20,7 @@ import { activePatient } from './patients.ts'
 
 export const planningRouter = Router({ mergeParams: true })
 const fields = `id,patient_id AS "patientId",practitioner_id AS "practitionerId",to_char(day,'YYYY-MM-DD') AS day,
-minute,length,chair,kind,remark,status,version,arrived_at AS "arrivedAt",started_at AS "startedAt",ended_at AS "endedAt"`
+closure_id AS "closureId",minute,length,chair,kind,remark,status,version,arrived_at AS "arrivedAt",started_at AS "startedAt",ended_at AS "endedAt"`
 const taskFields = `id,patient_id AS "patientId",assignee_id AS "assigneeId",title,category,detail,urgent,availability,
 to_char(due_on,'YYYY-MM-DD') AS "dueOn",done_at AS "doneAt",version`
 export async function scheduleLock(db: PoolClient, clinicId: string) {
@@ -162,7 +162,7 @@ planningRouter.put('/visits/:id', async (req, res) => {
     }
     await assertFree(db, clinicId, slot, id)
     const { rows } = await db.query(
-      `UPDATE visits SET practitioner_id=$3,day=$4,minute=$5,length=$6,chair=$7,kind=$8,remark=$9,
+      `UPDATE visits SET closure_id=NULL,practitioner_id=$3,day=$4,minute=$5,length=$6,chair=$7,kind=$8,remark=$9,
         updated_at=now(),version=version+1,status='scheduled',arrived_at=NULL,started_at=NULL,ended_at=NULL
         WHERE clinic_id=$1 AND patient_id IS NOT DISTINCT FROM $2 AND id=$10 AND version=$11
         AND status IN ('scheduled','confirmed','cancelled','missed') RETURNING ${fields}`,

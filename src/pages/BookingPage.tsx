@@ -31,7 +31,7 @@ import {
   type SlotDisplay,
 } from '../../shared/booking'
 import { familyKey } from '../../shared/family'
-import { at, capitalize, formatDay, today } from '../../shared/dates'
+import { atMinute, at, capitalize, formatDay, today } from '../../shared/dates'
 import { timeText } from '../../shared/planning'
 import { calendarFile } from '../lib/download'
 import { api, ApiError, queries } from '../lib/api'
@@ -381,7 +381,7 @@ function Receipt({ secret }: { secret: string }) {
   if (!data) return <Working />
   const pending = data.state === 'pending'
   const approved = data.state === 'approved'
-  const expired = at(data.day).plus({ minutes: data.minute }) <= at(new Date().toISOString())
+  const expired = atMinute(data.day, data.minute) <= at(new Date().toISOString())
   return (
     <section className="book-box book-message">
       <div className="book-step">
