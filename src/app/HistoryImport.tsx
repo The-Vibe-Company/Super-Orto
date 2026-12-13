@@ -2,7 +2,7 @@ import { reasonNames } from '../../shared/reasons'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
-import { ArrowUpRight, CalendarRange, NotebookPen, Search } from 'lucide-react'
+import { ArrowUpRight, CalendarRange, NotebookPen, Search, Files } from 'lucide-react'
 import { formatDay } from '../../shared/dates'
 import { matchesPatient, patientName, reference } from '../../shared/models'
 import { states, timeText } from '../../shared/planning'
@@ -117,6 +117,7 @@ export function HistoryDetails({ run, close }: { run: ImportRun; close: () => vo
   const { data, error, isPending } = useResource<ImportDetail[]>('/transfer/runs/' + run.id)
   const [filter, search] = useState('')
   const notes = run.kind === 'notes'
+  const documents = run.kind === 'files'
   const rows =
     data?.flatMap((r) => {
       const p = byPatient.get(r.patientId)
@@ -124,8 +125,8 @@ export function HistoryDetails({ run, close }: { run: ImportRun; close: () => vo
     }) ?? []
   return (
     <Modal
-      title={notes ? 'Notes importées' : 'Rendez-vous importés'}
-      icon={notes ? NotebookPen : CalendarRange}
+      title={documents ? 'Documents importés' : notes ? 'Notes importées' : 'Rendez-vous importés'}
+      icon={documents ? Files : notes ? NotebookPen : CalendarRange}
       onClose={close}
       wide
       footer={
@@ -161,7 +162,15 @@ export function HistoryDetails({ run, close }: { run: ImportRun; close: () => vo
         ) : (
           <div className="migration-detail">
             {rows.map(({ p, r }) => (
-              <Link key={r.id} to={'/app/patients/' + p.id + '?onglet=' + (notes ? 'notes' : 'rdv')}>
+              <Link
+                key={r.id}
+                to={
+                  '/app/patients/' +
+                  p.id +
+                  '?onglet=' +
+                  (documents ? 'documents&piece=' + r.id : notes ? 'notes' : 'rdv')
+                }
+              >
                 <div className="person">
                   <Avatar name={patientName(p)} color={p.number} portrait={p.portrait} size={34} />
                   <div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -25,13 +25,15 @@ import { matchesPatient, patientName, reference, type PatientSummary } from '../
 import { importKinds, sourceRefSchema, type ImportRun, type ImportKind } from '../../shared/transfer'
 import { csv, sampleCsv } from '../lib/csv'
 import { Avatar, Empty, ErrorBox, Modal, Working } from '../components/Controls'
-import { useAction, useLiveResource, useWorkspace, useWrite } from './context'
+import { useAction, useLiveResource, useSectionView, useWorkspace, useWrite } from './context'
+import { sampleIndex } from '../imports/examples'
 import { HistoryImport, HistoryDetails } from './HistoryImport'
 import { historyTemplate } from '../lib/historyCsv'
 import { useVisits } from './usePlanning'
 import { PatientImport } from './Transfer'
 import { saveCsv } from './ImportWizard'
 import '../styles/migration.css'
+const DocumentImport = lazy(() => import('../imports/DocumentImport'))
 
 type IndexRow = Pick<PatientSummary, 'sourceRef' | 'number' | 'firstName' | 'lastName' | 'birthDate'> & {
   archived: boolean
@@ -243,7 +245,8 @@ export default function Migration() {
   const { patients, clinic } = useWorkspace()
   const { visits } = useVisits()
   const { data: loose = [] } = useLiveResource<UnlinkedReferrer[]>('/directory/unlinked')
-  const [mode, choose] = useState<ImportKind>('profiles')
+  const [mode, choose] = useSectionView(Object.keys(importKinds))
+  const selectedKind = mode as ImportKind
   const [report, showReport] = useState<ImportRun>()
   const [importing, open] = useState(false)
   const [selected, select] = useState<ImportRun>()
@@ -278,7 +281,9 @@ export default function Migration() {
               ? 'Associez les colonnes, corrigez les lignes et vérifiez les doublons avant de valider.'
               : mode === 'notes'
                 ? 'Rattachez les notes à chaque dossier en conservant les dates et les auteurs d’origine.'
-                : 'Retrouvez les séances passées et les prochains rendez-vous dans votre agenda.'}
+                : mode === 'files'
+                  ? 'Retrouvez vos photos, PDF et modèles 3D dans les bons dossiers. Vérifiez le contenu avant de l’envoyer.'
+                  : 'Retrouvez les séances passées et les prochains rendez-vous dans votre agenda.'}
           </p>
           <div className="migration-modes" role="group" aria-label="Contenu à importer">
             {(Object.keys(importKinds) as ImportKind[]).map((k) => (
@@ -290,13 +295,17 @@ export default function Migration() {
           <div className="button-row">
             <button className="btn" onClick={() => open(true)}>
               <Upload size={16} />
-              Importer les {importKinds[mode].toLowerCase()}
+              Importer les {importKinds[selectedKind].toLowerCase()}
             </button>
             <button
               className="btn light"
               onClick={() =>
                 saveCsv(
-                  mode === 'profiles' ? sampleCsv() : historyTemplate(mode, patients, clinic, visits),
+                  selectedKind === 'profiles'
+                    ? sampleCsv()
+                    : selectedKind === 'files'
+                      ? sampleIndex(patients)
+                      : historyTemplate(selectedKind, patients, clinic, visits),
                   'modele-' + (mode === 'profiles' ? 'patients' : mode),
                 )
               }
@@ -355,8 +364,9 @@ export default function Migration() {
               <div className="migration-welcome">
                 <p>Aucun fichier importé pour le moment.</p>
                 <p>
-                  Pour essayer, ouvrez l’import et choisissez « Essayer le modèle ». Vous pourrez le
-                  vérifier sans enregistrer.
+                  {mode === 'files'
+                    ? 'Ouvrez l’import puis « Essayer avec 3 documents » pour examiner une photo, une arcade 3D et un PDF sans les enregistrer.'
+                    : 'Pour essayer, ouvrez l’import et choisissez « Essayer le modèle ». Vous pourrez le vérifier sans enregistrer.'}
                 </p>
               </div>
             )}
@@ -392,7 +402,20 @@ export default function Migration() {
         </aside>
       </div>
       {report && <HistoryDetails run={report} close={() => showReport(undefined)} />}
-      {importing && mode !== 'profiles' && <HistoryImport kind={mode} close={() => open(false)} />}
+      {importing && (mode === 'notes' || mode === 'visits') && (
+        <HistoryImport kind={mode} close={() => open(false)} />
+      )}
+      {importing && mode === 'files' && (
+        <Suspense fallback={<Working />}>
+          <DocumentImport
+            close={() => open(false)}
+            openReport={(r) => {
+              open(false)
+              showReport(r)
+            }}
+          />
+        </Suspense>
+      )}
       {importing && mode === 'profiles' && (
         <PatientImport fromHub onClose={() => open(false)} onSuccess={() => select(undefined)} />
       )}

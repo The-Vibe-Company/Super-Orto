@@ -45,7 +45,7 @@ export function ModelView({
   overlay,
   onReady,
 }: {
-  url?: string
+  url?: string | File
   embedded?: boolean
   withTray?: boolean | 'fitted'
   overlay?: ReactNode

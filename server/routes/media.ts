@@ -74,10 +74,11 @@ export async function insertFile(
   author: string,
   meta: FileMeta,
   file: Content,
+  importId: string | null = null,
 ) {
   const result = await db.query(
-    `INSERT INTO patient_files(clinic_id,patient_id,author_id,title,category,file_date,mime,size,original,preview,display)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+    `INSERT INTO patient_files(clinic_id,patient_id,author_id,title,category,file_date,mime,size,original,preview,display,import_id)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
     [
       clinicId,
       id,
@@ -90,6 +91,7 @@ export async function insertFile(
       file.original,
       file.preview,
       file.display,
+      importId,
     ],
   )
   return result.rows[0]

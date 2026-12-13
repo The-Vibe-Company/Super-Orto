@@ -3,6 +3,7 @@ import type { PoolClient } from 'pg'
 import { pool, transaction } from '../db.ts'
 import { absent, audit, HttpError, requireOwner, type Context } from '../http.ts'
 import { idSchema } from '../../shared/models.ts'
+import type { ImportedOriginal } from '../../shared/documentImport.ts'
 import {
   calendarReview,
   matcher,
@@ -22,7 +23,11 @@ const lineError = (line: number, message: string) =>
 
 // The same resolver runs during preview and under the cabinet lock at commit.
 // A renamed, archived or newly ambiguous dossier must be reviewed again.
-async function checkPeople(db: PoolClient, clinicId: string, batch: HistoryRow[]) {
+export async function checkPeople(
+  db: PoolClient,
+  clinicId: string,
+  batch: (HistoryRow | ImportedOriginal)[],
+) {
   const includeNames = batch.some((r) => !r.key.sourceRef && !r.key.number)
   const { rows } = await db.query<Identifiers>(
     `SELECT id,version,number,archived_at AS "archivedAt",source_ref AS "sourceRef",
@@ -40,27 +45,33 @@ async function checkPeople(db: PoolClient, clinicId: string, batch: HistoryRow[]
         row.line,
         'Le dossier ou sa référence a changé. Actualisez la liste et vérifiez la correspondance.',
       )
-    const date = 'note' in row ? row.note.date : row.slot.day
+    const date = 'note' in row ? row.note.date : 'slot' in row ? row.slot.day : row.meta.date
     if (patient.birthDate && date < patient.birthDate)
       throw lineError(row.line, 'La date précède la naissance du patient.')
   }
 }
 
-async function logHistory(
+export async function logHistory(
   db: PoolClient,
   ctx: Context,
-  batch: HistoryRow[],
-  kind: 'Notes' | 'Rendez-vous',
+  batch: (HistoryRow | ImportedOriginal)[],
+  kind: 'Notes' | 'Rendez-vous' | 'Documents',
 ) {
   const patients = [...new Set(batch.map((r) => r.patientId))]
   await db.query(
     'INSERT INTO events(clinic_id,actor_id,action,patient_id) SELECT $1,$2,$3,unnest($4::uuid[])',
-    [ctx.clinicId, ctx.user.id, kind === 'Notes' ? 'Notes importées' : 'Rendez-vous importés', patients],
+    [ctx.clinicId, ctx.user.id, kind === 'Notes' ? 'Notes importées' : kind + ' importés', patients],
   )
   await audit(
     db,
     ctx,
-    'Import CSV · ' + kind + ' · ' + batch.length + ' sur ' + patients.length + ' dossier(s)',
+    (kind === 'Documents' ? 'Import · ' : 'Import CSV · ') +
+      kind +
+      ' · ' +
+      batch.length +
+      ' sur ' +
+      patients.length +
+      ' dossier(s)',
   )
 }
 const noteColumns = 'line int, patient uuid, title text, body text, category text, day date, author text'
@@ -158,15 +169,19 @@ transferHistoryRouter.get('/transfer/runs/:id', async (req, res) => {
   const {
     rows: [run],
   } = await pool.query(
-    "SELECT kind FROM import_runs WHERE clinic_id=$1 AND id=$2 AND kind IN ('notes','visits')",
+    "SELECT kind FROM import_runs WHERE clinic_id=$1 AND id=$2 AND kind IN ('notes','visits','files')",
     params,
   )
   if (!run) throw absent()
   const { rows } = await pool.query(
-    run.kind === 'notes'
-      ? `SELECT id,patient_id AS "patientId",to_char(date,'YYYY-MM-DD') AS day,category AS kind,null AS minute,
+    run.kind === 'files'
+      ? `SELECT id,patient_id AS "patientId",to_char(file_date,'YYYY-MM-DD') AS day,
+       category||' · '||title AS kind,null AS minute,null AS status,null AS "sourceAuthor"
+       FROM patient_files WHERE clinic_id=$1 AND import_id=$2 ORDER BY file_date DESC,id`
+      : run.kind === 'notes'
+        ? `SELECT id,patient_id AS "patientId",to_char(date,'YYYY-MM-DD') AS day,category AS kind,null AS minute,
      null AS status,source_author AS "sourceAuthor" FROM notes WHERE clinic_id=$1 AND import_id=$2 ORDER BY date DESC,id`
-      : `SELECT id,patient_id AS "patientId",to_char(day,'YYYY-MM-DD') AS day,kind,minute,status,null AS "sourceAuthor"
+        : `SELECT id,patient_id AS "patientId",to_char(day,'YYYY-MM-DD') AS day,kind,minute,status,null AS "sourceAuthor"
      FROM visits WHERE clinic_id=$1 AND import_id=$2 ORDER BY day DESC,minute,id`,
     params,
   )

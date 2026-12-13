@@ -8,7 +8,12 @@ export const sourceRefSchema = z
   .max(64)
   .regex(/^(?:[a-zA-Z0-9][a-zA-Z0-9 ._/-]*)?$/)
   .transform((v) => v.toUpperCase())
-export const importKinds = { profiles: 'Dossiers', notes: 'Notes', visits: 'Rendez-vous' } as const
+export const importKinds = {
+  profiles: 'Dossiers',
+  notes: 'Notes',
+  visits: 'Rendez-vous',
+  files: 'Documents',
+} as const
 export type ImportKind = keyof typeof importKinds
 export type ImportRun = {
   id: string

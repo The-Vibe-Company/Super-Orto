@@ -77,7 +77,8 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     expect((await guest.api.put(root + '/motifs', { data: {} })).status()).toBe(403)
     expect((await guest.api.patch(root, { data: {} })).status()).toBe(403)
     expect((await guest.api.get(root + '/transfer/runs')).status()).toBe(403)
-    for (const action of ['index', 'import', 'export', 'import/visits', 'import/notes'])
+    expect((await guest.api.get(root + '/transfer/files')).status()).toBe(403)
+    for (const action of ['index', 'import', 'export', 'import/visits', 'import/notes', 'import/files'])
       expect((await guest.api.post(root + '/transfer/' + action, { data: {} })).status()).toBe(403)
     expect(
       (await guest.api.patch(root + '/transfer/reference/' + detail.patient.id, { data: {} })).status(),

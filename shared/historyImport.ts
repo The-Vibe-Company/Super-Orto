@@ -68,7 +68,7 @@ export function matcher(patients: Identifiers[]) {
   }
 }
 
-const baseRow = z
+export const baseRow = z
   .object({
     line: z
       .number()

@@ -1128,6 +1128,21 @@ const book: Guide[] = [
     cta: 'Ouvrir la reprise',
   },
   {
+    id: 'reprise-documents',
+    title: 'Reprendre les photos, PDF et modèles 3D',
+    area: 'Administration',
+    tags: 'migration fichiers documents originaux anciens dossiers image STL archive empreinte ZIP copie démonstration',
+    access: 'owner',
+    steps: [
+      'Dans Reprise, ouvrez Documents. Importez les dossiers fictifs avant leurs pièces. « Essayer avec 3 documents » prépare un petit lot de démonstration.',
+      'Choisissez une copie Super Orto avec les originaux, un tableau documents.csv accompagné des fichiers ou un dossier comportant un sous-dossier par référence. Vérifiez les correspondances et les aperçus.',
+      'Cochez les pièces à classer. Le lot est limité à 30 fichiers, 8 Mo maximum par pièce et 16 Mo au total. Confirmez les destinations, puis ouvrez le lot dans l’historique.',
+    ],
+    tip: 'Le ZIP est lu sur votre appareil. Seuls les originaux choisis sont envoyés. Les annotations et les autres données de la copie restent hors de cet import.',
+    to: '/app/reprise?vue=files',
+    cta: 'Préparer les documents',
+  },
+  {
     id: 'historique',
     title: 'Importer des notes et rendez-vous',
     area: 'Administration',

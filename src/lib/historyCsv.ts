@@ -19,7 +19,7 @@ import {
 } from '../../shared/historyImport.ts'
 import { cellText, csv, normalize, normalizeDate, readGrid, type Grid } from './csv.ts'
 
-const keyLabels = {
+export const keyLabels = {
   sourceRef: 'Référence d’origine',
   number: 'N° Super Orto',
   firstName: 'Prénom',
@@ -47,7 +47,7 @@ export const visitLabels = {
 type BaseKey = keyof typeof keyLabels
 type NoteKey = keyof typeof noteLabels
 type VisitKey = keyof typeof visitLabels
-const headerAliases = {
+export const headerAliases = {
   sourceRef: [
     'ancien numéro',
     'ancien n°',
@@ -110,7 +110,7 @@ export function asTime(raw: string, duration = false) {
   const minutes = Number(match[2] || match[3] || 0)
   return minutes > 59 ? NaN : Number(match[1]) * 60 + minutes
 }
-function matchKey(row: Record<BaseKey, string>): Match | null {
+export function matchKey(row: Record<BaseKey, string>): Match | null {
   const match = /^(?:P-?)?(\d+)$/i.exec(row.number)
   const parsed = matchSchema.safeParse({
     firstName: row.firstName,

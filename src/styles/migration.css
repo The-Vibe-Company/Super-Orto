@@ -19,6 +19,7 @@
 .migration-hero > div {
   padding: clamp(23px, 2.4vw, 36px);
   max-width: 57%;
+  container-type: inline-size;
 }
 .migration-hero > div > span,
 .migration-title,
@@ -265,10 +266,10 @@
   border-radius: 13px;
 }
 .migration-modes button {
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: -0.02em;
   color: #335485;
-  padding: 9px 16px;
+  padding: 9px 13px;
   font-weight: 630;
   line-height: 1.2;
   border-radius: 10px;
@@ -325,9 +326,6 @@
   }
 }
 @media (max-width: 670px) {
-  .migration-modes {
-    display: flex;
-  }
   .migration-modes button {
     padding: 10px 5px;
   }
@@ -344,6 +342,12 @@
   .migration-detail a > svg {
     grid-column: 2;
     grid-row: 1/3;
+  }
+}
+@container (max-width: 429px) {
+  .migration-modes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 345px) {

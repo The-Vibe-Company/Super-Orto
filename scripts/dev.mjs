@@ -49,10 +49,16 @@ if (!env.DATABASE_URL) {
 env.BETTER_AUTH_SECRET ||= randomBytes(48).toString('base64url')
 env.BETTER_AUTH_URL ||= 'http://127.0.0.1:' + (env.SO_DEV_PORT || 5179)
 env.PORT ||= '3109'
-const api = spawn(process.execPath, ['--watch', '--experimental-strip-types', 'server/index.ts'], {
-  env,
-  stdio: 'inherit',
-})
+// The production SIGTERM handler drains HTTP connections. File changes in
+// development must also restart while the live-event stream is open.
+const api = spawn(
+  process.execPath,
+  ['--watch', '--watch-kill-signal=SIGINT', '--experimental-strip-types', 'server/index.ts'],
+  {
+    env,
+    stdio: 'inherit',
+  },
+)
 const web = spawn(
   process.execPath,
   [

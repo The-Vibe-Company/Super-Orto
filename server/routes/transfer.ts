@@ -24,6 +24,7 @@ transferRouter.get('/transfer/runs', async (req, res) => {
     `SELECT r.id,r.kind,r.total,u.name AS author,r.created_at AS "createdAt",
     CASE WHEN r.kind='profiles' THEN (SELECT count(*) FROM patients p WHERE p.clinic_id=r.clinic_id AND p.import_id=r.id)
     WHEN r.kind='notes' THEN (SELECT count(*) FROM notes n WHERE n.clinic_id=r.clinic_id AND n.import_id=r.id)
+    WHEN r.kind='files' THEN (SELECT count(*) FROM patient_files f WHERE f.clinic_id=r.clinic_id AND f.import_id=r.id)
     ELSE (SELECT count(*) FROM visits v WHERE v.clinic_id=r.clinic_id AND v.import_id=r.id) END::int AS remaining
     FROM import_runs r LEFT JOIN "user" u ON u.id=r.created_by
     WHERE r.clinic_id=$1 ORDER BY r.created_at DESC`,

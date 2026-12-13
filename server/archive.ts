@@ -88,7 +88,7 @@ const datasets: Dataset[] = [
   },
   {
     source: 'patient_files',
-    fields: 'id,patient_id,author_id,title,category,file_date,mime,size,version,created_at',
+    fields: 'id,patient_id,author_id,title,category,file_date,mime,size,version,created_at,import_id',
     one: patient,
     spreadsheet: true,
   },

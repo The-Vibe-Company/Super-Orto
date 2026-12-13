@@ -53,7 +53,7 @@ const modules: Record<string, Entry> = {
     label: 'Patients',
     fields: { vue: ['archives', 'parcours'], groupe: ['jour', 'sans-rdv', 'rappel'] },
   },
-  reprise: { label: 'Reprise' },
+  reprise: { label: 'Reprise', fields: { vue: ['profiles', 'notes', 'visits', 'files'] } },
   parametres: {
     label: 'Paramètres',
     fields: { onglet: ['compte', 'cabinet', 'motifs', 'equipe', 'modeles', 'donnees', 'journal'] },

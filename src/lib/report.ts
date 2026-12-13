@@ -62,17 +62,20 @@ function wrap(text: string, font: PDFFont, size: number, max: number) {
   }
   return out
 }
-export async function makeReport(report: Report) {
+export async function makeReport(report: Report, createdAt?: Date) {
   const doc = await PDFDocument.create()
+  if (createdAt) {
+    doc.setCreationDate(createdAt)
+    doc.setModificationDate(createdAt)
+  }
   doc.setTitle(report.title)
   doc.setAuthor(report.clinic.name)
   doc.setCreator('Super Orto')
   doc.setProducer('Super Orto')
   doc.setLanguage('fr-FR')
   doc.registerFontkit(fontkit)
-  const [regular, strong] = await Promise.all(
-    [regularUrl, boldUrl].map(async (url) => doc.embedFont(await read(url), { subset: true })),
-  )
+  const fonts = await Promise.all([regularUrl, boldUrl].map(read))
+  const [regular, strong] = await Promise.all(fonts.map((font) => doc.embedFont(font, { subset: true })))
   const chars = new Set(regular.getCharacterSet())
   function clean(value: string) {
     const normalized = value

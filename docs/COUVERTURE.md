@@ -74,10 +74,21 @@ La synthèse PDF reprend uniquement les événements choisis dans la sélection 
 1. Ouvrir [Reprise](https://super-orto-production.up.railway.app/app/reprise) comme responsable d’un cabinet de test. Utiliser les modèles fictifs proposés, jamais un export réel de dossiers.
 2. Préparer les horaires, les fauteuils, les praticiens et les motifs. Importer les dossiers avant les notes et les rendez-vous. Conserver une référence d’origine unique par patient. Les lots sont limités à 500 lignes.
 3. Vérifier la détection des colonnes et contrôler les correspondances. Corriger les lignes ambiguës, les doublons et les chevauchements. Contrôler les lignes ignorées avant de valider.
-4. Comparer les totaux de chaque lot et vérifier un échantillon de dossiers, dates, catégories et anciens numéros. Les documents joints et l’historique financier ne sont pas repris automatiquement.
-5. Pour examiner les données conservées, utiliser Paramètres → Données. L’archive ZIP contient des fichiers structurés, des pièces jointes et un manifeste. Le fichier est non chiffré. Il n’inclut pas les secrets de connexion et ne permet pas une restauration automatique de la base.
+4. Ouvrir [Reprise → Documents](https://super-orto-production.up.railway.app/app/reprise?vue=files) et importer des pièces fictives. « Exemple ZIP » fournit un tableau CSV, un modèle d’arcade STL, une image WebP et un PDF. « Essayer avec 3 documents » prépare le même kit directement. Les pièces utilisent les numéros de deux dossiers actifs s’ils existent. Vérifier les destinations avant l’envoi.
+5. Comparer les totaux de chaque lot et vérifier un échantillon de dossiers, dates, catégories et anciens numéros. Depuis l’historique des imports, cliquer sur un document pour retourner à la pièce dans la fiche.
+6. Pour examiner les données conservées, utiliser Paramètres → Données. L’archive ZIP contient des fichiers structurés, des pièces jointes et un manifeste. Le fichier est non chiffré. Il n’inclut pas les secrets de connexion et ne permet pas une restauration automatique de la base.
 
-L’outil lit des tableaux et du CSV. Il n’extrait pas directement une base propriétaire. Une migration effective demanderait un export autorisé, une analyse des formats et un rapprochement contrôlé avec l’éditeur d’origine.
+#### Classer les pièces jointes
+
+- **Avec un tableau** — Sélectionner le CSV ou le TSV et ses fichiers ensemble, dans un dossier ou dans un ZIP. Indiquer un chemin relatif dans « Fichier », une date et une référence d’origine. Un numéro Super Orto du cabinet actuel ou une identité complète et unique avec date de naissance peuvent aussi servir au rapprochement. Le titre et la catégorie sont modifiables. Utiliser « documents.csv » s’il y a plusieurs tableaux.
+- **Avec des sous-dossiers** — Ranger les pièces sous la référence d’origine, par exemple `AZ-120/2026-03-04 - Arcade.stl`. Compléter les dates absentes. Le nom du sous-dossier est une référence de l’ancien logiciel.
+- **Avec une copie Super Orto** — Exporter le cabinet fictif ou un dossier avec ses originaux. Importer les dossiers cibles puis sélectionner le ZIP. Les numéros internes d’un autre cabinet sont ignorés. Le navigateur compare la taille et l’empreinte SHA-256 des tables requises et des originaux à celles du manifeste. Ce contrôle de cohérence ne certifie pas la provenance du ZIP.
+
+Préparer au plus 500 pièces dans 128 Mo et vérifier la place disponible. Les images JPEG, PNG ou WebP, les PDF et les STL sont limités à 8 Mo chacun. La liste invite à ouvrir les modèles 3D et les photos sur l’appareil. Pour les PDF, vérifier le contenu dans la copie source. Les assistants voient les pièces classées « Administratif ». Les autres catégories sont réservées au responsable et aux praticiens.
+
+Un doublon correspond au même original octet pour octet dans le même dossier, indépendamment du titre. Le rapport CSV des anomalies contient le numéro de ligne et le motif. Une ligne réaffectée doit être cochée à nouveau. Après confirmation, seules les pièces du lot sélectionné et les informations nécessaires au classement sont transmises. Chaque envoi est limité à 30 pièces et 16 Mo. Une incohérence au contrôle du serveur annule le lot en entier. Vérifier les lignes restantes après chaque envoi.
+
+Cet assistant ne reprend ni les annotations d’images ni l’historique financier à partir des pièces jointes. Il n’extrait pas directement une base propriétaire. Une migration effective demanderait un export autorisé, une analyse des formats et un rapprochement contrôlé avec l’éditeur d’origine.
 
 ## Repères de comparaison
 

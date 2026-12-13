@@ -192,6 +192,11 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
           },
           { label: 'Assistant de reprise · Import CSV', icon: Database, go: link('/app/reprise') },
           {
+            label: 'Reprise des documents · ZIP, photos, PDF et modèles STL',
+            icon: FileText,
+            go: link('/app/reprise?vue=files'),
+          },
+          {
             label: 'Motifs, durées et couleurs de l’agenda',
             icon: CalendarPlus,
             go: link('/app/parametres?onglet=motifs'),
