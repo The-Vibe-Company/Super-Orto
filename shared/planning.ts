@@ -122,13 +122,13 @@ export const currentMinute = () => {
   const n = now()
   return n.hour * 60 + n.minute
 }
-export const isSkipped = (v: Visit) => v.status === 'cancelled' || v.status === 'missed'
+export const isSkipped = (v: Pick<Visit, 'status'>) => v.status === 'cancelled' || v.status === 'missed'
 export const isUpcoming = (v: Visit, day = today(), minute = currentMinute()) =>
   !isSkipped(v) &&
   v.status !== 'done' &&
   (v.day > day ||
     (v.day === day && (v.minute + v.length > minute || v.status === 'waiting' || v.status === 'seated')))
-export const isFree = (a: Slot, b: Visit) =>
+export const isFree = (a: Slot, b: Slot & Pick<Visit, 'status'>) =>
   isSkipped(b) ||
   a.day !== b.day ||
   a.minute >= b.minute + b.length ||

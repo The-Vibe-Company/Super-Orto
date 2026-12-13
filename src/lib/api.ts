@@ -3,10 +3,12 @@ import { QueryClient } from '@tanstack/react-query'
 export class ApiError extends Error {
   status: number
   code: string
-  constructor(status: number, message: string, code = '') {
+  duplicateLines?: number[]
+  constructor(status: number, message: string, code = '', duplicateLines?: number[]) {
     super(message)
     this.status = status
     this.code = code
+    this.duplicateLines = duplicateLines
   }
 }
 const authErrors: Record<string, string> = {
@@ -65,7 +67,7 @@ export async function api<T = void>(
       response.status === 429
         ? 'Trop de tentatives. Réessayez dans quelques minutes.'
         : authErrors[data?.code] || data?.error || 'Une erreur est survenue. Veuillez réessayer.'
-    throw new ApiError(response.status, message, data?.code)
+    throw new ApiError(response.status, message, data?.code, data?.duplicateLines)
   }
   return data as T
 }

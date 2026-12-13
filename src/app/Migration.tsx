@@ -21,10 +21,13 @@ import {
 import { toast } from 'sonner'
 import { formatDay, today } from '../../shared/dates'
 import { matchesPatient, patientName, reference, type PatientSummary } from '../../shared/models'
-import { importKinds, sourceRefSchema, type ImportRun } from '../../shared/transfer'
+import { importKinds, sourceRefSchema, type ImportRun, type ImportKind } from '../../shared/transfer'
 import { csv, sampleCsv } from '../lib/csv'
 import { Avatar, Empty, ErrorBox, Modal, Working } from '../components/Controls'
 import { useAction, useLiveResource, useWorkspace, useWrite } from './context'
+import { HistoryImport, HistoryDetails } from './HistoryImport'
+import { historyTemplate } from '../lib/historyCsv'
+import { useVisits } from './usePlanning'
 import { PatientImport } from './Transfer'
 import { saveCsv } from './ImportWizard'
 import '../styles/migration.css'
@@ -236,7 +239,10 @@ function Correspondence({ run, all }: { run?: ImportRun; all: () => void }) {
 }
 
 export default function Migration() {
-  const { patients } = useWorkspace()
+  const { patients, clinic } = useWorkspace()
+  const { visits } = useVisits()
+  const [mode, choose] = useState<ImportKind>('profiles')
+  const [report, showReport] = useState<ImportRun>()
   const [importing, open] = useState(false)
   const [selected, select] = useState<ImportRun>()
   const { data: runs, isPending, error } = useLiveResource<ImportRun[]>('/transfer/runs')
@@ -265,13 +271,34 @@ export default function Migration() {
             <br />
             <em>à Super Orto.</em>
           </h2>
-          <p>Associez les colonnes, corrigez les lignes et vérifiez les doublons avant de valider.</p>
+          <p>
+            {mode === 'profiles'
+              ? 'Associez les colonnes, corrigez les lignes et vérifiez les doublons avant de valider.'
+              : mode === 'notes'
+                ? 'Rattachez les notes à chaque dossier en conservant les dates et les auteurs d’origine.'
+                : 'Retrouvez les séances passées et les prochains rendez-vous dans votre agenda.'}
+          </p>
+          <div className="migration-modes" role="group" aria-label="Contenu à importer">
+            {(Object.keys(importKinds) as ImportKind[]).map((k) => (
+              <button key={k} aria-pressed={mode === k} onClick={() => choose(k)}>
+                {importKinds[k]}
+              </button>
+            ))}
+          </div>
           <div className="button-row">
             <button className="btn" onClick={() => open(true)}>
               <Upload size={16} />
-              Importer les dossiers
+              Importer les {importKinds[mode].toLowerCase()}
             </button>
-            <button className="btn light" onClick={() => saveCsv(sampleCsv(), 'modele-patients')}>
+            <button
+              className="btn light"
+              onClick={() =>
+                saveCsv(
+                  mode === 'profiles' ? sampleCsv() : historyTemplate(mode, patients, clinic, visits),
+                  'modele-' + (mode === 'profiles' ? 'patients' : mode),
+                )
+              }
+            >
               <FileSpreadsheet size={16} />
               Modèle CSV
             </button>
@@ -298,7 +325,11 @@ export default function Migration() {
                   <button
                     key={r.id}
                     aria-pressed={selected?.id === r.id}
-                    onClick={() => select(selected?.id === r.id ? undefined : r)}
+                    onClick={() =>
+                      r.kind === 'profiles'
+                        ? select(selected?.id === r.id ? undefined : r)
+                        : showReport(r)
+                    }
                   >
                     <span>
                       <b>
@@ -343,7 +374,9 @@ export default function Migration() {
           </section>
         </aside>
       </div>
-      {importing && (
+      {report && <HistoryDetails run={report} close={() => showReport(undefined)} />}
+      {importing && mode !== 'profiles' && <HistoryImport kind={mode} close={() => open(false)} />}
+      {importing && mode === 'profiles' && (
         <PatientImport fromHub onClose={() => open(false)} onSuccess={() => select(undefined)} />
       )}
     </>

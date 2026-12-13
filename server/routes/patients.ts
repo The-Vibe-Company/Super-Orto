@@ -137,7 +137,8 @@ patientsRouter.get('/patients/:id', async (req, res) => {
   if (!rows[0]) throw absent()
   const [notes, activity] = await Promise.all([
     pool.query(
-      `SELECT n.id,n.title,n.body,n.category,to_char(n.date,'YYYY-MM-DD') as date,u.name as author,n.created_at AS "createdAt"
+      `SELECT n.id,n.title,n.body,n.category,to_char(n.date,'YYYY-MM-DD') as date,
+      CASE WHEN n.import_id IS NOT NULL THEN concat_ws(' · ','Import CSV',n.source_author) ELSE u.name END AS author,n.created_at AS "createdAt"
       FROM notes n LEFT JOIN "user" u ON u.id=n.author_id WHERE clinic_id=$1 AND patient_id=$2
       AND ($3::boolean OR category IN ('Appel','Administratif')) ORDER BY n.date DESC,n.created_at DESC`,
       [...values, req.ctx.role !== 'assistant'],

@@ -27,6 +27,7 @@ import { depositRouter } from './routes/deposits.ts'
 import { financeRouter } from './routes/finance.ts'
 import { mediaRouter } from './routes/media.ts'
 import { clinicalRouter } from './routes/clinical.ts'
+import { transferHistoryRouter } from './routes/transferHistory.ts'
 import { transferRouter } from './routes/transfer.ts'
 import { teamRouter, invitationsRouter } from './routes/team.ts'
 import { examplesRouter } from './routes/examples.ts'
@@ -83,6 +84,7 @@ app.use(
   clinicRouter,
   teamRouter,
   transferRouter,
+  transferHistoryRouter,
   clinicalRouter,
   treatmentRouter,
   mediaRouter,

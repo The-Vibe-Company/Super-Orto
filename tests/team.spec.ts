@@ -55,11 +55,36 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     expect(detail.patient.alert).toBe('')
     expect((await guest.api.get(root + '/activity')).status()).toBe(403)
     expect((await guest.api.get(root + '/transfer/runs')).status()).toBe(403)
-    for (const action of ['index', 'import', 'export'])
+    for (const action of ['index', 'import', 'export', 'import/visits', 'import/notes'])
       expect((await guest.api.post(root + '/transfer/' + action, { data: {} })).status()).toBe(403)
     expect(
       (await guest.api.patch(root + '/transfer/reference/' + detail.patient.id, { data: {} })).status(),
     ).toBe(403)
+    expect((await guest.api.get(root + '/transfer/runs/' + person.id)).status()).toBe(403)
+    const history = await api.post(root + '/transfer/import/notes', {
+      data: {
+        demoOnly: true,
+        rows: ['Séance', 'Administratif'].map((category, i) => ({
+          line: 2 + i,
+          patientId: person.id,
+          version: detail.patient.version,
+          key: {
+            number: detail.patient.number,
+            firstName: '',
+            lastName: '',
+            birthDate: '',
+            sourceRef: '',
+          },
+          note: { category, body: 'Contenu ' + category, date: today() },
+          sourceAuthor: 'Praticien Démo',
+        })),
+      },
+    })
+    expect(history.status()).toBe(201)
+    const checkNotes = await (await guest.api.get(dossier)).json()
+    expect(checkNotes.notes).toMatchObject([
+      { category: 'Administratif', author: 'Import CSV · Praticien Démo' },
+    ])
     expect((await guest.api.get(root + '/transfer/summary')).status()).toBe(403)
     expect(
       (
