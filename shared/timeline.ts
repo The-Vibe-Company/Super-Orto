@@ -13,6 +13,7 @@ export const sections = {
 export type Section = keyof typeof sections
 export const origins = {
   visit: ['encounters', 'Rendez-vous', 'rdv'],
+  departure: ['admin', 'Départ', 'rdv'],
   note: ['treatment', 'Note', 'notes'],
   care: ['treatment', 'Parcours', 'parcours'],
   chart: ['treatment', 'Schéma dentaire', 'schema'],

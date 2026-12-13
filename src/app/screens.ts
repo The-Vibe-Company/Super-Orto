@@ -4,6 +4,8 @@ import { lazy } from 'react'
 export const PatientImport = lazy(() => import('./Transfer').then((m) => ({ default: m.PatientImport })))
 export const FamilyShare = lazy(() => import('./Families').then((m) => ({ default: m.FamilyShare })))
 export const PracticeMap = lazy(() => import('./PracticeMap'))
+export const Departures = lazy(() => import('./Departures'))
+export const VisitCards = lazy(() => import('./VisitCards').then((m) => ({ default: m.VisitCards })))
 export const Availability = lazy(() => import('./Availability'))
 export const Reminders = lazy(() => import('./Reminders'))
 export const Briefing = lazy(() => import('./Briefing').then((m) => ({ default: m.Briefing })))

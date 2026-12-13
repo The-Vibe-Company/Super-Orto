@@ -35,6 +35,7 @@ import { examplesRouter } from './routes/examples.ts'
 import { worklistRouter } from './routes/worklist.ts'
 import { remindersRouter } from './routes/reminders.ts'
 import { callsRouter } from './routes/calls.ts'
+import { departuresRouter } from './routes/departures.ts'
 import { briefingRouter } from './routes/briefing.ts'
 import { planningRouter } from './routes/planning.ts'
 import { patientsRouter } from './routes/patients.ts'
@@ -108,6 +109,7 @@ app.use(
   timelineRouter,
   planningRouter,
   briefingRouter,
+  departuresRouter,
   callsRouter,
   remindersRouter,
   worklistRouter,

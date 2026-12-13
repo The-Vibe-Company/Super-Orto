@@ -103,7 +103,7 @@ export const stories: Record<Topic['slug'], Story> = {
   accueil: {
     title: ['De l’arrivée', 'au fauteuil.'],
     description:
-      'À l’accueil, chaque membre de l’équipe voit qui attend, quel fauteuil est libre et qui a déjà été appelé.',
+      'Repérez les familles qui attendent, appelez un numéro et ouvrez « Départs » pour les rendez-vous et les échéances de fin de séance.',
     parts: [
       [
         'Les temps d’attente',
@@ -111,23 +111,23 @@ export const stories: Record<Topic['slug'], Story> = {
         41,
         29,
         79,
-        31,
+        34,
       ],
       [
         'L’appel par numéro',
         'Ouvrez un écran dédié à la salle d’attente et appelez le ticket sans afficher le nom du patient.',
         74,
         15,
-        28,
-        21,
+        74,
+        20,
       ],
       [
         'Le passage en séance',
         'Installez le patient au fauteuil prévu ou réaffectez-le si une autre place est disponible.',
         64,
         70,
-        82,
-        91,
+        67,
+        96,
       ],
     ],
   },

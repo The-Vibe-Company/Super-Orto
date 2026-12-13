@@ -233,6 +233,12 @@ img {
 [data-sonner-toast] button {
   pointer-events: auto !important;
 }
+body [data-sonner-toaster][data-sonner-theme='light'] {
+  --success-text: #076546;
+  --error-text: #a92440;
+  --info-text: #154eaf;
+  --warning-text: #8e4403;
+}
 .recovery {
   min-height: 100dvh;
   display: grid;

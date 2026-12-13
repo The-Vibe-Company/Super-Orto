@@ -382,3 +382,111 @@ export async function makeAddressLabels(recipients: string[], offset: number) {
   }
   return new Blob([new Uint8Array(await sheet.save())], { type: 'application/pdf' })
 }
+
+// Up to three cut-out cards on one A4 sheet. This takes only calendar
+// fields and the corresponding QR, never a full visit or patient record.
+export async function makeVisitCards(cards: import('./visitCard').VisitCard[]) {
+  if (!cards.length || cards.length > 3) throw new Error('Choisissez une à trois cartes.')
+  const doc = await PDFDocument.create()
+  doc.registerFontkit(fontkit)
+  doc.setTitle('Cartes de rendez-vous')
+  doc.setAuthor('Super Orto')
+  doc.setCreator('Super Orto')
+  const [plain, strong, serif] = await Promise.all(
+    [
+      regularUrl,
+      boldUrl,
+      (await import('@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff?url'))
+        .default,
+    ].map(async (url) => doc.embedFont(await read(url), { subset: true })),
+  )
+  const page = doc.addPage(PageSizes.A4)
+  const white = rgb(1, 1, 1),
+    tint = rgb(0.956, 0.975, 1),
+    cobalt = rgb(0.07, 0.28, 0.84)
+  const x = 32,
+    w = width - x * 2,
+    h = 228
+  for (const [index, card] of cards.entries()) {
+    const top = height - 42 - index * 264
+    function put(text: string, dx: number, dy: number, size: number, font = plain, color = ink) {
+      page.drawText(text, { x: x + dx, y: top - dy, font, size, color })
+    }
+    function rule(a: number, b: number, c: number, d: number, dashes?: number[]) {
+      page.drawLine({
+        start: { x: x + a, y: top - b },
+        end: { x: x + c, y: top - d },
+        thickness: 0.66,
+        dashArray: dashes,
+        color: rgb(0.7, 0.78, 0.89),
+      })
+    }
+    for (const edge of [0, w])
+      for (const offset of [0, h]) {
+        const side = edge ? 1 : -1,
+          sign = offset ? 1 : -1
+        rule(edge + side * 3, offset, edge + side * 12, offset)
+        rule(edge, offset + sign * 3, edge, offset + sign * 12)
+      }
+    page.drawRectangle({
+      x,
+      y: top - h,
+      width: w,
+      height: h,
+      color: white,
+      borderWidth: 0.8,
+      borderColor: line,
+    })
+    page.drawRectangle({ x, y: top - h, width: 344, height: h, color: tint })
+    page.drawRectangle({ x, y: top - 42, width: 344, height: 42, color: ink })
+    for (let i = 0; i < 15; i++) {
+      const n = i / 14
+      page.drawSvgPath(
+        'M 0 0 C 32 0, 68 ' +
+          (-15 * n - 2) +
+          ', 88 ' +
+          (-3 * n - 2) +
+          ' S 134 ' +
+          (21 * n + 1) +
+          ', 165 0',
+        {
+          x: x + 170,
+          y: top - 16 - i * 0.8,
+          borderWidth: 0.42,
+          borderColor: rgb(0.25 + n * 0.3, 0.56 + n * 0.29, 1),
+          opacity: 0.65,
+        },
+      )
+    }
+    page.drawSvgPath('M 0 0 a 10 10 0 0 0 20 0 M 5 -2 a 5 5 0 0 0 10 0', {
+      x: x + 20,
+      y: top - 17,
+      borderColor: white,
+      borderWidth: 3,
+    })
+    put('Super Orto', 49, 26, 15, strong, white)
+    put('VOTRE RENDEZ-VOUS', 20, 66, 9, strong, cobalt)
+    const weekday = formatDay(card.day, 'cccc')
+    const title =
+      weekday.charAt(0).toUpperCase() + weekday.slice(1) + ' ' + formatDay(card.day, 'd LLLL yyyy')
+    const size = Math.min(32, 300 / serif.widthOfTextAtSize(title, 1))
+    put(title, 19, 104, size, serif)
+    const time =
+      String(Math.floor(card.minute / 60)).padStart(2, '0') +
+      ' h ' +
+      String(card.minute % 60).padStart(2, '0')
+    put(time, 18, 151, 38, strong, cobalt)
+    put(card.length + ' min', 180, 147, 16, strong)
+    rule(20, 172, 323, 172)
+    put('Heure de Paris', 20, 193, 10.5, strong)
+    put('Carte de démonstration · Horaires à vérifier avec le cabinet.', 20, 210, 9, plain, muted)
+    rule(344, 4, 344, h - 4, [2, 4])
+    const image = await doc.embedPng(card.qr)
+    page.drawImage(image, { x: x + 363, y: top - 170, width: 150, height: 150 })
+    const caption = 'Scanner pour l’agenda'
+    put(caption, 438 - strong.widthOfTextAtSize(caption, 11) / 2, 190, 11, strong)
+    const note = 'Aucun nom ni motif'
+    put(note, 438 - plain.widthOfTextAtSize(note, 9.5) / 2, 206, 9.5, plain, muted)
+  }
+  return new Blob([new Uint8Array(await doc.save())], { type: 'application/pdf' })
+}

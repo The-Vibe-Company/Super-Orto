@@ -13,6 +13,7 @@ test('Un lien de navigation garde l’onglet et une date réelle après identifi
     'agenda?vue=jour&date=2028-02-29&par=praticien',
     'finances?vue=bills',
     'disponibilites?date=2027-01-02',
+    'departs?date=2027-01-02',
     'plan?piece=soins&heure=soir',
     'stock?vue=orders',
     'familles/premiere-visite',

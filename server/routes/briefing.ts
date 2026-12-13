@@ -1,3 +1,4 @@
+import { dueOnDate } from '../due.ts'
 import { Router } from 'express'
 import { briefChange, briefDay, type Briefing } from '../../shared/briefing.ts'
 import { idSchema } from '../../shared/models.ts'
@@ -28,10 +29,7 @@ briefingRouter.get('/briefing', async (req, res) => {
     WHERE q.clinic_id=$1 AND q.reviewed_at IS NULL AND ($3::boolean OR q.spec->>'clinical'='false')
     GROUP BY q.patient_id
   ), balances AS (
-   SELECT q.patient_id,sum(greatest(0,
-    coalesce((SELECT sum((s->>'amount')::bigint) FROM jsonb_array_elements(q.schedule) s WHERE (s->>'date')::date<=$2),0)
-    -coalesce((SELECT sum(r.amount) FROM receipts r WHERE r.clinic_id=$1 AND r.quote_id=q.id),0)
-   ))::float8 AS due
+   SELECT q.patient_id,sum(${dueOnDate})::float8 AS due
    FROM quotes q JOIN people p USING(patient_id) WHERE q.clinic_id=$1 AND q.status='accepted' GROUP BY q.patient_id
   ), coverage AS (
     SELECT c.patient_id,jsonb_agg(c.data) AS requests FROM coverage_requests c JOIN people p USING(patient_id)

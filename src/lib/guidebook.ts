@@ -166,6 +166,20 @@ const book: Guide[] = [
     story: 'disponibilites',
   },
   {
+    id: 'departs',
+    title: 'Accompagner un patient après le fauteuil',
+    area: 'Agenda et accueil',
+    tags: 'sortie départs retour accueil fin séance secrétariat vérifier règlement mémo carte rendez-vous QR code agenda',
+    steps: [
+      'Dans Salle d’attente, ouvrez Départs. Après la fin d’une séance, sélectionnez le passage et cliquez sur « Je m’en occupe » pour prévenir les autres postes.',
+      'Vérifiez la prochaine date et les échéances. Vous pouvez planifier un contrôle, remettre une carte de rendez-vous ou enregistrer un règlement de démonstration.',
+      'Cliquez sur « Finaliser le départ » pour relire le passage. Si une suite reste à organiser, choisissez éventuellement un rappel pour l’équipe. Confirmez le départ.',
+    ],
+    tip: 'Le QR code ajoute un horaire sans nom ni motif. Terminer un départ n’encaisse rien et n’envoie aucun message. Rouvrir le passage conserve le rendez-vous, les écritures et le rappel déjà créés.',
+    to: '/app/departs',
+    cta: 'Ouvrir les départs',
+  },
+  {
     id: 'deplacer',
     title: 'Déplacer ou annuler une séance',
     area: 'Agenda et accueil',

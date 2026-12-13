@@ -53,6 +53,7 @@ for (const width of [1440, 390]) {
         'agenda',
         'disponibilites',
         'accueil',
+        'departs',
         patient,
         patient + '?onglet=parcours',
         patient + '?onglet=schema',

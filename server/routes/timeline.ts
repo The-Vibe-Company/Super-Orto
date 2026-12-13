@@ -4,6 +4,7 @@ import { absent } from '../http.ts'
 import { idSchema } from '../../shared/models.ts'
 import { at, formatDay } from '../../shared/dates.ts'
 import { states, type Visit } from '../../shared/planning.ts'
+import { departureActions } from '../../shared/departures.ts'
 import { marks, type Marking } from '../../shared/clinical.ts'
 import { labStates, type LabState } from '../../shared/operations.ts'
 import { euros, quoteNumber, quoteStates, paymentNumber, type QuoteState } from '../../shared/finance.ts'
@@ -26,6 +27,12 @@ type Metadata<T> = T extends object ? Omit<T, 'memo'> : never
 type Identified = { id: string }
 type IdentifiedBy = Identified & { author: string | null }
 type Rows = {
+  departures: (IdentifiedBy & {
+    visit: string
+    action: 'finish' | 'reopen'
+    created: string
+    reminder: string | null
+  })[]
   visits: (Pick<Visit, 'id' | 'day' | 'minute' | 'length' | 'chair' | 'status' | 'kind'> & {
     practitioner: string | null
   })[]
@@ -82,6 +89,8 @@ type Rows = {
 function historySql(clinical: boolean) {
   const author = ' LEFT JOIN "user" u ON u.id=t.author_id'
   const parts: Record<keyof Rows, string | null> = {
+    departures: `t.id,t.visit_id AS visit,t.action,t.created_at AS created,t.reminder_on AS reminder,u.name AS author
+       FROM departure_events t ${author}`,
     visits: `t.id,t.day,t.minute,t.length,t.chair,t.status,t.kind,u.name AS practitioner
        FROM visits t LEFT JOIN "user" u ON u.id=t.practitioner_id`,
     files: `t.id,t.file_date AS day,t.title,t.category,(t.mime LIKE 'image/%') AS photo,u.name AS author FROM patient_files t ${author}`,
@@ -116,6 +125,7 @@ function historySql(clinical: boolean) {
       : null,
   }
   const filters: Partial<Record<keyof Rows, string>> = {
+    departures: " AND t.action IN ('finish','reopen')",
     files: clinical ? '' : " AND t.category='Administratif'",
     forms: ' AND t.submitted_at IS NOT NULL' + (clinical ? '' : " AND t.spec->>'clinical'='false'"),
   }
@@ -139,6 +149,16 @@ function timed(stamp: string) {
 }
 function compile(rows: Rows): EventItem[] {
   const out: EventItem[] = []
+  for (const d of rows.departures)
+    out.push({
+      source: 'departure',
+      id: d.visit,
+      part: d.id,
+      ...timed(d.created),
+      title: departureActions[d.action],
+      info: d.reminder ? 'Rappel créé pour le ' + formatDay(d.reminder) : undefined,
+      author: d.author,
+    })
   for (const v of rows.visits)
     out.push({
       source: 'visit',

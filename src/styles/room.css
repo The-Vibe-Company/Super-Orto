@@ -522,6 +522,9 @@
 }
 @container lobby (max-width:570px) {
   .waiting .page-title .button-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
     gap: 6px;
   }
   .waiting .page-title .button-row .btn {
@@ -655,8 +658,8 @@
 }
 @container lobby (min-width:745px) and (max-width:945px) {
   .waiting .page-title .button-row {
-    justify-content: flex-end;
-    max-width: 52%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
   .waiting .page-title .button-row .btn {
     padding-inline: 11px;
@@ -666,4 +669,16 @@
   .waiting .page-title p {
     font-size: 13px;
   }
+}
+
+.exit-pending {
+  display: inline-grid;
+  place-items: center;
+  height: 20px;
+  min-width: 20px;
+  padding-inline: 5px;
+  background: #1559e5;
+  color: white;
+  font-size: 11px;
+  border-radius: 20px;
 }

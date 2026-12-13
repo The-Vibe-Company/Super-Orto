@@ -1,0 +1,154 @@
+.pass-wrap {
+  display: grid;
+  gap: 18px;
+  container-type: inline-size;
+}
+.pass-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+.visit-pass {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  border: 1px solid #d5e0f5;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 12px 30px -15px #1e427c44;
+}
+.pass-info {
+  background: linear-gradient(112deg, #eef5ff, #f7fcff);
+  padding: 0 24px 23px;
+  color: #0c2145;
+}
+.pass-brand {
+  position: relative;
+  isolation: isolate;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 715;
+  letter-spacing: -0.05em;
+  background: linear-gradient(118deg, #081b41 20%, #172f74 85%, #375bdd);
+  margin: 0 -24px 24px;
+  padding: 13px 22px;
+  overflow: hidden;
+}
+.pass-brand::after {
+  content: '';
+  position: absolute;
+  inset: -83% -20% -23% 46%;
+  z-index: -1;
+  border-radius: 50%;
+  transform: rotate(12deg);
+  border-bottom: 1px solid #b0ecff;
+  box-shadow:
+    0 4px #a0bbff38,
+    0 9px #88e6ff47,
+    0 15px #4f74ff59,
+    0 4px 13px #72adff80,
+    inset 0 -7px 12px #397cff6e;
+}
+.pass-brand .brand-mark {
+  color: white;
+  width: 28px;
+  height: 26px;
+}
+.pass-info > span {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-weight: 750;
+  font-size: 11px;
+  color: #204ba9;
+}
+.pass-info h3 {
+  margin: 11px 0 6px;
+  font: italic 400 clamp(27px, 5.25cqw, 38px)/1.07 var(--serif);
+  letter-spacing: -0.025em;
+}
+.pass-info .pass-hour {
+  font-size: clamp(34px, 6.6cqw, 46px);
+  font-weight: 690;
+  letter-spacing: -0.065em;
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  color: #134ddf;
+}
+.pass-hour small {
+  font-size: 17px;
+  font-weight: 640;
+  color: #132b52;
+  letter-spacing: -0.03em;
+}
+.pass-info p {
+  margin: 17px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid #b9d1f2;
+  color: #435d7e;
+  font-size: 13px;
+}
+.pass-code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  border-left: 2px dashed #c3d4ec;
+  background: #fff;
+  padding: 16px 10px 24px;
+  min-width: 0;
+}
+.pass-code img {
+  width: min(100%, 217px);
+  height: auto;
+  image-rendering: pixelated;
+}
+.pass-code b {
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  color: #142c4d;
+  text-align: center;
+}
+@container (max-width:490px) {
+  .visit-pass {
+    grid-template-columns: 1fr;
+  }
+  .pass-info {
+    padding: 0 16px 13px;
+    text-align: center;
+  }
+  .pass-brand {
+    margin: 0 -16px 14px;
+    padding-block: 10px;
+    font-size: 17px;
+  }
+  .pass-info h3 {
+    margin: 6px 0 1px;
+  }
+  .pass-info .pass-hour {
+    justify-content: center;
+    gap: 14px;
+  }
+  .pass-info p {
+    border: 0;
+    padding: 0;
+    margin: 6px 0;
+    font-size: 12px;
+  }
+  .pass-code {
+    border: 0;
+    border-top: 2px dashed #c3d4ec;
+    padding: 5px 10px 17px;
+    gap: 2px;
+  }
+  .pass-code img {
+    width: min(193px, 100%);
+  }
+}

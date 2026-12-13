@@ -26,6 +26,7 @@ import {
   Route,
   ScanLine,
   Search,
+  Ticket,
   Truck,
   Wallet,
   X,
@@ -62,6 +63,7 @@ import '../styles/timeline.css'
 
 const icons: Record<Origin, LucideIcon> = {
   visit: CalendarDays,
+  departure: Ticket,
   note: MessageSquareText,
   care: Route,
   chart: ScanLine,
@@ -81,6 +83,7 @@ const icons: Record<Origin, LucideIcon> = {
 }
 const actions: Record<Origin, string> = {
   visit: 'Voir le rendez-vous',
+  departure: 'Voir la séance liée à ce départ',
   note: 'Lire la note',
   care: 'Ouvrir le parcours',
   chart: 'Revoir le schéma en 3D',
@@ -132,6 +135,7 @@ function RecordLine({
 }) {
   const { url } = useWorkspace()
   const Icon = icons[e.source]
+  const inDialog = e.source === 'visit' || e.source === 'departure' || e.source === 'note'
   const title = [actions[e.source], e.title, formatDay(e.day)].join(' · ')
   const children = (
     <>
@@ -155,16 +159,12 @@ function RecordLine({
         />
       )}
       {e.status && <span className="trace-state">{e.status}</span>}
-      {e.source === 'visit' || e.source === 'note' ? (
-        <ChevronRight size={16} />
-      ) : (
-        <ArrowUpRight size={16} />
-      )}
+      {inDialog ? <ChevronRight size={16} /> : <ArrowUpRight size={16} />}
     </>
   )
   return (
     <li className={'trace-' + sectionOf(e)} data-spot={eventKey(e)}>
-      {e.source === 'visit' || e.source === 'note' ? (
+      {inDialog ? (
         <button className="trace-point" type="button" onClick={() => open(e)} title={title}>
           {children}
         </button>
@@ -426,7 +426,9 @@ function Chronicle({
         Dates des événements et statuts actuels. Les travaux du laboratoire sont classés par échéance. Le
         journal conserve la date de saisie des actions récentes.
       </p>
-      {active?.source === 'visit' && <Session item={active} close={() => open(undefined)} />}
+      {(active?.source === 'visit' || active?.source === 'departure') && (
+        <Session item={active} close={() => open(undefined)} />
+      )}
       {active?.source === 'note' && (
         <Modal
           title="Note de suivi"

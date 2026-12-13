@@ -7,7 +7,9 @@ import { useLab } from './useCabinet'
 import { labOpen, labStates } from '../../shared/operations'
 import '../styles/operations.css'
 import { VisitSession } from './SessionForm'
-import { useState, type FormEvent } from 'react'
+import { useState, Suspense, type FormEvent } from 'react'
+import { VisitCards } from './screens'
+import { futureVisits } from '../../shared/departures'
 import { Link } from 'react-router-dom'
 import {
   CalendarClock,
@@ -20,6 +22,7 @@ import {
   FileText,
   Hourglass,
   MapPin,
+  Ticket,
   Pencil,
   Plus,
   UserCheck,
@@ -51,13 +54,21 @@ import { PatientPicker } from './PatientPicker'
 import { useVisits } from './usePlanning'
 
 type VisitFormProps = {
+  fixedPatient?: boolean
   requestId?: string
   task?: TaskRef
   draft: EventDraft
   onClose: () => void
   onSaved?: (visit: Visit) => void
 }
-export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFormProps) {
+export function VisitForm({
+  draft,
+  onClose,
+  onSaved,
+  requestId,
+  task,
+  fixedPatient = false,
+}: VisitFormProps) {
   const { clinic } = useWorkspace()
   const { settings } = clinic
   const { visits } = useVisits()
@@ -166,7 +177,7 @@ export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFor
           <PatientPicker
             value={values.patientId}
             choose={(patientId) => update({ patientId })}
-            disabled={!!edit || !!task}
+            disabled={!!edit || !!task || fixedPatient}
           />
         )}
         <label className="field">
@@ -179,7 +190,7 @@ export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFor
             }}
           >
             {[...reasonNames(settings, values.kind), 'Indisponibilité']
-              .filter((k) => !task || k !== 'Indisponibilité')
+              .filter((k) => (!task && !fixedPatient) || k !== 'Indisponibilité')
               .filter((k) => !edit || (k === 'Indisponibilité') === !edit.patientId)
               .map((k) => (
                 <option key={k}>{k}</option>
@@ -389,11 +400,13 @@ export function VisitDetails({
   const [cancel, setCancel] = useState(false)
   const [weeks, setWeeks] = useState(6)
   const [session, setSession] = useState(false)
+  const [cards, showCards] = useState<Visit[]>()
   const [next, setNext] = useState('')
   const day = today()
   const past = v.day < day
   const active = !isSkipped(v) && v.status !== 'done'
   const practitioner = clinic.members.find((m) => m.id === v.practitionerId)
+  const upcoming = p ? futureVisits([v], p.id) : []
   const setStatus = async (status: VisitStatus) => {
     await write('/visits/' + v.id + '/status', 'PATCH', { status, version: v.version })
     toast.success('Planning mis à jour · ' + states[status])
@@ -549,6 +562,28 @@ export function VisitDetails({
               </div>
             )}
             <div className="button-row visit-links">
+              {v.status === 'done' && v.endedAt && p && !p.archivedAt && v.day <= day && (
+                <Link
+                  className="btn light sm"
+                  to={'/app/departs?date=' + v.day}
+                  state={{ visit: v.id }}
+                  onClick={onClose}
+                >
+                  <Ticket size={16} />
+                  Passer à l’accueil
+                </Link>
+              )}
+              {p && upcoming.some((n) => n.id === v.id) && (
+                <button type="button" className="btn plain sm" onClick={() => showCards([v])}>
+                  <Ticket size={15} />
+                  Carte de rendez-vous
+                </button>
+              )}
+              {p && cards && (
+                <Suspense>
+                  <VisitCards patientId={p.id} slots={cards} onClose={() => showCards(undefined)} />
+                </Suspense>
+              )}
               {!['seated', 'waiting', 'done'].includes(v.status) && (
                 <button className="btn plain sm" onClick={() => setDraft({ visit: v })}>
                   <Pencil size={15} />

@@ -20,6 +20,7 @@ import {
   MessageSquare,
   Presentation,
   ReceiptText,
+  Ticket,
   Search,
   Sparkles,
   UserPlus,
@@ -127,6 +128,11 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
     ...(pro ? [{ label: 'Nouveau devis', icon: FilePlus2, go: () => open({ type: 'quote' }) }] : []),
     { label: 'Cabinet en 3D · Plan et fauteuils', icon: Box, go: link('/app/plan') },
     { label: 'Briefing d’équipe · Préparer la journée', icon: ClipboardList, go: link('/app/briefing') },
+    {
+      label: 'Départs · Sortie du fauteuil et passage à l’accueil',
+      icon: Ticket,
+      go: link('/app/departs'),
+    },
     { label: 'Centre d’aide · Guides et raccourcis', icon: CircleHelp, go: link('/app/aide') },
     { label: 'Cahier de liaison', icon: BookHeart, go: link('/app/liaison') },
     {

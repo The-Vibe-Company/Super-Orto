@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { now, today } from '../shared/dates'
+import type { Departure } from '../shared/departures'
 import { expect, test } from '@playwright/test'
 import { join } from 'node:path'
 import { readFile, rm } from 'node:fs/promises'
@@ -189,6 +190,37 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     expect(JSON.stringify(fullHistory)).not.toContain('Information réservée')
     const limitedHistory: { source: string }[] = await (await guest.api.get(dossier + '/history')).json()
     expect(limitedHistory.map((e) => e.source)).toEqual(['visit'])
+    const [session] = await (await api.get(root + '/visits')).json()
+    expect(
+      (
+        await api.patch(root + '/visits/' + session.id + '/status', {
+          data: { version: session.version, status: 'done' },
+        })
+      ).status(),
+    ).toBe(200)
+    const [passage]: Departure[] = await (await guest.api.get(root + '/departures?date=' + day)).json()
+    const checkout = root + '/visits/' + session.id + '/departure'
+    const lease = await guest.api.post(checkout, {
+      data: { action: 'take', previous: null, visitVersion: passage.visitVersion },
+    })
+    expect(lease.status()).toBe(201)
+    const previous = (await lease.json()).id
+    const finish = {
+      action: 'finish',
+      previous,
+      visitVersion: passage.visitVersion,
+      review: { patientVersion: passage.patientVersion, next: null, due: 0 },
+      reminderOn: null,
+    }
+    expect((await api.post(checkout, { data: finish })).status()).toBe(409)
+    await page.goto('/app/departs')
+    await expect(page.locator('.exit-ticket')).toContainText('Un autre membre de l’équipe')
+    await expect(button(page, 'Finaliser le départ')).toHaveCount(0)
+    expect((await guest.api.post(checkout, { data: finish })).status()).toBe(201)
+    await expect(page.locator('.exit-history')).toBeVisible()
+    const limitedExit: { source: string }[] = await (await guest.api.get(dossier + '/history')).json()
+    expect(limitedExit.filter((e) => e.source === 'departure')).toHaveLength(1)
+    expect(limitedExit.some((e) => e.source === 'chart')).toBe(false)
     const bills = root + '/quotes/' + person.id + '/bills'
     expect((await guest.api.post(bills, { data: {} })).status()).toBe(403)
     expect((await guest.api.post(bills + '/' + person.id + '/credits', { data: {} })).status()).toBe(403)

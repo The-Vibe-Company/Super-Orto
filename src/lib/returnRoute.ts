@@ -23,6 +23,7 @@ const modules: Record<string, Entry> = {
     fields: { piece: ['reception', 'attente', 'soins', 'laboratoire'], heure: ['jour', 'soir'] },
   },
   briefing: { label: 'Briefing', fields: { date: day } },
+  departs: { label: 'Départs', fields: { date: day } },
   liaison: { label: 'Cahier de liaison' },
   taches: {
     label: 'Tâches',

@@ -42,6 +42,15 @@ Le récapitulatif permet de refaire une étape, de passer à un autre moment ou 
 | Logistique | Commander au fournisseur, réceptionner partiellement, compter les lots et imprimer des étiquettes. Suivre une commande au laboratoire jusqu’à sa remise. | Les numéros de suivi, les envois et les réceptions sont saisis manuellement. Les QR codes de stock renvoient à une vue authentifiée. |
 | Fermeture | Vérifier les tâches, les appels et la caisse, préparer une remise, examiner la trésorerie et l’activité. | Les montants, indicateurs, relevés, remises et dépenses de l’essai restent fictifs. L’export des données ne constitue pas un dépôt comptable. |
 
+### Passer du fauteuil au secrétariat
+
+Dans la [salle d’attente de démonstration](https://super-orto-production.up.railway.app/demo?module=accueil), cliquer sur « Départs ». Le lien [Départs](https://super-orto-production.up.railway.app/app/departs) fonctionne aussi depuis un compte. Une séance terminée au cabinet apparaît à la date du rendez-vous. Les anciennes visites importées restent hors de la file.
+
+1. Sélectionner le passage. Le mode discret de l’accueil masque les noms et montants à l’ouverture. « Je m’en occupe » réserve le traitement de ce départ à un membre de l’équipe pour dix minutes. Il peut aussi le rendre à l’équipe avant la fin de ce délai.
+2. Vérifier la prochaine date, planifier une visite si nécessaire et contrôler les échéances exigibles aujourd’hui. Avec « Carte de rendez-vous », montrer le QR code, télécharger un fichier agenda ou imprimer jusqu’à trois cartes à découper sur A4. Le QR code contient un événement de calendrier sans nom, adresse, motif ni numéro de dossier. Il ne consulte pas le serveur. Après déplacement du créneau, il faut actualiser le calendrier de la famille et remettre une nouvelle carte.
+3. Relire le récapitulatif. Une modification du dossier, de la prochaine date ou du montant exigible empêche de valider des informations périmées. En cas de suite à organiser, le secrétariat peut créer une tâche de rappel datée. Aucun message ni débit bancaire ne part.
+4. Les départs validés et les réouvertures figurent dans la chronologie. Sous « Terminés », la situation à la validation est distincte du prochain rendez-vous actuel. Rouvrir conserve les rendez-vous, les écritures et le rappel éventuel.
+
 ### Ouvrir un raccourci après connexion
 
 Un favori vers [les disponibilités](https://super-orto-production.up.railway.app/app/disponibilites), [les relances](https://super-orto-production.up.railway.app/app/taches?vue=reminders) ou le [plan du cabinet](https://super-orto-production.up.railway.app/app/plan?piece=soins&heure=soir) ouvre cette rubrique après identification. Le lien peut conserver une vue, une date ou une salle. La page de connexion écarte les recherches, les brouillons et les identifiants de patients. Si le lien visait un dossier individuel, choisir le dossier dans la liste après connexion.

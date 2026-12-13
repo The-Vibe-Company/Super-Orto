@@ -10,6 +10,7 @@ import {
   ClipboardPenLine,
   Clock3,
   DoorOpen,
+  Ticket,
   Eye,
   EyeOff,
   Hourglass,
@@ -25,7 +26,8 @@ import { patientName, matchesPatient, plain, type PatientSummary } from '../../s
 import { isSkipped, states, timeText, type Visit, type VisitStatus } from '../../shared/planning'
 import { callActive, chairBusy, otherChairStatus, ticketNumber } from '../../shared/reception'
 import { Avatar, ErrorBox, Working, Modal } from '../components/Controls'
-import { useWorkspace, useAction, useWrite } from './context'
+import { useWorkspace, useAction, useWrite, useLiveResource } from './context'
+import type { Departure } from '../../shared/departures'
 import { useToday } from './usePlanning'
 import { VisitBadge, VisitForm, VisitDetails } from './Visits'
 import { VisitSession } from './SessionForm'
@@ -365,6 +367,8 @@ export function WaitingRoom() {
   const [provider, assign] = useState('')
   const [mask, hide] = useState(() => readRoomSetting('mask', 'no') === 'yes')
   const [threshold, choose] = useState(delayThreshold)
+  const exits = useLiveResource<Departure[]>('/departures?date=' + day, 20_000)
+  const remaining = exits.data?.filter((item) => item.action !== 'finish').length
   const reset = () => {
     filter(0)
     search('')
@@ -418,6 +422,17 @@ export function WaitingRoom() {
           </p>
         </div>
         <div className="button-row">
+          <Link className="btn light" to="/app/departs">
+            <Ticket size={17} />
+            Départs
+            {remaining ? (
+              <>
+                {' '}
+                <span className="exit-pending">{remaining}</span>
+                <span className="sr-only"> à traiter</span>
+              </>
+            ) : null}
+          </Link>
           <ScreenButton />
           <Link className="btn light" to="/app/agenda?vue=jour">
             <CalendarDays size={16} />

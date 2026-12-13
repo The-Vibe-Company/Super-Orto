@@ -3,6 +3,7 @@ import { FailureBoundary } from '../components/FailureBoundary'
 import '../styles/clinical.css'
 import {
   Briefing,
+  Departures,
   PracticeMap,
   Liaison,
   Letters,
@@ -100,6 +101,7 @@ const titles: Record<string, string> = {
   '/app/horaires': 'Horaires du cabinet',
   '/app/reprise': 'Assistant de reprise',
   '/app/briefing': 'Briefing d’équipe',
+  '/app/departs': 'Départs',
   '/app/liaison': 'Cahier de liaison',
   '/app/correspondants/courriers': 'Courriers',
   '/app/familles/premiere-visite': 'Premières visites',
@@ -362,6 +364,7 @@ function Shell() {
                 <Route path="accueil" element={<WaitingRoom />} />
                 <Route path="plan" element={<PracticeMap />} />
                 <Route path="briefing" element={<Briefing />} />
+                <Route path="departs" element={<Departures />} />
                 <Route path="liaison" element={<Liaison />} />
                 <Route path="taches" element={<Tasks />} />
                 <Route path="familles" element={<Families />} />
