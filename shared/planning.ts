@@ -46,6 +46,9 @@ export const visitSchema = z
 export type Slot = z.output<typeof visitSchema>
 export type Visit = Slot & {
   closureId?: string | null
+  ticket?: number | null
+  calledAt?: string | null
+  familyArrival?: boolean
   id: string
   version: number
   status: VisitStatus

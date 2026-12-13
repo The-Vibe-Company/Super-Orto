@@ -257,6 +257,7 @@ function ClinicSettings() {
           open: Number(f.open),
           close: Number(f.close),
           lunch: !!f.lunch,
+          allowCheckIn: !!f.allowCheckIn,
         },
       })
       await refresh()
@@ -332,6 +333,11 @@ function ClinicSettings() {
             <label className="full check-line">
               <input type="checkbox" name="lunch" defaultChecked={settings.lunch} />
               Réserver la pause de 12 h à 14 h dans les suggestions
+            </label>
+            <label className="full check-line">
+              <input type="checkbox" name="allowCheckIn" defaultChecked={settings.allowCheckIn} />
+              Autoriser les familles à signaler leur arrivée de 30 min avant à 20 min après le
+              rendez-vous
             </label>
             <div className="full">
               <ErrorBox error={error} />

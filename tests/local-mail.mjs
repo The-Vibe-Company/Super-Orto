@@ -16,3 +16,13 @@ globalThis.fetch = async (input, init) => {
   await writeFile(join(process.env.SO_MAIL_SPOOL, to[0]), url, { mode: 0o600 })
   return Response.json({ id: 'local' })
 }
+
+// Give the isolated clinic a predictable opening time to exercise time-limited arrivals at night.
+if (process.argv.some((arg) => arg.endsWith('server/index.ts'))) {
+  const { DateTime, Settings } = await import('luxon')
+  const instant = DateTime.now()
+    .setZone('Europe/Paris')
+    .set({ hour: 10, minute: 0, second: 0 })
+    .toMillis()
+  Settings.now = () => instant
+}

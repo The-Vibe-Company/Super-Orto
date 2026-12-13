@@ -9,7 +9,7 @@ const spool = await mkdtemp(join(tmpdir(), 'super-orto-mail-'))
 try {
   const processTest = spawn(
     process.execPath,
-    ['node_modules/@playwright/test/cli.js', 'test', 'team.spec.ts'],
+    ['node_modules/@playwright/test/cli.js', 'test', 'team.spec.ts', 'arrival.spec.ts'],
     {
       stdio: 'inherit',
       env: {

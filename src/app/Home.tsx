@@ -1,3 +1,4 @@
+import { ScreenButton, CallTicket } from './Reception'
 import { TourStart, type Walkthrough } from './Discovery'
 import { DailyCheck } from './Routine'
 import { useState } from 'react'
@@ -333,6 +334,7 @@ function Arrival({
         )}
       </div>
       {v.remark && <p className="hint">{v.remark}</p>}
+      {waiting && <CallTicket visit={v} />}
       <ErrorBox error={error} />
       <div className="button-row">
         <button disabled={busy} className={'btn sm' + (seated ? ' light' : '')} onClick={act}>
@@ -378,6 +380,7 @@ export function WaitingRoom() {
           </p>
         </div>
         <div className="button-row">
+          <ScreenButton />
           <Link className="btn light" to="/app/agenda?vue=jour">
             <CalendarDays size={16} />
             Agenda

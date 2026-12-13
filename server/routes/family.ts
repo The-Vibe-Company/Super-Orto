@@ -1,3 +1,4 @@
+import { canArrive, callActive } from '../../shared/reception.ts'
 import { waitingOnline } from './booking.ts'
 import { digest, unavailable, grant, familyLog, type Grant } from './familyGrant.ts'
 import { publicChoices } from './offers.ts'
@@ -48,6 +49,7 @@ async function familyVisit(
   id: string,
   version: number,
   ref: string | null = null,
+  arriving = false,
 ) {
   const {
     rows: [v],
@@ -59,7 +61,7 @@ async function familyVisit(
    AND v.status IN ('scheduled','confirmed') FOR UPDATE OF v,p`,
     [l.clinicId, l.id, id, ref],
   )
-  if (!v || v.version !== version || !stillFuture(v)) throw outdated()
+  if (!v || v.version !== version || (arriving ? !canArrive(v) : !stillFuture(v))) throw outdated()
   return v
 }
 familyRouter.get('/families/count', async (req, res) => {
@@ -189,7 +191,7 @@ familyPublic.post('/view', async (req, res) => {
   const data = await transaction(async (db) => {
     await db.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
     const l = await grant(db, key, false)
-    const { phone, address } = clinicSettingsSchema.parse(l.settings)
+    const { phone, address, allowCheckIn } = clinicSettingsSchema.parse(l.settings)
     const members = await db.query(
       `SELECT m.ref,m.alias FROM family_members m JOIN patients p ON p.clinic_id=m.clinic_id AND p.id=m.patient_id
      WHERE m.clinic_id=$1 AND m.link_id=$2 AND p.archived_at IS NULL ORDER BY m.alias`,
@@ -197,9 +199,9 @@ familyPublic.post('/view', async (req, res) => {
     )
     if (!members.rowCount) throw unavailable()
     const appointments = await db.query(
-      `SELECT ${visitFields},m.ref FROM visits v
+      `SELECT ${visitFields},m.ref,v.ticket,v.chair,v.called_at FROM visits v
      JOIN family_members m ON m.clinic_id=v.clinic_id AND m.patient_id=v.patient_id
-     WHERE v.clinic_id=$1 AND m.link_id=$2 AND v.day>=$3 AND v.status IN ('scheduled','confirmed') ORDER BY v.day,v.minute`,
+     WHERE v.clinic_id=$1 AND m.link_id=$2 AND v.day>=$3 AND v.status IN ('scheduled','confirmed','waiting') ORDER BY v.day,v.minute`,
       [l.clinicId, l.id, today()],
     )
     const requests = await db.query(
@@ -212,8 +214,18 @@ familyPublic.post('/view', async (req, res) => {
       ref,
       alias,
       visits: appointments.rows
-        .filter((v) => v.ref === ref && stillFuture(v))
-        .map(({ ref: _ref, ...v }) => v),
+        .filter(
+          (v) =>
+            v.ref === ref &&
+            (v.status === 'waiting'
+              ? v.day === today() && v.ticket
+              : stillFuture(v) || (allowCheckIn && canArrive(v))),
+        )
+        .map(({ ref: _ref, chair, called_at, ticket, ...v }) =>
+          v.status === 'waiting'
+            ? { ...v, ticket, ...(callActive(called_at) ? { calledTo: chair } : {}) }
+            : { ...v, ...(allowCheckIn && canArrive(v) ? { canArrive: true } : {}) },
+        ),
       requests: requests.rows.filter((r) => r.ref === ref).map(({ ref: _ref, ...r }) => r),
     }))
     const offers = await publicChoices(db, l)
@@ -225,6 +237,22 @@ familyPublic.post('/view', async (req, res) => {
     } as FamilyView
   })
   res.json(data)
+})
+familyPublic.post('/arrive', async (req, res) => {
+  const { key, id, version } = familyConfirmSchema.parse(req.body)
+  await transaction(async (db) => {
+    const l = await grant(db, key)
+    if (!clinicSettingsSchema.parse(l.settings).allowCheckIn) throw outdated()
+    const v = await familyVisit(db, l, id, version, null, true)
+    const updated = await db.query(
+      `UPDATE visits SET status='waiting',arrived_at=now(),family_arrival=true,version=version+1,updated_at=now()
+    WHERE clinic_id=$1 AND id=$2 AND NOT EXISTS (SELECT id FROM family_requests WHERE clinic_id=$1 AND visit_id=$2 AND state='pending')`,
+      [l.clinicId, id],
+    )
+    if (!updated.rowCount) throw outdated()
+    await familyLog(db, l.clinicId, v.patientId, 'arrivée signalée')
+  })
+  res.json({ ok: true })
 })
 familyPublic.post('/confirm', async (req, res) => {
   const { key, id, version } = familyConfirmSchema.parse(req.body)

@@ -417,3 +417,35 @@
     padding: 20px;
   }
 }
+.family-number {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border: 1px solid #cfe2ff;
+  border-radius: 18px;
+  padding: 20px;
+  background: #f0f7ff;
+  color: #133a83;
+  line-height: 1.55;
+}
+.family-number strong {
+  font: 740 clamp(31px, 6vw, 48px)/1 var(--display);
+  letter-spacing: -0.05em;
+}
+.family-number.called {
+  background: #1159dc;
+  color: white;
+}
+.family-number p {
+  font-size: 14px;
+}
+.family-number h3 {
+  font-size: 18px;
+}
+@media (max-width: 500px) {
+  .family-number {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+}

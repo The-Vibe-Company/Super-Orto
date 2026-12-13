@@ -1,3 +1,4 @@
+import { ticketNumber } from '../../shared/reception'
 import type { PublicOffer } from '../../shared/offers'
 import { Confirm } from '../components/Controls'
 import { useEffect, useState, type FormEvent } from 'react'
@@ -25,6 +26,7 @@ import { at, capitalize, formatDay, today } from '../../shared/dates'
 import {
   familyActions,
   familyKey,
+  stillFuture,
   preferenceLabels,
   requestStates,
   type FamilyAppointment,
@@ -124,14 +126,32 @@ function NextVisit({
   pending,
   request,
   confirm,
+  arrive,
 }: {
   visit: FamilyAppointment
   pending: boolean
   request: (type: 'move' | 'cancel') => void
   confirm: () => Promise<void>
+  arrive: () => Promise<void>
 }) {
   const { busy, run, error } = useAction()
   const confirmed = v.status === 'confirmed'
+  const [present, setPresent] = useState(false)
+  const future = stillFuture(v)
+  if (v.status === 'waiting' && v.ticket)
+    return (
+      <article className={'family-number' + (v.calledTo ? ' called' : '')} aria-live="polite">
+        <strong>{ticketNumber(v.ticket)}</strong>
+        <div>
+          <h3>{v.calledTo ? 'Rejoignez le fauteuil ' + v.calledTo : 'Votre arrivée est enregistrée'}</h3>
+          <p>
+            {v.calledTo
+              ? 'L’équipe vous attend.'
+              : 'Gardez votre numéro à portée de main. L’équipe vous appellera.'}
+          </p>
+        </div>
+      </article>
+    )
   return (
     <article className="family-appointment">
       <div className="family-date">
@@ -154,17 +174,35 @@ function NextVisit({
         )}
       </div>
       <div className="button-row">
-        {!confirmed && !pending && (
+        {v.canArrive && !pending && (
+          <button className="btn sm" onClick={() => setPresent(true)} disabled={busy}>
+            Signaler mon arrivée
+          </button>
+        )}
+        {present && (
+          <Confirm
+            title="Vous êtes au cabinet ?"
+            label="Oui, je suis sur place"
+            onClose={() => setPresent(false)}
+            onConfirm={arrive}
+          >
+            Prévenez l’équipe uniquement lorsque vous êtes en salle d’attente. Vous recevrez un numéro
+            pour ce rendez-vous.
+          </Confirm>
+        )}
+        {!confirmed && !pending && future && !v.canArrive && (
           <button className="btn sm" onClick={() => run(confirm)} disabled={busy}>
             <Check size={16} />
             Confirmer ma présence
           </button>
         )}
-        <button className="btn light sm" onClick={() => calendarFile(v)}>
-          <CalendarPlus size={16} />
-          Ajouter au calendrier
-        </button>
-        {!pending && (
+        {future && (
+          <button className="btn light sm" onClick={() => calendarFile(v)}>
+            <CalendarPlus size={16} />
+            Ajouter au calendrier
+          </button>
+        )}
+        {!pending && future && (
           <>
             <button className="family-text-action" disabled={busy} onClick={() => request('move')}>
               Déplacer
@@ -248,7 +286,8 @@ function FamilyAgenda({ secret, leave }: { secret: string; leave: () => void }) 
   const { data, error, refetch, isFetching } = useQuery({
     queryKey: ['family-view', viewId],
     queryFn: () => api<FamilyView>('/family/view', 'POST', { key: secret }),
-    refetchInterval: 30_000,
+    refetchInterval: (q) =>
+      q.state.data?.patients.some((p) => p.visits.some((v) => v.status === 'waiting')) ? 5_000 : 30_000,
     staleTime: 0,
     gcTime: 0,
     retry: false,
@@ -352,6 +391,7 @@ function FamilyAgenda({ secret, leave }: { secret: string; leave: () => void }) 
                     key={v.id}
                     visit={v}
                     pending={pending.some((r) => r.visitId === v.id)}
+                    arrive={() => send('arrive', { id: v.id, version: v.version }, 'Arrivée signalée')}
                     confirm={() =>
                       send('confirm', { id: v.id, version: v.version }, 'Présence confirmée')
                     }

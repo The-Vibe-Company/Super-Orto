@@ -1,3 +1,4 @@
+import { receptionRouter, receptionPublic } from './routes/reception.ts'
 import { closuresRouter } from './routes/closures.ts'
 import { bookingPublic, bookingRouter as onlineRequests } from './routes/booking.ts'
 import { expenseRouter } from './routes/expenses.ts'
@@ -59,6 +60,7 @@ app.get('/api/health', async (_req, res) => {
 })
 app.all('/api/auth/*splat', toNodeHandler(auth))
 app.use('/api/booking', bookingPublic)
+app.use('/api/screen', receptionPublic)
 app.use('/api/family', familyPublic, bookingRouter)
 app.use('/api', loggedIn, express.json({ limit: '2mb' }), accountRouter, invitationsRouter)
 app.use(
@@ -81,6 +83,7 @@ app.use(
   patientsRouter,
   planningRouter,
   closuresRouter,
+  receptionRouter,
   examplesRouter,
 )
 app.use('/api', (_req, res) => {

@@ -1,3 +1,4 @@
+import { callSeconds } from '../../shared/reception.ts'
 import { taskRefSchema, type TaskRef } from '../../shared/offers.ts'
 import { Router } from 'express'
 import { z } from 'zod'
@@ -20,7 +21,7 @@ import { activePatient } from './patients.ts'
 
 export const planningRouter = Router({ mergeParams: true })
 const fields = `id,patient_id AS "patientId",practitioner_id AS "practitionerId",to_char(day,'YYYY-MM-DD') AS day,
-closure_id AS "closureId",minute,length,chair,kind,remark,status,version,arrived_at AS "arrivedAt",started_at AS "startedAt",ended_at AS "endedAt"`
+ ticket,called_at AS "calledAt",family_arrival AS "familyArrival",closure_id AS "closureId",minute,length,chair,kind,remark,status,version,arrived_at AS "arrivedAt",started_at AS "startedAt",ended_at AS "endedAt"`
 const taskFields = `id,patient_id AS "patientId",assignee_id AS "assigneeId",title,category,detail,urgent,availability,
 to_char(due_on,'YYYY-MM-DD') AS "dueOn",done_at AS "doneAt",version`
 export async function scheduleLock(db: PoolClient, clinicId: string) {
@@ -180,6 +181,20 @@ planningRouter.put('/visits/:id', async (req, res) => {
   })
   res.json(updated)
 })
+export async function assertChairReady(db: PoolClient, clinicId: string, id: string) {
+  const other = await db.query(
+    `SELECT b.status FROM visits a JOIN visits b ON b.clinic_id=a.clinic_id AND b.day=a.day AND b.chair=a.chair AND b.id<>a.id
+ WHERE a.clinic_id=$1 AND a.id=$2 AND (b.status='seated' OR (b.status='waiting' AND b.called_at>now()-$3*interval '1 second')) LIMIT 1`,
+    [clinicId, id, callSeconds],
+  )
+  if (other.rowCount)
+    throw new HttpError(
+      409,
+      other.rows[0].status === 'seated'
+        ? 'Ce fauteuil est occupé. Terminez la séance en cours.'
+        : 'Un autre numéro a été appelé pour ce fauteuil. Retirez cet appel pour continuer.',
+    )
+}
 planningRouter.patch('/visits/:id/status', async (req, res) => {
   const id = idSchema.parse(req.params.id)
   const { status, version } = z.object({ status: statusSchema, version: versionSchema }).parse(req.body)
@@ -200,14 +215,7 @@ planningRouter.patch('/visits/:id/status', async (req, res) => {
     if (!['missed', 'cancelled'].includes(status)) await assertFree(db, clinicId, v, id)
     if (['seated', 'waiting'].includes(status) && v.day !== today())
       throw new HttpError(422, 'Ce rendez-vous n’est pas prévu aujourd’hui.')
-    if (status === 'seated') {
-      const other = await db.query(
-        "SELECT id FROM visits WHERE clinic_id=$1 AND id<>$2 AND chair=$3 AND day=$4 AND status='seated'",
-        [clinicId, id, v.chair, v.day],
-      )
-      if (other.rowCount)
-        throw new HttpError(409, 'Ce fauteuil est occupé. Terminez la séance en cours.')
-    }
+    if (status === 'seated') await assertChairReady(db, clinicId, id)
     const { rows } = await db.query(
       `UPDATE visits SET status=$3,version=version+1,updated_at=now(),
       arrived_at=CASE WHEN $3 IN ('seated','waiting') THEN COALESCE(arrived_at,now()) WHEN $3='done' THEN arrived_at END,

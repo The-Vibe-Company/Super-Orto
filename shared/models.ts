@@ -22,6 +22,7 @@ export const clinicSettingsSchema = z
     open: z.number().int().min(6).max(18).default(9),
     close: z.number().int().min(9).max(22).default(18),
     lunch: z.boolean().default(true),
+    allowCheckIn: z.boolean().default(false),
     address: z.string().trim().max(250).default(''),
     phone: z.string().trim().max(35).default(''),
   })

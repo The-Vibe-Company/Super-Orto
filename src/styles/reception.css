@@ -1,0 +1,84 @@
+.screen-indicator {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #15ac85;
+  box-shadow: 0 0 0 3px #def9f1;
+  margin: 0 3px;
+}
+.display-settings p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--body);
+}
+.display-settings p.hint {
+  font-size: 13px;
+}
+.display-preview {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  background: #021551 url('/reflets.webp') center / cover;
+  border-radius: 18px;
+  text-align: center;
+  padding: 24px;
+  color: white;
+}
+.display-preview small {
+  font-size: 13px;
+  color: #d4e5ff;
+}
+.display-preview span {
+  font: 680 65px/1 var(--display);
+  letter-spacing: -0.05em;
+}
+.display-preview strong {
+  font: italic 33px/1.1 var(--serif);
+}
+.screen-current {
+  display: grid;
+  gap: 12px;
+  padding: 17px;
+  border-radius: 16px;
+  background: #f4f8ff;
+  font-size: 14px;
+}
+.screen-current .button-row {
+  gap: 7px;
+}
+.ticket-row {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  background: #f4f8ff;
+  color: #19428f;
+  border: 1px solid #e6effc;
+  border-radius: 12px;
+  padding: 10px 12px;
+  flex-wrap: wrap;
+}
+.ticket-row.active {
+  color: #0a6653;
+  background: #e6f8f2;
+  border-color: #c3efdf;
+}
+.ticket-row > span > b {
+  display: block;
+  font: 740 21px/1 var(--display);
+  letter-spacing: -0.03em;
+}
+.ticket-row > span small {
+  font-size: 11px;
+}
+.ticket-row > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ticket-row > div .btn.sm {
+  flex: 0 0 auto;
+  min-height: 33px;
+  padding: 5px 10px;
+}

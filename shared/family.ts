@@ -68,7 +68,10 @@ export type FamilyAppointment = {
   minute: number
   length: number
   version: number
-  status: 'scheduled' | 'confirmed'
+  status: 'scheduled' | 'confirmed' | 'waiting'
+  canArrive?: true
+  ticket?: number
+  calledTo?: number
 }
 export const stillFuture = (
   v: Pick<FamilyAppointment, 'day' | 'minute'>,
