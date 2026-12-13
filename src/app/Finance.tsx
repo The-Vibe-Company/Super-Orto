@@ -85,6 +85,7 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
   function view(key: string) {
     const p = new URLSearchParams(params)
     p.set('vue', key)
+    p.delete('depense')
     setParams(p, { replace: true })
     setSearch('')
     setFilter('')

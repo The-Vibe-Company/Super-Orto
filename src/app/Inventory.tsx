@@ -33,7 +33,7 @@ import { patientName, plain } from '../../shared/models'
 import { Confirm, Empty, ErrorBox, Modal, Working } from '../components/Controls'
 import { useAction, useLiveResource, useWorkspace, useWrite } from './context'
 import { PatientPicker } from './PatientPicker'
-import { TaskForm } from './Tasks'
+import { Purchases } from './Purchases'
 import { csv } from '../lib/csv'
 import { download } from '../lib/download'
 import '../styles/operations.css'
@@ -265,7 +265,15 @@ function MovementRows({ history }: { history: StockMovement[] }) {
     </>
   )
 }
-function SupplyRow({ item: s, history }: { item: Supply; history: StockMovement[] }) {
+function SupplyRow({
+  item: s,
+  history,
+  order,
+}: {
+  item: Supply
+  history: StockMovement[]
+  order: (s: Supply) => void
+}) {
   const [dialog, setDialog] = useState('')
   const [snapshot, capture] = useState(s)
   const warnings = supplyWarnings(s)
@@ -327,7 +335,7 @@ function SupplyRow({ item: s, history }: { item: Supply; history: StockMovement[
             </button>
             <button
               className="icon-btn"
-              onClick={() => open('task')}
+              onClick={() => order(s)}
               title="Préparer une commande"
               aria-label="Préparer une commande"
             >
@@ -369,15 +377,6 @@ function SupplyRow({ item: s, history }: { item: Supply; history: StockMovement[
           <MovementRows history={history.filter((e) => e.supplyId === s.id)} />
         </Modal>
       )}
-      {dialog === 'task' && (
-        <TaskForm
-          draft={{
-            category: 'Commande',
-            title: ('Commander · ' + s.label + (s.supplier ? ' · ' + s.supplier : '')).slice(0, 180),
-          }}
-          onClose={close}
-        />
-      )}
       {dialog === 'archive' && (
         <Confirm
           title={s.archived ? 'Restaurer ce lot ?' : 'Archiver ce lot ?'}
@@ -398,8 +397,9 @@ export function Stock() {
   const target = stockTarget(params)
   const [tool, show] = useState<'labels' | 'count'>()
   const [warning, narrow] = useState('')
+  const [source, prefill] = useState<Supply>()
   const [shelf, restrict] = useState('')
-  const [view, setView] = useSectionView(['active', 'low', 'all', 'archived', 'counts']),
+  const [view, setView] = useSectionView(['active', 'low', 'all', 'archived', 'counts', 'orders']),
     [term, setTerm] = useState(''),
     [add, setAdd] = useState(false)
   if (isPending) return <Working />
@@ -411,6 +411,7 @@ export function Stock() {
   const targetItem = target?.clinic === clinic.id ? supplies.find((s) => s.id === target.id) : undefined
   const tab = target ? (targetItem?.archived ? 'archived' : 'active') : view
   function setTab(key: string) {
+    if (key !== 'orders') prefill(undefined)
     if (target) setParams(key === 'active' ? {} : { vue: key }, { replace: true })
     else setView(key)
     setTerm('')
@@ -478,7 +479,7 @@ export function Stock() {
           <p>Inventaire par lot, seuils, péremptions et mouvements.</p>
         </div>
         <div className="button-row">
-          {clinic.role === 'owner' && !!results.length && !['all', 'counts'].includes(tab) && (
+          {clinic.role === 'owner' && !!results.length && !['all', 'counts', 'orders'].includes(tab) && (
             <button className="btn light" onClick={exportFile}>
               <Download size={16} />
               Exporter
@@ -565,6 +566,7 @@ export function Stock() {
               ['active', 'Inventaire', active.length],
               ['low', 'Alertes', low.length],
               ['all', 'Mouvements', history.length],
+              ['orders', 'Achats', -1],
               ['counts', 'Comptages', -1],
               ['archived', 'Archives', archived.length],
             ].map(([k, label, n]) => (
@@ -581,7 +583,7 @@ export function Stock() {
               </button>
             ))}
           </div>
-          {tab !== 'counts' && !target && (
+          {tab !== 'counts' && tab !== 'orders' && !target && (
             <div className="list-filters">
               <label className="search-field">
                 <Search size={16} />
@@ -622,7 +624,9 @@ export function Stock() {
             </div>
           )}
           <div className="stock-body">
-            {tab === 'counts' ? (
+            {tab === 'orders' ? (
+              <Purchases supplies={supplies} initial={source} clear={() => prefill(undefined)} />
+            ) : tab === 'counts' ? (
               <Counts />
             ) : tab === 'all' ? (
               <MovementRows
@@ -635,7 +639,17 @@ export function Stock() {
                 )}
               />
             ) : results.length ? (
-              results.map((s) => <SupplyRow key={s.id} item={s} history={history} />)
+              results.map((s) => (
+                <SupplyRow
+                  key={s.id}
+                  item={s}
+                  history={history}
+                  order={(s) => {
+                    prefill(s)
+                    setTab('orders')
+                  }}
+                />
+              ))
             ) : (
               <Empty icon={Boxes} title={tab === 'low' ? 'Pas d’alerte' : 'Aucun lot dans cette vue'}>
                 Les lots au seuil minimum ou à moins de 30 jours de leur date de péremption sont signalés

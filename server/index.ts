@@ -18,6 +18,7 @@ import { auth, prepareAuth, purgeExpiredDemos } from './auth.ts'
 import { pool, migrate } from './db.ts'
 import { sameOrigin, loggedIn, inClinic, errors } from './http.ts'
 import { accountRouter, clinicRouter } from './routes/clinics.ts'
+import { purchasesRouter } from './routes/purchases.ts'
 import { operationsRouter } from './routes/operations.ts'
 import { routineRouter } from './routes/routine.ts'
 import { coverageRouter } from './routes/coverage.ts'
@@ -86,6 +87,7 @@ app.use(
   expenseRouter,
   coverageRouter,
   operationsRouter,
+  purchasesRouter,
   routineRouter,
   onlineRequests,
   familyRouter,

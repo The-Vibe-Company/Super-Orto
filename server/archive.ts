@@ -144,7 +144,7 @@ const datasets: Dataset[] = [
   {
     source: 'clinics',
     fields:
-      'id,name,settings,next_number,next_quote,next_payment,next_deposit,next_count,version,created_at',
+      'id,name,settings,next_number,next_quote,next_payment,next_deposit,next_count,next_purchase,version,created_at',
     where: 'id=$1',
   },
   {
@@ -162,6 +162,17 @@ const datasets: Dataset[] = [
   {
     source: 'counted_supplies',
     fields: 'count_id,supply_id,snapshot,expected,actual',
+    spreadsheet: true,
+  },
+  {
+    source: 'purchases',
+    fields:
+      'id,number,spec,version,author_id,created_at,ordered_at,cancelled_at,cancellation,expense_id',
+    spreadsheet: true,
+  },
+  {
+    source: 'deliveries',
+    fields: 'id,purchase_id,position,amount,item,supply_id,author_id,created_at',
     spreadsheet: true,
   },
   { source: 'supplies', fields: 'id,details,quantity,version,archived,is_example' },

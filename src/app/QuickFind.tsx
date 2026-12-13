@@ -145,6 +145,8 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
       icon: ReceiptText,
       go: link('/app/finances?vue=accounts'),
     },
+    { label: 'Achats et livraisons fournisseurs', icon: ReceiptText, go: link('/app/stock?vue=orders') },
+    { label: 'Comptages de stock', icon: ReceiptText, go: link('/app/stock?vue=counts') },
     { label: 'Caisse', icon: Wallet, go: link('/app/finances?vue=cash') },
     { label: 'Échéances en retard', icon: ReceiptText, go: link('/app/finances?vue=late') },
     { label: 'Échéances', icon: CreditCard, go: link('/app/finances?vue=dues') },

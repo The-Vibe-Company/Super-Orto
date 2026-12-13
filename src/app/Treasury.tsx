@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { useMemo, useState } from 'react'
 import {
   ArrowDownLeft,
@@ -268,7 +269,8 @@ export function Treasury({ ledger }: { ledger: Ledger }) {
   const { data: expenses = [], error, isPending } = useLiveResource<Expense[]>('/expenses')
   const [month, choose] = useState(currentMonth)
   const [creating, create] = useState(false)
-  const [selection, select] = useState('')
+  const [params, setParams] = useSearchParams()
+  const [selection, select] = useState(params.get('depense') || '')
   const [filter, show] = useState<PeriodFilter>('month')
   const [category, narrow] = useState('')
   const [term, search] = useState('')
@@ -505,7 +507,12 @@ export function Treasury({ ledger }: { ledger: Ledger }) {
           key={current.id}
           current={current}
           expenses={expenses}
-          onClose={() => select('')}
+          onClose={() => {
+            select('')
+            const next = new URLSearchParams(params)
+            next.delete('depense')
+            setParams(next, { replace: true })
+          }}
         />
       )}
     </div>

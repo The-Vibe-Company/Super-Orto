@@ -63,6 +63,7 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     ).toBe(403)
     expect((await guest.api.get(root + '/expenses')).status()).toBe(403)
     expect((await guest.api.get(root + '/deposits')).status()).toBe(403)
+    expect((await guest.api.get(root + '/purchases')).status()).toBe(200)
     expect((await guest.api.put(root + '/booking', { data: {} })).status()).toBe(403)
     expect((await guest.api.get(root + '/booking')).status()).toBe(200)
     const templates = await (await guest.api.get(root + '/forms/templates')).json()
@@ -124,6 +125,7 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     expect((await (await guest.api.get(dossier)).json()).patient.plan).toBe(profile.plan)
     expect((await guest.api.get(root + '/expenses')).status()).toBe(403)
     expect((await guest.api.get(root + '/deposits')).status()).toBe(403)
+    expect((await guest.api.get(root + '/purchases')).status()).toBe(200)
     expect((await guest.api.post(root + '/expenses', { data: {} })).status()).toBe(403)
     expect(
       (
