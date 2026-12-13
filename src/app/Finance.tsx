@@ -185,7 +185,12 @@ export function Finance({ patient }: { patient?: PatientSummary }) {
       <section className="panel">
         <div ref={strip} className="tab-row finance-tabs">
           {tabs.map(([key, title]) => (
-            <button key={key} aria-pressed={tab === key} onClick={() => view(key)}>
+            <button
+              key={key}
+              data-exercise={key === 'bills' ? 'bills' : undefined}
+              aria-pressed={tab === key}
+              onClick={() => view(key)}
+            >
               {title}
             </button>
           ))}

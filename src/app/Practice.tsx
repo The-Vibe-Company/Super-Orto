@@ -342,7 +342,7 @@ function Shell() {
             tour={location.pathname === '/app/aujourdhui' && !tour.active ? tour : undefined}
           />
         )}
-        <main className="app-main" id="espace-cabinet" tabIndex={-1}>
+        <main className="app-main" id="espace-cabinet" tabIndex={-1} onClickCapture={tour.click}>
           <NetworkNotice />
           {tour.bar}
           <FailureBoundary screen={location.pathname + location.search}>

@@ -57,6 +57,7 @@ export function PatientDay({
         <button
           type="button"
           className="present-button"
+          data-exercise="present"
           title="Présenter le suivi"
           aria-haspopup="dialog"
           aria-label="Présenter le suivi"

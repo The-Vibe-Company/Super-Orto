@@ -138,6 +138,7 @@ export function DentalChart({ patientId, archived }: { patientId: string; archiv
               <button
                 type="button"
                 className="chart-back"
+                data-exercise="versions"
                 disabled={busy}
                 aria-pressed={!!reading}
                 onClick={() => (reading ? exit() : read(version - 1))}

@@ -2,6 +2,16 @@
 
 Ce document distingue les parcours utilisables avec des données fictives, les opérations que l’équipe doit confirmer et les liaisons externes absentes. Il accompagne la [démonstration](https://super-orto-production.up.railway.app/demo) et la [visite des écrans](https://super-orto-production.up.railway.app/fonctionnalites).
 
+## Les gestes de la démo
+
+Chaque horaire de la [journée au cabinet](https://super-orto-production.up.railway.app/#fonctionnalites) permet de lancer un essai guidé. Le bouton « Me montrer » amène le focus sur la commande qu’on peut activer à la souris, au toucher ou avec Entrée. Les quatre étapes sont facultatives. La visite ne passe pas de commande et ne réserve aucun rendez-vous.
+
+- [À l’accueil](https://super-orto-production.up.railway.app/demo?visite=accueil) — Afficher la semaine, filtrer les disponibilités après 16 h, isoler un fauteuil et ouvrir le planning d’une fratrie.
+- [Au fauteuil](https://super-orto-production.up.railway.app/demo?visite=soins) — Remonter les versions du schéma 3D de Louise, comparer ses photos, choisir un mois de la chronologie et préparer la présentation.
+- [Avant de partir](https://super-orto-production.up.railway.app/demo?visite=gestion) — Voir les alertes du laboratoire et du stock, consulter le registre des factures et passer au bilan sur 90 jours.
+
+Le récapitulatif permet de refaire une étape, de passer à un autre moment ou d’explorer librement. La progression de la visite est mémorisée dans l’onglet pour la durée de l’essai. Elle ne contient ni nom, ni identifiant de dossier, ni contenu du cabinet. Le lien partagé est générique. Il ne transmet aucune session. Lorsqu’un compte personnel est ouvert, utiliser une fenêtre de navigation privée pour essayer le cabinet fictif séparément.
+
 ## Parcours à essayer
 
 | Moment | Manipulation dans Super Orto | Point de contrôle |

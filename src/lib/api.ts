@@ -105,6 +105,7 @@ export function clearLocalSession(destination = '/connexion') {
   leavingSession = true
   queries.clear()
   sessionStorage.removeItem('clinic')
+  sessionStorage.removeItem('orto.workshop')
   const channel = new BroadcastChannel('super-orto-session')
   channel.postMessage('signed-out')
   channel.close()

@@ -318,7 +318,12 @@ export function Agenda() {
             </button>
             <div className="switch-view">
               {(['day', 'week', 'month', 'list'] as const).map((mode) => (
-                <button key={mode} aria-pressed={view === mode} onClick={() => go(day, mode)}>
+                <button
+                  key={mode}
+                  data-exercise={mode === 'week' ? 'week' : undefined}
+                  aria-pressed={view === mode}
+                  onClick={() => go(day, mode)}
+                >
                   {mode === 'day' ? (
                     'Jour'
                   ) : mode === 'week' ? (

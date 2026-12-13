@@ -15,6 +15,7 @@ import {
 import { formatDay } from '../../shared/dates'
 import { Confirm } from '../components/Controls'
 import { api, ApiError, clearLocalSession } from '../lib/api'
+import { useWorkshop } from './Workshop'
 import { useWorkspace } from './context'
 import '../styles/discovery.css'
 
@@ -77,6 +78,7 @@ export function TrialBar({ until, tour }: { until: string; tour?: Walkthrough })
 
 export function useWalkthrough() {
   const { patients, clinic } = useWorkspace()
+  const workshop = useWorkshop()
   const patient = patients.find((p) => p.isExample && !p.archivedAt && p.firstName === 'Louise')
   const base = patient ? '/app/patients/' + patient.id + '?onglet=' : ''
   const [index, show] = useState<number | null>(null)
@@ -140,11 +142,16 @@ export function useWalkthrough() {
   }
   const step = index !== null ? steps[index] : null
   return {
-    active: step !== null,
-    start: () => go(0),
+    active: step !== null || workshop.active,
+    click: workshop.click,
+    start: () => {
+      workshop.stop()
+      go(0)
+    },
     modelPath: doctor && base ? base + 'documents&vue=3d' : null,
     bar:
-      step && index !== null ? (
+      workshop.bar ??
+      (step && index !== null ? (
         <div className="trial-guide">
           <div>
             <b>
@@ -178,7 +185,7 @@ export function useWalkthrough() {
             </button>
           </div>
         </div>
-      ) : null,
+      ) : null),
   }
 }
 export type Walkthrough = ReturnType<typeof useWalkthrough>

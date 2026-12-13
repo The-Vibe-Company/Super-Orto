@@ -347,7 +347,7 @@ function HouseholdFile({
       </div>
       <div className="household-actions">
         {active.length > 1 && (
-          <button className="btn" onClick={() => plan({ home, members: active })}>
+          <button data-exercise="family" className="btn" onClick={() => plan({ home, members: active })}>
             <CalendarDays size={16} />
             Planifier ensemble
           </button>

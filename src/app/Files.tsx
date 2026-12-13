@@ -474,6 +474,7 @@ export function Files({
           {photos.length >= 2 && (
             <button
               className="btn light sm"
+              data-exercise="compare"
               disabled={chosen.length === 1}
               onClick={() => setDialog('compare')}
             >

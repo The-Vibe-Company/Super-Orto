@@ -1,0 +1,375 @@
+:is(.workshop, .workshop-trophy, .workshop-other button)[data-scene='accueil'] {
+  --workshop-image: url('/accueil.webp') 57% 47%;
+  --workshop-accent: #bbecff;
+}
+:is(.workshop, .workshop-trophy, .workshop-other button)[data-scene='soins'] {
+  --workshop-image: url('/cabinet.webp') 53% 34%;
+  --workshop-accent: #acf7ec;
+}
+:is(.workshop, .workshop-trophy, .workshop-other button)[data-scene='gestion'] {
+  --workshop-image: url('/soir.webp') 63% 59%;
+  --workshop-accent: #ffdda9;
+}
+.workshop,
+.workshop-trophy {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(112deg, #041438, #0d3069);
+  border-radius: 21px;
+}
+.workshop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 21px 48px 23px 26px;
+  margin-block: 8px 26px;
+  gap: 20px;
+  box-shadow: 0 10px 24px -11px #102f6028;
+}
+.workshop::before,
+.workshop-trophy::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 24%;
+  z-index: -1;
+  background: var(--workshop-image) / cover;
+  mask-image: linear-gradient(90deg, transparent 0%, #0001 20%, #0006 52%, #000d);
+}
+.workshop::after,
+.workshop-trophy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, transparent 0%, #081d4299 46%, #03153775),
+    radial-gradient(ellipse at 18% 150%, #1c63f66b, transparent 62%);
+}
+.workshop-panel {
+  flex: 1 1 338px;
+  max-width: 620px;
+}
+.workshop-mark,
+.workshop-mark span:last-child,
+.workshop h2,
+.workshop-actions,
+.workshop button,
+.workshop-float,
+.workshop-float button {
+  display: flex;
+  align-items: center;
+}
+.workshop-mark {
+  font-size: 11px;
+  gap: 12px;
+  color: var(--workshop-accent);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 690;
+}
+.workshop-mark span:first-child {
+  text-transform: uppercase;
+  letter-spacing: 0.105em;
+}
+.workshop-mark span:last-child {
+  gap: 4px;
+}
+.workshop-mark i {
+  height: 4px;
+  width: 21px;
+  border-radius: 10px;
+  background: #ffffff40;
+}
+.workshop-mark i.done {
+  background: #75f7cc;
+}
+.workshop-mark i.here {
+  background: white;
+}
+.workshop h2 {
+  margin: 11px 0 6px;
+  font-size: clamp(20px, 1.58vw, 24px);
+  letter-spacing: -0.043em;
+  line-height: 1.14;
+  gap: 8px;
+  color: white;
+}
+.workshop h2 svg {
+  color: #81ffd1;
+  flex: none;
+}
+.workshop p {
+  color: #e4eeff;
+  font-size: 14px;
+  line-height: 1.47;
+  text-wrap: pretty;
+  letter-spacing: -0.01em;
+}
+.workshop-actions {
+  gap: 8px;
+}
+.workshop button,
+.workshop-float button {
+  gap: 7px;
+  min-height: 38px;
+  font-size: 13px;
+  font-weight: 645;
+  letter-spacing: -0.02em;
+  justify-content: center;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1px solid #ffffff42;
+  color: white;
+  background: #08173791;
+  backdrop-filter: blur(16px);
+  transition:
+    background 0.22s,
+    color 0.22s;
+}
+.workshop button.workshop-back {
+  width: 38px;
+  padding: 0;
+}
+.workshop button.workshop-close {
+  padding: 0;
+  width: 30px;
+  min-height: 30px;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #05153666;
+  border-color: transparent;
+}
+.workshop button.workshop-main {
+  background: white;
+  color: #0a214c;
+  box-shadow: 0 3px 14px -5px #05153582;
+}
+.workshop :focus-visible,
+.workshop-float :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.workshop button:hover:not(:disabled),
+.workshop-float button:hover {
+  background: #092454;
+}
+.workshop button.workshop-main:hover {
+  background: #dfefff;
+}
+.workshop-float {
+  position: fixed;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  right: clamp(14px, 3vw, 46px);
+  z-index: 4;
+  padding: 4px;
+  background: linear-gradient(120deg, #06163a, #143981);
+  border-radius: 40px;
+  box-shadow:
+    0 5px 16px #132a5540,
+    0 1px 5px #04184250;
+}
+.workshop-float button {
+  background: none;
+  border: none;
+}
+.workshop-float button + button {
+  color: #093877;
+  background: white;
+}
+.workshop-float button + button:hover {
+  background: #ddecff;
+}
+.app-main [data-exercise-hint='true'] {
+  outline: 3px solid #034cf5 !important;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 7px #fff,
+    0 0 0 11px #2c77ff55 !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-main [data-exercise-hint='true'] {
+    animation: workshop-pulse 1.4s ease-in-out 3;
+  }
+  .workshop-float {
+    animation: workshop-open 0.28s ease-out both;
+  }
+}
+@keyframes workshop-pulse {
+  50% {
+    outline-offset: 5px;
+  }
+}
+@keyframes workshop-open {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+.workshop-trophy {
+  display: grid;
+  padding: 22px;
+  gap: 7px;
+  border-radius: 14px;
+}
+.workshop-trophy span {
+  color: var(--workshop-accent);
+  font-size: 13px;
+  font-weight: 650;
+}
+.workshop-trophy strong {
+  font-size: clamp(19px, 4.7vw, 25px);
+  font-weight: 620;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+.workshop-results {
+  margin: 13px 0 20px;
+}
+.workshop-results button,
+.workshop-other button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  min-height: 46px;
+  padding: 5px;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  color: var(--body);
+}
+.workshop-results button:hover,
+.workshop-other button:hover {
+  background: #f1f6ff;
+}
+.workshop-results button span,
+.workshop-other button span {
+  flex: 1;
+  color: var(--ink);
+  font-size: 14px;
+  letter-spacing: -0.022em;
+  font-weight: 620;
+}
+.workshop-results button svg:first-child {
+  color: var(--green);
+}
+.workshop-results button small {
+  font-size: 12px;
+}
+.workshop-summary h3 {
+  font-size: 15px;
+}
+.workshop-other {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.workshop-other button {
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  padding: 6px 12px 6px 6px;
+  gap: 10px;
+}
+.workshop-other i {
+  width: 51px;
+  height: 53px;
+  border-radius: 9px;
+  background: var(--workshop-image) / cover;
+}
+@media (max-width: 680px) {
+  .workshop {
+    border-radius: 16px;
+    margin: 6px 0 20px;
+    padding: 17px 18px 18px;
+    gap: 14px;
+  }
+  .workshop::before {
+    inset: 0;
+    mask-image: linear-gradient(105deg, transparent 15%, #0002 50%, #0009);
+  }
+  .workshop::after {
+    background: linear-gradient(80deg, transparent, #03133a65);
+  }
+  .workshop-panel {
+    flex-basis: 100%;
+  }
+  .workshop p {
+    font-size: 13.5px;
+  }
+  .workshop-mark {
+    margin-right: 21px;
+    gap: 8px;
+  }
+  .workshop-mark span:last-child {
+    flex: 1;
+    max-width: 84px;
+  }
+  .workshop-mark i {
+    flex: 1;
+    min-width: 4px;
+  }
+  .workshop-actions {
+    width: 100%;
+    gap: 7px;
+  }
+  .workshop button {
+    min-height: 36px;
+    font-size: 13px;
+    padding: 0 12px;
+  }
+  .workshop button.workshop-back {
+    width: 36px;
+  }
+  .workshop button.workshop-main {
+    margin-left: auto;
+  }
+}
+@media (max-width: 480px) {
+  .workshop-other {
+    grid-template-columns: 1fr;
+  }
+  .workshop-other i {
+    width: 60px;
+    height: 34px;
+  }
+  .workshop-results button {
+    gap: 8px;
+    padding: 5px 0;
+  }
+  .workshop-results button span {
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .workshop {
+    padding-inline: 13px;
+  }
+  .workshop h2 {
+    font-size: 18px;
+  }
+  .workshop button {
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .workshop-mark {
+    font-size: 10px;
+  }
+  .workshop-mark span:first-child {
+    letter-spacing: 0.045em;
+  }
+  .workshop-results button svg:last-child {
+    display: none;
+  }
+}
+
+.studio .app-main:has(.workshop) {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+.workshop:focus:not(:focus-visible) {
+  outline: 0;
+}

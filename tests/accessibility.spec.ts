@@ -27,6 +27,7 @@ for (const width of [1440, 390]) {
       '/connexion',
       '/inscription',
       '/demo',
+      '/demo?visite=soins',
       '/fonctionnalites',
       '/cabinet-3d',
       '/cabinet-3d?piece=soins&heure=soir',

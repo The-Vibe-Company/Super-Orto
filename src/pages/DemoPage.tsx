@@ -16,6 +16,15 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { findTopic, guidePath, guestHours, topics, type Topic } from '../../shared/guide'
 import type { Identity, PatientSummary } from '../../shared/models'
+import {
+  exerciseTopic,
+  exercisePath,
+  findWorkshop,
+  initialProgress,
+  rememberWorkshop,
+  workshopLink,
+  workshops,
+} from '../lib/workshops'
 import { Brand } from '../components/Brand'
 import { ErrorBox } from '../components/Controls'
 import { api, queries } from '../lib/api'
@@ -28,9 +37,14 @@ export default function DemoPage() {
   const navigate = useNavigate()
   useThemeColor('#050a1e')
   const [params, setParams] = useSearchParams()
-  const topic = findTopic(params.get('module'))
-  const from = useRef(topic).current
-  const screen = topic ?? topics[0]
+  const visit = findWorkshop(params.get('visite'))
+  const topic = visit ? undefined : findTopic(params.get('module'))
+  const from = useRef({ topic, visit }).current
+  const [preview, setPreview] = useState(0)
+  const screens = visit ? visit.steps.map(exerciseTopic) : topics
+  const index = visit ? preview : topic ? topics.indexOf(topic) : 0
+  const screen = screens[index]
+  const share = visit ? workshopLink(visit) : '/demo?module=' + screen.slug
   const session = useQuery({
     queryKey: ['demo-entry'],
     queryFn: () => api<CurrentSession>('/auth/get-session'),
@@ -66,17 +80,20 @@ export default function DemoPage() {
       const identity = await api<Identity>('/me')
       queries.setQueryData(['me'], identity)
       let destination = '/app/aujourdhui'
-      if (identity.user.demoUntil && topic) {
+      const until = identity.user.demoUntil
+      const first = visit ? screens[0] : topic
+      if (until && first) {
         const base = '/clinics/' + identity.clinics[0].id
-        const people = topic.path.includes(':example')
+        const people = first.path.includes(':example')
           ? await queries.fetchQuery({
               queryKey: [base, '/patients'],
               queryFn: () => api<PatientSummary[]>(base + '/patients'),
               staleTime: 0,
             })
           : []
-        destination = guidePath(topic, people)
+        destination = visit ? exercisePath(visit.steps[0], people) : guidePath(first, people)
       }
+      rememberWorkshop(until, until && visit ? initialProgress(visit) : null)
       navigate(destination, { replace: true })
     } catch (e) {
       await session.refetch()
@@ -85,21 +102,30 @@ export default function DemoPage() {
     }
   }
   function select(slug: string) {
-    if (!busy && findTopic(slug)) setParams({ module: slug }, { replace: true })
+    if (busy) return
+    const next = workshops.find((w) => 'visite-' + w.slug === slug)
+    setPreview(0)
+    if (next) setParams({ visite: next.slug }, { replace: true })
+    else if (findTopic(slug)) setParams({ module: slug }, { replace: true })
   }
   return (
     <main className="demo-gate">
       <header>
         <Brand />
-        <Link to={from ? '/fonctionnalites/' + from.slug : '/'}>
+        <Link
+          to={
+            from.topic ? '/fonctionnalites/' + from.topic.slug : from.visit ? '/#fonctionnalites' : '/'
+          }
+          state={from.visit ? { workshop: from.visit.slug } : undefined}
+        >
           <ArrowLeft size={16} />
-          {from ? 'Retour à la visite' : 'Retour à l’accueil'}
+          {from.topic || from.visit ? 'Retour à la visite' : 'Retour à l’accueil'}
         </Link>
       </header>
       <div className="demo-entry">
         <section>
           <div className="gate-kicker">
-            <i /> Démonstration interactive
+            <i /> {visit && !existing ? 'Cabinet Azur · Visite guidée' : 'Démonstration interactive'}
           </div>
           <h1>
             {existing ? (
@@ -107,6 +133,14 @@ export default function DemoPage() {
                 Vous êtes
                 <br />
                 <em>déjà connecté.</em>
+              </>
+            ) : visit ? (
+              <>
+                {visit.slug === 'gestion' ? 'Le cabinet' : 'Quatre gestes'}
+                <br />
+                <em>
+                  {visit.slug === 'gestion' ? 'en chiffres' : visit.label.toLocaleLowerCase('fr')}.
+                </em>
               </>
             ) : (
               <>
@@ -124,12 +158,23 @@ export default function DemoPage() {
           ) : (
             <>
               <p>
-                Prenez la place de Camille Dumas, orthodontiste. Explorez sa journée et ses 16 dossiers
-                fictifs.
+                {visit?.description ??
+                  'Prenez la place de Camille Dumas, orthodontiste. Explorez sa journée et ses 16 dossiers fictifs.'}
               </p>
               <label className="gate-select">
                 <span>Par où commencer ?</span>
-                <select value={screen.slug} disabled={busy} onChange={(e) => select(e.target.value)}>
+                <select
+                  value={visit ? 'visite-' + visit.slug : screen.slug}
+                  disabled={busy}
+                  onChange={(e) => select(e.target.value)}
+                >
+                  <optgroup label="Visites guidées">
+                    {workshops.map((w) => (
+                      <option key={w.slug} value={'visite-' + w.slug}>
+                        {w.label} · 4 gestes
+                      </option>
+                    ))}
+                  </optgroup>
                   {[...new Set(topics.map((t) => t.group))].map((group) => (
                     <optgroup key={group} label={group}>
                       {topics
@@ -161,9 +206,11 @@ export default function DemoPage() {
                 ? 'Ouverture du cabinet…'
                 : existing
                   ? 'Retrouver mon cabinet'
-                  : returning
-                    ? 'Reprendre ma démo'
-                    : 'Ouvrir la démo'}
+                  : visit
+                    ? 'Commencer les 4 gestes'
+                    : returning
+                      ? 'Reprendre ma démo'
+                      : 'Ouvrir la démo'}
               {busy ? <LoaderCircle className="spin" size={18} /> : <ArrowRight size={19} />}
             </button>
           )}
@@ -184,23 +231,29 @@ export default function DemoPage() {
             </div>
           )}
         </section>
-        <Preview topic={screen} busy={busy} onChange={select} />
+        <Preview
+          topic={screen}
+          busy={busy}
+          index={index}
+          count={screens.length}
+          onChange={(i) => (visit ? setPreview(i) : select(screens[i].slug))}
+        />
       </div>
       <footer>
         <span>
           Utilisez uniquement des données fictives. Les modifications seront effacées à la fin de la
           démo.
         </span>
-        <Share key={screen.slug} topic={screen} />
+        <Share key={share} href={share} />
       </footer>
     </main>
   )
 }
 
-function Share({ topic }: { topic: Topic }) {
+function Share({ href }: { href: string }) {
   const [copied, setCopied] = useState(false)
   const [manual, setManual] = useState(false)
-  const share = location.origin + '/demo?module=' + topic.slug
+  const share = location.origin + href
   useEffect(() => {
     if (!copied) return
     const reset = setTimeout(() => setCopied(false), 2400)
@@ -248,15 +301,18 @@ function Preview({
   topic,
   busy,
   onChange,
+  index,
+  count,
 }: {
   topic: Topic
   busy: boolean
-  onChange: (slug: string) => void
+  index: number
+  count: number
+  onChange: (index: number) => void
 }) {
-  const index = topics.indexOf(topic)
   const touch = useRef<{ x: number; y: number } | null>(null)
   function move(direction: number) {
-    onChange(topics[(index + direction + topics.length) % topics.length].slug)
+    onChange((index + direction + count) % count)
   }
   return (
     <div className="gate-stage">
@@ -303,7 +359,7 @@ function Preview({
         </button>
         <div aria-live="polite" aria-atomic="true">
           <span>
-            {String(index + 1).padStart(2, '0')} / {topics.length}
+            {String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
           </span>
           <Link to={'/fonctionnalites/' + topic.slug} aria-label={'Découvrir l’écran ' + topic.label}>
             {topic.label} <ArrowUpRight size={15} />

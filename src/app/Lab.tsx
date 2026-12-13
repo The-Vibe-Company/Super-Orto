@@ -481,7 +481,12 @@ export function Lab({ patient }: { patient?: PatientSummary }) {
             ['received', 'Au cabinet', received.length],
             ['closed', 'Terminées', all.length - active.length],
           ].map(([k, label, n]) => (
-            <button aria-pressed={filter === k} key={k} onClick={() => setFilter(String(k))}>
+            <button
+              data-exercise={k === 'check' ? 'lab' : undefined}
+              aria-pressed={filter === k}
+              key={k}
+              onClick={() => setFilter(String(k))}
+            >
               {label}
               <span>{n}</span>
             </button>

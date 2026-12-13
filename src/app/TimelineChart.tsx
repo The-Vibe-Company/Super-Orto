@@ -74,6 +74,7 @@ export function TimelineChart({
             <button
               type="button"
               key={p.id}
+              data-exercise={p.count ? 'period' : undefined}
               disabled={!p.count && !selected}
               title={title}
               aria-description={title}

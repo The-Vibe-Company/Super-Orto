@@ -617,6 +617,7 @@ export function Insights() {
           {ranges.map(([size, label]) => (
             <button
               key={size}
+              data-exercise={size === 90 ? 'quarter' : undefined}
               aria-pressed={periodSize(period) === size && period.to === day}
               onClick={() => choose(trailing(size))}
             >

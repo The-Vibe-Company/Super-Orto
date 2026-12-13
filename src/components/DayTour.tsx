@@ -1,3 +1,4 @@
+import { Link, useLocation } from 'react-router-dom'
 import { useNear } from '../lib/useNear'
 import { useState, useRef } from 'react'
 import {
@@ -17,6 +18,7 @@ import '../styles/tour.css'
 const moments = [
   {
     time: '08h45',
+    workshop: 'accueil',
     title: 'À l’accueil',
     picture: 'accueil',
     icon: Sunrise,
@@ -24,6 +26,7 @@ const moments = [
   },
   {
     time: '09h00',
+    workshop: 'soins',
     title: 'Au fauteuil',
     picture: 'cabinet',
     icon: Sun,
@@ -31,6 +34,7 @@ const moments = [
   },
   {
     time: '18h30',
+    workshop: 'gestion',
     title: 'Avant de partir',
     picture: 'soir',
     icon: Sunset,
@@ -80,7 +84,13 @@ export function StepsDemo({ step, setStep }: Progress) {
   )
 }
 export function DayTour({ step, setStep }: Progress) {
-  const [chapter, setChapter] = useState(0)
+  const { state } = useLocation()
+  const [chapter, setChapter] = useState(() =>
+    Math.max(
+      0,
+      moments.findIndex((m) => m.workshop === state?.workshop),
+    ),
+  )
   const [arrived, setArrived] = useState(false)
   const [done, setDone] = useState([0])
   const startX = useRef<number | null>(null)
@@ -149,6 +159,13 @@ export function DayTour({ step, setStep }: Progress) {
             </div>
             <h3>{scene.title}</h3>
             <p>{scene.copy}</p>
+            <Link
+              to={'/demo?visite=' + scene.workshop}
+              className="scene-try"
+              aria-label={'Essayer les 4 gestes · ' + scene.title}
+            >
+              Essayer les 4 gestes <ArrowRight size={17} />
+            </Link>
           </div>
           <div className="scene-widget">
             {chapter < 2 ? (

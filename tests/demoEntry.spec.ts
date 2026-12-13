@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { workshops } from '../src/lib/workshops'
 import { topics } from '../shared/guide'
 import { button, noOverflow } from './fixture'
 
@@ -23,7 +24,7 @@ test('Le choix initial de la démo commande les deux aperçus et partage uniquem
   await expect(button(page, 'Ouvrir la démo')).toBeEnabled()
   const select = page.getByRole('combobox', { name: /Par où commencer/ })
   await expect(select).toHaveValue('journee')
-  await expect(select.getByRole('option')).toHaveCount(topics.length)
+  await expect(select.getByRole('option')).toHaveCount(topics.length + workshops.length)
   await button(page, 'Écran précédent').click()
   await expect(select).toHaveValue('bilan')
   await button(page, 'Écran suivant').click()

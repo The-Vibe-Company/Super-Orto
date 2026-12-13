@@ -450,6 +450,7 @@ function Explorer({
             {ranges.map((p, i) => (
               <button
                 key={p.name}
+                data-exercise={p.earliest === 960 ? 'late' : undefined}
                 aria-pressed={i === period}
                 onClick={() => {
                   choosePeriod(i)

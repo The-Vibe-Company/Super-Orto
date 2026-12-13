@@ -567,6 +567,7 @@ export function Stock() {
             ].map(([k, label, n]) => (
               <button
                 key={k}
+                data-exercise={k === 'low' ? 'low' : undefined}
                 aria-pressed={tab === k}
                 onClick={() => {
                   setTerm('')

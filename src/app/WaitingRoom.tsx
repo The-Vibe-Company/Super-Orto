@@ -171,6 +171,7 @@ function Rooms({
           return (
             <button
               key={c}
+              data-exercise={c === 1 ? 'chair' : undefined}
               className={'chair-filter panel ' + (active ? 'occupied' : busy ? 'calling' : 'available')}
               aria-pressed={chair === c}
               onClick={() => filter(chair === c ? 0 : c)}
