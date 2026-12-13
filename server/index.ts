@@ -1,5 +1,6 @@
 import { householdRouter } from './routes/households.ts'
 import { purgeScenes, relayPublic } from './routes/relay.ts'
+import { arrival, preview } from '../shared/azur.ts'
 import { crystalPose, finishes } from '../shared/crystal.ts'
 import { questionnaireRouter, formPublic } from './routes/forms.ts'
 import { liaisonRouter } from './routes/liaison.ts'
@@ -221,33 +222,19 @@ app.get('/couleurs', async (_req, res) => {
     )
   res.set('Cache-Control', 'no-cache').type('html').send(palette)
 })
-let pavilion: string | undefined
-app.get('/cabinet-3d', async (_req, res) => {
-  pavilion ??= shareCard(
-    await readFile('dist/index.html', 'utf8'),
-    'Super Orto · Le cabinet en 3D',
-    'Explorez quatre pièces du Cabinet Azur, de jour ou au coucher du soleil. Choisissez un outil pour l’essayer dans la démo.',
-  )
-    .replace(/(<meta property="og:image" content=")[^"]+/, '$1' + appUrl + '/pavillon/partage.jpg')
-    .replace(
-      /(<meta property="og:image:alt" content=")[^"]+/,
-      '$1Super Orto · Maquette en trois dimensions du cabinet au bord de la mer',
-    )
-  res.set('Cache-Control', 'no-cache').type('html').send(pavilion)
-})
-let miniature: string | undefined
-app.get('/miniature', async (_req, res) => {
-  miniature ??= shareCard(
-    await readFile('dist/index.html', 'utf8'),
-    'Super Orto · Le cabinet en miniature',
-    'Posez le Cabinet Azur sur votre bureau en réalité augmentée. Parcourez les quatre pièces de jour ou au coucher du soleil.',
-  )
-    .replace(/(<meta property="og:image" content=")[^"]+/, '$1' + appUrl + '/pavillon/partage.jpg')
-    .replace(
-      /(<meta property="og:image:alt" content=")[^"]+/,
-      '$1La maquette du Cabinet Azur, large de 36 cm',
-    )
-  res.set('Cache-Control', 'no-cache').type('html').send(miniature)
+// Only 12 fixed combinations can enter this cache, including on malformed URLs.
+const cabinetCards = new Map<string, string>()
+app.get(['/cabinet-3d', '/miniature'], async (req, res) => {
+  const view = arrival(req.url.slice(req.path.length))
+  const card = preview(view, /^\/miniature\/?$/i.test(req.path))
+  let page = cabinetCards.get(card.image)
+  if (!page) {
+    page = shareCard(await readFile('dist/index.html', 'utf8'), card.title, card.description)
+      .replace(/(<meta property="og:image" content=")[^"]+/, '$1' + appUrl + card.image)
+      .replace(/(<meta property="og:image:alt" content=")[^"]+/, '$1' + card.alt)
+    cabinetCards.set(card.image, page)
+  }
+  res.set('Cache-Control', 'no-cache').type('html').send(page)
 })
 // Scene Viewer may retrieve these four public objects independently of the website.
 app.get(/^\/maquette\/azur-(jour|soir)\.(glb|usdz)$/, (req, res) => {

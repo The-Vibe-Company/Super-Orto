@@ -1,6 +1,8 @@
 import { test, expect, type Page } from '@playwright/test'
 import { button, noOverflow } from './fixture'
-import { rooms, poster } from '../src/maquette/places'
+import { rooms, poster, address } from '../src/maquette/places'
+import { preview } from '../shared/azur'
+import { miniatureAddress } from '../src/maquette/miniature'
 
 const visit = (p: Page) => p.locator('.pavilion')
 const model = (p: Page) => p.getByRole('slider', { name: 'Rotation du cabinet en 3D' })
@@ -186,4 +188,46 @@ test('Cabinet 3D · l’économie de données attend le choix explicite puis une
   await button(page, 'Pièce suivante').click()
   await expect(visit(page).locator('.pv-art img')).toHaveAttribute('src', '/pavillon/attente-soir.webp')
   await noOverflow(page)
+})
+
+test('Le lien du cabinet annonce la pièce et le bon éclairage avant le chargement de la 3D', async ({
+  request,
+  page,
+}) => {
+  const sources = new Set<string>()
+  for (const place of ['plan' as const, ...rooms.map((r) => r.slug)]) {
+    for (const evening of [false, true]) {
+      for (const mini of place === 'plan' ? [false, true] : [false]) {
+        const view = { place, evening }
+        const route = mini ? miniatureAddress(evening) : address(view)
+        const extra = mini ? '&piece=reception&apercu=1' : ''
+        const response = await request.get(
+          route + (route.includes('?') ? '&' : '?') + 'texte=confidentiel' + extra,
+        )
+        expect(response.ok()).toBe(true)
+        const html = await response.text()
+        const card = preview(view, mini)
+        if (!html.includes('/@vite/client')) {
+          expect(html).toContain('<title>' + card.title + '</title>')
+          expect(html).toContain('property="og:description" content="' + card.description + '"')
+          expect(html).toContain('property="og:image:alt" content="' + card.alt + '"')
+          const og = html.match(/property="og:image" content="([^"]+)"/)?.[1]
+          expect(og).toBeTruthy()
+          expect(new URL(og!).pathname).toBe(card.image)
+          expect(html).not.toContain('confidentiel')
+        }
+        const file = await request.head(card.image)
+        expect(file.ok()).toBe(true)
+        expect(file.headers()['content-type']).toContain('image/jpeg')
+        sources.add(card.image)
+      }
+    }
+  }
+  expect(sources.size).toBe(12)
+  await page.goto('/cabinet-3d?piece=soins&heure=soir')
+  await expect(page).toHaveTitle('Super Orto · Salle de soins · Soir')
+  await button(page, 'Jour').click()
+  await expect(page).toHaveTitle('Super Orto · Salle de soins')
+  await button(page, 'Pièce suivante').click()
+  await expect(page).toHaveTitle('Super Orto · Laboratoire')
 })

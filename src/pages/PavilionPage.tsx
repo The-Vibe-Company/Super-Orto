@@ -5,6 +5,7 @@ import { Brand } from '../components/Brand'
 import { useThemeColor } from '../lib/useThemeColor'
 import Pavilion from '../maquette/Pavilion'
 import { arrival, address } from '../maquette/places'
+import { preview } from '../../shared/azur'
 import { backToGallery } from '../galerie/collection'
 
 export { Pavilion as Tour }
@@ -17,8 +18,11 @@ export default function PavilionPage() {
   useThemeColor(view.evening ? '#071331' : '#f0f8ff')
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
-    document.title = 'Super Orto · Le cabinet en 3D'
   }, [])
+  const { title } = preview(view)
+  useEffect(() => {
+    document.title = title
+  }, [title])
   return (
     <main className="pv-world" data-mode={view.evening ? 'soir' : 'jour'}>
       <header className="pv-head">

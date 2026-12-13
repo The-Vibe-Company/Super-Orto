@@ -5,6 +5,38 @@ import { topics } from '../shared/guide.ts'
 import { unpack } from '../src/maquette/unpack.ts'
 import { camera, approach, orbit, overview, type Point } from '../src/maquette/camera.ts'
 import { rooms, address, arrival, frame, poster } from '../src/maquette/places.ts'
+import { preview, spaces } from '../shared/azur.ts'
+import sharp from 'sharp'
+
+test('Chaque pièce et la miniature ont deux vignettes de partage, sans donnée de visite', async () => {
+  const pictures = new Set<string>()
+  assert.deepEqual(
+    Object.keys(spaces),
+    rooms.map((r) => r.slug),
+  )
+  for (const place of ['plan' as const, ...rooms.map((r) => r.slug)]) {
+    for (const evening of [false, true]) {
+      for (const mini of place === 'plan' ? [false, true] : [false]) {
+        const { image, title, alt } = preview({ place, evening }, mini)
+        const info = await sharp('public' + image).metadata()
+        assert.deepEqual([info.width, info.height, info.format], [1200, 630, 'jpeg'])
+        assert.ok(info.size === undefined || info.size < 190000)
+        assert.equal(title.endsWith(' · Soir'), evening)
+        assert.equal(alt.endsWith('au coucher du soleil.'), evening)
+        pictures.add(image)
+      }
+    }
+  }
+  assert.equal(pictures.size, 12)
+  assert.deepEqual(
+    preview(arrival('?piece=toString&heure=non')),
+    preview({ place: 'plan', evening: false }),
+  )
+  assert.deepEqual(
+    preview(arrival('?piece=soins&heure=soir&texte=confidentiel'), true),
+    preview({ place: 'plan', evening: true }, true),
+  )
+})
 
 test('Le plan ouvre chacun des parcours une seule fois et ne partage que la pièce et la lumière', () => {
   const keys = rooms.flatMap((r) => r.actions.map((a) => a[0]))

@@ -17,6 +17,7 @@ import {
 import { Brand } from '../components/Brand'
 import { useThemeColor } from '../lib/useThemeColor'
 import { address, frame, poster, rooms, type Choice } from '../maquette/places'
+import { preview } from '../../shared/azur'
 import { start, type Phase, type Controller } from '../maquette/stage'
 import { Footprint, placeFootprint } from '../maquette/Footprint'
 import { miniatureAddress, miniatureLinks, platform } from '../maquette/miniature'
@@ -274,7 +275,9 @@ export default function MiniaturePage() {
   }
   useThemeColor(evening ? '#141c35' : '#fff9ee')
   useEffect(() => {
-    document.title = 'Super Orto · Le cabinet en miniature'
+    document.title = preview({ place: 'plan', evening }, true).title
+  }, [evening])
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [])
   useEffect(() => {
