@@ -547,3 +547,13 @@
     min-height: 28px;
   }
 }
+.studio .tool-end > .briefing-trigger.active {
+  color: var(--blue);
+  background: var(--tint);
+  border-color: #cfdefa;
+}
+@media (max-width: 375px) {
+  .studio .tool-end > .briefing-trigger {
+    display: none;
+  }
+}

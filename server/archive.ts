@@ -32,6 +32,11 @@ const datasets: Dataset[] = [
     spreadsheet: true,
   },
   {
+    source: 'visit_briefings',
+    fields: 'visit_id,version,reviewed_by,reviewed_at',
+    one: 'visit_id IN (SELECT id FROM visits WHERE clinic_id=$1 AND patient_id=$2)',
+  },
+  {
     source: 'tasks',
     fields:
       'id,patient_id,assignee_id,title,category,detail,urgent,due_on,created_at,done_at,version,availability',

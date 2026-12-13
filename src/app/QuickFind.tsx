@@ -121,6 +121,7 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
     { label: 'Nouveau rendez-vous', icon: CalendarPlus, go: () => open({ type: 'book', draft: {} }) },
     { label: 'Nouvelle tâche', icon: ListPlus, go: () => open({ type: 'task', draft: {} }) },
     { label: 'Nouveau devis', icon: FilePlus2, go: () => open({ type: 'quote' }) },
+    { label: 'Briefing d’équipe · Préparer la journée', icon: ClipboardList, go: link('/app/briefing') },
     { label: 'Cahier de liaison', icon: BookHeart, go: link('/app/liaison') },
     {
       label: 'Premières visites en ligne',

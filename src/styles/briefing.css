@@ -1,0 +1,709 @@
+.briefing {
+  container: brief/inline-size;
+  --brief-gap: clamp(15px, 1.4vw, 22px);
+}
+.briefing .page-title em {
+  font: italic 1.16em/1 var(--serif);
+  color: var(--blue);
+  letter-spacing: -0.03em;
+}
+.briefing .brief-top {
+  display: flex;
+  align-items: center;
+  padding: 11px 3.2cqw 11px 1.6cqw;
+  gap: 2.5cqw;
+  background: linear-gradient(112deg, #eef6ff, white 42%, #fafcff);
+}
+.brief-top .mini-room {
+  width: clamp(116px, 13cqw, 157px);
+}
+.brief-top section {
+  flex: 1;
+}
+.brief-date,
+.brief-jump,
+.brief-progress,
+.brief-tools,
+.brief-tools > div,
+.brief-tools button,
+.brief-person,
+.brief-banner > div,
+.brief-banner button,
+.brief-banner > div > div,
+.brief-flag,
+.brief-none,
+.brief-remark,
+.brief-bottom > p:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brief-date {
+  margin-left: -7px;
+}
+.brief-date label {
+  position: relative;
+  font: 750 clamp(22px, 2.4cqw, 33px)/1.2 var(--display);
+  letter-spacing: -0.047em;
+}
+.brief-date input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  border: none;
+}
+.brief-date label:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.brief-date input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.brief-jump {
+  margin: 10px 0 0 39px;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 17px;
+  color: var(--body);
+}
+.brief-progress {
+  gap: 2.3cqw;
+  border-left: 1px solid var(--line);
+  padding-left: 4cqw;
+  color: var(--body);
+  font-size: 14px;
+  font-weight: 560;
+}
+.brief-progress strong {
+  display: block;
+  color: var(--ink);
+  font: 760 clamp(27px, 3cqw, 41px)/1.3 var(--display);
+  letter-spacing: -0.055em;
+}
+.brief-progress strong small {
+  font-size: 0.58em;
+  font-weight: 550;
+  color: var(--muted);
+}
+.brief-meter {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(75px, 8cqw, 94px);
+  aspect-ratio: 1;
+  font: 740 16px/1 var(--display);
+  letter-spacing: -0.04em;
+  color: var(--blue);
+}
+.brief-meter svg:first-child {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke-width: 3.1;
+  transform: rotate(-90deg);
+  height: 100%;
+  width: 100%;
+}
+.brief-meter circle:nth-child(2) {
+  transition: stroke-dasharray 0.45s;
+}
+.brief-tools {
+  justify-content: space-between;
+  margin: var(--brief-gap) 0;
+}
+.brief-tools > div {
+  gap: 6px;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  padding: 3px;
+}
+.brief-tools button {
+  border-radius: 100px;
+  padding: 8px 11px 8px 15px;
+  white-space: nowrap;
+  gap: 7px;
+  line-height: 1.28;
+  color: #4f627d;
+  font-size: 13px;
+  font-weight: 630;
+}
+.brief-tools button[aria-pressed='true'],
+.brief-tools button:hover {
+  background: #fff;
+  box-shadow: 0 1px 5px #1e509518;
+  color: var(--blue);
+}
+.brief-tools button b,
+.brief-roster h2 span,
+.brief-roster i {
+  display: grid;
+  place-items: center;
+  border-radius: 30px;
+  font:
+    650 12px/1 'DM Sans Variable',
+    sans-serif;
+  min-width: 21px;
+  height: 21px;
+  padding-inline: 5px;
+  background: #e8eef8;
+  color: #506480;
+}
+.brief-tools button[aria-pressed='true'] b,
+.brief-roster h2 span {
+  background: var(--tint);
+  color: var(--blue);
+}
+.brief-tools select {
+  background: white;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 560;
+  border-radius: 14px;
+  max-width: 230px;
+  min-width: 0;
+  height: 40px;
+  padding-inline: 13px;
+  color: var(--ink);
+}
+.brief-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.18fr);
+  gap: var(--brief-gap);
+  align-items: start;
+}
+.brief-roster {
+  padding: 10px 13px 15px;
+  min-width: 0;
+}
+.brief-roster h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  padding: 13px 11px 16px;
+}
+.brief-roster > div {
+  display: grid;
+  gap: 3px;
+}
+.brief-roster > div button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 13px;
+  padding: 12px 13px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  color: var(--ink);
+  min-width: 0;
+}
+.brief-roster > div button:hover {
+  background: #f6f9ff;
+}
+.brief-roster button[aria-pressed='true'] {
+  background: linear-gradient(120deg, #eef4ff, #f6faff);
+  border-color: #b7d1ff;
+}
+.brief-roster time {
+  font-weight: 690;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.brief-roster button[aria-pressed='true'] time {
+  color: var(--blue);
+}
+.brief-roster button span:nth-child(3) {
+  flex: 1;
+  min-width: 0;
+}
+.brief-roster button b,
+.brief-roster button small {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.brief-roster button b {
+  font-size: 14.5px;
+  font-weight: 645;
+}
+.brief-roster button small {
+  font-size: 12px;
+  margin-top: 3px;
+  color: #586d89;
+}
+.brief-roster i {
+  background: #fff1dc;
+  color: #985108;
+}
+.brief-ok,
+.brief-bottom p:first-child {
+  color: var(--green);
+}
+.brief-empty {
+  color: #b4c3db;
+}
+.brief-roster button[aria-pressed='true'] .brief-empty {
+  color: var(--blue);
+}
+.brief-file {
+  overflow: hidden;
+  position: sticky;
+  top: 93px;
+}
+.brief-banner {
+  background:
+    linear-gradient(110deg, #08295c 2%, #0d3884dc 36%, #1240b53b 100%),
+    url('/reflets.webp') center / cover;
+  color: #fff;
+  padding: 22px clamp(19px, 2.3cqw, 32px);
+}
+.brief-banner > div {
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 580;
+}
+.brief-banner > div > div small {
+  min-width: 40px;
+  text-align: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.brief-banner button {
+  background: #ffffff17;
+  border: 1px solid #ffffff3b;
+  border-radius: 40px;
+  height: 32px;
+  min-width: 32px;
+  justify-content: center;
+  gap: 6px;
+  color: #fff;
+}
+.brief-banner button:hover {
+  background: #ffffff2e;
+}
+.brief-banner > div:last-child {
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.brief-banner > div:last-child button {
+  padding-inline: 13px;
+  flex: none;
+}
+.brief-person {
+  margin: 21px 0;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.brief-person .avatar {
+  box-shadow: 0 0 0 3px #ffffff38;
+}
+.brief-banner .brief-person h2 {
+  font: 710 clamp(24px, 2.45cqw, 34px)/1.15 var(--display);
+  letter-spacing: -0.05em;
+  color: white;
+}
+.brief-banner .brief-person p {
+  margin-top: 5px;
+  font-size: 14px;
+  color: #eef6ff;
+}
+.brief-person:hover h2 svg {
+  transform: translate(1px, -1px);
+}
+.brief-body {
+  padding: clamp(18px, 2.3cqw, 32px);
+}
+.brief-body .section-title {
+  font-size: 13px;
+  margin: 0 0 13px;
+  flex-wrap: wrap;
+}
+.brief-body .section-title h3 {
+  font-size: 18px;
+}
+.brief-flag {
+  border-bottom: 1px solid var(--line);
+  padding: 11px 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  line-height: 1.45;
+  width: 100%;
+  gap: 11px;
+}
+.brief-flag i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 34px;
+  width: 34px;
+  border-radius: 11px;
+  background: #fff2df;
+  color: #a1530b;
+}
+.brief-flag.calm i {
+  background: #ecf4ff;
+  color: #215ac7;
+}
+.brief-flag.ok i {
+  background: #dcf7ed;
+  color: var(--green);
+}
+.brief-flag span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.brief-flag small {
+  color: #526789;
+  font-size: 12px;
+  font-weight: 520;
+  max-width: 32%;
+  text-align: right;
+}
+.brief-flag > svg {
+  color: #7291ba;
+}
+.brief-flag:hover {
+  color: var(--blue);
+}
+.brief-none,
+.brief-remark {
+  background: var(--faint);
+  padding: 15px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  color: var(--body);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.brief-remark {
+  margin-top: 10px;
+  align-items: start;
+  white-space: pre-wrap;
+}
+.brief-remark svg {
+  margin-top: 3px;
+}
+.brief-bottom {
+  margin-top: 23px;
+}
+.brief-bottom p {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 13px;
+}
+.brief-bottom p:first-child {
+  font-size: 13px;
+  margin: 0 0 13px;
+  font-weight: 600;
+}
+.brief-bottom .button-row > * {
+  flex: 1;
+}
+@container brief (max-width:940px) {
+  .brief-top .mini-room {
+    width: 98px;
+  }
+  .brief-date {
+    gap: 3px;
+  }
+  .brief-jump {
+    margin-left: 31px;
+  }
+  .brief-roster > div button {
+    gap: 8px;
+    padding-inline: 9px;
+  }
+  .brief-roster {
+    padding-inline: 8px;
+  }
+  .brief-roster button > .avatar {
+    max-width: 31px;
+    max-height: 31px;
+  }
+  .brief-tools button {
+    font-size: 12px;
+    gap: 5px;
+    padding-inline: 11px 9px;
+  }
+  .brief-tools select {
+    max-width: 185px;
+  }
+  .brief-bottom .btn {
+    font-size: 13px;
+    padding-inline: 11px;
+  }
+  .brief-desk {
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  }
+}
+@container brief (max-width:775px) {
+  .brief-top .mini-room {
+    width: 86px;
+  }
+  .briefing .brief-top {
+    padding: 13px;
+  }
+  .brief-date label {
+    font-size: 20px;
+  }
+  .brief-progress {
+    border: none;
+    padding-left: 4px;
+    gap: 13px;
+  }
+  .brief-progress div:first-child {
+    font-size: 12px;
+  }
+  .brief-meter {
+    width: 62px;
+    font-size: 13px;
+  }
+  .brief-desk {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .brief-file {
+    position: static;
+  }
+  .brief-roster {
+    background: transparent !important;
+    border: none !important;
+    padding: 0;
+    box-shadow: none !important;
+  }
+  .brief-roster h2 {
+    display: none;
+  }
+  .brief-roster > div {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    padding-bottom: 4px;
+  }
+  .brief-roster > div button {
+    background: #fff;
+    flex: none;
+    border-color: var(--line);
+    padding-inline: 14px;
+    scroll-snap-align: start;
+  }
+  .brief-roster button span:nth-child(3) {
+    max-width: 160px;
+  }
+  .brief-roster button > .avatar {
+    display: none;
+  }
+  .brief-tools {
+    flex-wrap: wrap;
+  }
+  .brief-tools select {
+    max-width: 100%;
+  }
+}
+@container brief (max-width:615px) {
+  .briefing .brief-top {
+    display: grid;
+    grid-template-columns: 66px 1fr auto;
+    gap: 4px 10px;
+    padding: 12px 14px;
+  }
+  .brief-top .mini-room {
+    width: 66px;
+    grid-row: 1/3;
+  }
+  .brief-top section {
+    grid-column: 2/4;
+  }
+  .brief-date {
+    justify-content: space-between;
+    margin-left: -7px;
+    gap: 0;
+  }
+  .brief-date label {
+    font-size: clamp(15px, 4.1cqw, 19px);
+    text-align: center;
+    line-height: 1.3;
+  }
+  .brief-date .icon-btn {
+    width: 27px;
+    height: 29px;
+  }
+  .brief-jump {
+    margin: 4px 0 6px;
+    font-size: 12px;
+    gap: 9px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .brief-progress {
+    grid-column: 2/4;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 7px;
+    display: block;
+  }
+  .brief-progress div:first-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .brief-progress strong,
+  .brief-progress strong small {
+    font-size: 14px;
+    letter-spacing: -0.02em;
+    color: var(--blue);
+    font-weight: 660;
+  }
+  .brief-meter {
+    display: none;
+  }
+  .briefing .page-title .button-row {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    width: 100%;
+  }
+  .briefing .page-title .btn {
+    min-width: 0;
+    padding: 0 10px;
+    height: 39px;
+    font-size: 13px;
+  }
+  .briefing .page-title p {
+    font-size: 13px;
+  }
+  .brief-tools {
+    margin: 10px 0 12px;
+    gap: 8px;
+  }
+  .brief-tools > div {
+    width: 100%;
+    gap: 3px;
+  }
+  .brief-tools button {
+    font-size: 12px;
+    padding: 7px 8px;
+    gap: 5px;
+  }
+  .brief-tools button b {
+    font-size: 11px;
+    min-width: 17px;
+    height: 18px;
+  }
+  .brief-tools select {
+    height: 36px;
+    font-size: 12px;
+  }
+  .brief-banner {
+    padding: 15px 18px;
+  }
+  .brief-banner > div {
+    font-size: 13px;
+  }
+  .brief-banner .brief-person h2 {
+    font-size: 23px;
+  }
+  .brief-banner .brief-person p {
+    font-size: 13px;
+  }
+  .brief-person {
+    margin: 14px 0;
+    gap: 12px;
+  }
+  .brief-person .avatar {
+    max-width: 46px;
+    max-height: 46px;
+  }
+  .brief-person h2 svg {
+    height: 15px;
+    width: 15px;
+  }
+  .brief-body {
+    padding: 15px 17px;
+  }
+  .brief-body .section-title h3 {
+    font-size: 16px;
+  }
+  .brief-flag {
+    font-size: 13px;
+    gap: 8px;
+  }
+  .brief-flag small {
+    font-size: 11px;
+  }
+  .brief-body .section-title {
+    gap: 5px;
+  }
+  .brief-bottom .button-row {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .brief-bottom .button-row .btn:last-child {
+    grid-row: 1;
+  }
+}
+@container brief (max-width:350px) {
+  .brief-top .mini-room {
+    display: none;
+  }
+  .briefing .brief-top {
+    display: block;
+  }
+  .brief-flag small {
+    display: none;
+  }
+  .brief-body .section-title {
+    font-size: 12px;
+  }
+  .brief-body .section-title h3 {
+    font-size: 15px;
+  }
+}
+.briefing .page-title em {
+  margin-left: 0.07em;
+}
+.briefing .brief-banner .brief-person h2 svg {
+  color: #dae9ff;
+  opacity: 0.87;
+}
+@container brief (min-width:776px) {
+  .brief-roster > div {
+    max-height: max(465px, calc(100dvh - 260px));
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+}
+@container brief (max-width:775px) {
+  .studio .briefing .brief-roster h2 {
+    display: none;
+  }
+}
+.brief-date label {
+  overflow: hidden;
+}
+.briefing .brief-date input[type='date'] {
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+.brief-jump button {
+  scroll-margin-block: 85px 15px;
+}

@@ -1,3 +1,4 @@
+import { today } from '../shared/dates'
 import { expect, test } from '@playwright/test'
 import { join } from 'node:path'
 import { readFile, rm } from 'node:fs/promises'
@@ -81,6 +82,28 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
         })
       ).status(),
     ).toBe(403)
+    const day = today()
+    expect(
+      (
+        await api.post(root + '/visits', {
+          data: {
+            slot: { kind: 'Contrôle', minute: 610, length: 30, chair: 1, day, patientId: person.id },
+          },
+        })
+      ).status(),
+    ).toBe(201)
+    for (const templateId of ['history', 'welcome']) {
+      expect(
+        (
+          await api.post(root + '/forms', {
+            data: { patientId: person.id, templateId, templateVersion: 1, days: 7, linkId: null },
+          })
+        ).status(),
+      ).toBe(201)
+    }
+    const briefing = root + '/briefing?date=' + day
+    expect((await (await api.get(briefing)).json())[0].pending).toBe(2)
+    expect((await (await guest.api.get(briefing)).json())[0].pending).toBe(1)
     expect((await guest.api.get(root + '/letters')).status()).toBe(403)
     expect((await guest.api.get(root + '/letter-templates')).status()).toBe(403)
     expect((await guest.api.get(root + '/quote-templates')).status()).toBe(403)

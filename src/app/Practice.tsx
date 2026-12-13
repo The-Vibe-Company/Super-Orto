@@ -1,3 +1,4 @@
+import { Briefing } from './Briefing'
 import { stockTarget } from '../lib/stockRoute'
 import { useAppearance } from './Appearance'
 import { Liaison, LiaisonButton } from './Liaison'
@@ -25,6 +26,7 @@ import {
   CalendarDays,
   Armchair,
   ClipboardCheck,
+  NotepadText,
   FileCheck2,
   Wallet,
   Building2,
@@ -102,9 +104,11 @@ function Shell() {
   const navigate = useNavigate()
   useEffect(() => {
     document.title =
-      (location.pathname === '/app/liaison'
-        ? 'Cahier de liaison'
-        : (navigation.find((i) => location.pathname.startsWith(i.to))?.label ?? 'Mon cabinet')) +
+      (location.pathname === '/app/briefing'
+        ? 'Briefing d’équipe'
+        : location.pathname === '/app/liaison'
+          ? 'Cahier de liaison'
+          : (navigation.find((i) => location.pathname.startsWith(i.to))?.label ?? 'Mon cabinet')) +
       ' · Super Orto'
     window.scrollTo({ top: 0, behavior: 'instant' })
     setMobile(false)
@@ -236,6 +240,14 @@ function Shell() {
           </button>
           <div className="tool-end">
             <Sync />
+            <NavLink
+              to="/app/briefing"
+              className="icon-btn briefing-trigger"
+              aria-label="Briefing d’équipe"
+              title="Préparer la journée"
+            >
+              <NotepadText size={19} />
+            </NavLink>
             <LiaisonButton />
             {!!invites.data?.length && (
               <Link
@@ -275,6 +287,7 @@ function Shell() {
             />
             <Route path="agenda" element={<Agenda />} />
             <Route path="accueil" element={<WaitingRoom />} />
+            <Route path="briefing" element={<Briefing />} />
             <Route path="liaison" element={<Liaison />} />
             <Route path="taches" element={<Tasks />} />
             <Route path="familles" element={<Families />} />

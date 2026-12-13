@@ -1111,3 +1111,19 @@
     display: none;
   }
 }
+.day-briefing {
+  display: inline-flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 650;
+}
+@media (max-width: 470px) {
+  .day-briefing {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .day-briefing svg {
+    display: none;
+  }
+}

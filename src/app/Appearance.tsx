@@ -35,6 +35,7 @@ const choices: Shortcut[] = [
   { path: 'taches?vue=waiting', label: 'Liste d’attente', icon: AlarmClock },
   { path: 'familles/premiere-visite', label: 'Premières visites', icon: CalendarPlus2 },
   { path: 'familles?vue=forms', label: 'Questionnaires', icon: ClipboardList },
+  { path: 'briefing', label: 'Briefing d’équipe', icon: ClipboardList },
   { path: 'liaison', label: 'Cahier de liaison', icon: BookHeart },
   { path: 'correspondants/courriers', label: 'Courriers', icon: MailOpen, doctor: true },
   { path: 'laboratoire?vue=check', label: 'Suivi du labo', icon: FlaskConical },

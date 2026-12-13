@@ -10,6 +10,7 @@ import {
   Clock3,
   MoveRight,
   NotebookPen,
+  NotepadText,
   RotateCcw,
 } from 'lucide-react'
 import { at, capitalize, formatDay } from '../../shared/dates'
@@ -57,9 +58,15 @@ export function DayBook({
           {isToday ? 'La journée' : dateName(day)}
           <span className="day-count">{loading ? '…' : list.length}</span>
         </h2>
-        <Link to={'/app/agenda?vue=jour&date=' + day} className="link inline-icon">
-          Agenda <ArrowUpRight size={16} />
-        </Link>
+        <div className="day-briefing">
+          <Link to={'/app/briefing?date=' + day} className="link inline-icon">
+            <NotepadText size={15} />
+            Briefing
+          </Link>
+          <Link to={'/app/agenda?vue=jour&date=' + day} className="link inline-icon">
+            Agenda <ArrowUpRight size={16} />
+          </Link>
+        </div>
       </div>
       <div className="day-week">
         <button
