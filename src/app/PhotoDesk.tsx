@@ -1,3 +1,4 @@
+import { useMeasures, usePhotoZoom } from './PhotoMeasures'
 import { useState, useLayoutEffect, useRef, useEffect, type PointerEvent } from 'react'
 import {
   ArrowUpRight,
@@ -12,6 +13,7 @@ import {
   Minus,
   PencilLine,
   Redo2,
+  Ruler,
   Save,
   Trash2,
   Undo2,
@@ -152,9 +154,28 @@ function Editor({
   const pins = marks.flatMap((m, i) => (m.kind === 'pin' ? [{ ...m, i }] : []))
   const off = archived || hidden || !image || busy
   const count = pointCount(marks)
+  const zoom = usePhotoZoom(canvas)
+  const measures = useMeasures({
+    image,
+    marks,
+    kind,
+    pick,
+    color,
+    width,
+    count,
+    off,
+    archived,
+    commit,
+    error: setError,
+  })
+  function choose(next: Mark['kind']) {
+    zoom.draw()
+    measures.tool(next)
+    locate(undefined)
+  }
   useLayoutEffect(() => {
-    guard.current = { dirty: edited, locked: busy }
-  }, [edited, busy, guard])
+    guard.current = { dirty: edited || measures.inProgress, locked: busy }
+  }, [edited, busy, guard, measures.inProgress])
   useEffect(() => {
     let visible = true
     void openPicture(src)
@@ -178,18 +199,28 @@ function Editor({
     setError('')
   }
   function back() {
+    if (measures.inProgress) {
+      measures.back()
+      setError('')
+      return
+    }
     if (off || !past.length) return
     update({ ...drawing, marks: past[past.length - 1] })
     undoStates(past.slice(0, -1))
     redoStates([...future, marks])
   }
   function forward() {
+    if (measures.inProgress) return
     if (off || !future.length) return
     update({ ...drawing, marks: future[future.length - 1] })
     redoStates(future.slice(0, -1))
     undoStates([...past, marks])
   }
   function place(point: Point) {
+    if (measures.working) {
+      measures.take(point)
+      return
+    }
     if (off || marks.length >= markLimit || count >= pointLimit) return
     commit([...marks, { kind: 'pin', color, width, points: [point], caption: '' }])
     requestAnimationFrame(() => focus.current?.focus({ preventScroll: true }))
@@ -197,7 +228,13 @@ function Editor({
   const pos = (e: PointerEvent<HTMLCanvasElement>) =>
     project(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
   function begin(e: PointerEvent<HTMLCanvasElement>) {
+    if (zoom.start(e)) return
     if (off || !e.isPrimary || e.button !== 0) return
+    if (measures.working) {
+      locate(undefined)
+      measures.take(pos(e))
+      return
+    }
     if (marks.length >= markLimit || count + 2 > pointLimit) {
       setError('Limite de tracés atteinte. Retirez un élément pour continuer.')
       return
@@ -212,6 +249,7 @@ function Editor({
     drag.current = { pointer: e.pointerId, mark: { kind, color, width, points: [p], caption: '' } }
   }
   function move(e: PointerEvent<HTMLCanvasElement>) {
+    if (zoom.move(e)) return
     const current = drag.current
     if (off || !image || !current || e.pointerId !== current.pointer) return
     const m = current.mark
@@ -227,6 +265,7 @@ function Editor({
     paint(e.currentTarget, image, [...marks, m])
   }
   function finish(e: PointerEvent<HTMLCanvasElement>, cancel = false) {
+    zoom.finish(e)
     const current = drag.current
     if (!current || current.pointer !== e.pointerId || !image) return
     if (!cancel) move(e)
@@ -278,6 +317,18 @@ function Editor({
                   },
                 ]
               : []),
+            ...(measures.results.length
+              ? [
+                  {
+                    heading: 'Mesures sur l’aperçu · démonstration sans usage diagnostique',
+                    text:
+                      measures.results.map((r) => r.title + ' · ' + r.label).join('\n') +
+                      (marks.some((m) => m.kind === 'scale')
+                        ? '\nDistances estimées d’après la référence saisie sur l’image.'
+                        : ''),
+                  },
+                ]
+              : []),
             ...(drawing.notes ? [{ heading: 'Observations', text: drawing.notes }] : []),
           ],
           notice: 'Photo fictive · Aperçu compressé avec annotations',
@@ -318,10 +369,25 @@ function Editor({
       </div>
       <div className="desk-body">
         <div className="work-surface">
+          <div className="measure-switch">
+            {!archived && (
+              <div>
+                <button type="button" aria-pressed={!measures.working} onClick={() => choose('arrow')}>
+                  <PencilLine size={15} />
+                  Dessiner
+                </button>
+                <button type="button" aria-pressed={measures.working} onClick={() => choose('distance')}>
+                  <Ruler size={15} />
+                  Mesurer
+                </button>
+              </div>
+            )}
+            {zoom.controls}
+          </div>
           {!archived && (
             <div className="desk-tools">
               <div>
-                {tools.map(([k, label, Icon]) => (
+                {(measures.working ? measures.tools : tools).map(([k, label, Icon]) => (
                   <button
                     type="button"
                     key={k}
@@ -329,7 +395,7 @@ function Editor({
                     aria-label={label}
                     disabled={hidden}
                     aria-pressed={kind === k}
-                    onClick={() => pick(k)}
+                    onClick={() => choose(k)}
                   >
                     <Icon size={18} />
                     <span>{label}</span>
@@ -374,9 +440,19 @@ function Editor({
               </div>
             </div>
           )}
-          <div className={'desk-photo' + (off ? ' disabled' : '')}>
+          {!hidden && measures.help}
+          <div
+            ref={zoom.holder}
+            style={zoom.style}
+            className={
+              'desk-photo' +
+              (off ? ' disabled' : '') +
+              (zoom.active ? ' magnified' : '') +
+              (zoom.hand ? ' panning' : '')
+            }
+          >
             {!image && !error && <Working />}
-            <div>
+            <div style={zoom.photo}>
               {image && (
                 <canvas
                   ref={canvas}
@@ -396,7 +472,7 @@ function Editor({
                       else back()
                       return
                     }
-                    if (kind !== 'pin') return
+                    if (zoom.hand || (!measures.working && kind !== 'pin')) return
                     const origin: Point = cursor || [canvasScale / 2, canvasScale / 2]
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault()
@@ -412,6 +488,7 @@ function Editor({
                   }}
                 />
               )}
+              {!hidden && measures.overlay}
               {cursor && (
                 <i
                   className="desk-cursor"
@@ -431,7 +508,7 @@ function Editor({
                   type="button"
                   title="Annuler"
                   aria-label="Annuler le tracé"
-                  disabled={off || !past.length}
+                  disabled={off || (!past.length && !measures.inProgress)}
                   onClick={back}
                 >
                   <Undo2 size={17} />
@@ -440,7 +517,7 @@ function Editor({
                   type="button"
                   title="Rétablir"
                   aria-label="Rétablir le tracé"
-                  disabled={off || !future.length}
+                  disabled={off || !future.length || measures.inProgress}
                   onClick={forward}
                 >
                   <Redo2 size={17} />
@@ -460,9 +537,13 @@ function Editor({
           <p className="hint">
             {archived || hidden
               ? 'Aperçu compressé.'
-              : kind === 'pin'
-                ? 'Cliquez sur la photo ou utilisez les flèches puis Entrée pour placer un repère.'
-                : 'Dessinez sur la photo avec la souris, au stylet ou au doigt.'}{' '}
+              : zoom.hand
+                ? 'Faites glisser la photo. Désactivez la main pour reprendre le tracé.'
+                : measures.working
+                  ? 'Placez les points au clic, au doigt ou avec les flèches puis Entrée.'
+                  : kind === 'pin'
+                    ? 'Cliquez sur la photo ou utilisez les flèches puis Entrée pour placer un repère.'
+                    : 'Dessinez sur la photo avec la souris, au stylet ou au doigt.'}{' '}
             L’original est conservé.
           </p>
         </div>
@@ -476,6 +557,7 @@ function Editor({
               onChange={(e) => update({ ...drawing, title: e.target.value })}
             />
           </label>
+          {measures.list}
           {pins.length > 0 && (
             <div className="desk-pins">
               <h3>Repères</h3>
@@ -525,7 +607,7 @@ function Editor({
           {!archived && (
             <button
               className="btn"
-              disabled={!edited || !image || busy || !drawing.title.trim()}
+              disabled={!edited || !image || busy || !drawing.title.trim() || measures.inProgress}
               onClick={save}
             >
               <Save size={16} />
@@ -536,7 +618,7 @@ function Editor({
             <button
               type="button"
               className="btn light sm"
-              disabled={busy || !image}
+              disabled={busy || !image || measures.inProgress}
               onClick={() => exportFile(true)}
             >
               <FileDown size={16} />
@@ -545,7 +627,7 @@ function Editor({
             <button
               type="button"
               className="btn light sm"
-              disabled={busy || !image}
+              disabled={busy || !image || measures.inProgress}
               onClick={() => exportFile(false)}
             >
               <Download size={15} />
@@ -560,7 +642,10 @@ function Editor({
           title="Retirer tous les tracés ?"
           label="Tout retirer"
           onClose={() => ask(false)}
-          onConfirm={async () => commit([])}
+          onConfirm={async () => {
+            measures.reset()
+            commit([])
+          }}
         >
           Les repères et légendes de cette vue seront retirés. Les versions enregistrées restent
           disponibles.

@@ -1,3 +1,5 @@
+import { drawMetric } from './drawMetric'
+import { isMetric, readings } from '../../shared/geometry'
 import { canvasScale, pigments, type Mark, type Point } from '../../shared/annotations'
 
 export function project(
@@ -23,7 +25,10 @@ export function paint(target: HTMLCanvasElement, image: HTMLImageElement, marks:
   const unit = Math.max(0.2, Math.min(w, h) / 600)
   const xy = ([x, y]: Point): Point => [(x * w) / canvasScale, (y * h) / canvasScale]
   let index = 0
-  for (const mark of marks) {
+  const labels = new Map(
+    readings(marks, image.naturalWidth, image.naturalHeight).map((item) => [item.index, item]),
+  )
+  for (const [j, mark] of marks.entries()) {
     ctx.save()
     ctx.strokeStyle = ctx.fillStyle = pigments[mark.color]
     ctx.lineJoin = 'round'
@@ -35,7 +40,9 @@ export function paint(target: HTMLCanvasElement, image: HTMLImageElement, marks:
     const [x, y] = xy(mark.points[0])
     const [u, v] = xy(mark.points[mark.points.length - 1])
     ctx.beginPath()
-    if (mark.kind === 'pin') {
+    const reading = labels.get(j)
+    if (reading) drawMetric(ctx, mark.points.map(xy), reading, unit)
+    else if (mark.kind === 'pin') {
       const radius = unit * (14 + mark.width * 2)
       const cx = Math.max(radius, Math.min(w - radius, x)),
         cy = Math.max(radius, Math.min(h - radius, y))
@@ -82,6 +89,21 @@ export async function pictureData(source: HTMLImageElement, marks: Mark[], max =
     const ctx = result.getContext('2d')!
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(staging, 0, 0, result.width, result.height)
+  }
+  if (marks.some((m) => isMetric(m.kind))) {
+    const ctx = result.getContext('2d')!
+    const scale = Math.min(result.width, result.height) / 600
+    ctx.save()
+    ctx.font = '600 ' + 13 * scale + 'px sans-serif'
+    const note = 'Démonstration · Mesures indicatives sur aperçu'
+    const w = ctx.measureText(note).width + 18 * scale
+    ctx.fillStyle = '#061d42da'
+    ctx.beginPath()
+    ctx.roundRect(7 * scale, result.height - 31 * scale, w, 24 * scale, 5 * scale)
+    ctx.fill()
+    ctx.fillStyle = 'white'
+    ctx.fillText(note, 16 * scale, result.height - 14.5 * scale)
+    ctx.restore()
   }
   const bytes = await new Promise<Blob>((resolve, reject) =>
     result.toBlob(
