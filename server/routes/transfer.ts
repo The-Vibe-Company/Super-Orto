@@ -58,3 +58,50 @@ transferRouter.post('/transfer/export', async (req, res) => {
   })
   res.json(result)
 })
+
+import { rateLimit } from 'express-rate-limit'
+import { pool } from '../db.ts'
+import { archiveInput } from '../../shared/transfer.ts'
+import { makeArchive, overview } from '../archive.ts'
+const archiveLimit = rateLimit({
+  windowMs: 60000,
+  limit: 8,
+  keyGenerator: (req) => req.actor.id,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Patientez avant de demander une nouvelle archive.' },
+})
+transferRouter.get('/transfer/summary', async (req, res) => {
+  requireOwner(req)
+  const patientId = idSchema.optional().parse(req.query.patientId) ?? null
+  res.json(await overview(pool, req.ctx.clinicId, patientId))
+})
+transferRouter.post('/transfer/archive', archiveLimit, async (req, res) => {
+  requireOwner(req)
+  const { patientId, includeFiles } = archiveInput.parse(req.body)
+  try {
+    const finish = await transaction(async (db) => {
+      await db.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')
+      await db.query("SET LOCAL TIME ZONE 'UTC'")
+      const summary = await overview(db, req.ctx.clinicId, patientId)
+      await audit(
+        db,
+        req.ctx,
+        (patientId ? 'Export du dossier' : 'Export du cabinet') +
+          (includeFiles ? ' avec originaux' : ' sans originaux'),
+        patientId,
+      )
+      return makeArchive(db, res, req.ctx.clinicId, patientId, includeFiles, summary)
+    })
+    finish()
+  } catch (error) {
+    if (res.destroyed) return
+    if (!res.headersSent) throw error
+    console.error(
+      'Échec de l’export',
+      error instanceof Error ? error.name : 'interne',
+      (error as { code?: string })?.code || '',
+    )
+    res.destroy()
+  }
+})

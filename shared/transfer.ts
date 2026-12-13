@@ -19,3 +19,19 @@ export function patientIndex(rows: PatientKey[]) {
   for (const item of rows) check(item)
   return check
 }
+
+export const archiveInput = z
+  .object({
+    patientId: z.uuid().nullable(),
+    includeFiles: z.boolean(),
+    confirmed: z.literal(true),
+  })
+  .strict()
+export type ExportSummary = {
+  patients: number
+  archived: number
+  documents: number
+  expenses: number
+  bytes: number
+  appointments: number
+}

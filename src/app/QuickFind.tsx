@@ -144,6 +144,11 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
     ...(clinic.role === 'owner'
       ? [
           { label: 'Trésorerie', icon: Wallet, go: link('/app/finances?vue=treasury') },
+          {
+            label: 'Récupérer mes données · Export ZIP',
+            icon: Database,
+            go: link('/app/parametres?onglet=donnees'),
+          },
           { label: 'Journal du cabinet', icon: Database, go: link('/app/parametres?onglet=journal') },
         ]
       : []),

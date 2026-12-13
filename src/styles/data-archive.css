@@ -1,0 +1,231 @@
+.data-archive {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.archive-form {
+  display: grid;
+  gap: 19px;
+}
+.archive-form,
+.data-archive > section,
+.data-archive aside {
+  min-width: 0;
+}
+.archive-range,
+.archive-who,
+.archive-content > div,
+.archive-caution,
+.data-explain li,
+.archive-search button,
+.archive-search > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.archive-range {
+  background: #f0f4fb;
+  padding: 4px;
+  gap: 5px;
+  border-radius: 14px;
+  margin: 18px 0 23px;
+}
+.archive-range button {
+  flex: 1;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 580;
+  line-height: 1.26;
+  color: #486080;
+  border-radius: 11px;
+}
+.archive-range button[aria-pressed='true'] {
+  color: var(--blue);
+  background: #fff;
+  box-shadow: 0 2px 6px #1937760e;
+}
+.archive-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  color: var(--blue);
+  background: #e8f1ff;
+}
+.archive-who b {
+  font-size: 17px;
+  font-weight: 670;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.archive-who small,
+.archive-search small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.archive-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 17px 0;
+  background: #f6f9ff;
+  border: 1px solid #e6edfa;
+  border-radius: 16px;
+}
+.archive-numbers span {
+  display: grid;
+  font-size: 12px;
+  color: #506485;
+  text-align: center;
+  gap: 2px;
+  letter-spacing: -0.01em;
+}
+.archive-numbers b {
+  font: 670 22px/1.26 var(--display);
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.archive-numbers span + span {
+  border-left: 1px solid #dfe7f5;
+}
+.archive-content {
+  display: grid;
+  gap: 16px;
+}
+.archive-content > div,
+.archive-caution,
+.data-explain li {
+  align-items: flex-start;
+}
+.archive-content > div > svg,
+.archive-caution svg,
+.data-explain li svg {
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: var(--blue);
+}
+.archive-content b,
+.archive-content label {
+  font-size: 14px;
+  letter-spacing: -0.017em;
+  line-height: 1.4;
+  font-weight: 640;
+}
+.archive-content input {
+  accent-color: var(--blue);
+  width: 16px;
+  height: 16px;
+  margin: 1px 9px 0 0;
+  vertical-align: top;
+}
+.archive-form p,
+.data-archive aside p,
+.data-explain li {
+  font-size: 13.5px;
+  line-height: 1.57;
+  color: #4b617e;
+  text-wrap: pretty;
+}
+.archive-content p {
+  margin-top: 4px;
+}
+.archive-caution {
+  padding: 14px;
+  border: 1px solid #ddeafa;
+  background: #f6f9ff;
+  border-radius: 14px;
+  gap: 9px;
+}
+.archive-caution p {
+  font-size: 13px;
+}
+.data-archive .data-import {
+  background: linear-gradient(112deg, #ffffff 12%, #f0fcf8 95%);
+}
+.data-import .stat-symbol {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+.data-archive aside h2 {
+  margin-bottom: 10px;
+}
+.data-archive aside p {
+  margin-bottom: 16px;
+}
+.data-explain ul {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+.data-explain li svg {
+  color: #08775e;
+  margin-top: 4px;
+}
+.data-explain .link,
+.archive-switch {
+  font-size: 13px;
+}
+.archive-search > div {
+  position: relative;
+  margin: 0 0 14px;
+}
+.archive-search > div svg {
+  position: absolute;
+  left: 13px;
+  color: var(--muted);
+}
+.archive-search > div input {
+  padding-left: 38px;
+}
+.archive-search button {
+  width: 100%;
+  padding: 10px;
+  text-align: left;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 570;
+}
+.archive-search button:hover {
+  background: #eef4ff;
+}
+.archive-search button span {
+  overflow-wrap: anywhere;
+}
+.archive-search button svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.archive-switch {
+  margin-bottom: 14px;
+}
+@media (max-width: 870px) {
+  .data-archive {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .archive-range button {
+    padding: 8px 5px;
+    font-size: 13px;
+  }
+  .archive-numbers span {
+    font-size: 11px;
+  }
+  .archive-numbers b {
+    font-size: 20px;
+  }
+  .archive-content > div {
+    gap: 7px;
+  }
+  .archive-content label {
+    font-size: 13px;
+  }
+}

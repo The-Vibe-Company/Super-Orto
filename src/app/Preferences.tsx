@@ -1,3 +1,4 @@
+import { DataArchive } from './DataArchive'
 import { TwoFactorSettings, DevicePanel, refreshDevices } from './AccountSafety'
 import { EndTrial } from './Discovery'
 import { TemplateLibrary } from './NoteTemplates'
@@ -391,7 +392,12 @@ export function Preferences() {
     ['cabinet', 'Cabinet'],
     ...(demo ? [] : [['equipe', 'Équipe']]),
     ...(clinic.role !== 'assistant' ? [['modeles', 'Modèles']] : []),
-    ...(clinic.role === 'owner' ? [['journal', 'Journal']] : []),
+    ...(clinic.role === 'owner'
+      ? [
+          ['donnees', 'Données'],
+          ['journal', 'Journal'],
+        ]
+      : []),
   ]
   const tab = tabs.find(([key]) => key === params.get('onglet'))?.[1] ?? tabs[0][1]
   const items = useResource<Activity[]>('/activity', tab === 'Journal')
@@ -426,6 +432,7 @@ export function Preferences() {
       {tab === 'Cabinet' && <ClinicSettings />}
       {tab === 'Équipe' && <Team />}
       {tab === 'Modèles' && <TemplateLibrary />}
+      {tab === 'Données' && <DataArchive />}
       {tab === 'Journal' && (
         <section className="panel pad">
           <h2>Dernières actions du cabinet</h2>

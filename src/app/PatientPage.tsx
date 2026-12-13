@@ -1,3 +1,4 @@
+import { PatientArchive } from './DataArchive'
 import { VoiceField } from '../components/Dictation'
 import { PatientDay } from './PatientDay'
 import { Letters } from './Letters'
@@ -500,7 +501,10 @@ function PatientRecord({ id }: { id: string }) {
       {tab === 'notes' && <Notes notes={notes} onAdd={archived ? undefined : () => setDialog('note')} />}
       {tab === 'historique' && (
         <section className="panel pad">
-          <h2>Historique du dossier</h2>
+          <div className="section-title">
+            <h2>Historique du dossier</h2>
+            {clinic.role === 'owner' && <PatientArchive patient={p} />}
+          </div>
           <Log items={activity} />
         </section>
       )}
