@@ -47,3 +47,33 @@ export function matchesContact(c: ContactInfo, search: string) {
     .split(/\s+/)
     .every((t) => corpus.includes(t))
 }
+
+export type UnlinkedReferrer = EntityVersion & { label: string }
+export function normalizedReferrer(value: string) {
+  return plain(value)
+    .replace(/^(?:docteur|dr)\.?\s+/, '')
+    .replace(/\s+/g, ' ')
+}
+export function referralGroups(rows: UnlinkedReferrer[], contacts: Contact[]) {
+  const byLabel = new Map<string, UnlinkedReferrer[]>()
+  for (const row of rows) {
+    const group = byLabel.get(row.label)
+    if (group) group.push(row)
+    else byLabel.set(row.label, [row])
+  }
+  const byName = new Map<string, Contact[]>()
+  for (const c of contacts) {
+    if (c.archivedAt) continue
+    const name = normalizedReferrer(c.name)
+    const record = byName.get(name)
+    if (record) record.push(c)
+    else byName.set(name, [c])
+  }
+  return [...byLabel]
+    .map(([label, profiles]) => ({
+      label,
+      profiles,
+      similar: byName.get(normalizedReferrer(label)) ?? [],
+    }))
+    .sort((a, b) => b.profiles.length - a.profiles.length || a.label.localeCompare(b.label, 'fr'))
+}

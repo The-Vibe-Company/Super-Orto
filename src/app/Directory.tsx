@@ -7,6 +7,9 @@ import {
   Building2,
   Check,
   ChevronRight,
+  Star,
+  ContactRound,
+  ArrowDownAZ,
   Download,
   FilePenLine,
   Mail,
@@ -20,13 +23,14 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { matchesContact, contactPlace, specialties, type Contact } from '../../shared/directory'
-import { patientName, reference, stages, type Dossier } from '../../shared/models'
+import { matchesPatient, patientName, reference, stages, type Dossier } from '../../shared/models'
 import { today } from '../../shared/dates'
 import { Avatar, Confirm, Empty, ErrorBox, Modal, Working } from '../components/Controls'
 import { useAction, useResource, useWorkspace, useWrite } from './context'
 import { download } from '../lib/download'
 import { csv } from '../lib/csv'
 import { ContactForm } from './ContactFields'
+import { ContactCardFile, LooseContacts } from './ContactTools'
 import { PatientPicker } from './PatientPicker'
 import '../styles/directory.css'
 
@@ -89,30 +93,46 @@ function AssignPatient({ contact: c, onClose }: { contact: Contact; onClose: () 
 function ContactCard({
   contact: c,
   edit,
+  pinned,
+  pin,
   back,
 }: {
   contact: Contact
   edit: () => void
+  pinned: boolean
+  pin: () => void
   back: () => void
 }) {
   const { patients, clinic } = useWorkspace()
   const write = useWrite()
   const [confirm, ask] = useState(false)
+  const [sharing, share] = useState(false)
   const [add, show] = useState(false)
   const [q, setQ] = useState('')
   const archived = !!c.archivedAt
   const attached = patients.filter((p) => p.referrerId === c.id)
-  const matches = attached.filter((p) =>
-    patientName(p).toLocaleLowerCase('fr').includes(q.trim().toLocaleLowerCase('fr')),
-  )
+  const matches = attached.filter((p) => matchesPatient(p, q))
   const address = contactPlace(c)
   return (
     <section className="contact-card panel">
       <button className="link directory-back" onClick={back}>
         <ArrowLeft size={15} /> Annuaire
       </button>
+      <div className="contact-cover">
+        <button
+          className="contact-star"
+          title={
+            pinned ? 'Retirer des favoris sur cet appareil' : 'Ajouter aux favoris sur cet appareil'
+          }
+          onClick={pin}
+          aria-label={pinned ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+          aria-pressed={pinned}
+        >
+          <Star size={18} fill={pinned ? 'currentColor' : 'none'} />
+        </button>
+      </div>
       <div className="contact-identity">
-        <Avatar name={c.name} size={57} color={specialties.indexOf(c.specialty)} />
+        <Avatar name={c.name} size={68} color={specialties.indexOf(c.specialty)} />
         <div>
           <h2>{c.name}</h2>
           <p>
@@ -159,14 +179,19 @@ function ContactCard({
         {!!c.notes && <p>{c.notes}</p>}
         {!c.practice && !c.email && !address && !c.phone && !c.notes && <p>Coordonnées à compléter.</p>}
       </div>
-      {!archived && clinic.role !== 'assistant' && (
-        <div className="contact-letter">
+      <div className="contact-letter button-row">
+        <button className="btn sm light" onClick={() => share(true)}>
+          <ContactRound size={15} />
+          Carte de visite
+        </button>
+        {!archived && clinic.role !== 'assistant' && (
           <Link className="btn light sm" to={'/app/correspondants/courriers?nouveau=' + c.id}>
             <MailPlus size={15} />
             Rédiger un courrier
           </Link>
-        </div>
-      )}
+        )}
+      </div>
+      {sharing && <ContactCardFile contact={c} close={() => share(false)} />}
       <div className="contact-cases">
         <header>
           <h3>
@@ -241,7 +266,29 @@ function ContactCard({
 }
 
 export function Directory() {
-  const { patients, clinic } = useWorkspace()
+  const { patients, clinic, identity } = useWorkspace()
+  const pref = 'orto.contacts.' + identity.user.id + '.' + clinic.id
+  const [favorites, mark] = useState<Set<string>>(() => {
+    try {
+      const data = JSON.parse(localStorage.getItem(pref) || '[]')
+      return new Set(Array.isArray(data) ? data : [])
+    } catch {
+      return new Set()
+    }
+  })
+  function toggle(id: string) {
+    const changed = new Set(favorites)
+    if (changed.has(id)) changed.delete(id)
+    else changed.add(id)
+    mark(changed)
+    try {
+      if (!identity.user.demoUntil) localStorage.setItem(pref, JSON.stringify([...changed]))
+    } catch {
+      toast('Les favoris resteront disponibles le temps de cette session.')
+    }
+  }
+  const [order, sort] = useState('alpha')
+  const [mode, filter] = useState<'all' | 'starred' | 'missing'>('all')
   const { data: list = [], error, isPending } = useResource<Contact[]>('/directory')
   const [params, setParams] = useSearchParams()
   const id = params.get('fiche')
@@ -251,11 +298,31 @@ export function Directory() {
   const [type, choose] = useState('')
   const [form, setForm] = useState<Contact | 'new'>()
   const all = list.filter((c) => !!c.archivedAt === (selected ? !!selected.archivedAt : archives))
-  const view = all.filter((c) => (!type || type === c.specialty) && matchesContact(c, search))
-  const current = selected ?? view[0]
   const counted = new Map<string, number>()
   for (const p of patients)
     if (p.referrerId) counted.set(p.referrerId, (counted.get(p.referrerId) ?? 0) + 1)
+  const onlyStarred = all.filter((c) => favorites.has(c.id))
+  const incomplete = all.filter((c) => !c.phone || !c.email)
+  const filtered = mode === 'starred' ? onlyStarred : mode === 'missing' ? incomplete : all
+  const view = filtered
+    .filter((c) => (!type || type === c.specialty) && matchesContact(c, search))
+    .sort((a, b) => {
+      const alpha = a.name.localeCompare(b.name, 'fr')
+      if (order === 'city') return (a.city || '\uffff').localeCompare(b.city || '\uffff', 'fr') || alpha
+      if (order === 'patients') return (counted.get(b.id) || 0) - (counted.get(a.id) || 0) || alpha
+      return alpha
+    })
+  const current = selected ?? view[0]
+  function setMode(value: typeof mode) {
+    filter(value)
+    show()
+  }
+  function focus(contact: Contact) {
+    query('')
+    choose('')
+    filter('all')
+    show(contact)
+  }
   const attached = all.reduce((acc, c) => acc + (counted.get(c.id) ?? 0), 0)
   function show(contact?: Contact) {
     if (contact) archived(!!contact.archivedAt)
@@ -265,6 +332,7 @@ export function Directory() {
     query('')
     choose('')
     archived(false)
+    filter('all')
     show()
   }
   const exportCSV = () => {
@@ -324,11 +392,13 @@ export function Directory() {
           </button>
         </div>
       </header>
+      <LooseContacts list={list} onSelect={focus} />
       <ErrorBox error={error} />
       {isPending ? (
         <Working />
       ) : !list.length ? (
-        <section className="panel">
+        <section className="panel directory-blank">
+          <div className="contact-cover" />
           <Empty
             icon={BookUser}
             title="L’annuaire du cabinet"
@@ -346,7 +416,24 @@ export function Directory() {
         <>
           <div className={'directory-grid' + (selected ? ' detail' : '')}>
             <section className="directory-list panel">
+              <div className="contact-cover" />
               <header>
+                <div className="directory-choices" role="group" aria-label="Groupes de correspondants">
+                  <button aria-pressed={mode === 'all'} onClick={() => setMode('all')}>
+                    Tous <span>{all.length}</span>
+                  </button>
+                  <button aria-pressed={mode === 'starred'} onClick={() => setMode('starred')}>
+                    <Star size={14} />
+                    Favoris <span>{onlyStarred.length}</span>
+                  </button>
+                  <button
+                    aria-pressed={mode === 'missing'}
+                    onClick={() => setMode('missing')}
+                    title="E-mail ou téléphone manquant"
+                  >
+                    À compléter <span>{incomplete.length}</span>
+                  </button>
+                </div>
                 <label className="search-field">
                   <Search size={17} />
                   <input
@@ -360,7 +447,7 @@ export function Directory() {
                     placeholder="Nom, ville, téléphone…"
                   />
                 </label>
-                <div>
+                <div className="directory-selects">
                   <select
                     aria-label="Filtrer par spécialité"
                     value={type}
@@ -374,23 +461,52 @@ export function Directory() {
                       <option key={s}>{s}</option>
                     ))}
                   </select>
-                  <label className="check-line">
-                    <input
-                      type="checkbox"
-                      checked={selected ? !!selected.archivedAt : archives}
+                  <label className="sort-contacts">
+                    <ArrowDownAZ size={16} />
+                    <select
+                      aria-label="Trier les correspondants"
+                      value={order}
                       onChange={(e) => {
-                        archived(e.target.checked)
+                        sort(e.target.value)
                         show()
                       }}
-                    />
-                    Archives
+                    >
+                      <option value="alpha">Nom</option>
+                      <option value="city">Ville</option>
+                      <option value="patients">Dossiers liés</option>
+                    </select>
                   </label>
                 </div>
+                {mode === 'missing' && (
+                  <p className="hint">Il manque un téléphone ou une adresse e-mail.</p>
+                )}
               </header>
+              <div className="directory-tally">
+                <span>
+                  {view.length} résultat{view.length === 1 ? '' : 's'}
+                </span>
+                <label className="check-line">
+                  <input
+                    type="checkbox"
+                    checked={selected ? !!selected.archivedAt : archives}
+                    onChange={(e) => {
+                      archived(e.target.checked)
+                      show()
+                    }}
+                  />
+                  Archives
+                </label>
+              </div>
               {!view.length ? (
                 <Empty
                   icon={BookUser}
-                  title="Aucun correspondant"
+                  title={
+                    mode === 'starred'
+                      ? 'Aucun favori'
+                      : mode === 'missing'
+                        ? 'Aucune fiche à compléter'
+                        : 'Aucun correspondant'
+                  }
                   action={
                     <button onClick={reset} className="link">
                       Afficher l’annuaire
@@ -410,6 +526,9 @@ export function Directory() {
                       <b>{c.name}</b>
                       <small>{[c.specialty, c.city].filter(Boolean).join(' · ')}</small>
                     </div>
+                    {favorites.has(c.id) && (
+                      <Star size={14} className="contact-fav" fill="currentColor" aria-label="Favori" />
+                    )}
                     {!!counted.get(c.id) && <span className="directory-count">{counted.get(c.id)}</span>}
                     <ChevronRight size={16} />
                   </button>
@@ -420,6 +539,11 @@ export function Directory() {
               <ContactCard
                 contact={current}
                 key={current.id}
+                pinned={favorites.has(current.id)}
+                pin={() => {
+                  toggle(current.id)
+                  if (mode === 'starred' && favorites.has(current.id)) show()
+                }}
                 back={() => show()}
                 edit={() => setForm(current)}
               />
@@ -433,9 +557,7 @@ export function Directory() {
           onClose={() => setForm(undefined)}
           onSaved={(c) => {
             setForm(undefined)
-            query('')
-            choose('')
-            show(c)
+            focus(c)
           }}
         />
       )}

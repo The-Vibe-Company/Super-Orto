@@ -212,3 +212,476 @@
     font-size: 19px;
   }
 }
+.directory-grid,
+.directory-blank {
+  --card-radius: 22px;
+}
+.directory-grid .panel,
+.directory-blank {
+  border-radius: var(--card-radius);
+}
+.directory-blank {
+  overflow: hidden;
+}
+.contact-cover {
+  position: relative;
+  height: clamp(142px, 11vw, 200px);
+  background: #d7edff url('/adresse.webp') center 53% / cover no-repeat;
+}
+.directory-blank .contact-cover {
+  height: clamp(170px, 21vw, 290px);
+  background-position: center 55%;
+}
+.contact-star {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  border-radius: 13px;
+  background: #fffffff5;
+  display: grid;
+  place-items: center;
+  color: #365984;
+  width: 39px;
+  height: 39px;
+  box-shadow: 0 2px 6px #0e2b5215;
+}
+.contact-star:hover {
+  background: #fff;
+  color: #1559dd;
+}
+.contact-star[aria-pressed='true'],
+.directory-list .person > svg.contact-fav {
+  color: #d48005;
+}
+.contact-identity {
+  background: white;
+  padding-top: 0;
+  padding-bottom: 0;
+  gap: 17px;
+}
+.contact-identity .avatar {
+  align-self: flex-start;
+  margin-top: -24px;
+  position: relative;
+  box-shadow: 0 0 0 5px white;
+}
+.contact-identity > div,
+.contact-identity > .icon-btn {
+  margin-top: 19px;
+}
+.contact-identity h2 {
+  line-height: 1.2;
+  font-size: clamp(22px, 1.56vw, 27px);
+  overflow-wrap: anywhere;
+}
+.contact-identity p {
+  font-size: 14px;
+  line-height: 1.35;
+}
+.contact-data {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 15px;
+}
+.contact-data p {
+  grid-column: 1/-1;
+}
+.contact-data svg {
+  color: #446b9e;
+}
+.contact-card .contact-letter {
+  padding: 0 26px 21px;
+}
+.contact-letter .btn {
+  flex: auto;
+}
+.contact-card .contact-cases > .person {
+  padding: 7px 10px;
+  margin-inline: -10px;
+  border-radius: 11px;
+}
+.contact-card .contact-cases > .person:hover {
+  background: #f4f8ff;
+}
+.contact-card .contact-cases {
+  gap: 4px;
+}
+.directory-list .contact-cover {
+  display: none;
+}
+.directory-list header {
+  padding: 17px 19px;
+  border: 0;
+  gap: 12px;
+}
+.directory-list header .directory-choices {
+  gap: 4px;
+  flex-wrap: wrap;
+  background: #f0f5fc;
+  border-radius: 12px;
+  padding: 4px;
+}
+.directory-choices button {
+  flex: auto;
+  font-size: clamp(12px, 0.94vw, 14px);
+  font-weight: 620;
+  color: #425c7e;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  padding: 10px 6px;
+}
+.directory-choices button:hover {
+  color: #154ccf;
+  background: #ffffffa8;
+}
+.directory-choices button[aria-pressed='true'] {
+  color: #194dbe;
+  background: white;
+  box-shadow: 0 1px 5px #00256514;
+}
+.directory-choices span {
+  opacity: 0.9;
+  font-size: 12px;
+}
+.directory-list header .directory-selects {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.directory-selects select {
+  min-width: 0;
+  width: 100%;
+}
+.sort-contacts {
+  display: block;
+  position: relative;
+  min-width: 0;
+}
+.sort-contacts svg {
+  color: #446b9e;
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.sort-contacts select {
+  padding-left: 34px;
+}
+.directory-tally {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: #fafcff;
+  color: #46607e;
+  font-size: 13px;
+  font-weight: 595;
+  padding: 12px 20px;
+}
+.directory-tally .check-line {
+  font-size: 13px;
+  gap: 8px;
+  display: inline-flex;
+  align-items: center;
+}
+.directory-list > .person {
+  padding: 18px 20px;
+  border-color: #eaf1f9;
+}
+.directory-list > .person .avatar {
+  border-radius: 14px;
+}
+.directory-list > .person[aria-pressed='true'] {
+  background: linear-gradient(112deg, #eef5ff, #f7faff);
+}
+.directory-list .person[aria-pressed='true'] > .avatar {
+  box-shadow: 0 0 0 3px #fff;
+}
+.directory-list > .person b {
+  font-size: 15px;
+}
+.directory-list > .person small {
+  margin-top: 5px;
+  font-size: 13px;
+}
+.referral-alert {
+  background: #f0f5ff;
+  display: flex;
+  gap: 16px;
+  border: 1px solid #d5e5ff;
+  align-items: center;
+  text-align: left;
+  border-radius: 17px;
+  padding: 17px 20px;
+  width: 100%;
+  margin-bottom: 18px;
+  color: #274a8b;
+}
+.referral-alert:hover {
+  background: #e8f1ff;
+}
+.referral-alert span:first-child {
+  background: #dceaff;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #245de1;
+}
+.referral-alert small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  margin-top: 3px;
+}
+.referral-alert span:last-child {
+  font-size: 14px;
+  margin-left: auto;
+  font-weight: 620;
+  color: #1551c6;
+}
+.referral-source {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr);
+  gap: 17px;
+  background: #f5f8ff;
+  padding: 19px;
+  border-radius: 13px;
+}
+.referral-source small {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: var(--body);
+}
+.referral-source b {
+  overflow-wrap: anywhere;
+}
+.referral-select,
+.referral-choice {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.referral-choice {
+  align-items: flex-end;
+}
+.referral-choice label {
+  flex: 1;
+  min-width: min(100%, 240px);
+}
+.referral-choice select {
+  width: 100%;
+  min-width: 0;
+}
+.referral-choice button {
+  min-height: 44px;
+}
+.referral-options,
+.referral-list {
+  display: grid;
+  gap: 5px;
+}
+.referral-options .person,
+.referral-list label {
+  display: flex;
+  gap: 10px;
+  padding: 11px 14px;
+  font-size: 14px;
+  width: 100%;
+  text-align: left;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.referral-list {
+  max-height: 270px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.referral-options .person > div,
+.referral-list .person > div {
+  flex: 1;
+  min-width: 0;
+}
+.referral-options button:hover,
+.referral-list label:hover {
+  background: #f8fbff;
+}
+.referral-options button[aria-pressed='true'],
+.referral-list label:has(input:checked) {
+  color: #194bc5;
+  border-color: #8fb4ff;
+  background: #f2f7ff;
+}
+.referral-select button {
+  font-size: 14px;
+}
+.card-file {
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  text-align: center;
+  overflow: hidden;
+  padding-bottom: 16px;
+}
+.card-file .contact-cover {
+  height: 111px;
+}
+.card-file h3 {
+  margin: 16px 16px 0;
+  font-size: 23px;
+}
+.card-file p,
+.card-file > strong {
+  display: block;
+  padding: 4px 21px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--body);
+}
+.card-file img {
+  display: block;
+  margin: 10px auto 0;
+  width: min(78%, 270px);
+  height: auto;
+}
+.card-file .hint {
+  display: flex;
+  align-items: start;
+  gap: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  text-align: left;
+  padding-top: 14px;
+  margin-top: 16px;
+}
+.card-file .hint svg {
+  margin-top: 2px;
+  flex: none;
+}
+@media (min-width: 781px) and (max-width: 1220px) {
+  .contact-data {
+    grid-template-columns: 1fr;
+  }
+  .contact-cover {
+    height: 132px;
+  }
+  .contact-card .contact-letter {
+    padding: 0 18px 20px;
+  }
+  .directory-list header,
+  .directory-list > .person,
+  .directory-tally {
+    padding-inline: 13px;
+  }
+  .directory-choices button {
+    padding-inline: 4px;
+  }
+  .directory-list header .directory-selects {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 6px;
+  }
+  .directory-list header .directory-selects select {
+    font-size: 12px;
+  }
+}
+@media (max-width: 780px) {
+  .directory-list .contact-cover {
+    display: block;
+  }
+  .directory-list header,
+  .directory-list > .person,
+  .directory-tally {
+    padding-inline: 14px;
+  }
+  .directory-list .contact-cover {
+    height: clamp(106px, 32vw, 167px);
+  }
+  .contact-identity .avatar {
+    width: 54px !important;
+    height: 54px !important;
+    font-size: 19px !important;
+    margin-top: -17px;
+  }
+  .contact-identity {
+    padding-inline: 17px;
+    gap: 10px;
+  }
+  .contact-identity .icon-btn {
+    align-self: flex-start;
+  }
+  .contact-identity h2 {
+    font-size: 21px;
+  }
+  .contact-card .contact-letter {
+    padding: 0 16px 18px;
+  }
+  .contact-card .contact-letter .btn {
+    font-size: 13px;
+  }
+}
+@media (max-width: 530px) {
+  .contact-data {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contact-cover {
+    height: 121px;
+  }
+  .referral-source {
+    gap: 9px;
+    padding: 14px 12px;
+    font-size: 14px;
+  }
+  .referral-alert {
+    padding: 14px;
+    gap: 10px;
+    display: grid;
+    grid-template-columns: 35px 1fr;
+  }
+  .referral-alert span:first-child {
+    width: 33px;
+    height: 33px;
+    border-radius: 10px;
+  }
+  .referral-alert span:last-child {
+    grid-column: 2;
+    margin: 0;
+  }
+  .referral-choice button {
+    width: 100%;
+  }
+  .directory-list header .directory-selects {
+    gap: 7px;
+  }
+  .directory-list header .directory-selects select {
+    font-size: 12px;
+  }
+  .directory-choices button {
+    padding-inline: 3px;
+    gap: 4px;
+  }
+}
+@media (max-width: 360px), (min-width: 881px) and (max-width: 1000px) {
+  .directory-choices button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .directory-choices button span {
+    display: none;
+  }
+  .sort-contacts svg {
+    display: none;
+  }
+  .directory-selects .sort-contacts select {
+    padding-left: 7px;
+  }
+}

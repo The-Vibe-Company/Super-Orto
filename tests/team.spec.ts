@@ -139,6 +139,10 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     expect((await guest.api.get(root + '/letter-templates')).status()).toBe(403)
     expect((await guest.api.get(root + '/quote-templates')).status()).toBe(403)
     expect((await guest.api.get(root + '/directory')).status()).toBe(200)
+    expect((await guest.api.get(root + '/directory/unlinked')).status()).toBe(403)
+    expect(
+      (await guest.api.post(root + '/directory/' + person.id + '/reconcile', { data: {} })).status(),
+    ).toBe(403)
     expect((await guest.api.get(root + '/care')).status()).toBe(403)
     expect((await guest.api.get(dossier + '/care')).status()).toBe(403)
     expect((await guest.api.post(dossier + '/care', { data: {} })).status()).toBe(403)

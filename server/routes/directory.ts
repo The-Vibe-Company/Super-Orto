@@ -137,3 +137,50 @@ directoryRouter.post('/directory/:id/patients', async (req, res) => {
   })
   res.status(204).end()
 })
+
+directoryRouter.get('/directory/unlinked', async (req, res) => {
+  requireOwner(req)
+  const { rows } = await pool.query(
+    `SELECT id,version,profile->>'referrer' AS label FROM patients
+     WHERE clinic_id=$1 AND archived_at IS NULL AND referrer_id IS NULL
+     AND trim(profile->>'referrer')<>'' ORDER BY number`,
+    [req.ctx.clinicId],
+  )
+  res.json(rows)
+})
+directoryRouter.post('/directory/:id/reconcile', async (req, res) => {
+  requireOwner(req)
+  const id = idSchema.parse(req.params.id)
+  const { version, label, profiles } = z
+    .object({
+      version: versionSchema,
+      label: z.string().trim().min(1).max(150),
+      profiles: z
+        .array(z.object({ id: idSchema, version: versionSchema }).strict())
+        .min(1)
+        .max(500),
+    })
+    .strict()
+    .parse(req.body)
+  const { clinicId } = req.ctx
+  await transaction(async (db) => {
+    await scheduleLock(db, clinicId)
+    const target = await readContact(db, clinicId, id)
+    if (target.version !== version) throw conflict()
+    const { rows } = await db.query(
+      `UPDATE patients p SET profile=jsonb_set(p.profile,'{referrer}',to_jsonb($4::text)),
+      referrer_id=$3,version=p.version+1,updated_at=now()
+      FROM jsonb_to_recordset($5::jsonb) AS wanted(id uuid,version int)
+      WHERE p.clinic_id=$1 AND p.profile->>'referrer'=$2 AND p.referrer_id IS NULL
+       AND p.archived_at IS NULL AND p.id=wanted.id AND p.version=wanted.version RETURNING p.id`,
+      [clinicId, label, id, target.name, JSON.stringify(profiles)],
+    )
+    if (rows.length !== profiles.length) throw conflict()
+    await db.query(
+      "INSERT INTO events(clinic_id,actor_id,action,patient_id) SELECT $1,$2,'Adresseur relié à l’annuaire',unnest($3::uuid[])",
+      [clinicId, req.actor.id, rows.map((r) => r.id)],
+    )
+    await audit(db, req.ctx, 'Rattachement des adresseurs · ' + rows.length + ' dossier(s)')
+  })
+  res.json({ count: profiles.length })
+})

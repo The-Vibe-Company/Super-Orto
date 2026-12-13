@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import type { UnlinkedReferrer } from '../../shared/directory'
 import { formatDay, today } from '../../shared/dates'
 import { matchesPatient, patientName, reference, type PatientSummary } from '../../shared/models'
 import { importKinds, sourceRefSchema, type ImportRun, type ImportKind } from '../../shared/transfer'
@@ -241,6 +242,7 @@ function Correspondence({ run, all }: { run?: ImportRun; all: () => void }) {
 export default function Migration() {
   const { patients, clinic } = useWorkspace()
   const { visits } = useVisits()
+  const { data: loose = [] } = useLiveResource<UnlinkedReferrer[]>('/directory/unlinked')
   const [mode, choose] = useState<ImportKind>('profiles')
   const [report, showReport] = useState<ImportRun>()
   const [importing, open] = useState(false)
@@ -359,6 +361,21 @@ export default function Migration() {
               </div>
             )}
           </section>
+          {!!loose.length && (
+            <section className="panel migration-guide">
+              <h2>
+                <Link2 size={18} />
+                Adresseurs à relier
+              </h2>
+              <p>
+                {loose.length} dossier{loose.length > 1 ? 's ont' : ' a'} un correspondant saisi en texte
+                libre. Vérifiez les noms avant de les associer à l’annuaire.
+              </p>
+              <Link className="link inline-icon" to="/app/correspondants">
+                Ouvrir l’annuaire <ArrowRight size={15} />
+              </Link>
+            </section>
+          )}
           <section className="panel migration-guide">
             <h2>
               <UsersRound size={18} />
