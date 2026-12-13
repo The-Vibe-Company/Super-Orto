@@ -1,3 +1,4 @@
+import { onPatientRemoval } from '../households.ts'
 import { readContact } from './directory.ts'
 import { logProgress } from './treatment.ts'
 import { hasTreatmentChanged } from '../../shared/treatment.ts'
@@ -19,6 +20,7 @@ import {
 
 // The demo lets owners remove data. Reopen affected days explicitly so an old cash summary cannot outlive its receipts.
 export async function reopenAfterDeletion(db: PoolClient, ctx: Request['ctx'], patientId?: string) {
+  await onPatientRemoval(db, ctx.clinicId, patientId ?? null, true)
   const cleared = await db.query(
     `DELETE FROM deposits d WHERE d.clinic_id=$1 AND EXISTS(
     SELECT 1 FROM deposit_items i
@@ -204,6 +206,7 @@ patientsRouter.patch('/patients/:id/archive', async (req, res) => {
     .object({ archived: z.boolean(), version: versionSchema })
     .parse(req.body)
   await transaction(async (db) => {
+    await db.query('SELECT id FROM clinics WHERE id=$1 FOR UPDATE', [req.ctx.clinicId])
     const result = await db.query(
       `UPDATE patients SET archived_at=CASE WHEN $3 THEN now() ELSE NULL END,updated_at=now(),version=version+1
       WHERE clinic_id=$1 AND id=$2 AND version=$4 AND (archived_at IS NULL)=$3`,
@@ -211,6 +214,7 @@ patientsRouter.patch('/patients/:id/archive', async (req, res) => {
     )
     if (!result.rowCount) throw conflict()
     if (archived) {
+      await onPatientRemoval(db, req.ctx.clinicId, id, false)
       await db.query(
         'UPDATE questionnaires SET cancelled_at=now(),digest=NULL,version=version+1 WHERE clinic_id=$1 AND patient_id=$2 AND submitted_at IS NULL AND cancelled_at IS NULL',
         [req.ctx.clinicId, id],

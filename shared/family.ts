@@ -1,3 +1,4 @@
+import { householdRef } from './households.ts'
 import type { FamilyForm } from './forms.ts'
 import type { PublicOffer } from './offers.ts'
 import { z } from 'zod'
@@ -7,6 +8,7 @@ import { currentMinute } from './planning.ts'
 export const lifetimes = [1, 7, 30] as const
 export const linkSchema = z
   .object({
+    household: householdRef.optional(),
     days: z.union([z.literal(1), z.literal(7), z.literal(30)]),
     patients: z
       .array(z.object({ id: idSchema, alias: z.string().trim().min(1).max(38) }).strict())
@@ -97,6 +99,7 @@ export type FamilyRequest = RequestInfo & {
   answeredBy: string | null
 }
 export type FamilyLink = {
+  householdId?: string | null
   id: string
   createdBy: string | null
   createdAt: string

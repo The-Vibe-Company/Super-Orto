@@ -125,3 +125,18 @@ BOTTOM LEFT: a tiny well stocked supply room, beautiful miniature oak shelving u
 BOTTOM RIGHT: a tiny digital dental laboratory. A small contemporary dental 3D printer with orange transparent cover, little white plaster dental cast, a large desktop computer monitor showing a blue and white dental arch model with NO text, bright blue stool, white workstation, and blue glass partition behind it.
 The four scenes must form a beautifully consistent set of four isolated dioramas, all with equal visual weight and size, separated by white space. Pure white solid background.
 ```
+
+### Quatre scènes sur la Côte d’Azur
+
+[famille.webp](../public/famille.webp) · [adresse.webp](../public/adresse.webp) · [voilier.webp](../public/voilier.webp) · [lettre.webp](../public/lettre.webp)
+
+Ces illustrations forment un ensemble créé avec l’outil intégré. Chaque scène est encodée séparément pour limiter le chargement à celle qui s’affiche.
+
+```text
+Create one wide 3:2 image divided into FOUR equal independent landscape illustrations in a strict 2-by-2 grid. Every panel is completely full bleed up to the edge of its own quadrant, no border and no gutter. These are editorial spot illustrations for four different pages of a beautiful French orthodontic practice management app. Perfectly harmonious art direction, contemporary, airy gouache on paper, hand-painted visible brushstrokes like a modern French travel poster with sunlight, luminous shadows and expressive shapes. Sea glass, cornflower sky, vivid ultramarine, sage and pine greens, coral and honey highlights, touches of violet. Saturated, elegant, artful, cozy and hopeful. Beautiful Mediterranean Riviera in the south of France. The main subject in each scene is close and prominent in the middle with enough room above and below that it can also work if cropped to 2:1. Beautifully simplified people shown from behind. No writing or typography or letters or numbers or logos anywhere.
+TOP LEFT: On a coastal path a happy little family seen from behind. A woman in a flowing French blue sundress with a straw sunhat in the center and her TWO children, one in an apricot T-shirt and shorts, the other in a white and red striped shirt and denim shorts, strolling with her toward a sparkling Mediterranean sea and a coral-roofed village below. A stone wall, umbrella pine, pink bougainvillea, boats. Intimate, focus on the three figures. 
+TOP RIGHT: A charming sunlit aerial view of a tiny French town square by the sea, with a gorgeous little rounded-corner white three story medical office building with large blue glass windows, leafy olive trees and the terrace of a neighboring café with cheerful striped awning. A figure rides a bike past the building, a little green electric car is parked. 
+BOTTOM LEFT: A white sailboat with a large white mainsail and smaller marigold-orange triangular jib under full sail in an unbelievably rich blue sparkling sea close to the camera. It leaves a delicate wake and sails toward a distant luminous mountainous French coast. A pair of seagulls high in the sky. 
+BOTTOM RIGHT: A sunny desk by an open French window. On the table in the foreground a small stack of elegant blue stationery, a very recognizable pale periwinkle folded envelope with a small cobalt wax seal, a gold and blue fountain pen, and a glass with a few bright stems of yellow mimosa. Behind, a glimpse of a sleepy sunny terracotta village on a blue bay.
+Four illustrations of identical size. No dividers. No lettering. Very fresh and distinctly hand painted.
+```

@@ -1,3 +1,4 @@
+import { lockedHousehold } from '../households.ts'
 import { familyForms, waitingForms } from './forms.ts'
 import { canArrive, callActive } from '../../shared/reception.ts'
 import { waitingOnline } from './booking.ts'
@@ -78,7 +79,7 @@ familyRouter.get('/families', async (req, res) => {
   const { clinicId } = req.ctx
   const [links, requests] = await Promise.all([
     pool.query(
-      `SELECT l.id,l.created_by AS "createdBy",l.created_at AS "createdAt",l.expires_at AS "expiresAt",
+      `SELECT l.id,l.household_id AS "householdId",l.created_by AS "createdBy",l.created_at AS "createdAt",l.expires_at AS "expiresAt",
      json_agg(json_build_object('id',p.id,'alias',m.alias) ORDER BY m.alias) AS patients
      FROM family_links l JOIN family_members m ON m.clinic_id=l.clinic_id AND m.link_id=l.id
      JOIN patients p ON p.clinic_id=m.clinic_id AND p.id=m.patient_id AND p.archived_at IS NULL
@@ -94,17 +95,24 @@ familyRouter.get('/families', async (req, res) => {
   res.json({ links: links.rows, requests: requests.rows })
 })
 familyRouter.post('/families', async (req, res) => {
-  const { patients, days } = linkSchema.parse(req.body)
+  const { patients, days, household } = linkSchema.parse(req.body)
   const { clinicId } = req.ctx
   const key = randomBytes(32).toString('base64url')
   const result = await transaction(async (db) => {
     await scheduleLock(db, clinicId)
+    if (household)
+      await lockedHousehold(
+        db,
+        clinicId,
+        household,
+        patients.map((p) => p.id),
+      )
     const {
       rows: [link],
     } = await db.query(
-      `INSERT INTO family_links(clinic_id,digest,created_by,expires_at)
-     VALUES($1,$2,$3,LEAST(now()+$4*interval '1 day',$5::timestamptz)) RETURNING id,created_by AS "createdBy",created_at AS "createdAt",expires_at AS "expiresAt"`,
-      [clinicId, digest(key), req.actor.id, days, req.actor.demoUntil ?? null],
+      `INSERT INTO family_links(clinic_id,digest,created_by,expires_at,household_id)
+     VALUES($1,$2,$3,LEAST(now()+$4*interval '1 day',$5::timestamptz),$6) RETURNING id,household_id AS "householdId",created_by AS "createdBy",created_at AS "createdAt",expires_at AS "expiresAt"`,
+      [clinicId, digest(key), req.actor.id, days, req.actor.demoUntil ?? null, household?.id ?? null],
     )
     for (const p of patients) {
       await activePatient(db, clinicId, p.id)

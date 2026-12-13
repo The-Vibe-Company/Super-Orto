@@ -112,6 +112,7 @@ const datasets: Dataset[] = [
     fields: 'id,supply_id,patient_id,author_id,delta,balance,memo,snapshot,created_at',
     one: patient,
   },
+  { source: 'household_patients', fields: 'household_id,patient_id,ordinal', one: patient },
   { source: 'family_members', fields: 'link_id,patient_id,alias', one: patient },
   {
     source: 'family_requests',
@@ -210,7 +211,8 @@ const datasets: Dataset[] = [
   { source: 'note_templates', fields: 'id,name,title,category,body,created_at' },
   { source: 'form_templates', fields: 'id,spec,version' },
   { source: 'quote_templates', fields: 'id,spec,version,archived,updated_at' },
-  { source: 'family_links', fields: 'id,created_by,created_at,expires_at,revoked_at' },
+  { source: 'households', fields: 'id,details,version,created_at,updated_at' },
+  { source: 'family_links', fields: 'id,household_id,created_by,created_at,expires_at,revoked_at' },
   { source: 'booking_pages', fields: 'published,settings,version,expires_at,updated_at' },
 ]
 

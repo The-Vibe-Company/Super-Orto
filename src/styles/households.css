@@ -1,0 +1,517 @@
+.tab-row.family-tabs {
+  gap: clamp(18px, 2.1vw, 36px);
+  padding: 0 2px;
+  margin: -10px 0 20px;
+  border-color: #dbe3ee;
+  scrollbar-width: none;
+}
+.family-tabs button {
+  font-size: 14px;
+  padding: 16px 0 15px;
+}
+.family-tabs button > span {
+  background: #e8edf5;
+  color: #546782;
+}
+.family-tabs button[aria-pressed='true'] > span {
+  background: #dce9ff;
+  color: #1153d9;
+}
+.family-instructions {
+  overflow: hidden;
+}
+.family-instructions img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.1;
+  object-fit: cover;
+  object-position: 50% 44%;
+}
+.family-instructions > div {
+  padding: 21px 24px;
+}
+.family-instructions.panel h2 {
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+.family-side-action,
+.family-instructions summary {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  font-size: 14px;
+  cursor: pointer;
+  width: 100%;
+  padding: 11px 0;
+}
+.family-side-action i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 12px;
+  background: #e8f1ff;
+  color: var(--blue);
+}
+.family-side-action:nth-of-type(2) i {
+  background: #f0ebfe;
+  color: #774bd4;
+}
+.family-side-action:nth-of-type(3) i {
+  background: #e2f9f2;
+  color: #04795d;
+}
+.family-side-action > span {
+  flex: 1;
+}
+.family-side-action small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.family-side-action svg:last-child {
+  color: inherit;
+}
+.family-side-action > svg {
+  opacity: 0.55;
+}
+.family-side-action:hover,
+.family-instructions summary:hover {
+  color: var(--blue);
+}
+.family-instructions details {
+  border-top: 1px solid var(--line);
+  margin-top: 11px;
+}
+.family-instructions summary {
+  font-weight: 600;
+  list-style: none;
+  padding: 17px 0 0;
+  gap: 8px;
+  color: #465d7e;
+  font-size: 13px;
+}
+.family-instructions summary::-webkit-details-marker {
+  display: none;
+}
+.family-instructions details ol {
+  margin-top: 20px;
+}
+.household-desk,
+.no-household {
+  display: grid;
+  grid-template-columns: minmax(296px, 0.83fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+.household-index {
+  padding: 23px;
+  display: grid;
+  gap: 18px;
+}
+.household-index header,
+.household-avatars,
+.household-edit,
+.household-list button,
+.home-members > div,
+.household-id small,
+.household-id span,
+.household-contact,
+.household-actions,
+.household-contact > div,
+.household-foot,
+.household-contact a,
+.household-contact b,
+.home-next,
+.home-members .person b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.household-index header {
+  justify-content: space-between;
+}
+.household-index header > span {
+  color: var(--muted);
+  font-weight: 650;
+  font-size: 13px;
+}
+.household-list {
+  display: grid;
+  gap: 4px;
+  max-height: min(65vh, 620px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  margin: 0 -9px;
+}
+.household-list button {
+  border-radius: 14px;
+  padding: 14px 12px;
+  text-align: left;
+  min-width: 0;
+  gap: 14px;
+}
+.household-list button:hover {
+  background: var(--faint);
+}
+.household-list button[aria-pressed='true'] {
+  background: #edf4ff;
+  color: #1247ae;
+}
+.household-list button > span {
+  min-width: 0;
+  flex: 1;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.household-list button strong,
+.household-list button small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.household-list button small,
+.home-next small {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+.household-list button:focus-visible {
+  outline-offset: -3px;
+}
+.household-index > select {
+  display: none;
+}
+.household-index > p {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.household-avatars {
+  gap: 0;
+}
+.household-avatars .avatar {
+  box-shadow: 0 0 0 2px #fff;
+}
+.household-avatars .avatar + .avatar {
+  margin-left: -10px;
+}
+.household-file {
+  overflow: hidden;
+  container: household / inline-size;
+}
+.household-photo {
+  background: #edf6ff;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(169px, 23cqw, 226px);
+}
+.household-photo::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 45%;
+  z-index: -1;
+  background: url('/famille.webp') center 43% / cover;
+  mask-image: linear-gradient(to right, transparent 0%, #0001 9%, #000 46%);
+}
+.household-id {
+  padding: 26px 0 26px clamp(21px, 4cqw, 36px);
+  width: 51%;
+}
+.household-id small,
+.household-id span {
+  font-size: 13px;
+  gap: 7px;
+  line-height: 1.45;
+  color: #244a76;
+  font-weight: 550;
+}
+.household-file .household-id h2 {
+  font-size: clamp(26px, 4.6cqw, 42px);
+  margin: 12px 0 15px;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.06em;
+  display: block;
+  font-weight: 740;
+}
+.household-id span {
+  font-weight: 580;
+  font-size: 13px;
+  background: #ffffffd9;
+  border: 1px solid #dfeaf7;
+  border-radius: 99px;
+  width: fit-content;
+  padding: 6px 12px;
+}
+.household-contact {
+  margin: 0 clamp(16px, 4cqw, 36px);
+  padding: 21px 0 19px;
+  font-size: 14px;
+  gap: 3px;
+  letter-spacing: -0.01em;
+}
+.household-contact > div {
+  flex: 1;
+  min-width: 0;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+}
+.household-contact b,
+.household-contact a {
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+.household-contact b svg {
+  color: #1762e7;
+}
+.household-contact a {
+  font-size: 13px;
+  font-weight: 520;
+  color: var(--body);
+}
+.household-contact a:hover {
+  color: var(--blue);
+}
+.household-actions {
+  padding: 0 clamp(16px, 4cqw, 36px) 24px;
+  flex-wrap: wrap;
+}
+.home-members > div {
+  padding: 19px clamp(16px, 4cqw, 36px);
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 12px;
+}
+.home-members .person {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.home-members .person b {
+  gap: 6px;
+  letter-spacing: -0.025em;
+  font-size: 16px;
+}
+.home-members .person b > svg {
+  color: #6b83a6;
+}
+.home-members .person small {
+  display: block;
+  margin-top: 4px;
+}
+.home-members .person:hover b,
+.home-next:hover {
+  color: var(--blue);
+}
+.home-next {
+  text-align: right;
+  font-size: 14px;
+  gap: 15px;
+}
+.home-next small {
+  display: block;
+  margin: 0 0 4px;
+  line-height: 1.2;
+}
+.home-next svg {
+  color: var(--blue);
+}
+.household-foot {
+  flex-wrap: wrap;
+  padding: 16px clamp(16px, 4cqw, 36px);
+  background: #fafbfd;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+  gap: 8px;
+}
+.household-foot > :last-child {
+  margin-left: auto;
+}
+.household-edit {
+  flex-wrap: wrap;
+}
+.household-edit:empty {
+  display: none;
+}
+.household-edit > .person {
+  flex: 1;
+  min-width: min(100%, 215px);
+  background: var(--faint);
+  font-size: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.household-edit .icon-btn {
+  margin-left: auto;
+}
+.no-household {
+  overflow: hidden;
+  align-items: stretch;
+  gap: 0;
+}
+.no-household img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 0;
+}
+.no-household > div {
+  align-self: center;
+  max-width: 620px;
+  padding: clamp(24px, 4vw, 48px);
+}
+.no-household.panel h2 {
+  font-size: clamp(23px, 2vw, 31px);
+  text-wrap: balance;
+}
+.no-household p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 11px 0 20px;
+  text-wrap: pretty;
+}
+@container household (width<590px) {
+  .household-photo {
+    min-height: 153px;
+  }
+  .household-photo::before {
+    left: 43%;
+  }
+  .household-contact > div {
+    flex-direction: column;
+    align-items: start;
+  }
+  .household-contact {
+    align-items: flex-start;
+  }
+  .household-actions .btn {
+    flex: auto;
+  }
+  .home-members > div {
+    gap: 10px;
+  }
+  .home-next svg {
+    display: none;
+  }
+  .home-next {
+    font-size: 13px;
+  }
+  .home-next small {
+    font-size: 12px;
+  }
+  .home-members .person b {
+    font-size: 14px;
+  }
+  .household-foot > :last-child {
+    margin-left: 24px;
+    width: 100%;
+  }
+}
+@container household (width<430px) {
+  .household-photo::before {
+    left: 39%;
+    mask-image: linear-gradient(to right, transparent 0%, #0002 21%, #000 62%);
+  }
+  .household-id {
+    padding: 22px 0 22px 17px;
+    width: 57%;
+  }
+  .household-id small,
+  .household-id span {
+    font-size: 12px;
+  }
+  .household-id span {
+    padding: 6px 9px;
+  }
+  .household-actions {
+    gap: 8px;
+    padding-bottom: 18px;
+  }
+  .household-actions .btn {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .home-members > div {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+    gap: 10px;
+  }
+  .home-next {
+    background: var(--faint);
+    padding: 10px 12px;
+    border-radius: 11px;
+    gap: 8px;
+  }
+  .home-next svg {
+    display: block;
+    width: 15px;
+  }
+  .home-next > span {
+    flex: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .home-next small {
+    margin: 0;
+    text-align: left;
+  }
+}
+@media (min-width: 881px) and (max-width: 1100px), (max-width: 840px) {
+  .household-desk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .household-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px;
+  }
+  .household-index header,
+  .household-index > p,
+  .household-list {
+    display: none;
+  }
+  .household-index > select {
+    display: block;
+  }
+  .family-instructions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 1.35fr);
+  }
+  .family-instructions img {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}
+@media (max-width: 640px) {
+  .tab-row.family-tabs {
+    margin-top: -4px;
+    margin-bottom: 15px;
+  }
+  .household-index,
+  .no-household,
+  .family-instructions {
+    display: block;
+  }
+  .household-index > select {
+    margin-top: 9px;
+  }
+  .no-household img,
+  .family-instructions img {
+    height: 175px;
+  }
+  .family-instructions > div {
+    padding: 18px;
+  }
+}

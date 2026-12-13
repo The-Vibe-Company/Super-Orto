@@ -1,3 +1,4 @@
+import { addHousehold } from './households.ts'
 import { examples as builtInForms } from '../../shared/forms.ts'
 import { insertDiscussion } from './liaison.ts'
 import { makeEnvelope } from './letters.ts'
@@ -261,6 +262,14 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
       ],
     )
   }
+  await addHousehold(db, clinicId, {
+    label: 'Famille Martin',
+    contact: 'Camille Martin',
+    phone: '00 00 00 00 90',
+    email: 'camille.martin@example.com',
+    preference: 'late',
+    patientIds: [people[0].id, people[15].id],
+  })
   for (const [i, state] of [
     [1, 'draft'],
     [2, 'ready'],

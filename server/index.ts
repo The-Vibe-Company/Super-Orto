@@ -1,3 +1,4 @@
+import { householdRouter } from './routes/households.ts'
 import { questionnaireRouter, formPublic } from './routes/forms.ts'
 import { liaisonRouter } from './routes/liaison.ts'
 import { liveRouter, listenForActivity, stopActivity } from './live.ts'
@@ -93,6 +94,7 @@ app.use(
   purchasesRouter,
   routineRouter,
   onlineRequests,
+  householdRouter,
   familyRouter,
   offersRouter,
   patientsRouter,

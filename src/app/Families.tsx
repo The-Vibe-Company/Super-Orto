@@ -1,10 +1,16 @@
+import { HouseholdDesk, HouseholdForm } from './Households'
+import { homeRef, type Household } from '../../shared/households'
 import { Questionnaires } from './Questionnaires'
 import { FirstVisitsLink } from './OnlineBookings'
 import { OfferList, useOffers } from './Offers'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, useRef, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   CalendarClock,
+  ArrowUpRight,
+  House,
+  ClipboardCheck,
+  ChevronRight,
   Check,
   Copy,
   ExternalLink,
@@ -128,10 +134,12 @@ function PublicLink({ link, onClose }: { link: CreatedLink; onClose: () => void 
   )
 }
 export function FamilyShare({
+  household,
   patient,
   onClose,
   onCreated,
 }: {
+  household?: Household
   patient?: PatientSummary
   onClose: () => void
   onCreated?: (link: CreatedLink) => void
@@ -139,10 +147,15 @@ export function FamilyShare({
   const { patients, identity } = useWorkspace()
   const alias = (p: PatientSummary, n: number) =>
     p.isExample ? p.firstName.slice(0, 38) : 'Patient ' + n
-  const [chosen, setChosen] = useState<ShareInput['patients']>(
-    patient ? [{ id: patient.id, alias: alias(patient, 1) }] : [],
+  const available =
+    household?.patientIds.flatMap((id) => patients.find((p) => p.id === id && !p.archivedAt) ?? []) ?? []
+  const [chosen, setChosen] = useState<ShareInput['patients']>(() =>
+    (household ? available : patient ? [patient] : []).map((p, i) => ({
+      id: p.id,
+      alias: alias(p, i + 1),
+    })),
   )
-  const [add, adding] = useState(!patient),
+  const [add, adding] = useState(!patient && !household),
     [result, setResult] = useState<CreatedLink>()
   const { run, error, setError, busy } = useAction()
   const write = useWrite()
@@ -154,7 +167,13 @@ export function FamilyShare({
     }
     const p = patients.find((p) => p.id === id)
     if (!p) return
-    setChosen([...chosen, { id, alias: alias(p, chosen.length + 1) }])
+    setChosen([
+      ...chosen,
+      {
+        id,
+        alias: alias(p, household ? available.findIndex((x) => x.id === p.id) + 1 : chosen.length + 1),
+      },
+    ])
     adding(false)
     setError('')
   }
@@ -162,7 +181,11 @@ export function FamilyShare({
     e.preventDefault()
     const days = Number(new FormData(e.currentTarget).get('days'))
     void run(async () => {
-      const link = await write<CreatedLink>('/families', 'POST', { days, patients: chosen })
+      const link = await write<CreatedLink>('/families', 'POST', {
+        days,
+        patients: chosen,
+        household: household ? homeRef(household) : undefined,
+      })
       setResult(link)
       onCreated?.(link)
     })
@@ -196,6 +219,7 @@ export function FamilyShare({
           Les personnes réunies sur un même lien voient les rendez-vous à venir de tout le groupe. Les
           dossiers, motifs, photos et règlements restent masqués.
         </p>
+        {household && <h3>{household.label}</h3>}
         {chosen.map(({ id, alias }, i) => {
           const p = patients.find((p) => p.id === id)
           return p ? (
@@ -222,7 +246,7 @@ export function FamilyShare({
                   aria-label={'Retirer ' + patientName(p)}
                   onClick={() => {
                     setChosen(chosen.filter((p) => p.id !== id))
-                    if (chosen.length === 1) adding(true)
+                    if (!household && chosen.length === 1) adding(true)
                   }}
                 >
                   <X size={16} />
@@ -231,7 +255,18 @@ export function FamilyShare({
             </div>
           ) : null
         })}
-        {add ? (
+        {household ? (
+          <div className="button-row">
+            {available
+              .filter((p) => !chosen.some((q) => q.id === p.id))
+              .map((p) => (
+                <button type="button" className="btn sm light" onClick={() => choose(p.id)} key={p.id}>
+                  <Plus size={14} />
+                  {patientName(p)}
+                </button>
+              ))}
+          </div>
+        ) : add ? (
           <div className="stack">
             <PatientPicker value={null} choose={choose} />
             {!!chosen.length && (
@@ -297,7 +332,9 @@ function ActiveLink({ link: l }: { link: FamilyLink }) {
           Créé le {formatDay(l.createdAt, 'dd/LL/yyyy')} ·{' '}
           {clinic.members.find((m) => m.id === l.createdBy)?.name || 'Ancien membre'}
         </small>
-        <small>Expire le {formatDay(l.expiresAt, "dd/LL/yyyy 'à' HH:mm")}</small>
+        <small>
+          {l.householdId && 'Lien du foyer · '}Expire le {formatDay(l.expiresAt, "dd/LL/yyyy 'à' HH:mm")}
+        </small>
       </div>
       <button className="btn light sm" onClick={() => setConfirm(true)}>
         <Link2Off size={15} />
@@ -473,7 +510,21 @@ export function Families({ patient }: { patient?: PatientSummary }) {
   const { links, requests, isPending, error } = useFamilyDesk()
   const { refresh, identity } = useWorkspace()
   const { people, visits } = useVisits()
-  const [tab, setTab] = useSectionView(['pending', 'links', 'forms', 'offers', 'history'])
+  const [tab, setTab] = useSectionView(['pending', 'homes', 'links', 'forms', 'offers', 'history'])
+  const households = useLiveResource<Household[]>('/households')
+  const homes = (households.data ?? []).filter((h) => !patient || h.patientIds.includes(patient.id))
+  const [creating, create] = useState(false)
+  const [selected, select] = useState('')
+  const [sharing, share] = useState<Household>()
+  const strip = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const nav = strip.current,
+      target = nav?.querySelector<HTMLButtonElement>('[aria-pressed=true]')
+    if (!nav || !target || nav.scrollWidth <= nav.clientWidth) return
+    const d = target.getBoundingClientRect().left - nav.getBoundingClientRect().left
+    if (d < 0 || d + target.offsetWidth > nav.clientWidth)
+      nav.scrollLeft += d - (nav.clientWidth - target.offsetWidth) / 2
+  }, [tab])
   const { data: inbox } = useLiveResource<{ count: number; first: number; forms: number }>(
     '/families/count',
   )
@@ -506,7 +557,7 @@ export function Families({ patient }: { patient?: PatientSummary }) {
       <div className={patient ? 'section-title' : 'page-title'}>
         <div>
           {patient ? <h2>Famille</h2> : <h1>Familles</h1>}
-          <p className="hint">Demandes de rendez-vous, rappels et accès privés.</p>
+          <p className="hint">Foyers, rendez-vous et échanges avec les familles.</p>
         </div>
         <div className="button-row">
           <button
@@ -519,118 +570,200 @@ export function Families({ patient }: { patient?: PatientSummary }) {
             <RefreshCw size={17} className={loading ? 'spin' : ''} />
           </button>
           {!patient && <FirstVisitsLink />}
-          {!patient?.archivedAt && (
-            <button className="btn" onClick={() => open(true)}>
-              <QrCode size={17} />
-              Créer un lien famille
-            </button>
-          )}
-        </div>
-      </div>
-      <div className="family-layout">
-        <section className="panel">
-          <div className="tab-row">
-            {[
-              ['pending', 'Demandes', pending.length],
-              ['links', 'Liens actifs', active.length],
-              ['forms', 'Questionnaires', patient ? null : (inbox?.forms ?? 0)],
-              [
-                'offers',
-                'Propositions',
-                offers.filter((o) => o.status === 'open' && (!patient || o.patientId === patient.id))
-                  .length,
-              ],
-              ['history', 'Historique', closed.length],
-            ].map(([key, title, n]) => (
-              <button
-                key={key}
-                aria-pressed={tab === key}
-                onClick={() => {
-                  search('')
-                  setTab(String(key))
-                }}
-              >
-                {title}
-                {n !== null && <span>{n}</span>}
+          {!patient?.archivedAt &&
+            (tab === 'homes' ? (
+              <button className="btn" onClick={() => create(true)}>
+                <Plus size={17} />
+                Nouveau foyer
+              </button>
+            ) : (
+              <button className="btn" onClick={() => open(true)}>
+                <QrCode size={17} />
+                Créer un lien famille
               </button>
             ))}
-          </div>
-          {!patient && (
-            <div className="list-filters">
-              <label className="search-field">
-                <Search size={16} />
-                <input
-                  aria-label="Rechercher une famille"
-                  type="search"
-                  value={term}
-                  onChange={(e) => search(e.target.value)}
-                  placeholder="Nom, prénom, téléphone…"
-                />
-              </label>
-            </div>
-          )}
-          {isPending ? (
-            <Working />
-          ) : error ? (
-            <ErrorBox error={error} />
-          ) : tab === 'forms' ? (
-            <Questionnaires patient={patient} links={active} term={term} />
-          ) : tab === 'offers' ? (
-            <OfferList patient={patient} term={term} />
-          ) : tab === 'links' ? (
-            shown.length ? (
-              shown.map((l) => <ActiveLink link={l} key={l.id} />)
-            ) : (
-              <Empty icon={Link2} title="Aucun lien actif">
-                Créez un accès pour un ou plusieurs patients fictifs.
-              </Empty>
-            )
-          ) : results.length ? (
-            results.map(
-              (r) =>
-                people.has(r.patientId) && (
-                  <RequestCard
-                    key={r.id}
-                    item={r}
-                    patient={people.get(r.patientId)!}
-                    visit={visits.find((v) => v.id === r.visitId)}
-                    visits={visits}
-                  />
-                ),
-            )
-          ) : (
-            <Empty
-              icon={tab === 'pending' ? Inbox : History}
-              title={tab === 'pending' ? 'Aucune demande en attente' : 'Aucune demande dans cette vue'}
-            >
-              Les familles peuvent demander à déplacer ou annuler un rendez-vous, ou à être rappelées.
-            </Empty>
-          )}
-        </section>
-        <aside className="panel pad family-instructions">
-          <h2>
-            <ShieldCheck size={18} />
-            Espace famille
-          </h2>
-          <ol>
-            <li>Choisissez les dossiers à regrouper et les noms visibles par la famille.</li>
-            <li>Copiez le lien ou scannez son QR code avant de fermer la fenêtre.</li>
-            <li>
-              Pour partager un formulaire seul, ouvrez « Questionnaires » et créez un QR code individuel.
-            </li>
-            <li>
-              Les confirmations s’inscrivent dans l’agenda. L’équipe garde la main sur les déplacements
-              et annulations.
-            </li>
-          </ol>
-          <p>
-            {identity.user.demoUntil
-              ? 'Les liens expirent à la fin de cette démo.'
-              : 'Les liens expirent après 1, 7 ou 30 jours.'}{' '}
-            Vous pouvez les désactiver dans « Liens actifs ».
-          </p>
-        </aside>
+        </div>
       </div>
+      <div className="tab-row family-tabs" ref={strip}>
+        {[
+          ['pending', 'Demandes', pending.length],
+          ['homes', 'Foyers', homes.length],
+          ['links', 'Liens actifs', active.length],
+          ['forms', 'Questionnaires', patient ? null : (inbox?.forms ?? 0)],
+          [
+            'offers',
+            'Propositions',
+            offers.filter((o) => o.status === 'open' && (!patient || o.patientId === patient.id)).length,
+          ],
+          ['history', 'Historique', closed.length],
+        ].map(([key, title, n]) => (
+          <button
+            key={key}
+            aria-pressed={tab === key}
+            onClick={() => {
+              search('')
+              setTab(String(key))
+            }}
+          >
+            {title}
+            {n !== null && <span>{n}</span>}
+          </button>
+        ))}
+      </div>
+      {tab === 'homes' ? (
+        households.isPending ? (
+          <Working />
+        ) : households.error ? (
+          <ErrorBox error={households.error} />
+        ) : (
+          <HouseholdDesk
+            key={homes.length}
+            homes={homes}
+            links={active}
+            patient={patient}
+            selected={selected}
+            select={select}
+            onShare={share}
+            onLinks={() => setTab('links')}
+            onAdd={() => create(true)}
+          />
+        )
+      ) : (
+        <div className="family-layout">
+          <section className="panel">
+            {!patient && (
+              <div className="list-filters">
+                <label className="search-field">
+                  <Search size={16} />
+                  <input
+                    aria-label="Rechercher une famille"
+                    type="search"
+                    value={term}
+                    onChange={(e) => search(e.target.value)}
+                    placeholder="Nom, prénom, téléphone…"
+                  />
+                </label>
+              </div>
+            )}
+            {isPending ? (
+              <Working />
+            ) : error ? (
+              <ErrorBox error={error} />
+            ) : tab === 'forms' ? (
+              <Questionnaires patient={patient} links={active} term={term} />
+            ) : tab === 'offers' ? (
+              <OfferList patient={patient} term={term} />
+            ) : tab === 'links' ? (
+              shown.length ? (
+                shown.map((l) => <ActiveLink link={l} key={l.id} />)
+              ) : (
+                <Empty icon={Link2} title="Aucun lien actif">
+                  Créez un accès pour un ou plusieurs patients fictifs.
+                </Empty>
+              )
+            ) : results.length ? (
+              results.map(
+                (r) =>
+                  people.has(r.patientId) && (
+                    <RequestCard
+                      key={r.id}
+                      item={r}
+                      patient={people.get(r.patientId)!}
+                      visit={visits.find((v) => v.id === r.visitId)}
+                      visits={visits}
+                    />
+                  ),
+              )
+            ) : (
+              <Empty
+                icon={tab === 'pending' ? Inbox : History}
+                title={tab === 'pending' ? 'Aucune demande en attente' : 'Aucune demande dans cette vue'}
+              >
+                Les familles peuvent demander à déplacer ou annuler un rendez-vous, ou à être rappelées.
+              </Empty>
+            )}
+          </section>
+          <aside className="panel family-instructions">
+            <img src="/famille.webp" alt="" width="760" height="504" />
+            <div>
+              <h2>En famille</h2>
+              <button className="family-side-action" onClick={() => setTab('homes')}>
+                <i>
+                  <House size={18} />
+                </i>
+                <span>
+                  <b>Réunir les dossiers</b>
+                  <small>
+                    {homes.length
+                      ? homes.length + (homes.length === 1 ? ' foyer associé' : ' foyers associés')
+                      : 'Créer un foyer'}
+                  </small>
+                </span>
+                <ChevronRight size={16} />
+              </button>
+              {tab !== 'forms' && (
+                <button className="family-side-action" onClick={() => setTab('forms')}>
+                  <i>
+                    <ClipboardCheck size={18} />
+                  </i>
+                  <span>
+                    <b>Préparer une visite</b>
+                    <small>Questionnaire à remplir</small>
+                  </span>
+                  <ChevronRight size={16} />
+                </button>
+              )}
+              {tab !== 'links' && (
+                <button className="family-side-action" onClick={() => setTab('links')}>
+                  <i>
+                    <Link2 size={18} />
+                  </i>
+                  <span>
+                    <b>Gérer les accès</b>
+                    <small>
+                      {active.length
+                        ? active.length + (active.length > 1 ? ' liens privés' : ' lien privé')
+                        : 'Aucun lien actif'}
+                    </small>
+                  </span>
+                  <ArrowUpRight size={16} />
+                </button>
+              )}
+              <details>
+                <summary>
+                  <ShieldCheck size={16} />
+                  Comment partager un agenda ?
+                </summary>
+                <ol>
+                  <li>Choisissez les dossiers à regrouper et les noms visibles par la famille.</li>
+                  <li>Copiez le lien ou scannez son QR code avant de fermer la fenêtre.</li>
+                  <li>
+                    Les confirmations s’inscrivent dans l’agenda. L’équipe garde la main sur les
+                    déplacements et annulations.
+                  </li>
+                </ol>
+                <p>
+                  {identity.user.demoUntil
+                    ? 'Les liens expirent à la fin de cette démo.'
+                    : 'Les liens expirent après 1, 7 ou 30 jours.'}{' '}
+                  Vous pouvez les désactiver dans « Liens actifs ».
+                </p>
+              </details>
+            </div>
+          </aside>
+        </div>
+      )}
+      {creating && (
+        <HouseholdForm
+          patient={patient}
+          onSaved={(h) => {
+            select(h.id)
+            setTab('homes')
+          }}
+          onClose={() => create(false)}
+        />
+      )}
+      {sharing && <FamilyShare household={sharing} onClose={() => share(undefined)} />}
       {add && (
         <FamilyShare patient={patient} onClose={() => open(false)} onCreated={() => setTab('links')} />
       )}

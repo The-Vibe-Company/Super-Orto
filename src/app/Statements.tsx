@@ -22,11 +22,13 @@ import { Avatar, Empty, ErrorBox, Modal } from '../components/Controls'
 import { useAction, useWorkspace } from './context'
 import '../styles/statements.css'
 
-function StatementDialog({
+export function StatementDialog({
+  source,
   entries,
   onClose,
   onSelect,
 }: {
+  source?: string
   entries: Statement[]
   onClose: () => void
   onSelect: (id: string) => void
@@ -69,11 +71,18 @@ function StatementDialog({
       }
     >
       <div className="statement-detail">
-        {group && (
+        {source ? (
           <p className="warning-line">
-            Vérifiez les {entries.length} dossiers sélectionnés avant de remettre ce relevé. Aucun lien
-            familial permanent n’est créé.
+            Vérifiez les dossiers du foyer « {source} » avant de remettre ce relevé. Seuls les dossiers
+            actifs avec un devis accepté y figurent.
           </p>
+        ) : (
+          group && (
+            <p className="warning-line">
+              Vérifiez les {entries.length} dossiers sélectionnés avant de remettre ce relevé. Aucun lien
+              familial permanent n’est créé.
+            </p>
+          )
         )}
         <div className="statement-summary">
           <div>
@@ -116,7 +125,7 @@ function StatementDialog({
               <button
                 key={quote.id}
                 onClick={() => {
-                  onClose()
+                  if (!source) onClose()
                   onSelect(quote.id)
                 }}
               >

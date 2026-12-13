@@ -34,6 +34,7 @@ const choices: Shortcut[] = [
   { path: 'agenda?vue=jour&par=praticien', label: 'Par praticien', icon: CalendarCheck },
   { path: 'taches?vue=waiting', label: 'Liste d’attente', icon: AlarmClock },
   { path: 'familles/premiere-visite', label: 'Premières visites', icon: CalendarPlus2 },
+  { path: 'familles?vue=homes', label: 'Foyers et fratries', icon: UsersRound },
   { path: 'familles?vue=forms', label: 'Questionnaires', icon: ClipboardList },
   { path: 'briefing', label: 'Briefing d’équipe', icon: ClipboardList },
   { path: 'liaison', label: 'Cahier de liaison', icon: BookHeart },

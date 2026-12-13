@@ -58,6 +58,14 @@ test('Exporter le cabinet et un seul dossier, contrôler les empreintes des fich
     const names = Object.keys(all.files)
     expect(names.filter((n) => n.startsWith('pieces/patients/'))).toHaveLength(4)
     expect(names).toContain('donnees/expenses.json')
+    expect(JSON.parse(strFromU8(all.files['donnees/households.json']))).toHaveLength(1)
+    expect(JSON.parse(strFromU8(all.files['donnees/household_patients.json']))).toHaveLength(2)
+    const jade = people.find((p) => p.firstName === 'Jade')!
+    const family = await getArchive(jade.id, false)
+    expect(family.files['donnees/households.json']).toBeUndefined()
+    const attached = JSON.parse(strFromU8(family.files['donnees/household_patients.json']))
+    expect(attached).toHaveLength(1)
+    expect(attached[0].patient_id).toBe(jade.id)
     expect(names).toContain('donnees/clinic_members.json')
     const csv = strFromU8(all.files['tableurs/patients.csv'])
     const complete = reviewSheet(parseSheet(csv), [])
@@ -84,7 +92,7 @@ test('Exporter le cabinet et un seul dossier, contrôler les empreintes des fich
     expect(Object.keys(light.files).filter((n) => n.startsWith('pieces/'))).toEqual([])
     expect(JSON.parse(strFromU8(light.files['donnees/patient_files.json']))).toHaveLength(2)
     const events = await (await api.get(root + '/activity')).json()
-    expect(events.filter((e: { action: string }) => e.action.includes('Export du'))).toHaveLength(3)
+    expect(events.filter((e: { action: string }) => e.action.includes('Export du'))).toHaveLength(4)
   } finally {
     await removeTestAccount(a)
   }
