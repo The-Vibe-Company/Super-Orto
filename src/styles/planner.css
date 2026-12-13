@@ -482,3 +482,18 @@
     display: none;
   }
 }
+.cal-slot {
+  position: relative;
+}
+.cal-slot .cal-break {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: repeating-linear-gradient(130deg, #f9fafc, #f9fafc 5px, #f2f5fa 5px, #f2f5fa 6px);
+  pointer-events: none;
+}
+.cal-slot:hover .cal-break,
+.cal-slot:focus-visible .cal-break,
+.cal-slot.drag-over .cal-break {
+  opacity: 0;
+}

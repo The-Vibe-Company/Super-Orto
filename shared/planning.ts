@@ -1,3 +1,4 @@
+import { covers, periodsOn } from './hours.ts'
 import { z } from 'zod'
 import type { Cadence } from './worklist.ts'
 import { at, now, today } from './dates.ts'
@@ -137,12 +138,7 @@ export const isFree = (a: Slot, b: Slot & Pick<Visit, 'status'>) =>
     (!a.patientId || a.patientId !== b.patientId) &&
     (!a.practitionerId || a.practitionerId !== b.practitionerId))
 export function inOpeningHours(slot: Slot, s: Settings) {
-  return (
-    s.workdays.includes(at(slot.day).weekday) &&
-    slot.minute >= s.open * 60 &&
-    slot.minute + slot.length <= s.close * 60 &&
-    (!s.lunch || slot.minute >= 14 * 60 || slot.minute + slot.length <= 12 * 60)
-  )
+  return covers(periodsOn(s, slot.day), slot.minute, slot.minute + slot.length)
 }
 export type SlotFilters = {
   weekdays?: number[]
@@ -191,6 +187,7 @@ export function suggestSlots(
       continue
     const dates = count > 1 ? seriesDays(day, count, interval) : [day]
     if (dates.at(-1)! > '2100-12-31') break
+    const available = dates.map((date) => periodsOn(s, date))
     const relevant = dates.flatMap((date) => days.get(date) ?? [])
     let found = 0
     const min = Math.max(
@@ -203,7 +200,7 @@ export function suggestSlots(
       minute + slot.length <= end && found < byDay && result.length < limit;
       minute += 5
     ) {
-      if (s.lunch && minute < 14 * 60 && minute + slot.length > 12 * 60) continue
+      if (!available.every((periods) => covers(periods, minute, minute + slot.length))) continue
       const chair = chairs.find((c) => {
         if (
           filters.adjacent &&

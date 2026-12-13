@@ -1,3 +1,4 @@
+import { openMinutes, periodsOn } from './hours.ts'
 import { z } from 'zod'
 import { at, today, now, atMinute } from './dates.ts'
 import type { Settings } from './models.ts'
@@ -46,15 +47,8 @@ export function conflictsFor(c: Closure, visits: Visit[]) {
 }
 
 export function dayLoad(day: string, list: Visit[], settings: Settings, chairCount = settings.chairs) {
-  const open = settings.workdays.includes(at(day).weekday)
-  const window = (start: number, end: number) =>
-    Math.max(0, Math.min(end, settings.close * 60) - Math.max(start, settings.open * 60))
-  const duration = (start: number, end: number) =>
-    !open
-      ? 0
-      : settings.lunch
-        ? window(start, Math.min(720, end)) + window(Math.max(840, start), end)
-        : window(start, end)
+  const periods = periodsOn(settings, day)
+  const duration = (start: number, end: number) => openMinutes(periods, start, end)
   const capacity = duration(0, 1440) * chairCount
   let used = 0,
     blocked = 0,

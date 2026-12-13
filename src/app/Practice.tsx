@@ -66,6 +66,7 @@ import '../styles/studio.css'
 import '../styles/dashboard.css'
 import '../styles/patient-studio.css'
 
+const OfficeHours = lazy(() => import('./OfficeHours'))
 const Migration = lazy(() => import('./Migration'))
 
 const navigation = [
@@ -106,13 +107,15 @@ function Shell() {
   const navigate = useNavigate()
   useEffect(() => {
     document.title =
-      (location.pathname === '/app/reprise'
-        ? 'Assistant de reprise'
-        : location.pathname === '/app/briefing'
-          ? 'Briefing d’équipe'
-          : location.pathname === '/app/liaison'
-            ? 'Cahier de liaison'
-            : (navigation.find((i) => location.pathname.startsWith(i.to))?.label ?? 'Mon cabinet')) +
+      (location.pathname === '/app/horaires'
+        ? 'Horaires du cabinet'
+        : location.pathname === '/app/reprise'
+          ? 'Assistant de reprise'
+          : location.pathname === '/app/briefing'
+            ? 'Briefing d’équipe'
+            : location.pathname === '/app/liaison'
+              ? 'Cahier de liaison'
+              : (navigation.find((i) => location.pathname.startsWith(i.to))?.label ?? 'Mon cabinet')) +
       ' · Super Orto'
     window.scrollTo({ top: 0, behavior: 'instant' })
     setMobile(false)
@@ -290,6 +293,14 @@ function Shell() {
               element={<Home theme={look.theme} customize={look.customize} shortcuts={look.shortcuts} />}
             />
             <Route path="agenda" element={<Agenda />} />
+            <Route
+              path="horaires"
+              element={
+                <Suspense fallback={<Working />}>
+                  <OfficeHours />
+                </Suspense>
+              }
+            />
             <Route path="accueil" element={<WaitingRoom />} />
             <Route path="briefing" element={<Briefing />} />
             <Route path="liaison" element={<Liaison />} />

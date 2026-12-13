@@ -4,10 +4,19 @@ import { EndTrial } from './Discovery'
 import { TemplateLibrary } from './NoteTemplates'
 import { Team } from './Team'
 import '../styles/team.css'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ExampleButton } from './examples'
 import { useState, type FormEvent } from 'react'
-import { Building2, Check, LockKeyhole, LogOut, MailCheck, ShieldCheck, UserRound } from 'lucide-react'
+import {
+  Building2,
+  Clock3,
+  Check,
+  LockKeyhole,
+  LogOut,
+  MailCheck,
+  ShieldCheck,
+  UserRound,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { api, signOut, clearLocalSession } from '../lib/api'
 import { Avatar, ErrorBox, PasswordInput, Modal, Confirm } from '../components/Controls'
@@ -242,25 +251,21 @@ function ClinicSettings() {
   const { settings } = clinic
   const { busy, run, error } = useAction()
   const write = useWrite()
-  const [days, setDays] = useState(settings.workdays)
+  const [revision] = useState(clinic.version)
   function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = Object.fromEntries(new FormData(e.currentTarget))
     void run(async () => {
-      if (!days.length) throw new Error('Choisissez au moins un jour d’ouverture.')
-      if (Number(f.open) >= Number(f.close))
-        throw new Error('L’heure de fermeture doit suivre celle d’ouverture.')
+      if (revision !== clinic.version)
+        throw new Error('Les informations du cabinet ont changé. Actualisez la page avant de continuer.')
       await write('', 'PATCH', {
         name: f.name,
-        version: clinic.version,
+        version: revision,
         settings: {
+          ...settings,
           address: f.address,
           phone: f.phone,
           chairs: Number(f.chairs),
-          workdays: days,
-          open: Number(f.open),
-          close: Number(f.close),
-          lunch: !!f.lunch,
           allowCheckIn: !!f.allowCheckIn,
         },
       })
@@ -297,47 +302,12 @@ function ClinicSettings() {
                 ))}
               </select>
             </label>
-            <div className="field full">
-              Jours d’ouverture
-              <div className="days">
-                {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((day, i) => (
-                  <button
-                    type="button"
-                    aria-pressed={days.includes(i + 1)}
-                    key={day}
-                    onClick={() =>
-                      setDays(days.includes(i + 1) ? days.filter((n) => n !== i + 1) : [...days, i + 1])
-                    }
-                  >
-                    {day}
-                  </button>
-                ))}
-              </div>
+            <div className="full">
+              <Link className="btn light" to="/app/horaires">
+                <Clock3 size={16} />
+                Horaires par jour
+              </Link>
             </div>
-            <label className="field">
-              Ouverture
-              <select name="open" defaultValue={settings.open}>
-                {Array.from({ length: 13 }, (_, i) => (
-                  <option value={i + 6} key={i}>
-                    {i + 6} h
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              Fermeture
-              <select name="close" defaultValue={settings.close}>
-                {Array.from({ length: 14 }, (_, i) => (
-                  <option value={i + 9} key={i}>
-                    {i + 9} h
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="full check-line">
-              <input type="checkbox" name="lunch" defaultChecked={settings.lunch} />
-              Réserver la pause de 12 h à 14 h dans les suggestions
-            </label>
             <label className="full check-line">
               <input type="checkbox" name="allowCheckIn" defaultChecked={settings.allowCheckIn} />
               Autoriser les familles à signaler leur arrivée de 30 min avant à 20 min après le
@@ -366,6 +336,12 @@ function ClinicSettings() {
           </div>
         )}
         <h2>Équipe</h2>
+        {clinic.role !== 'owner' && (
+          <Link className="btn light sm" to="/app/horaires">
+            <Clock3 size={15} />
+            Horaires du cabinet
+          </Link>
+        )}
         {clinic.members.map((m) => (
           <div key={m.id} className="person profile-ident">
             <Avatar name={m.name} />
@@ -429,7 +405,7 @@ export function Preferences() {
         ))}
       </div>
       {tab === 'Compte' && <MyAccount />}
-      {tab === 'Cabinet' && <ClinicSettings />}
+      {tab === 'Cabinet' && <ClinicSettings key={clinic.version} />}
       {tab === 'Équipe' && <Team />}
       {tab === 'Modèles' && <TemplateLibrary />}
       {tab === 'Données' && <DataArchive />}

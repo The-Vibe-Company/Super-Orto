@@ -1,3 +1,4 @@
+import { covers, periodsOn } from '../../shared/hours'
 import { HouseholdDesk, HouseholdForm } from './Households'
 import { homeRef, type Household } from '../../shared/households'
 import { Questionnaires } from './Questionnaires'
@@ -390,14 +391,15 @@ function RequestCard({
     const t = now()
     const start = Math.max(
       clinic.settings.open * 60,
-      r.preference === 'pm' ? 840 : r.preference === 'late' ? 960 : 0,
+      r.preference === 'pm' ? 720 : r.preference === 'late' ? 960 : 0,
       target === today() ? Math.ceil((t.hour * 60 + t.minute + 1) / 5) * 5 : 0,
     )
     const end = Math.min(clinic.settings.close * 60, r.preference === 'am' ? 720 : 1320)
     const date = at(target)
     if (clinic.settings.workdays.includes(date.weekday)) {
+      const periods = periodsOn(clinic.settings, target)
       for (let minute = start; minute + v.length <= end; minute += 5) {
-        if (clinic.settings.lunch && minute < 840 && minute + v.length > 720) continue
+        if (!covers(periods, minute, minute + v.length)) continue
         if (target === v.day && v.minute === minute) continue
         const slot = { ...v, minute, day: target }
         if (visits.every((other) => other.id === v.id || isFree(slot, other))) {

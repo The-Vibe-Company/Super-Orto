@@ -1,3 +1,4 @@
+import { gaps, periodsOn } from '../../shared/hours'
 import { useAgendaOptions, DayGrouping } from './AgendaOptions'
 import '../styles/planner.css'
 import { CancellationMatch } from './Offers'
@@ -171,6 +172,7 @@ export function Agenda() {
               settings.workdays.includes(at(d).weekday) || d === day || shown.some((v) => v.day === d),
           )
           .map((d) => ({ day: d, visits: shown.filter((v) => v.day === d) }))
+  const openings = columns.map((c) => periodsOn(settings, c.day))
   const patient = (v: Visit) => v.patientId && people.get(v.patientId)
   const title = (v: Visit, mask = options.mask) => {
     const p = patient(v)
@@ -233,7 +235,11 @@ export function Agenda() {
           <p>
             {shown.filter((v) => v.patientId).length} rendez-vous{' '}
             {view === 'day' ? 'sur la journée' : view === 'month' ? 'sur le mois' : 'sur la semaine'} ·
-            Heure de Paris{options.wide ? ' · Patients fictifs uniquement' : ''}
+            Heure de Paris ·{' '}
+            <Link to="/app/horaires" className="link">
+              Horaires
+            </Link>
+            {options.wide ? ' · Patients fictifs uniquement' : ''}
           </p>
         </div>
         <div className="button-row">
@@ -461,11 +467,10 @@ export function Agenda() {
                   <div key={i} className={'cal-col' + (c.day === today() ? ' is-today' : '')}>
                     {minutes.map((m) => {
                       const code = i + '_' + m
+                      const closed = gaps(openings[i], m, m + 30)
                       const off =
-                        !settings.workdays.includes(at(c.day).weekday) ||
-                        m < settings.open * 60 ||
-                        m >= settings.close * 60 ||
-                        (settings.lunch && m >= 720 && m < 840)
+                        closed.length === 1 && closed[0].start === m && closed[0].end === m + 30
+                      const atMinute = !off && closed[0]?.start === m ? closed[0].end : m
                       return (
                         <button
                           key={m}
@@ -473,24 +478,36 @@ export function Agenda() {
                             'cal-slot' + (off ? ' off' : '') + (target === code ? ' drag-over' : '')
                           }
                           style={{ height: 30 * px }}
-                          onClick={() => open(c, m)}
+                          onClick={() => open(c, atMinute)}
                           aria-label={
                             'Réserver le ' +
                             formatDay(c.day) +
                             ' à ' +
-                            timeText(m) +
+                            timeText(atMinute) +
                             (c.chair ? ' au fauteuil ' + c.chair : c.label ? ' · ' + c.label : '')
                           }
                           onDragOver={(e) => over(e, code)}
                           onDrop={(e) => {
                             if (drag) {
                               e.preventDefault()
-                              open(c, m, true)
+                              open(c, atMinute, true)
                             }
                           }}
                         >
+                          {!off &&
+                            closed.map((segment) => (
+                              <span
+                                key={segment.start}
+                                aria-hidden="true"
+                                className="cal-break"
+                                style={{
+                                  top: (segment.start - m) * px,
+                                  height: (segment.end - segment.start) * px,
+                                }}
+                              />
+                            ))}
                           <Plus size={15} />
-                          <span>{timeText(m)}</span>
+                          <span>{timeText(atMinute)}</span>
                         </button>
                       )
                     })}

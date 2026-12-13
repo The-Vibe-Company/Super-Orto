@@ -1,3 +1,4 @@
+import { periodsOn, covers } from './hours.ts'
 import { z } from 'zod'
 import { at, today } from './dates.ts'
 import type { Preference } from './family.ts'
@@ -125,11 +126,12 @@ export function groupDays(
     if (day > '2100-12-31') break
     if (!settings.workdays.includes(date.weekday) || (search.weekday && search.weekday !== date.weekday))
       continue
+    const periods = periodsOn(settings, day)
     const list = busy.get(day) ?? []
     const earliest = day === firstDay ? Math.max(start, Math.ceil((time + 1) / 5) * 5) : start
     const options: Slot[][] = []
     for (let minute = earliest; minute + duration <= end; minute += 5) {
-      if (settings.lunch && minute < 840 && minute + duration > 720) continue
+      if (!covers(periods, minute, minute + duration)) continue
       const slots = fit(members, parallel, chairs, day, minute, list)
       if (slots) options.push(slots)
     }

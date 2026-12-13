@@ -88,7 +88,7 @@ export function SlotSearch({ value, count, interval, skipId, onChange }: Props) 
             {(
               [
                 ['Matin', settings.open * 60, 720],
-                ['Après-midi', 840, settings.close * 60],
+                ['Après-midi', 720, settings.close * 60],
                 ['Après l’école', 960, settings.close * 60],
                 ['Journée', settings.open * 60, settings.close * 60],
               ] as const

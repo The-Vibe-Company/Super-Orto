@@ -6,7 +6,8 @@ import { z } from 'zod'
 import { pool, transaction } from '../db.ts'
 import { audit, conflict, requireOwner } from '../http.ts'
 import { mailAvailable } from '../mail.ts'
-import { clinicSettingsSchema, versionSchema } from '../../shared/models.ts'
+import { displacedBy, type ScheduledItem } from '../../shared/hours.ts'
+import { clinicSettingsSchema, idSchema, versionSchema } from '../../shared/models.ts'
 
 export const accountRouter = Router()
 function deviceLabel(agent: string) {
@@ -64,7 +65,15 @@ accountRouter.get('/me', async (req, res) => {
     const created = await db.query(
       `INSERT INTO clinics (owner_id,name) VALUES ($1,$2)
       ON CONFLICT(owner_id) DO NOTHING RETURNING id`,
-      [user.id, user.demoUntil ? 'Cabinet Azur' : 'Cabinet de ' + user.name.slice(0, 85)],
+      [
+        user.id,
+        user.demoUntil
+          ? 'Cabinet Azur'
+          : /^(cabinet|centre|clinique)\b/i.test(user.name)
+            ? user.name.slice(0, 100)
+            : (/^([aeiouyhàéèêëîïôùû])/i.test(user.name) ? 'Cabinet d’' : 'Cabinet de ') +
+              user.name.slice(0, 85),
+      ],
     )
     if (created.rowCount) {
       await db.query("INSERT INTO clinic_members (clinic_id,user_id,role) VALUES ($1,$2,'owner')", [
@@ -107,14 +116,49 @@ clinicRouter.get('/', async (req, res) => {
 })
 clinicRouter.patch('/', async (req, res) => {
   requireOwner(req)
-  const { name, version, settings } = z
+  const { name, version, settings, preserve } = z
     .object({
       name: z.string().trim().min(1).max(100),
       version: versionSchema,
       settings: clinicSettingsSchema,
+      preserve: z
+        .array(z.object({ id: idSchema, version: versionSchema }).strict())
+        .max(20000)
+        .default([]),
     })
     .parse(req.body)
   await transaction(async (db) => {
+    const {
+      rows: [current],
+    } = await db.query('SELECT settings FROM clinics WHERE id=$1 AND version=$2 FOR UPDATE', [
+      req.ctx.clinicId,
+      version,
+    ])
+    if (!current) throw conflict()
+    const previous = clinicSettingsSchema.parse(current.settings)
+    const timing = (s: typeof previous) =>
+      JSON.stringify(s.week ?? [s.workdays, s.open, s.close, s.lunch])
+    if (timing(previous) !== timing(settings)) {
+      const day = today()
+      const { rows } = await db.query<ScheduledItem>(
+        `SELECT id,version,status,patient_id AS "patientId",practitioner_id AS "practitionerId",to_char(day,'YYYY-MM-DD') AS day,minute,length
+        FROM visits WHERE clinic_id=$1 AND patient_id IS NOT NULL AND day>=$2 AND status IN ('scheduled','confirmed','waiting','seated') FOR SHARE`,
+        [req.ctx.clinicId, day],
+      )
+      const affected = displacedBy(rows, previous, settings, day)
+      const confirmed = new Map(preserve.map((item) => [item.id, item.version]))
+      if (affected.length !== preserve.length || affected.some((v) => confirmed.get(v.id) !== v.version))
+        throw new HttpError(
+          409,
+          'Des rendez-vous sont concernés par les nouveaux horaires. Actualisez le planning et vérifiez les créneaux avant de valider.',
+        )
+      await audit(
+        db,
+        req.ctx,
+        'Horaires du cabinet modifiés' +
+          (affected.length ? ' · ' + affected.length + ' rendez-vous conservé(s) hors horaires' : ''),
+      )
+    }
     const update = await db.query(
       'UPDATE clinics SET name=$1,settings=$2,version=version+1 WHERE id=$3 AND version=$4',
       [name, settings, req.ctx.clinicId, version],

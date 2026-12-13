@@ -1,3 +1,4 @@
+import { periodsOn, covers } from './hours.ts'
 import { z } from 'zod'
 import { at, today } from './dates.ts'
 import { idSchema, versionSchema, type Settings } from './models.ts'
@@ -148,6 +149,7 @@ export function findOptions(
     const relevant = visits.filter((v) => v.day === day && !isSkipped(v))
     const start = Math.max(settings.open * 60, a.earliest, day === firstDay ? time + 1 : 0)
     const stop = Math.min(settings.close * 60, a.latest)
+    const periods = periodsOn(settings, day)
     let half = -1
     for (
       let minute = Math.ceil(start / 5) * 5;
@@ -155,7 +157,7 @@ export function findOptions(
       minute += 5
     ) {
       const period = minute < 720 ? 0 : 1
-      if (half === period || (settings.lunch && minute < 840 && minute + a.length > 720)) continue
+      if (half === period || !covers(periods, minute, minute + a.length)) continue
       const slot: Slot = {
         day,
         minute,

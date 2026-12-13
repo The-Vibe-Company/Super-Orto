@@ -1,3 +1,4 @@
+import { periodsOn } from './hours.ts'
 import { z } from 'zod'
 import { at, today } from './dates.ts'
 import { currentMinute, timeText } from './planning.ts'
@@ -128,19 +129,21 @@ export function offeredSlots(
   if (c.chair > s.chairs) return []
   const result: SlotDisplay[] = []
   const start = at(first)
-  const min = Math.max(s.open * 60, c.window === 'pm' ? 840 : c.window === 'late' ? 960 : 0)
+  const min = Math.max(s.open * 60, c.window === 'pm' ? 720 : c.window === 'late' ? 960 : 0)
   const max = Math.min(s.close * 60, c.window === 'am' ? 720 : 1320)
   for (let d = c.delay; d <= c.horizon; d++) {
     const date = start.plus({ days: d })
     if (!c.weekdays.includes(date.weekday) || !s.workdays.includes(date.weekday)) continue
     const day = date.toISODate()!
     const reserved = busy.filter((b) => b.day === day)
-    for (let minute = min; minute + c.length <= max; minute += 15) {
-      const end = minute + c.length
-      if (s.lunch && minute < 840 && end > 720) continue
-      if (reserved.some((v) => v.minute < end && minute < v.minute + v.length)) continue
-      result.push({ day, minute, length: c.length })
-      minute += c.length - 15
+    for (const period of periodsOn(s, day)) {
+      const startMinute = Math.max(min, period.start)
+      for (let minute = startMinute; minute + c.length <= Math.min(max, period.end); minute += 15) {
+        const end = minute + c.length
+        if (reserved.some((v) => v.minute < end && minute < v.minute + v.length)) continue
+        result.push({ day, minute, length: c.length })
+        minute += c.length - 15
+      }
     }
   }
   return result

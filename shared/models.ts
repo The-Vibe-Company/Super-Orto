@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { LastCall } from './calls.ts'
+import { weekBounds, weekSchema } from './hours.ts'
 import { today } from './dates.ts'
 
 export const roles = { owner: 'Responsable', practitioner: 'Praticien', assistant: 'Assistant' } as const
@@ -29,13 +30,15 @@ export const clinicSettingsSchema = z
   .object({
     chairs: z.number().int().min(1).max(6).default(2),
     workdays: z.array(z.number().int().min(1).max(7)).min(1).max(7).default([1, 2, 3, 4, 5]),
-    open: z.number().int().min(6).max(18).default(9),
-    close: z.number().int().min(9).max(22).default(18),
+    week: weekSchema.optional(),
+    open: z.number().int().min(6).max(21).default(9),
+    close: z.number().int().min(7).max(22).default(18),
     lunch: z.boolean().default(true),
     allowCheckIn: z.boolean().default(false),
     address: z.string().trim().max(250).default(''),
     phone: z.string().trim().max(35).default(''),
   })
+  .transform((data) => (data.week ? { ...data, ...weekBounds(data.week), lunch: false } : data))
   .refine((data) => data.close > data.open, { message: 'Vérifiez les horaires du cabinet.' })
 export type Settings = z.output<typeof clinicSettingsSchema>
 export const stages = {

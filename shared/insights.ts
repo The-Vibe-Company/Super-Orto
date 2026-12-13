@@ -1,3 +1,4 @@
+import { openMinutes, periodsOn, weekdayPeriods } from './hours.ts'
 import { at, formatDay, today } from './dates.ts'
 import { type Ledger, net } from './finance.ts'
 import { isSkipped, type Visit } from './planning.ts'
@@ -19,11 +20,12 @@ export const shiftPeriod = ({ from, to }: Period, d: number): Period => ({
 })
 export const periodLabel = ({ from, to }: Period) =>
   from === to ? formatDay(from) : formatDay(from, 'dd LLL yyyy') + ' – ' + formatDay(to, 'dd LLL yyyy')
-export function minutesOpen(settings: Settings, start: number, end: number) {
-  const first = Math.max(settings.open * 60, start),
-    last = Math.min(settings.close * 60, end)
-  const lunch = settings.lunch ? Math.max(0, Math.min(last, 840) - Math.max(first, 720)) : 0
-  return Math.max(0, last - first - lunch)
+export function minutesOpen(settings: Settings, start: number, end: number, day?: string) {
+  return openMinutes(
+    day ? periodsOn(settings, day) : weekdayPeriods(settings, settings.workdays[0]),
+    start,
+    end,
+  )
 }
 export const ratio = (part: number, total: number) =>
   total > 0 ? Math.round((part * 100) / total) : null
@@ -86,9 +88,10 @@ export function activity(
     current = current.plus({ days: 1 })
   }
   const byDay = new Map(days.map((d) => [d.from, d]))
+  const capacity = [...open].reduce((sum, day) => sum + minutesOpen(settings, 0, 1440, day), 0)
   const chairs = Array.from({ length: settings.chairs }, (_, index) => ({
     chair: index + 1,
-    available: minutesOpen(settings, 0, 1440) * open.size,
+    available: capacity,
     booked: 0,
     blocked: 0,
   }))
@@ -109,7 +112,8 @@ export function activity(
   for (const v of visitsInPeriod) {
     if (isSkipped(v)) continue
     const chair = chairs[v.chair - 1]
-    const within = chair && open.has(v.day) ? minutesOpen(settings, v.minute, v.minute + v.length) : 0
+    const within =
+      chair && open.has(v.day) ? minutesOpen(settings, v.minute, v.minute + v.length, v.day) : 0
     if (!v.patientId) {
       if (chair) {
         chair.available -= within
