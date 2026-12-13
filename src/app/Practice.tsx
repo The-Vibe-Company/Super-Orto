@@ -26,8 +26,6 @@ import {
   ClipboardCheck,
   FileCheck2,
   Wallet,
-  CalendarPlus,
-  ListPlus,
   Building2,
   ChevronsUpDown,
   CircleHelp,
@@ -38,21 +36,11 @@ import {
   Menu,
   Search,
   Settings,
-  UserPlus,
   UsersRound,
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import {
-  matchesPatient,
-  patientName,
-  reference,
-  roles,
-  type Clinic,
-  type Identity,
-  type PatientSummary,
-} from '../../shared/models'
-import { formatDay } from '../../shared/dates'
+import { roles, type Clinic, type Identity, type PatientSummary } from '../../shared/models'
 import { api, ApiError, queries, signOut, leavingSession } from '../lib/api'
 import { Brand } from '../components/Brand'
 import { Avatar, Empty, ErrorBox, Modal, Working } from '../components/Controls'
@@ -63,8 +51,8 @@ import { PatientPage } from './PatientPage'
 import { Preferences } from './Preferences'
 import { Agenda } from './Agenda'
 import { Home, WaitingRoom } from './Home'
-import { TaskForm, Tasks } from './Tasks'
-import { VisitForm } from './Visits'
+import { Tasks } from './Tasks'
+import { QuickFind } from './QuickFind'
 import { useInvitations } from './Team'
 import { useTasks, useVisits } from './usePlanning'
 import { today } from '../../shared/dates'
@@ -89,101 +77,6 @@ const navigation = [
   { icon: ChartNoAxesCombined, label: 'Activité', to: '/app/activite' },
   { icon: Settings, label: 'Paramètres', to: '/app/parametres' },
 ]
-
-function QuickFind({ onClose, onAdd }: { onClose: () => void; onAdd: (type: string) => void }) {
-  const { patients, newPatient } = useWorkspace()
-  const [text, setText] = useState('')
-  const [index, setIndex] = useState(0)
-  const navigate = useNavigate()
-  const found = patients
-    .filter((p) => matchesPatient(p, text) && (!p.archivedAt || text.trim()))
-    .slice(0, 7)
-  const actions = [
-    { label: 'Nouveau patient', icon: UserPlus, go: newPatient },
-    { label: 'Nouveau rendez-vous', icon: CalendarPlus, go: () => onAdd('visit') },
-    { label: 'Cahier de liaison', icon: MessagesSquare, go: () => navigate('/app/liaison') },
-    { label: 'Nouvelle tâche', icon: ListPlus, go: () => onAdd('task') },
-    {
-      label: 'Premières visites en ligne',
-      icon: CalendarPlus,
-      go: () => navigate('/app/familles/premiere-visite'),
-    },
-    ...navigation.map((n) => ({ ...n, go: () => navigate(n.to) })),
-  ].filter((a) => !text || a.label.toLowerCase().includes(text.toLowerCase()))
-  const choices = [
-    ...found.map((p) => ({
-      label: patientName(p),
-      icon: UsersRound,
-      go: () => navigate('/app/patients/' + p.id),
-    })),
-    ...actions,
-  ]
-  function go(i: number) {
-    if (choices[i]) {
-      onClose()
-      choices[i].go()
-    }
-  }
-  return (
-    <Modal title="Recherche rapide" onClose={onClose} icon={Search}>
-      <input
-        data-focus
-        placeholder="Nom, téléphone, dossier ou action…"
-        aria-label="Recherche rapide"
-        value={text}
-        onChange={(e) => {
-          setIndex(0)
-          setText(e.target.value)
-        }}
-        onKeyDown={(e) => {
-          if (!choices.length) return
-          if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
-            e.preventDefault()
-            const n = (index + (e.key === 'ArrowDown' ? 1 : -1) + choices.length) % choices.length
-            setIndex(n)
-            document.getElementById('choice-' + n)?.scrollIntoView({ block: 'nearest' })
-          }
-          if (e.key === 'Enter') {
-            e.preventDefault()
-            go(index)
-          }
-        }}
-      />
-      <div className="quick-results">
-        {!choices.length && <p className="hint">Aucun résultat pour cette recherche.</p>}
-        {choices.map(({ label, icon: Icon }, i) => {
-          const p = found[i]
-          return (
-            <button
-              id={'choice-' + i}
-              key={i}
-              className={index === i ? 'on' : ''}
-              onClick={() => go(i)}
-              onPointerMove={() => setIndex(i)}
-            >
-              {p ? (
-                <Avatar name={label} portrait={p.portrait} color={p.number} size={33} />
-              ) : (
-                <Icon size={18} />
-              )}
-              <span>
-                {label}
-                {p && (
-                  <small>
-                    {reference(p.number)}
-                    {p.birthDate && ' · ' + formatDay(p.birthDate)}
-                    {p.archivedAt ? ' · Archivé' : ''}
-                  </small>
-                )}
-              </span>
-              {i === index && <ArrowRight size={16} />}
-            </button>
-          )
-        })}
-      </div>
-    </Modal>
-  )
-}
 
 function Shell() {
   const { identity, clinic, openSearch } = useWorkspace()
@@ -481,7 +374,6 @@ function Shell() {
 }
 function Cabinet({ identity, id }: { identity: Identity; id: string }) {
   const url = '/clinics/' + id
-  const [add, setAdd] = useState('')
   const [search, setSearch] = useState(false),
     [create, setCreate] = useState(false)
   const navigate = useNavigate()
@@ -530,9 +422,7 @@ function Cabinet({ identity, id }: { identity: Identity; id: string }) {
       }}
     >
       <Shell />
-      {search && <QuickFind onAdd={setAdd} onClose={() => setSearch(false)} />}
-      {add === 'visit' && <VisitForm draft={{}} onClose={() => setAdd('')} />}
-      {add === 'task' && <TaskForm draft={{}} onClose={() => setAdd('')} />}
+      {search && <QuickFind navigation={navigation} onClose={() => setSearch(false)} />}
       {create && (
         <PatientForm
           onClose={() => setCreate(false)}
