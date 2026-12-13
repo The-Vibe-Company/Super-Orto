@@ -9,7 +9,7 @@ import { Confirm, ErrorBox, Modal, Working } from '../components/Controls'
 import { useAction, useLiveResource, useWorkspace, useWrite } from './context'
 import '../styles/reception.css'
 
-export function CallTicket({ visit: v }: { visit: Visit }) {
+export function CallTicket({ visit: v, blocked = false }: { visit: Visit; blocked?: boolean }) {
   const write = useWrite()
   const { run, error, busy } = useAction()
   if (v.status !== 'waiting' || !v.ticket) return null
@@ -42,7 +42,12 @@ export function CallTicket({ visit: v }: { visit: Visit }) {
               <X size={15} />
             </button>
           )}
-          <button className="btn light sm" type="button" disabled={busy} onClick={() => call(true)}>
+          <button
+            className="btn light sm"
+            type="button"
+            disabled={busy || blocked}
+            onClick={() => call(true)}
+          >
             <BellRing size={14} />
             {active ? 'Rappeler' : 'Appeler'}
           </button>

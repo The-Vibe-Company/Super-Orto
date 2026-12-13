@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from 'react'
 import { useLiveResource, useWorkspace } from './context'
-import { type Task, type Visit } from '../../shared/planning'
+import { isSkipped, type Task, type Visit } from '../../shared/planning'
 import { now } from '../../shared/dates'
 
 const noVisits: Visit[] = [],
@@ -27,4 +27,32 @@ export function useNow() {
     }
   }, [])
   return date
+}
+
+export function useToday() {
+  const stamp = useNow(),
+    day = stamp.toISODate()!
+  const { visits, people, error, isPending } = useVisits()
+  const dayVisits = visits.filter((v) => v.patientId && v.day === day)
+  const list = dayVisits.filter((v) => !isSkipped(v))
+  const done = list.filter((v) => v.status === 'done')
+  const waiting = list
+    .filter((v) => v.status === 'waiting')
+    .sort((a, b) => (a.arrivedAt || '').localeCompare(b.arrivedAt || ''))
+  const seated = list.filter((v) => v.status === 'seated')
+  const expected = list.filter((v) => ['scheduled', 'confirmed'].includes(v.status))
+  return {
+    stamp,
+    day,
+    visits,
+    people,
+    error,
+    isPending,
+    dayVisits,
+    list,
+    done,
+    waiting,
+    seated,
+    expected,
+  }
 }

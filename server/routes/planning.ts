@@ -1,4 +1,4 @@
-import { callSeconds } from '../../shared/reception.ts'
+import { callSeconds, callActive } from '../../shared/reception.ts'
 import { taskRefSchema, type TaskRef } from '../../shared/offers.ts'
 import { Router } from 'express'
 import { z } from 'zod'
@@ -329,4 +329,52 @@ planningRouter.delete('/tasks/:id', async (req, res) => {
     await audit(db, req.ctx, 'Tâche supprimée', rows[0].patient_id)
   })
   res.json({ ok: true })
+})
+
+planningRouter.patch('/visits/:id/chair', async (req, res) => {
+  const id = idSchema.parse(req.params.id)
+  const { chair, version } = z
+    .object({ chair: z.number().int().min(1).max(6), version: versionSchema })
+    .strict()
+    .parse(req.body)
+  const { clinicId } = req.ctx
+  const result = await transaction(async (db) => {
+    const settings = await scheduleLock(db, clinicId)
+    const {
+      rows: [current],
+    } = await db.query<Visit>(
+      'SELECT ' + fields + ' FROM visits WHERE clinic_id=$1 AND id=$2 FOR UPDATE',
+      [clinicId, id],
+    )
+    if (!current) throw absent()
+    if (
+      current.version !== version ||
+      current.day !== today() ||
+      !current.patientId ||
+      current.status !== 'waiting'
+    )
+      throw conflict()
+    if (chair === current.chair || chair > settings.chairs)
+      throw new HttpError(422, 'Choisissez un autre fauteuil du cabinet.')
+    if (callActive(current.calledAt))
+      throw new HttpError(409, 'Retirez l’appel avant de changer de fauteuil.')
+    await activePatient(db, clinicId, current.patientId)
+    await assertFree(db, clinicId, { ...current, chair }, id)
+    const {
+      rows: [next],
+    } = await db.query(
+      'UPDATE visits SET chair=$3,version=version+1,called_at=NULL,updated_at=now() WHERE clinic_id=$1 AND id=$2 RETURNING ' +
+        fields,
+      [clinicId, id, chair],
+    )
+    await assertChairReady(db, clinicId, id)
+    await audit(
+      db,
+      req.ctx,
+      'Réaffectation en salle d’attente · Fauteuil ' + current.chair + ' vers ' + chair,
+      current.patientId,
+    )
+    return next
+  })
+  res.json(result)
 })
