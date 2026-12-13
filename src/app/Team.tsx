@@ -338,6 +338,9 @@ export function Team() {
   const [add, setAdd] = useState(false)
   return (
     <div className="stack">
+      <Link className="link inline-icon" to="/app/liaison">
+        Cahier de liaison <ArrowRight size={15} />
+      </Link>
       {inbox.data?.map((i) => (
         <section className="panel pad" key={i.id}>
           <h2>

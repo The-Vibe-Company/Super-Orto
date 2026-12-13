@@ -1,3 +1,4 @@
+import { insertDiscussion } from './liaison.ts'
 import { makeEnvelope } from './letters.ts'
 import { contactSchema, lookup } from '../../shared/directory.ts'
 import { insertContact } from './directory.ts'
@@ -286,6 +287,27 @@ export async function insertExamples(db: PoolClient, ctx: Context) {
       [clinicId, patient.id, contactId, state, info, ctx.user.name],
     )
   }
+  await insertDiscussion(
+    db,
+    ctx,
+    {
+      subject: 'Préparer le prochain passage',
+      body: 'Pense-bête pour l’accueil · vérifier les coordonnées du responsable et préparer la liste des prochains rendez-vous.',
+      patientId: people[0].id,
+      targetId: ctx.user.id,
+      clinical: false,
+      urgent: false,
+    },
+    true,
+  )
+  await insertDiscussion(db, ctx, {
+    subject: 'Photos de suivi',
+    body: 'Les deux modèles de démonstration sont disponibles dans Documents. Ouvrir le comparateur lors de la prochaine séance.',
+    patientId: people[6].id,
+    targetId: null,
+    clinical: true,
+    urgent: false,
+  })
   for (const [index, state] of [
     [0, 'approved'],
     [2, 'prepare'],

@@ -1,3 +1,4 @@
+import { Liaison, LiaisonButton } from './Liaison'
 import { Sync } from './Sync'
 import { Letters } from './Letters'
 import { Directory } from './Directory'
@@ -96,6 +97,7 @@ function QuickFind({ onClose, onAdd }: { onClose: () => void; onAdd: (type: stri
   const actions = [
     { label: 'Nouveau patient', icon: UserPlus, go: newPatient },
     { label: 'Nouveau rendez-vous', icon: CalendarPlus, go: () => onAdd('visit') },
+    { label: 'Cahier de liaison', icon: MessagesSquare, go: () => navigate('/app/liaison') },
     { label: 'Nouvelle tâche', icon: ListPlus, go: () => onAdd('task') },
     {
       label: 'Premières visites en ligne',
@@ -196,7 +198,9 @@ function Shell() {
   const navigate = useNavigate()
   useEffect(() => {
     document.title =
-      (navigation.find((i) => location.pathname.startsWith(i.to))?.label ?? 'Mon cabinet') +
+      (location.pathname === '/app/liaison'
+        ? 'Cahier de liaison'
+        : (navigation.find((i) => location.pathname.startsWith(i.to))?.label ?? 'Mon cabinet')) +
       ' · Super Orto'
     window.scrollTo({ top: 0, behavior: 'instant' })
     setMobile(false)
@@ -295,6 +299,7 @@ function Shell() {
           </button>
           <div className="tool-end">
             <Sync />
+            <LiaisonButton />
             {!!invites.data?.length && (
               <Link
                 className="btn light sm"
@@ -325,6 +330,7 @@ function Shell() {
             <Route path="aujourdhui" element={<Home tour={tour} />} />
             <Route path="agenda" element={<Agenda />} />
             <Route path="accueil" element={<WaitingRoom />} />
+            <Route path="liaison" element={<Liaison />} />
             <Route path="taches" element={<Tasks />} />
             <Route path="familles" element={<Families />} />
             <Route path="familles/premiere-visite" element={<OnlineBookings />} />

@@ -1,3 +1,4 @@
+import { liaisonRouter } from './routes/liaison.ts'
 import { liveRouter, listenForActivity, stopActivity } from './live.ts'
 import { letterRouter } from './routes/letters.ts'
 import { directoryRouter } from './routes/directory.ts'
@@ -91,6 +92,7 @@ app.use(
   receptionRouter,
   directoryRouter,
   letterRouter,
+  liaisonRouter,
   examplesRouter,
 )
 app.use('/api', (_req, res) => {

@@ -70,6 +70,24 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
       ).status(),
     ).toBe(403)
     const who = (await (await guest.api.get('/api/me')).json()).user.id
+    const discussions = root + '/discussions'
+    const team = { subject: 'Passation', body: 'Préparer le planning', urgent: true, targetId: who }
+    const internal = { subject: 'Interne', body: 'Message réservé', clinical: true }
+    const shared = await (await api.post(discussions, { data: team })).json()
+    const privateNote = await (await api.post(discussions, { data: internal })).json()
+    expect(shared.id).toBeTruthy()
+    expect(privateNote.id).toBeTruthy()
+    expect((await guest.api.get(discussions + '/' + privateNote.id)).status()).toBe(404)
+    expect((await guest.api.post(discussions, { data: internal })).status()).toBe(403)
+    expect(await (await guest.api.get(discussions + '/count')).json()).toEqual({ unread: 1, urgent: 1 })
+    const link = discussions + '/' + shared.id
+    expect((await guest.api.post(link + '/read', { data: { through: 1 } })).status()).toBe(204)
+    expect(await (await guest.api.get(discussions + '/count')).json()).toEqual({ unread: 0, urgent: 0 })
+    expect((await guest.api.post(link + '/replies', { data: { body: 'C’est fait' } })).status()).toBe(
+      204,
+    )
+    expect(await (await api.get(discussions + '/count')).json()).toEqual({ unread: 1, urgent: 1 })
+    expect((await (await api.get(link)).json()).messages).toHaveLength(2)
     expect(
       (
         await api.patch(root + '/members', {
@@ -77,6 +95,7 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
         })
       ).status(),
     ).toBe(200)
+    expect((await guest.api.get(discussions + '/' + privateNote.id)).status()).toBe(200)
     expect((await (await guest.api.get(dossier)).json()).patient.plan).toBe(profile.plan)
     expect((await guest.api.get(root + '/expenses')).status()).toBe(403)
     expect((await guest.api.post(root + '/expenses', { data: {} })).status()).toBe(403)
