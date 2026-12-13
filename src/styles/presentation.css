@@ -939,7 +939,7 @@ dialog.consultation-deck {
     margin: 6px 0;
   }
   .screen-pictures .compare-slider {
-    height: calc(100dvh - 210px);
+    height: calc(100dvh - 224px);
   }
   .screen-pictures .compare-pair img {
     height: calc(100dvh - 215px);

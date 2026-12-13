@@ -450,6 +450,22 @@ const book: Guide[] = [
     story: 'consultation',
   },
   {
+    id: 'expliquer',
+    title: 'Entourer un détail en consultation',
+    area: 'Photos et 3D',
+    tags: 'expliquer crayon tracé temporaire pointer pointeur cercle dessiner vue image effacer présentation au fauteuil modèle 3d',
+    access: 'clinical',
+    steps: [
+      'Préparez une présentation avec des images ou un modèle 3D. Cadrez la vue, puis choisissez « Expliquer » ou le crayon en haut de l’écran.',
+      'Déplacez le pointeur pour éclairer un détail. Avec le crayon, dessinez à main levée. Avec le cercle, touchez le centre puis faites glisser le doigt pour choisir sa taille.',
+      'Utilisez les flèches d’annulation et de rétablissement pour corriger les tracés. Fermez les outils pour retrouver la rotation ou le curseur de comparaison.',
+    ],
+    tip: 'Les tracés sont temporaires. Fermer les outils, changer de vue ou masquer la présentation les efface. Pour conserver un dessin, utilisez plutôt « Annoter » dans Documents.',
+    to: '/app/patients/:id?vue=presentation',
+    cta: 'Préparer une présentation',
+    story: 'consultation',
+  },
+  {
     id: 'briefing',
     title: 'Faire le point avant les séances',
     area: 'Équipe',

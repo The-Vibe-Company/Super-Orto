@@ -80,7 +80,10 @@ test('Si un compte est connecté, la consultation de la vitrine ne modifie aucun
     await expect(page.locator('.screen-progress')).toBeVisible()
     await button(page, 'Masquer la présentation').click()
     await page.getByRole('link', { name: 'Préparer ma consultation' }).click()
-    await expect(page.getByText('Vous êtes déjà connecté', { exact: false })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'Vous êtes déjà connecté.', exact: true }),
+    ).toBeVisible()
+    await expect(button(page, 'Retrouver mon cabinet')).toBeVisible()
     expect(await (await page.request.get(account.root + '/patients')).json()).toEqual([])
   } finally {
     await removeTestAccount(account)

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Box, Camera, Hand, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react'
 import type { createScene, Direction, Finish } from '../model/scene'
 import { ErrorBox, Working } from './Controls'
@@ -25,7 +25,17 @@ const units = [
   'Deuxième molaire',
 ]
 type Controller = ReturnType<typeof createScene>
-export function ModelView({ url, embedded = false }: { url?: string; embedded?: boolean }) {
+export function ModelView({
+  url,
+  embedded = false,
+  overlay,
+  onReady,
+}: {
+  url?: string
+  embedded?: boolean
+  overlay?: ReactNode
+  onReady?: (ready: boolean) => void
+}) {
   const host = useRef<HTMLDivElement>(null)
   const controller = useRef<Controller | null>(null)
   const [error, setError] = useState('')
@@ -86,10 +96,17 @@ export function ModelView({ url, embedded = false }: { url?: string; embedded?: 
     controller.current?.material(value)
   }
   const ready = count > 0 && !error
+  const locked = !!overlay
+  useLayoutEffect(() => {
+    if (locked) play(false)
+  }, [locked])
+  useEffect(() => {
+    onReady?.(ready)
+  }, [ready, onReady])
   return (
     <section className={'model-view' + (embedded ? ' embedded' : '')} aria-label="Explorateur 3D">
       <div className="model-scene">
-        <div ref={host} className="model-render" />
+        <div ref={host} inert={locked} className="model-render" />
         {error ? (
           <div className="model-loading">
             <ErrorBox error={error} />
@@ -121,7 +138,7 @@ export function ModelView({ url, embedded = false }: { url?: string; embedded?: 
                   ? 'Dent ' + selected + ' · ' + units[selected % 10]
                   : 'Arcade de démonstration'}
             </div>
-            <div className="model-zoom">
+            <div className="model-zoom" inert={locked}>
               <button
                 title="Zoom avant"
                 aria-label="Zoom avant 3D"
@@ -147,7 +164,12 @@ export function ModelView({ url, embedded = false }: { url?: string; embedded?: 
                 <RotateCcw size={17} />
               </button>
             </div>
-            <button className="model-spin" aria-pressed={playing} onClick={() => play(!playing)}>
+            <button
+              disabled={locked}
+              className="model-spin"
+              aria-pressed={playing}
+              onClick={() => play(!playing)}
+            >
               {playing ? <Pause size={15} /> : <Play size={15} />}
               {playing ? 'Pause' : 'Rotation'}
             </button>
@@ -161,11 +183,12 @@ export function ModelView({ url, embedded = false }: { url?: string; embedded?: 
                 <Camera size={18} />
               </button>
             )}
+            {overlay}
           </>
         )}
       </div>
       {ready && (
-        <div className="model-access">
+        <div className="model-access" inert={locked}>
           <div className="model-views">
             {(Object.keys(views) as Direction[]).map((d) => (
               <button key={d} onClick={() => orient(d)}>
@@ -200,9 +223,11 @@ export function ModelView({ url, embedded = false }: { url?: string; embedded?: 
         <div className="model-notice">
           <span>
             <Hand size={14} />
-            {embedded && !url
-              ? 'Faites glisser le modèle ou sélectionnez une dent.'
-              : 'Glissez pour tourner · Pincez ou utilisez la molette pour zoomer'}
+            {locked
+              ? 'Fermez les outils pour manipuler le modèle.'
+              : embedded && !url
+                ? 'Faites glisser le modèle ou sélectionnez une dent.'
+                : 'Glissez pour tourner · Pincez ou utilisez la molette pour zoomer'}
           </span>
           {!embedded && <span>{count.toLocaleString('fr-FR')} triangles</span>}
           {!embedded && !url && (

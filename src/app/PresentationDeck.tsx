@@ -1,4 +1,11 @@
-import { useState, useLayoutEffect, useRef, type TouchEvent, type KeyboardEvent } from 'react'
+import {
+  useState,
+  useLayoutEffect,
+  useRef,
+  type TouchEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 import { createPortal } from 'react-dom'
 import {
   ArrowLeft,
@@ -14,6 +21,7 @@ import {
   Minimize,
   Pause,
   Play,
+  PencilLine,
   Route,
   X,
 } from 'lucide-react'
@@ -29,6 +37,7 @@ import {
 } from '../lib/consultation'
 import { ComparePhotos, type Picture } from '../components/ComparePhotos'
 import { Mark } from '../components/Brand'
+import { Explain } from './Explain'
 import { ModelView } from '../components/ModelView'
 import '../styles/presentation.css'
 
@@ -119,7 +128,7 @@ function ProgressView({ profile: p }: { profile: ProgressCard }) {
   )
 }
 
-function PhotoView({ photos }: { photos: DisplayPhoto[] }) {
+function PhotoView({ photos, overlay }: { photos: DisplayPhoto[]; overlay?: ReactNode }) {
   const [pictures, show] = useState<Picture[]>([])
   useLayoutEffect(() => {
     const blobs: string[] = []
@@ -148,22 +157,33 @@ function PhotoView({ photos }: { photos: DisplayPhoto[] }) {
         )}
       </h2>
       {pictures.length === 2 ? (
-        <ComparePhotos a={pictures[0]} b={pictures[1]} initial="slider" />
+        <ComparePhotos a={pictures[0]} b={pictures[1]} initial="slider" overlay={overlay} />
       ) : pictures.length === 1 ? (
         <figure>
-          <img alt={pictures[0].caption} src={pictures[0].src} />
+          <div className="explain-single">
+            <img alt={pictures[0].caption} src={pictures[0].src} />
+            {overlay}
+          </div>
           <figcaption>{pictures[0].caption}</figcaption>
         </figure>
       ) : null}
     </section>
   )
 }
-function Content({ slide }: { slide: Slide }) {
+function Content({
+  slide,
+  overlay,
+  modelReady,
+}: {
+  slide: Slide
+  overlay?: ReactNode
+  modelReady: (ready: boolean) => void
+}) {
   switch (slide.kind) {
     case 'progress':
       return <ProgressView profile={slide.profile} />
     case 'pictures':
-      return <PhotoView photos={slide.photos} />
+      return <PhotoView photos={slide.photos} overlay={overlay} />
     case 'model':
       return (
         <section className="screen-model">
@@ -179,7 +199,7 @@ function Content({ slide }: { slide: Slide }) {
             )}
           </h2>
           <p>{slide.src ? 'Modèle du dossier' : 'Exemple pédagogique · Arcade générique'}</p>
-          <ModelView embedded url={slide.src} />
+          <ModelView embedded url={slide.src} overlay={overlay} onReady={modelReady} />
         </section>
       )
     case 'next':
@@ -237,6 +257,9 @@ export function PresentationDeck({
 }) {
   const { slides, greeting } = meeting
   const [index, show] = useState(0)
+  const [dock, attach] = useState<HTMLDivElement | null>(null)
+  const [explaining, explain] = useState(false)
+  const [ready, modelReady] = useState(false)
   const [pause, hide] = useState(false)
   const [full, expand] = useState(!!document.fullscreenElement)
   const [error, warn] = useState(false)
@@ -246,6 +269,12 @@ export function PresentationDeck({
   const origin = useRef<{ x: number; y: number } | null>(null)
   const hidden = pause || outdated
   const current = slides[index]
+  const canExplain = current.kind === 'pictures' || (current.kind === 'model' && ready)
+  const marking = canExplain && explaining && !hidden
+  useLayoutEffect(() => {
+    if (!canExplain || hidden) explain(false)
+    if (hidden) modelReady(false)
+  }, [hidden, canExplain])
   const last = index === slides.length - 1
   const photos = slides.filter((s) => s.kind === 'pictures')
   function name(s: Slide) {
@@ -297,7 +326,12 @@ export function PresentationDeck({
     }
   }
   function change(n: number) {
-    show(Math.min(slides.length - 1, Math.max(0, n)))
+    const next = Math.min(slides.length - 1, Math.max(0, n))
+    if (next !== index) {
+      explain(false)
+      modelReady(false)
+      show(next)
+    }
   }
   function keyboard(e: KeyboardEvent<HTMLDialogElement>) {
     if (
@@ -322,6 +356,7 @@ export function PresentationDeck({
   function begin(e: TouchEvent) {
     origin.current = null
     if (
+      marking ||
       e.touches.length !== 1 ||
       (e.target as HTMLElement).closest('.comparison,.model-view,button,input')
     )
@@ -389,10 +424,25 @@ export function PresentationDeck({
             <div className="deck-identity">
               <Mark />
               <b>Super Orto</b>
-              <span>{greeting || 'En consultation'}</span>
+              <span>{marking ? 'Tracés temporaires' : greeting || 'En consultation'}</span>
             </div>
             <div className="deck-actions">
               {error && <span role="status">Plein écran indisponible</span>}
+              {canExplain && (
+                <button
+                  type="button"
+                  className={'deck-explain ' + (marking ? 'deck-light' : 'deck-glass')}
+                  aria-label={marking ? 'Fermer les outils temporaires' : 'Expliquer sur la vue'}
+                  aria-pressed={marking}
+                  title={
+                    marking ? 'Fermer les outils et effacer les tracés' : 'Pointeur et dessin temporaire'
+                  }
+                  onClick={() => explain(!marking)}
+                >
+                  {marking ? <Check size={18} /> : <PencilLine size={17} />}
+                  <span>{marking ? 'Fermer les outils' : 'Expliquer'}</span>
+                </button>
+              )}
               {document.fullscreenEnabled && (
                 <button
                   type="button"
@@ -426,36 +476,48 @@ export function PresentationDeck({
               </button>
             </div>
           </header>
-          <div className="deck-viewport" onTouchStart={begin} onTouchEnd={finish} ref={viewport}>
+          <div
+            className={'deck-viewport' + (marking ? ' marking' : '')}
+            onTouchStart={begin}
+            onTouchEnd={finish}
+            ref={viewport}
+          >
             <div key={index} className="deck-page">
-              <Content slide={current} />
+              <Content
+                slide={current}
+                overlay={marking && dock ? <Explain dock={dock} /> : undefined}
+                modelReady={modelReady}
+              />
             </div>
           </div>
-          <footer className="deck-footer">
+          <footer className={'deck-footer' + (marking ? ' explaining' : '')}>
             <span className="deck-counter" role="status" aria-atomic="true">
               <b>{two(index + 1)}</b>
               <span> / </span>
               {two(slides.length)}
               <span className="sr-only"> · {name(current)}</span>
             </span>
-            <nav aria-label="Vues de la présentation">
-              {slides.map((slide, i) => {
-                const Icon = sections[slide.kind].icon
-                return (
-                  <button
-                    type="button"
-                    key={i}
-                    aria-label={name(slide)}
-                    aria-current={index === i ? 'step' : undefined}
-                    title={name(slide)}
-                    onClick={() => change(i)}
-                  >
-                    <Icon size={16} />
-                    <span>{name(slide)}</span>
-                  </button>
-                )
-              })}
-            </nav>
+            {marking && <div className="explain-dock" ref={attach} />}
+            {!marking && (
+              <nav aria-label="Vues de la présentation">
+                {slides.map((slide, i) => {
+                  const Icon = sections[slide.kind].icon
+                  return (
+                    <button
+                      type="button"
+                      key={i}
+                      aria-label={name(slide)}
+                      aria-current={index === i ? 'step' : undefined}
+                      title={name(slide)}
+                      onClick={() => change(i)}
+                    >
+                      <Icon size={16} />
+                      <span>{name(slide)}</span>
+                    </button>
+                  )
+                })}
+              </nav>
+            )}
             <div className="deck-arrows">
               {slides.length > 1 && (
                 <button
