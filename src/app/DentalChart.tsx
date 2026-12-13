@@ -1,10 +1,19 @@
-import { useId, useMemo, useState, type CSSProperties, type FormEvent } from 'react'
-import { Check, ChevronRight, History, MousePointerClick, ScanLine, X } from 'lucide-react'
+import { useId, useMemo, useState, useRef, type CSSProperties, type FormEvent } from 'react'
+import { Box, Check, ChevronRight, History, MousePointerClick, ScanLine, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { markKeys, marks, toothMap, type ChartEntry, type Marking } from '../../shared/clinical'
+import {
+  markKeys,
+  marks,
+  toothMap,
+  toothNumbers,
+  type ChartEntry,
+  type Marking,
+} from '../../shared/clinical'
 import { formatDay } from '../../shared/dates'
 import { ErrorBox, Working } from '../components/Controls'
-import { useAction, useResource, useWrite } from './context'
+import { useAction, useResource, useSectionView, useWrite } from './context'
+import { Chart3D } from '../odontogram/Chart3D'
+import { ChartChanges, ChartHistory } from './ChartHistory'
 
 const adult = [
   [26, 61, 8, 1.02],
@@ -34,12 +43,6 @@ function position(n: number) {
   const angle = top === 1 ? side * degrees : 180 - side * degrees
   const rad = (angle * Math.PI) / 180
   return { x, y, angle, scale, lx: Math.sin(rad) * 41 * scale, ly: -Math.cos(rad) * 41 * scale }
-}
-function numbers(temporary: boolean) {
-  const size = temporary ? 5 : 8
-  const row = (q: number) =>
-    Array.from({ length: size }, (_, i) => (q + (temporary ? 4 : 0)) * 10 + i + 1)
-  return [...row(1).reverse(), ...row(2), ...row(4).reverse(), ...row(3)]
 }
 const silhouettes = [
   'M6 17 Q5 11 11 10 Q24 6 39 10 Q45 11 44 17 Q43 30 36 37 Q25 44 14 37 Q7 30 6 17Z',
@@ -120,28 +123,63 @@ function Tooth({
     </button>
   )
 }
+type Reading = { index: number; temporary: boolean; selected: number[] }
 export function DentalChart({ patientId, archived }: { patientId: string; archived: boolean }) {
   const path = '/patients/' + patientId + '/chart'
   const { data: entries = [], isPending, error: network, refetch } = useResource<ChartEntry[]>(path)
-  const [temporary, setTemporary] = useState(false)
-  const [selected, select] = useState<number[]>([])
+  const [young, setTemporary] = useState(false)
+  const [view, setView] = useSectionView(['plan', '3d'])
+  const [draft, select] = useState<number[]>([])
+  const [reading, review] = useState<Reading | null>(null)
+  const viewRef = useRef<HTMLDivElement>(null)
+  const selected = reading?.selected ?? draft
+  const temporary = reading?.temporary ?? young
   const [detail, setDetail] = useState('')
   const [marking, mark] = useState<Marking>('watch')
   const [base, setBase] = useState<number>()
   const [showAll, setShowAll] = useState(false)
   const { error, busy, run, setError } = useAction()
   const write = useWrite()
-  const map = useMemo(() => toothMap(entries), [entries])
-  const nums = numbers(temporary)
+  const current = useMemo(() => toothMap(entries), [entries])
+  const cursor = reading?.index
+  const map = useMemo(
+    () => (cursor === undefined ? current : toothMap(entries, cursor)),
+    [current, cursor, entries],
+  )
+  const nums = toothNumbers(temporary)
   const marked = nums.filter((n) => map.has(n))
   const version = entries[0]?.version || 0
+  function read(index: number, entry?: ChartEntry) {
+    const showTemporary = entry ? entry.teeth.every((n) => n > 50) : temporary
+    review({ index, temporary: showTemporary, selected: [] })
+    if (entry)
+      requestAnimationFrame(() => {
+        viewRef.current?.scrollIntoView({ block: 'start' })
+        viewRef.current
+          ?.querySelector<HTMLInputElement>('.chart-playback input')
+          ?.focus({ preventScroll: true })
+      })
+  }
+  function exit() {
+    review(null)
+    viewRef.current?.querySelector<HTMLButtonElement>('.chart-back')?.focus({ preventScroll: true })
+  }
   function choose(items: number[]) {
+    if (busy) return
+    if (reading) {
+      review({ ...reading, selected: items })
+      return
+    }
     if (!selected.length || !items.length) setBase(items.length ? version : undefined)
     select(items)
     setError('')
   }
   function changeDentition(next: boolean) {
-    if (temporary === next) return
+    if (busy || temporary === next) return
+    if (reading) {
+      review({ ...reading, temporary: next, selected: [] })
+      return
+    }
     setTemporary(next)
     choose([])
   }
@@ -150,7 +188,7 @@ export function DentalChart({ patientId, archived }: { patientId: string; archiv
   }
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!selected.length) return
+    if (busy || reading || archived || !selected.length || base !== version) return
     void run(async () => {
       await write(path, 'POST', { teeth: selected, version: base, marking, detail })
       toast.success(marking === 'clear' ? 'Repères effacés' : 'Schéma mis à jour')
@@ -162,7 +200,7 @@ export function DentalChart({ patientId, archived }: { patientId: string; archiv
   if (network) return <ErrorBox error={network} />
   return (
     <div className="stack">
-      <div className="chart-layout">
+      <div className="chart-layout" ref={viewRef}>
         <section className="panel pad">
           <div className="section-title">
             <h2>
@@ -178,59 +216,106 @@ export function DentalChart({ patientId, archived }: { patientId: string; archiv
               </button>
             </div>
           </div>
-          <div className="dental-field">
-            <div className="dental-arch">
-              <svg className="arch-guide" viewBox="0 0 660 696" aria-hidden="true">
-                <path
-                  d={
-                    temporary
-                      ? 'M133 299 C133 167 213 98 330 98 S527 167 527 299 M133 397 C133 529 213 598 330 598 S527 529 527 397'
-                      : 'M92 321 C92 177 151 59 330 59 S568 177 568 321 M92 375 C92 519 151 637 330 637 S568 519 568 375'
-                  }
-                  fill="none"
-                  stroke="#edf3fb"
-                  strokeWidth="64"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M330 117V246 M330 450V579"
-                  stroke="#cdddee"
-                  strokeWidth="1.8"
-                  strokeDasharray="7 8"
-                />
-              </svg>
-              {nums.map((n) => (
-                <Tooth
-                  key={n}
-                  n={n}
-                  entry={map.get(n)}
-                  selected={selected.includes(n)}
-                  toggle={() => toggle(n)}
-                />
-              ))}
-              <span className="dental-side left-side">D</span>
-              <span className="dental-side right-side">G</span>
-              <div className="dental-center" aria-live="polite">
-                <b>
-                  {selected.length ? selected.length : marked.length}
-                  <span> / {nums.length}</span>
-                </b>
-                <p>{selected.length ? 'Sélection' : 'Avec repère'}</p>
-                {!!selected.length && (
-                  <button type="button" onClick={() => choose([])}>
-                    Désélectionner
-                  </button>
-                )}
-              </div>
-            </div>
+          <div className="chart-mode" role="group" aria-label="Affichage du schéma">
+            <button type="button" aria-pressed={view === 'plan'} onClick={() => setView('plan')}>
+              <ScanLine size={15} /> Plan 2D
+            </button>
+            <button type="button" aria-pressed={view === '3d'} onClick={() => setView('3d')}>
+              <Box size={15} /> Vue 3D
+            </button>
+            {!!version && (
+              <button
+                type="button"
+                className="chart-back"
+                disabled={busy}
+                aria-pressed={!!reading}
+                onClick={() => (reading ? exit() : read(version - 1))}
+              >
+                <History size={15} /> Versions
+              </button>
+            )}
           </div>
-          <p className="hint dental-caption">
-            Vue de face · Droite et gauche du patient · Numérotation FDI
-          </p>
+          {reading && <ChartHistory entries={entries} index={reading.index} read={read} exit={exit} />}
+          {view === '3d' ? (
+            <Chart3D
+              key={String(temporary)}
+              temporary={temporary}
+              map={map}
+              selected={selected}
+              toggle={toggle}
+              clear={() => choose([])}
+            />
+          ) : (
+            <>
+              <div className="dental-field">
+                <div className="dental-arch">
+                  <svg className="arch-guide" viewBox="0 0 660 696" aria-hidden="true">
+                    <path
+                      d={
+                        temporary
+                          ? 'M133 299 C133 167 213 98 330 98 S527 167 527 299 M133 397 C133 529 213 598 330 598 S527 529 527 397'
+                          : 'M92 321 C92 177 151 59 330 59 S568 177 568 321 M92 375 C92 519 151 637 330 637 S568 519 568 375'
+                      }
+                      fill="none"
+                      stroke="#edf3fb"
+                      strokeWidth="64"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M330 117V246 M330 450V579"
+                      stroke="#cdddee"
+                      strokeWidth="1.8"
+                      strokeDasharray="7 8"
+                    />
+                  </svg>
+                  {nums.map((n) => (
+                    <Tooth
+                      key={n}
+                      n={n}
+                      entry={map.get(n)}
+                      selected={selected.includes(n)}
+                      toggle={() => toggle(n)}
+                    />
+                  ))}
+                  <span className="dental-side left-side">D</span>
+                  <span className="dental-side right-side">G</span>
+                  <div className="dental-center" aria-live="polite">
+                    <b>
+                      {selected.length ? selected.length : marked.length}
+                      <span> / {nums.length}</span>
+                    </b>
+                    <p>{selected.length ? 'Sélection' : 'Avec repère'}</p>
+                    {!!selected.length && (
+                      <button type="button" onClick={() => choose([])}>
+                        Désélectionner
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <p className="hint dental-caption">
+                Vue de face · Droite et gauche du patient · Numérotation FDI
+              </p>
+            </>
+          )}
         </section>
         <aside className="stack">
-          {!archived && (
-            <form className="panel pad" onSubmit={submit}>
+          {reading && (
+            <ChartChanges
+              entries={entries}
+              past={map}
+              present={current}
+              temporary={temporary}
+              selected={selected}
+              focus={(n) => {
+                choose([n])
+                viewRef.current?.querySelector('.chart-mode')?.scrollIntoView({ block: 'nearest' })
+              }}
+              swap={() => changeDentition(!temporary)}
+            />
+          )}
+          {!archived && !reading && (
+            <form className="panel pad" aria-busy={busy} onSubmit={submit}>
               <div className="section-title">
                 <h2>
                   <MousePointerClick size={18} />
@@ -278,7 +363,13 @@ export function DentalChart({ patientId, archived }: { patientId: string; archiv
               )}
               <div className="mark-options">
                 {markKeys.map((k) => (
-                  <button key={k} type="button" aria-pressed={marking === k} onClick={() => mark(k)}>
+                  <button
+                    key={k}
+                    type="button"
+                    disabled={busy}
+                    aria-pressed={marking === k}
+                    onClick={() => mark(k)}
+                  >
                     <i style={{ background: marks[k].fill, borderColor: marks[k].color }} />
                     {marks[k].label}
                   </button>
@@ -288,6 +379,7 @@ export function DentalChart({ patientId, archived }: { patientId: string; archiv
                 Précisions
                 <textarea
                   placeholder="Commentaire facultatif"
+                  readOnly={busy}
                   value={detail}
                   onChange={(e) => setDetail(e.target.value)}
                   maxLength={800}
@@ -323,7 +415,7 @@ export function DentalChart({ patientId, archived }: { patientId: string; archiv
             </form>
           )}
           <section className="panel pad tooth-list">
-            <h2>Repères en cours</h2>
+            <h2>{reading ? 'Repères de cette version' : 'Repères en cours'}</h2>
             {marked.length ? (
               marked.map((n) => {
                 const entry = map.get(n)!
@@ -333,13 +425,13 @@ export function DentalChart({ patientId, archived }: { patientId: string; archiv
                     key={n}
                     onClick={() => {
                       choose([n])
-                      if (!archived)
+                      if (!archived && !reading)
                         document
                           .querySelector('.chart-layout form')
                           ?.scrollIntoView({ block: 'nearest' })
                     }}
                   >
-                    <b style={{ color: status.color, background: status.fill }}>{n}</b>
+                    <b style={{ background: status.fill }}>{n}</b>
                     <span>
                       {status.label}
                       {entry.detail && <small>{entry.detail}</small>}
@@ -362,6 +454,9 @@ export function DentalChart({ patientId, archived }: { patientId: string; archiv
         {!entries.length && <p className="hint">Les prochaines annotations apparaîtront ici.</p>}
         {entries.slice(0, showAll ? undefined : 8).map((e) => (
           <div className="chart-entry" key={e.id}>
+            <button type="button" className="link" disabled={busy} onClick={() => read(e.version, e)}>
+              Revoir la version {e.version}
+            </button>
             <b>
               {marks[e.marking].label} · {e.teeth.join(', ')}
             </b>

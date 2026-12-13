@@ -32,10 +32,10 @@ const kinds: [RegExp, Slot['kind']][] = [
 ]
 const sections: [RegExp, string][] = [
   [/\b(presenter|presentation)\b/, 'presentation'],
+  [/\b(schema(?: dentaire)?|dents?|dentition|dentaire|odontogramme)\b/, 'schema'],
   [/\b(3d|stl|modele 3d)\b/, '3d'],
   [/\b(documents?|photos?|fichiers?|radio(?:graphie)?s?|imagerie)\b/, 'documents'],
   [/\b(courriers?|lettre?s?)\b/, 'courriers'],
-  [/\b(schema|dents?|dentaire)\b/, 'schema'],
   [/\b(traitements?|parcours|etapes?|aligneurs?)\b/, 'parcours'],
   [/\b(notes?|observations?)\b/, 'notes'],
   [/\b(accords?|dap)\b/, 'accords'],

@@ -21,20 +21,50 @@ const half = [
   [25.7, -5.62, 1.5, 10.78, 10.81, 7.85],
   [26.13, -16.24, 1.62, 10.27, 10.13, 7.44],
 ]
-const teeth = [-1, 1]
-  .flatMap((sign) =>
-    half.map(([x, z, angle, width, depth, height], i) => ({
+const upper = [...half, [25.42, -26, 1.71, 9.32, 9.87, 7.09]]
+const lower = [
+  [2.79, 19.53, 0.127, 5.55, 5.75, 9.3],
+  [8.52, 18.3, 0.32, 5.98, 5.65, 9.27],
+  [14.43, 15.63, 0.66, 6.86, 7.19, 10.02],
+  [19.1, 10.58, 0.99, 7.28, 7.67, 8.52],
+  [22.1, 3.8, 1.3, 7.5, 8.1, 8.0],
+  [23.91, -5.43, 1.52, 11.5, 10.3, 7.73],
+  [24.24, -16.3, 1.62, 10.58, 10.2, 7.45],
+  [23.57, -26.44, 1.7, 9.7, 9.2, 7.1],
+]
+// The temporary dentition has two molars per quadrant and no premolars.
+const youngUpper = [
+  [3.42, 17.7, 0.16, 6.85, 5.74, 7.01],
+  [9.44, 15.94, 0.44, 5.83, 5.3, 6.67],
+  [14.48, 12.21, 0.89, 6.73, 6.54, 7.52],
+  [18.06, 5.41, 1.29, 8.35, 8.4, 6.1],
+  [19.61, -3.72, 1.52, 10.12, 9.32, 6.14],
+]
+const youngLower = [
+  [2.21, 15.94, 0.11, 4.41, 4.8, 6.41],
+  [6.91, 14.79, 0.35, 5.21, 5.13, 6.64],
+  [11.77, 11.91, 0.77, 6.12, 6.01, 7.19],
+  [15.59, 5.32, 1.23, 8.65, 8.37, 5.9],
+  [17.36, -4.25, 1.53, 10.57, 9.63, 6.09],
+]
+
+function row(profile: number[][], top = true, temporary = false) {
+  return [-1, 1].flatMap((sign) => {
+    const side = top ? (sign < 0 ? 1 : 2) : sign < 0 ? 4 : 3
+    const part = profile.map(([x, z, angle, width, depth, height], i) => ({
       sign,
-      index: i,
-      id: (sign < 0 ? 10 : 20) + i + 1,
+      index: temporary && i >= 3 ? i + 2 : i,
+      id: (side + (temporary ? 4 : 0)) * 10 + i + 1,
       center: new Vector3(x * sign, 0, z),
       angle: sign * angle,
       width,
       depth,
       height,
-    })),
-  )
-  .sort((a, b) => a.center.x - b.center.x)
+    }))
+    return sign < 0 ? part.reverse() : part
+  })
+}
+const teeth = row(half)
 type Tooth = (typeof teeth)[number]
 const rounded = (x: number, p: number) => Math.sign(x) * Math.abs(x) ** p
 const bell = (x: number, z: number, r = 0.41) => Math.exp(-(x * x + z * z) / (r * r))
@@ -143,8 +173,9 @@ function crown({ index: i, width, depth, height, sign }: Tooth) {
     return [new Vector3(x * width * 0.5, height * y, depth * 0.5 * forward), color]
   })
 }
-function gingiva() {
-  const centers = teeth.map((t) => t.center)
+function gingiva(arch: Tooth[], unit: number) {
+  const centers = arch.map((t) => t.center)
+  const segments = arch.length + 1
   const curve = new CatmullRomCurve3(
     [
       centers[0].clone().add(new Vector3(0, 0, -6)),
@@ -162,9 +193,9 @@ function gingiva() {
     const path = curve.getPoint(t)
     const tangent = curve.getTangent(t).normalize()
     const outward = new Vector3(-tangent.z, 0, tangent.x)
-    const edgeDistance = Math.min(t, 1 - t) * 15
+    const edgeDistance = Math.min(t, 1 - t) * segments
     const taper = Math.sqrt(Math.max(0.0000001, 1 - Math.max(0, 1 - edgeDistance) ** 2))
-    const phase = t * 15
+    const phase = t * segments
     const bump = -Math.cos(phase * 2 * Math.PI)
     const slant = rounded(Math.cos(u), 0.69),
       vertical = rounded(Math.sin(u), 0.66)
@@ -173,8 +204,8 @@ function gingiva() {
     const width = lerp(6.78, 5, blend)
     const displacement = width * slant * (1 - 0.12 * top) + 0.2 * bump * (1 - top * 0.8)
     const y = vertical * 5.8 + Math.pow(top, 2) * (0.72 * bump - 0.55 * Math.abs(slant))
-    const p = path.clone().addScaledVector(outward, (displacement - 1.1) * taper)
-    p.y = -4.15 + y * taper
+    const p = path.clone().addScaledVector(outward, (displacement - 1.1) * taper * unit)
+    p.y = (-4.15 + y * taper) * unit
     const color = inner
       .clone()
       .lerp(wall, clamp((vertical + 1.1) * 0.84))
@@ -183,15 +214,15 @@ function gingiva() {
     return [p, color]
   })
 }
-export function illustration() {
+function assembled(arch: Tooth[], unit: number) {
   const model = new Group()
   const gum = new Mesh(
-    gingiva(),
+    gingiva(arch, unit),
     new MeshStandardMaterial({ vertexColors: true, roughness: 0.58, side: DoubleSide }),
   )
   gum.name = 'Socle'
   model.add(gum)
-  for (const tooth of teeth) {
+  for (const tooth of arch) {
     const mesh = new Mesh(
       crown(tooth),
       new MeshStandardMaterial({
@@ -205,10 +236,21 @@ export function illustration() {
     mesh.rotation.y = tooth.angle
     mesh.rotation.x = tooth.index < 2 ? -0.08 : -0.015
     mesh.userData.tooth = tooth.id
+    mesh.userData.profile = { height: tooth.height, width: tooth.width, depth: tooth.depth }
     mesh.name = 'Dent ' + tooth.id
     model.add(mesh)
   }
   return model
+}
+export function illustration() {
+  return assembled(teeth, 1)
+}
+
+// Keep these 32/20 schematic positions separate from the 14-crown sample
+// used by the STL viewer, the landing page and the illustrative aligner.
+export function chartArch(top: boolean, temporary: boolean) {
+  const profile = temporary ? (top ? youngUpper : youngLower) : top ? upper : lower
+  return assembled(row(profile, top, temporary), temporary ? 0.84 : 1)
 }
 
 // Decorative relief for the showcase. Its source is always the fourteen

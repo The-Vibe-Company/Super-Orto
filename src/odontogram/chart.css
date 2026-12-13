@@ -1,0 +1,276 @@
+.oto {
+  container-type: inline-size;
+}
+.oto-scene {
+  position: relative;
+  border-radius: 21px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 38% 38%, #518fe5 0, #2350aa 38%, transparent 73%),
+    radial-gradient(ellipse at 83% 86%, #552ec1 -14%, transparent 65%),
+    linear-gradient(148deg, #001349, #031850 70%, #1d096b);
+  color: white;
+  height: clamp(335px, 77cqw, 500px);
+  isolation: isolate;
+}
+.oto-scene:before,
+.oto-scene:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.oto-scene:before {
+  background: radial-gradient(circle, #9ae0ff4d 0.65px, transparent 1.1px) 50% 50%/17px 17px;
+  mask-image: linear-gradient(136deg, black, transparent 51%, black);
+}
+.oto-scene:after {
+  border: 1px solid #d5faff2b;
+  border-radius: 50%;
+  width: 81%;
+  height: 44%;
+  margin: auto;
+  transform: rotate(-26deg);
+  box-shadow:
+    0 0 0 33px #dff4ff08,
+    0 0 0 68px #baeeff05;
+}
+.oto-canvas {
+  position: absolute;
+  inset: 32px 0 53px;
+}
+.oto-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+  filter: drop-shadow(0 11px 9px #00094a28);
+}
+.oto-canvas canvas.over-crown {
+  cursor: pointer;
+}
+.oto-canvas canvas:active {
+  cursor: grabbing;
+}
+.oto-badge,
+.oto-clear,
+.oto-angles,
+.oto-angles button,
+.oto-note,
+.oto-off {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.oto-badge,
+.oto-clear,
+.oto-angles {
+  position: absolute;
+  background: #031c55aa;
+  border: 1px solid #a6cbff55;
+  color: white;
+  border-radius: 50px;
+  backdrop-filter: blur(16px);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 580;
+  letter-spacing: -0.002em;
+}
+.oto-badge,
+.oto-clear {
+  top: 11px;
+  min-height: 32px;
+  padding: 7px 12px;
+}
+.oto-badge {
+  left: 11px;
+  pointer-events: none;
+}
+.oto-clear {
+  right: 11px;
+}
+.oto-clear:hover {
+  background: #05358d;
+}
+.oto-angles {
+  bottom: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px;
+  gap: 1px;
+  max-width: 98%;
+}
+.oto-angles button {
+  min-width: 0;
+  height: 32px;
+  padding: 0 clamp(9px, 2.4cqw, 16px);
+  border-radius: 40px;
+  color: inherit;
+  font-weight: 650;
+  font-size: clamp(11px, 3.55cqw, 13px);
+}
+.oto-angles button:hover {
+  background: #ffffff20;
+}
+.oto-angles button[aria-pressed='true'] {
+  background: white;
+  color: #0c3d9d;
+}
+.oto-angles button:focus-visible,
+.oto-clear:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+.oto-controls {
+  max-width: 620px;
+  margin: 12px auto 0;
+}
+.oto-controls[data-compact='true'] {
+  max-width: 445px;
+}
+.oto-side {
+  color: #4d6787;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 620;
+  padding: 0 3px 6px;
+}
+.oto-side:before {
+  content: '';
+  flex: 1;
+  background: #e1e9fa;
+  height: 1px;
+}
+.oto-side span:first-child {
+  order: -1;
+}
+
+.oto-rail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 9px;
+}
+.oto-zone {
+  display: grid;
+  --count: 8;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 3px;
+}
+.oto-zone > span {
+  display: none;
+}
+.oto-controls[data-compact='true'] .oto-zone {
+  --count: 5;
+}
+.oto-rail button {
+  display: grid;
+  position: relative;
+  place-items: center;
+  min-height: 31px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: clamp(11px, 2.32cqw, 14px);
+  color: #16325a;
+  background: var(--oto-bg, #eff4fc);
+  font-weight: 655;
+  letter-spacing: -0.03em;
+}
+.oto-rail button i {
+  position: absolute;
+  bottom: 2px;
+  width: 7px;
+  height: 2px;
+  border-radius: 30px;
+  background: var(--oto-fg);
+}
+.oto-rail button:hover,
+.oto-rail button.over {
+  box-shadow: 0 0 0 2px #1a69f2;
+}
+.oto-rail button[aria-pressed='true'] {
+  background: #135afa;
+  color: white;
+}
+.oto-rail button[aria-pressed='true'] i {
+  background: #fff;
+}
+.oto-note {
+  font-size: 12px;
+  color: #526885;
+  text-align: center;
+  padding-top: 12px;
+}
+.oto-off {
+  margin: auto;
+  max-width: 300px;
+  text-align: center;
+  line-height: 1.55;
+  position: absolute;
+  inset: 0;
+  padding: 16px;
+  font-size: 14px;
+}
+.oto[data-state='off'] .oto-scene {
+  height: 142px;
+}
+
+@container (max-width:455px) {
+  .oto-side {
+    display: none;
+  }
+  .oto-rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .oto-zone {
+    grid-template-columns: 51px repeat(var(--count), minmax(0, 1fr));
+    align-items: center;
+  }
+  .oto-zone > span {
+    display: block;
+    color: #4a6083;
+    font-size: 11px;
+    font-weight: 625;
+    letter-spacing: -0.03em;
+  }
+  .oto-zone button {
+    font-size: clamp(11px, 3.8cqw, 14px);
+    min-height: 33px;
+  }
+  .oto-zone:nth-child(3) {
+    padding-top: 7px;
+    border-top: 1px solid #e4ecfc;
+    margin-top: 2px;
+  }
+}
+@container (max-width:305px) {
+  .oto-angles button {
+    padding-inline: 7px;
+  }
+  .oto-badge {
+    left: 8px;
+    font-size: 11px;
+  }
+  .oto-clear {
+    right: 8px;
+  }
+  .oto-zone {
+    column-gap: 2px;
+    grid-template-columns: 43px repeat(var(--count), minmax(0, 1fr));
+  }
+  .oto-zone > span {
+    font-size: 10px;
+  }
+  .oto-controls[data-compact='true'] .oto-rail button {
+    min-height: 31px;
+    border-radius: 6px;
+  }
+  .oto-note {
+    font-size: 11px;
+  }
+}

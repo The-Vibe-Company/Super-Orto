@@ -27,10 +27,17 @@ export const chartSchema = z
   .strict()
 export type ChartInput = z.output<typeof chartSchema>
 export type ChartEntry = ChartInput & { id: string; author: string | null; createdAt: string }
-export function toothMap(entries: ChartEntry[]) {
+export function toothNumbers(temporary: boolean) {
+  const size = temporary ? 5 : 8
+  const row = (q: number) =>
+    Array.from({ length: size }, (_, i) => (q + (temporary ? 4 : 0)) * 10 + i + 1)
+  return [...row(1).reverse(), ...row(2), ...row(4).reverse(), ...row(3)]
+}
+export function toothMap(entries: ChartEntry[], through = Infinity) {
   const result = new Map<number, ChartEntry>()
   // A multi-tooth edit is an immutable revision. A later erasure leaves the history readable.
   for (const entry of entries) {
+    if (entry.version > through) continue
     for (const n of entry.teeth) {
       const previous = result.get(n)
       if (!previous || entry.version > previous.version) result.set(n, entry)
@@ -38,6 +45,17 @@ export function toothMap(entries: ChartEntry[]) {
   }
   for (const [key, e] of result) if (e.marking === 'clear') result.delete(key)
   return result
+}
+export function toothChanges(
+  past: Map<number, ChartEntry>,
+  current: Map<number, ChartEntry>,
+  temporary: boolean,
+) {
+  return toothNumbers(temporary).filter((n) => {
+    const a = past.get(n),
+      b = current.get(n)
+    return a?.marking !== b?.marking || a?.detail !== b?.detail
+  })
 }
 export const templateSchema = z
   .object({

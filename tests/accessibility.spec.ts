@@ -55,6 +55,7 @@ for (const width of [1440, 390]) {
         patient,
         patient + '?onglet=parcours',
         patient + '?onglet=schema',
+        patient + '?onglet=schema&vue=3d',
         patient + '?onglet=documents',
         patient + '?onglet=notes',
         'taches',
@@ -83,6 +84,10 @@ for (const width of [1440, 390]) {
         await page.goto('/app/' + path)
         await expect(page.locator('main h1').first()).toBeVisible()
         await inspect(page, path.replace(patient, 'dossier'))
+        if (path.endsWith('onglet=schema&vue=3d')) {
+          await button(page, 'Versions').click()
+          await inspect(page, 'Relecture des repères 3D')
+        }
       }
     } finally {
       await removeTestAccount(account)

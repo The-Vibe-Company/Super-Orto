@@ -401,14 +401,18 @@ export function QuickFind({ navigation, onClose }: { navigation: PageInfo[]; onC
     const target = token.section === '3d' ? 'documents' : token.section
     const section = availableSections(clinic.role).find((s) => s.id === target)
     const model = pro && token.section === '3d'
+    const diagram = pro && token.section === 'schema' && /\b3d\b/.test(token.input)
     if (section)
       for (const p of matched) {
         suggest({
-          label: (model ? 'Modèle 3D' : section.title) + ' · ' + patientName(p),
+          label:
+            (model ? 'Modèle 3D' : diagram ? 'Schéma dentaire 3D' : section.title) +
+            ' · ' +
+            patientName(p),
           icon: section.icon,
           detail: identity(p),
           person: p,
-          go: link(patientLink(p.id, target) + (model ? '&vue=3d' : '')),
+          go: link(patientLink(p.id, target) + (model || diagram ? '&vue=3d' : '')),
         })
       }
   }
