@@ -1,0 +1,241 @@
+import { initial, prism } from './draw'
+import type { Sculpture } from './sculpture'
+
+const clamp = (n: number, l: number, h: number) => Math.min(h, Math.max(l, n))
+const radians = Math.PI / 180
+type Ready = 'interactive' | 'fallback'
+export type SculptureView = ReturnType<typeof mountSculpture>
+export function mountSculpture(
+  canvas: HTMLCanvasElement,
+  setState: (s: Ready) => void,
+  pause: () => void,
+) {
+  const builder = new Worker(new URL('./build.worker.ts', import.meta.url), { type: 'module' })
+  let engine: ReturnType<typeof prism> = null
+  let frame = 0,
+    last = 0,
+    elapsed = 0,
+    change = -5,
+    speed = 0,
+    sampled = 0,
+    budget = 0,
+    maxSize = 1220
+  let active = true,
+    moving = false,
+    live = false,
+    outside = false,
+    slow = false
+  let drag: { id: number; x: number; y: number; yaw: number; pitch: number; at: number } | null = null
+  const pose = { ...initial, angles: { ...initial.angles } }
+  const dest = { yaw: 0, pitch: 0, mx: 0, my: 0, scroll: 0 }
+  const angle = { ...dest }
+
+  function wake() {
+    if (!active || !engine || frame || outside || document.hidden) return
+    frame = requestAnimationFrame(draw)
+  }
+  function stop() {
+    if (!active) return
+    active = false
+    builder.terminate()
+    cancelAnimationFrame(frame)
+    resize.disconnect()
+    observe.disconnect()
+    canvas.removeEventListener('webglcontextlost', fail)
+    canvas.removeEventListener('pointerdown', press)
+    canvas.removeEventListener('pointermove', move)
+    canvas.removeEventListener('lostpointercapture', lift)
+    canvas.removeEventListener('keydown', key)
+    window.removeEventListener('pointermove', look)
+    window.removeEventListener('blur', release)
+    window.removeEventListener('scroll', scroll)
+    document.removeEventListener('visibilitychange', wake)
+    engine?.dispose()
+  }
+  function fail() {
+    if (!active) return
+    stop()
+    setState('fallback')
+  }
+  function dimensions() {
+    const target = Math.min(
+      maxSize,
+      Math.max(256, Math.round(canvas.clientWidth * Math.min(Math.max(1.55, devicePixelRatio), 2))),
+    )
+    if (canvas.width !== target || canvas.height !== target) canvas.width = canvas.height = target
+    wake()
+  }
+  const resize = new ResizeObserver(dimensions)
+  const observe = new IntersectionObserver(([entry]) => {
+    outside = !entry.isIntersecting
+    if (!outside) {
+      last = 0
+      wake()
+    } else release()
+  })
+  function draw(now: number) {
+    frame = 0
+    if (!engine || !active || outside || document.hidden) return
+    const dt = last ? clamp((now - last) / 1000, 0.002, 0.083) : 0
+    if (moving && last && now - last < 24) {
+      wake()
+      return
+    }
+    // A renderer that cannot keep up should stay responsive to deliberate
+    // input instead of queuing automatic frames in the background.
+    if (moving && last && sampled < 13 && !slow) {
+      if (++sampled > 3) budget += Math.min(180, now - last)
+      if (sampled === 13 && budget > 695) {
+        maxSize = 700
+        slow = true
+        moving = false
+        pause()
+        dimensions()
+      } else if (sampled === 13 && budget > 440) {
+        maxSize = 820
+        dimensions()
+      }
+    }
+    last = now
+    if (moving) elapsed += dt
+    if (!drag && moving && Math.abs(speed) > 0.025) {
+      dest.yaw += speed * dt
+      speed *= Math.exp(-5.4 * dt)
+    }
+    const ease = moving ? 1 - Math.exp(-dt * (drag ? 28 : 10)) : 1
+    let dirty = false
+    for (const k of Object.keys(dest) as (keyof typeof dest)[]) {
+      const dist = dest[k] - angle[k]
+      angle[k] += ease * dist
+      if (Math.abs(dist) > 0.001 && ease < 1) dirty = true
+    }
+    const { mx, my, yaw, pitch, scroll } = angle
+    const wave = elapsed * 0.71
+    pose.angles.x = initial.angles.x + pitch + 0.06 * Math.sin(wave) + 0.14 * my - 0.26 * scroll
+    pose.angles.y = initial.angles.y + yaw + 0.184 * Math.sin(wave * 0.81) + 0.23 * mx + 1.23 * scroll
+    pose.angles.z = initial.angles.z + 0.045 * Math.sin(wave * 0.62) - 0.042 * mx + 0.27 * scroll
+    pose.lightX = -0.044 * Math.sin(wave * 1.1) - mx * 0.081
+    pose.lightY = 0.034 * Math.sin(wave * 0.9) + my * 0.057
+    pose.zoom = 1 - 0.195 * scroll + 0.015 * Math.sin(wave)
+    pose.clock = elapsed
+    pose.reveal = moving ? clamp((elapsed - change) * 1.25, 0, 1) : 1
+    engine.render(pose)
+    if (!live) {
+      live = true
+      setState('interactive')
+    }
+    const degrees = String(((Math.round(yaw / radians) % 360) + 360) % 360)
+    if (canvas.getAttribute('aria-valuenow') !== degrees) canvas.setAttribute('aria-valuenow', degrees)
+    if (moving || dirty) wake()
+    else last = 0
+  }
+  function scroll() {
+    if (!moving || outside) return
+    dest.scroll = clamp(window.scrollY / innerHeight, 0, 1)
+  }
+  function look(e: PointerEvent) {
+    if (!moving || drag || outside || e.pointerType !== 'mouse') return
+    dest.mx = clamp((e.clientX / innerWidth) * 2 - 1, -1, 1)
+    dest.my = clamp((e.clientY / innerHeight) * 2 - 1, -1, 1)
+  }
+  function press(e: PointerEvent) {
+    if (e.button !== 0 || !e.isPrimary || drag) return
+    drag = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      yaw: angle.yaw,
+      pitch: angle.pitch,
+      at: e.timeStamp,
+    }
+    canvas.setPointerCapture(e.pointerId)
+    speed = 0
+    wake()
+  }
+  function move(e: PointerEvent) {
+    if (!drag || e.pointerId !== drag.id) return
+    const scale = 5.8 / canvas.clientWidth
+    const yaw = drag.yaw + (e.clientX - drag.x) * scale
+    const dt = e.timeStamp - drag.at
+    if (dt >= 5) speed = clamp(((yaw - dest.yaw) * 1000) / dt, -4.2, 4.2)
+    drag.at = e.timeStamp
+    dest.yaw = yaw
+    if (e.pointerType !== 'touch')
+      dest.pitch = clamp(drag.pitch + (e.clientY - drag.y) * scale, -1.47, 1.08)
+    wake()
+  }
+  function lift(e: PointerEvent) {
+    if (drag?.id !== e.pointerId) return
+    if (e.timeStamp - drag.at > 68) speed = 0
+    drag = null
+    wake()
+  }
+  function release() {
+    dest.mx = dest.my = speed = 0
+    drag = null
+  }
+  function reset() {
+    release()
+    dest.yaw = dest.pitch = 0
+    angle.yaw %= Math.PI * 2
+    if (angle.yaw > Math.PI) angle.yaw -= Math.PI * 2
+    if (angle.yaw < -Math.PI) angle.yaw += Math.PI * 2
+    wake()
+  }
+  function key(e: KeyboardEvent) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return
+    if (e.key === 'Home') reset()
+    else if (e.key === 'End') dest.yaw = 359 * radians
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') dest.yaw += 15 * radians
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') dest.yaw -= 15 * radians
+    else return
+    speed = 0
+    e.preventDefault()
+    wake()
+  }
+  builder.onerror = fail
+  builder.onmessage = (event: MessageEvent<Sculpture>) => {
+    builder.terminate()
+    if (!active) return
+    try {
+      engine = prism(canvas, event.data)
+      if (!engine) return fail()
+      resize.observe(canvas)
+      observe.observe(canvas)
+      canvas.addEventListener('webglcontextlost', fail)
+      canvas.addEventListener('pointerdown', press)
+      canvas.addEventListener('pointermove', move)
+      canvas.addEventListener('lostpointercapture', lift)
+      canvas.addEventListener('keydown', key)
+      window.addEventListener('pointermove', look, { passive: true })
+      window.addEventListener('scroll', scroll, { passive: true })
+      window.addEventListener('blur', release)
+      document.addEventListener('visibilitychange', wake)
+      scroll()
+      dimensions()
+    } catch {
+      fail()
+    }
+  }
+  return {
+    stop,
+    reset,
+    play(animate: boolean) {
+      moving = animate
+      if (moving) scroll()
+      else {
+        release()
+        dest.scroll = 0
+      }
+      last = 0
+      wake()
+    },
+    finish(value: number) {
+      if (pose.finish === value) return
+      pose.previous = pose.finish
+      pose.finish = value
+      change = moving ? elapsed : elapsed - 1
+      wake()
+    },
+  }
+}

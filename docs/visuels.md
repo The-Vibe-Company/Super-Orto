@@ -1,10 +1,10 @@
 # Direction artistique de Super Orto
 
-Les six photographies de la vitrine sont des créations pour Super Orto réalisées avec l’outil de génération d’images intégré. Les lieux et personnages sont fictifs. Les fichiers de diffusion sont convertis en WebP et le visuel de partage est en JPEG. Les éléments d’interface, le symbole et les interactions sont réalisés en code.
+Les photographies de la première version de la vitrine sont des créations pour Super Orto réalisées avec l’outil de génération d’images intégré. Les lieux et personnages sont fictifs. Les fichiers de diffusion sont convertis en WebP et le visuel de partage est en JPEG. Les éléments d’interface, le symbole et les interactions sont réalisés en code.
 
 ## Aligneur de la page d’accueil
 
-[aligneur.webp](../public/aligneur.webp) · [partage.jpg](../public/partage.jpg)
+[aligneur.webp](../public/aligneur.webp)
 
 ```text
 Create a photorealistic luxury product campaign photograph for a French orthodontic software homepage, an original image only. Horizontal landscape 3:2, high definition. A single exceptionally beautiful clear, transparent orthodontic aligner tray for one upper dental arch, suspended at a graceful diagonal in midair, almost touching a glassy pool of pale icy sky-blue water. One light-as-air aligner, pristine, anatomically plausible single row of thin clear thermoformed scalloped negative tooth impressions, 14 individual tooth pockets, U shaped, open at the back. A close three-quarter oblique view, see a little from above into the open U. Curved front incisors facing the camera at the lower left of the object, back molar tips rising towards the top right. Rotate and cant it, the dynamic lifted angle gives it movement, sculptural and exquisite like a jewellery editorial. Product occupies about 76% of the width and 63% height, entirely inside frame. It is the only subject, centred a touch to the right. Crisp, subtly saturated cobalt-blue edges of light refracting in optically clear material, flashes of pure white on the edges, delicate sky blue internal reflections, clear enough for the background to show through, no opaque fill. Reflected light shimmers below the aligner with one or two beautifully crisp, wide concentric circular water ripples around the low point at the bottom, elegant natural caustics across the water. Smooth continuous pale blue infinity backdrop into water surface, no distinct horizon or line. Very airy, brightest near-white at upper left, powder sky blue at right and a more luminous blue towards the ripples. High-key diffuse window light from upper left, very generous white space surrounding product, crisp editorial soft blue shadows, extremely sharp detailed premium macro still life, 85mm, very realistic and fresh. No text, no writing or watermark, no UI elements, no logo, no people, no actual teeth, no gums, no braces, no second tray, no stand, no foam and no splash.
@@ -148,3 +148,19 @@ Four illustrations of identical size. No dividers. No lettering. Very fresh and 
 ```text
 Create a single ultra-premium ultra-wide landscape cinematic hero photograph for a French orthodontic consultation, horizontal aspect ratio as wide as possible, in the dark. One single, completely transparent, anatomically plausible U-shaped FULL CLEAR ORTHODONTIC ALIGNER tray, very thin thermoformed transparent polymer, fourteen shaped hollow tooth pockets, floating diagonally with both ends receding into the background. Seen in an elegant three-quarter oblique view, gently smiling arc, four incisors closest to camera, scalloped edge and subtle ridges at each tooth perfectly crisp and believable. The object appears entirely in the RIGHT HALF of the frame. Center it exactly 74% across the image and 48% down. Its entire width occupies only 45 percent of the photograph. Leave every part of it in frame. A high-end precision optical product, mostly clear, with beautifully controlled electric blue, ice-cyan and a few very subtle lilac refractions. Large studio softbox highlights glint along the contours, tiny aurora caustic patterns. Deep indigo midnight navy studio backdrop. The LEFT 50% is a quiet smooth very dark navy field with no objects or distracting bright features. On the right, a subtle, highly polished cobalt gradient light comes from above, behind the single aligner. It levitates just above a dark, liquid, midnight blue mirror with very faint concentric ripples reflecting the cyan underside, like a breathtaking luxury cosmetic print advertisement. Controlled, pure, refined, high contrast, meticulous macro lens product photography. No splashing, no particles, no bubbles, no typography, no letters, no symbols, no logos, no text, no humans, no mouth, no solid teeth, no hard plastic mouth guard, no second tray. Full bleed edge to edge.
 ```
+
+### Sculpture interactive de la page d’accueil
+
+La [sculpture](../src/prism/sculpture.ts) est un modèle original décoratif. Des formes implicites définissent le volume et un maillage fermé. Le [rendu WebGL 2](../src/prism/draw.ts) calcule les réflexions et réfractions du cristal, l’éclairage nacré et l’empreinte en points. L’animation peut être suspendue. La rotation se contrôle au pointeur ou avec les flèches du clavier. La touche Début ramène le modèle à son angle de départ. Le modèle ne représente aucun dossier patient.
+
+Pour reproduire les ressources de la vitrine, lancer le serveur local puis exécuter dans un autre terminal les trois commandes suivantes dans l’ordre.
+
+```sh
+node scripts/aurora.mjs
+node scripts/prism.mjs
+node scripts/share.mjs
+```
+
+- [Orbites](../public/orbite.webp) et [sillage lumineux](../public/sillage.webp) sont dessinés par le [générateur de filaments](../scripts/aurora.mjs).
+- [Cristal](../public/cristal.webp), [nacre](../public/nacre.webp) et [empreinte](../public/empreinte.webp) sont trois rendus fixes du même objet. Ils restent disponibles sans WebGL. [La signature en verre](../public/sourire.webp) est obtenue avec le même moteur et les deux arcs du logo.
+- [La carte de partage](../public/partage.jpg) est composée à partir du texte, de la marque et du rendu de la vitrine, en 1 200 × 630 pixels.

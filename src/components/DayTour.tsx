@@ -142,6 +142,11 @@ export function DayTour({ step, setStep }: Progress) {
         </div>
         <div className="scene-story" key={chapter}>
           <div className="scene-text" aria-live="polite">
+            <div className="scene-clock" aria-hidden="true">
+              {scene.time.slice(0, 2)}
+              <i>:</i>
+              {scene.time.slice(-2)}
+            </div>
             <h3>{scene.title}</h3>
             <p>{scene.copy}</p>
           </div>

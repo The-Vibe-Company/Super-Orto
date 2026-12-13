@@ -1,53 +1,25 @@
 import { useNear } from '../lib/useNear'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  Play,
-  ArrowRight,
-  ArrowUpRight,
-  CalendarCheck2,
-  ChevronDown,
-  CirclePlay,
-  ListChecks,
-  Menu,
-  Plus,
-  Sparkles,
-  Users,
-  X,
-} from 'lucide-react'
+import { Play, ArrowRight, ArrowUpRight, Menu, Plus, ArrowDown, ArrowUp, X } from 'lucide-react'
 import { Brand } from '../components/Brand'
 import { DayTour } from '../components/DayTour'
-import { AlignerTracker, Panorama } from '../components/Aligner'
+import { Sculpture } from '../prism/Sculpture'
+import { AlignerTracker } from '../components/Aligner'
 import { SearchDemo } from '../components/SearchDemo'
-import { Showcase } from '../components/Showcase'
+import { CabinetPreview } from '../components/CabinetPreview'
 import { ImagingDemo } from '../components/ImagingDemo'
+import '../styles/prism.css'
 import '../styles/landing.css'
 
-const features = [
-  [
-    CalendarCheck2,
-    'Un agenda qui suit le rythme du cabinet',
-    'Passez du planning à la salle d’attente en un clic. L’équipe sait qui arrive, qui patiente et qui peut être pris en charge.',
-  ],
-  [
-    Users,
-    'Un accès direct aux dossiers',
-    'Un parent appelle pour deux enfants ? Son nom ou son numéro suffit pour retrouver les deux dossiers. Essayez avec « Martin ».',
-  ],
-  [
-    ListChecks,
-    'Des rappels au bon moment',
-    'Gardez sous les yeux les contrôles à programmer et les familles à rappeler. Cochez une tâche dès qu’elle est terminée.',
-  ],
-] as const
 const questions = [
   [
-    'À qui s’adresse Super Orto ?',
+    'À qui s’adresse Super Orto ?',
     'Aux orthodontistes, aux assistants et aux secrétaires qui se partagent le planning et le suivi des patients d’un cabinet.',
   ],
   [
-    'Comment essayer le logiciel ?',
-    'Cliquez sur « Voir la démo » pour ouvrir votre propre cabinet fictif pendant deux heures, sans inscription. Pour retrouver votre travail d’un jour à l’autre, créez un compte séparé. Les dossiers de la démo ne sont pas transférés.',
+    'Comment essayer le logiciel ?',
+    'Cliquez sur « Voir la démo » pour ouvrir un cabinet fictif pendant deux heures, sans inscription. Pour retrouver votre travail d’un jour à l’autre, créez un compte séparé. Les dossiers de la démo ne sont pas transférés.',
   ],
   [
     'Que peut faire une famille depuis son téléphone ?',
@@ -74,39 +46,59 @@ export function Landing() {
   }, [])
   const [closing, near] = useNear<HTMLElement>()
   const [menu, setMenu] = useState(false)
+  useEffect(() => {
+    if (!menu) return
+    function close(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setMenu(false)
+        document.querySelector<HTMLButtonElement>('.menu-toggle')?.focus()
+      }
+    }
+    function outside(e: PointerEvent) {
+      if (!(e.target as HTMLElement).closest('.land-header')) setMenu(false)
+    }
+    window.addEventListener('keydown', close)
+    window.addEventListener('pointerdown', outside)
+    return () => {
+      window.removeEventListener('keydown', close)
+      window.removeEventListener('pointerdown', outside)
+    }
+  }, [menu])
   const [step, setStep] = useState(8)
-  const [feature, setFeature] = useState(1)
+  const [tracker, nearTracker] = useNear<HTMLElement>()
   return (
-    <div className="landing">
+    <div className="landing" id="haut">
       <a className="skip" href="#principal">
         Aller au contenu
       </a>
-      <div className="land-top">
-        <Panorama />
-        <header className="land-header land-width">
+      <div className="nightfall">
+        <header className="land-header">
           <Brand />
           <nav
+            id="links"
             className={menu ? 'open' : ''}
             aria-label="Navigation principale"
             onClick={() => setMenu(false)}
           >
             <Link to="/fonctionnalites">Fonctionnalités</Link>
             <a href="#fonctionnalites">Visite guidée</a>
-            <a href="#imagerie">Démo 3D</a>
+            <a href="#imagerie">Imagerie 3D</a>
             <a href="#faq">FAQ</a>
             <Link to="/inscription" className="mobile-signup">
-              Créer un compte
+              Créer un compte <ArrowUpRight size={17} />
             </Link>
           </nav>
           <div className="land-nav-actions">
             <Link className="nav-login" to="/connexion">
               Se connecter
             </Link>
-            <Link className="pill dark" to="/inscription">
+            <Link className="pill" to="/inscription">
               Créer un compte <ArrowUpRight size={17} />
             </Link>
             <button
-              className="menu-toggle icon-btn"
+              type="button"
+              className="menu-toggle"
+              aria-controls="links"
               aria-expanded={menu}
               aria-label={menu ? 'Fermer le menu' : 'Ouvrir le menu'}
               onClick={() => setMenu(!menu)}
@@ -118,66 +110,80 @@ export function Landing() {
         <main id="principal" className="hero land-width">
           <div className="hero-copy">
             <div className="overline">
-              <Sparkles size={16} /> Logiciel pour orthodontistes
+              <i /> Logiciel d’orthodontie
             </div>
             <h1>
               Votre cabinet,
               <br />
-              <em>en toute fluidité.</em>
+              <em>bien aligné.</em>
             </h1>
             <p>
-              Agenda, dossiers patients et suivi des traitements réunis dans un seul espace, pensé pour
-              l’orthodontie.
+              Un seul espace pour vos rendez‑vous, vos dossiers patients et le suivi de chaque
+              traitement.
             </p>
             <div className="hero-actions">
-              <Link to="/inscription" className="pill">
-                Créer mon espace <ArrowRight size={19} />
-              </Link>
-              <Link to="/demo" className="pill light">
+              <Link to="/demo" className="pill launch">
                 <Play size={16} fill="currentColor" /> Voir la démo
+              </Link>
+              <Link to="/inscription" className="pill create">
+                Créer mon espace <ArrowUpRight size={18} />
               </Link>
             </div>
           </div>
-          <AlignerTracker step={step} setStep={setStep} />
+          <Sculpture />
+          <a className="discover" href="#cabinet">
+            <span>
+              <ArrowDown size={18} />
+            </span>{' '}
+            Explorer le cabinet
+          </a>
         </main>
-        <Showcase />
-        <p className="show-caption">
-          <CirclePlay size={17} /> Sélectionnez un rendez-vous pour essayer le planning.{' '}
-          <Link to="/fonctionnalites">
-            Découvrir tous les écrans <ArrowRight size={15} />
-          </Link>
-        </p>
       </div>
-      <DayTour step={step} setStep={setStep} />
-      <section id="outils" className="feature-section land-width">
-        <SearchDemo />
-        <div className="feature-copy">
-          <span className="land-label">La recherche rapide</span>
-          <h2>
-            Un nom,
-            <br />
-            <em>toute la famille.</em>
-          </h2>
-          <div>
-            {features.map(([Icon, title, desc], i) => (
-              <div key={title} className={'feature-row ' + (feature === i ? 'open' : '')}>
-                <button aria-expanded={feature === i} onClick={() => setFeature(feature === i ? -1 : i)}>
-                  <Icon size={22} />
-                  <span>{title}</span>
-                  <ChevronDown size={18} />
-                </button>
-                {feature === i && <p>{desc}</p>}
-              </div>
-            ))}
+      <CabinetPreview />
+      <section id="outils" className="features-grid land-width">
+        <article className="feature-family">
+          <div className="feature-intro">
+            <h2>
+              Un nom, <em>toute la famille.</em>
+            </h2>
+            <p>
+              Un parent appelle pour deux enfants ? Retrouvez leurs dossiers avec un seul nom. Essayez
+              avec « Martin ».
+            </p>
           </div>
-        </div>
+          <SearchDemo />
+        </article>
+        <article ref={tracker} className={'feature-treatment' + (nearTracker ? ' ready' : '')}>
+          <div className="feature-intro">
+            <h2>
+              Chaque étape <em>compte.</em>
+            </h2>
+            <p>Jade vient de recevoir un nouvel aligneur. Ouvrez le suivi pour passer au suivant.</p>
+          </div>
+          <AlignerTracker step={step} setStep={setStep} />
+        </article>
+        <Link to="/fonctionnalites/familles" className="feature-home">
+          <div className="feature-intro">
+            <h2>
+              Et à la <em>maison ?</em>
+            </h2>
+            <p>Les parents retrouvent les rendez-vous de la fratrie sur leur téléphone.</p>
+            <span>
+              Découvrir l’espace famille <ArrowUpRight size={17} />
+            </span>
+          </div>
+          <img src="/famille.webp" alt="" loading="lazy" decoding="async" width="760" height="504" />
+        </Link>
       </section>
+      <DayTour step={step} setStep={setStep} />
       <ImagingDemo />
       <section id="faq" className="faq land-width">
         <div>
-          <span className="land-label">FAQ</span>
+          <span className="land-label">Questions fréquentes</span>
           <h2>
-            Une question<em> ?</em>
+            Avant de
+            <br />
+            <em>commencer.</em>
           </h2>
         </div>
         <div>
@@ -185,38 +191,56 @@ export function Landing() {
             <details key={q}>
               <summary>
                 {q}
-                <Plus size={21} />
+                <span>
+                  <Plus size={19} />
+                </span>
               </summary>
               <p>{a}</p>
             </details>
           ))}
         </div>
       </section>
-      <section ref={closing} className={near ? 'end-cta near' : 'end-cta'}>
-        <h2>
-          À vous de <em>jouer.</em>
-        </h2>
-        <p>Ouvrez votre espace et explorez un cabinet fictif à votre rythme.</p>
-        <Link to="/inscription" className="pill">
-          Créer mon espace <ArrowRight size={19} />
-        </Link>
-      </section>
-      <footer className="land-width">
-        <Brand small />
-        <span>© {new Date().getFullYear()} Super Orto</span>
-        <Link to="/fonctionnalites">Fonctionnalités</Link>
-        <Link to="/demo">Cabinet de démonstration</Link>
-        <a href="#faq">Questions fréquentes</a>
-        <a
-          href="#principal"
-          onClick={(e) => {
-            e.preventDefault()
-            window.scrollTo({ top: 0, behavior: 'smooth' })
-          }}
-        >
-          Retour en haut ↑
-        </a>
-      </footer>
+      <div className="night-end">
+        <section ref={closing} className={near ? 'end-cta near' : 'end-cta'}>
+          <div className="land-width">
+            <img
+              src={near ? '/sourire.webp' : undefined}
+              alt=""
+              className="glass-mark"
+              width="1280"
+              height="1280"
+            />
+            <div className="end-invite">
+              <h2>
+                À votre <em>tour.</em>
+              </h2>
+              <p>
+                Deux heures pour explorer un cabinet fictif, sans inscription. Créez un compte pour
+                conserver vos propres essais.
+              </p>
+              <div className="hero-actions">
+                <Link to="/demo" className="pill launch">
+                  Ouvrir la démo <ArrowRight size={18} />
+                </Link>
+                <Link to="/inscription" className="pill create">
+                  Créer un compte <ArrowUpRight size={18} />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+        <footer className="land-width">
+          <Brand small />
+          <span>© {new Date().getFullYear()} Super Orto</span>
+          <Link to="/fonctionnalites">Fonctionnalités</Link>
+          <Link to="/consultation">En consultation</Link>
+          <Link to="/connexion">Connexion</Link>
+          <a href="#faq">FAQ</a>
+          <a className="rise" aria-label="Retour en haut" href="#haut">
+            <ArrowUp size={18} />
+          </a>
+        </footer>
+      </div>
     </div>
   )
 }

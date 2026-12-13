@@ -62,7 +62,7 @@ const tasks = [
   'Confirmer le bilan de Tom Robert',
 ]
 
-export function Showcase() {
+export function Showcase({ onJade }: { onJade: (step: number) => void }) {
   const [offset, setOffset] = useState(0)
   const [section, setSection] = useState(0)
   const [active, setActive] = useState<number | null>(null)
@@ -260,6 +260,7 @@ export function Showcase() {
                         ? here.filter((item) => item !== offset + '-' + active)
                         : [...here, offset + '-' + active],
                     )
+                    if (active === 0) onJade(arrived(active) ? 2 : 1)
                     change(2)
                   }}
                 >

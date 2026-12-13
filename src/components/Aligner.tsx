@@ -47,39 +47,3 @@ export function AlignerTracker({ step, setStep }: { step: number; setStep: (v: n
     </div>
   )
 }
-
-export function Panorama() {
-  const target = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const layer = target.current
-    if (
-      !layer ||
-      !window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches
-    )
-      return
-    let frame = 0
-    function move(e: PointerEvent) {
-      if (frame || !layer) return
-      frame = requestAnimationFrame(() => {
-        const bounds = layer.getBoundingClientRect()
-        layer.style.setProperty('--x', e.clientX - bounds.left + 'px')
-        layer.style.setProperty('--y', e.clientY - bounds.top + 'px')
-        frame = 0
-      })
-    }
-    window.addEventListener('pointermove', move, { passive: true })
-    return () => {
-      window.removeEventListener('pointermove', move)
-      cancelAnimationFrame(frame)
-    }
-  }, [])
-  return (
-    <div className="ocean" ref={target} aria-hidden="true">
-      <picture>
-        <source media="(min-width: 791px)" srcSet="/panorama.webp" />
-        <img src="/aligneur.webp" alt="" width="1536" height="1024" fetchPriority="high" />
-      </picture>
-      <div className="sunlight" />
-    </div>
-  )
-}

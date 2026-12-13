@@ -120,13 +120,12 @@ app.use('/assets', express.static('dist/assets', { maxAge: '1y', immutable: true
 app.use('/assets', (_req, res) => {
   res.status(404).set('Cache-Control', 'no-store').end()
 })
-// Start the active picture source alongside the application on the home page only.
+// Start loading the WebGL poster alongside the application on the home page only.
 let landing: string | undefined
 app.get(['/', '/index.html'], async (_req, res) => {
   landing ??= (await readFile('dist/index.html', 'utf8')).replace(
     '</head>',
-    '<link rel="preload" as="image" fetchpriority="high" href="/panorama.webp" media="(min-width: 791px)">' +
-      '<link rel="preload" as="image" fetchpriority="high" href="/aligneur.webp" media="(width < 791px)"></head>',
+    '<link rel="preload" as="image" fetchpriority="high" href="/cristal.webp"></head>',
   )
   res.set('Cache-Control', 'no-cache').type('html').send(landing)
 })
