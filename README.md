@@ -14,6 +14,8 @@ Super Orto est une application web en français pour essayer la gestion d’un c
 4. Saisir « Schéma 3D de Louise », sélectionner des dents, renseigner un repère et ouvrir « Versions ». Essayer aussi « Présenter Louise » pour préparer une explication au fauteuil.
 5. Ouvrir l’aide avec F1. Pour essayer les imports avec un compte personnel, utiliser les fichiers fictifs proposés dans « Reprise ». Le responsable peut aussi charger les exemples depuis Paramètres → Cabinet.
 
+Depuis le [cabinet en 3D](https://super-orto-production.up.railway.app/#pavillon), choisir [« Sur mon bureau »](https://super-orto-production.up.railway.app/miniature). Sur ordinateur, faire tourner la maquette de 36 cm, essayer le [coucher de soleil](https://super-orto-production.up.railway.app/miniature?heure=soir), puis scanner le code QR avec un téléphone. La réalité augmentée utilise la visionneuse du téléphone quand elle est disponible. La vue Web reste accessible sans caméra.
+
 Sur [l’accueil interactif](https://super-orto-production.up.railway.app/#fauteuils), cliquer sur « Passage suivant » pour rejoindre Zoé. Passer de deux fauteuils à un seul, puis revenir à deux. La vue retrouve le même passage dans les deux organisations, avec neuf rendez-vous et les mêmes durées. L’essai est local et ne nécessite aucun compte.
 
 Dans l’[agenda de la démo](https://super-orto-production.up.railway.app/demo?module=agenda), ouvrir « Passages → Essayer sur deux fauteuils » et lancer la lecture. À 9 h 10, le praticien rejoint Zoé au fauteuil 2 avant de revenir vers Jade à 9 h 30. L’[exemple en 3D](https://super-orto-production.up.railway.app/app/passages?exemple=1) est aussi accessible après connexion.

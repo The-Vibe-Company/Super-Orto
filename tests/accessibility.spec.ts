@@ -31,6 +31,8 @@ for (const width of [1440, 390]) {
       '/fonctionnalites',
       '/cabinet-3d',
       '/cabinet-3d?piece=soins&heure=soir',
+      '/miniature',
+      '/miniature?heure=soir',
     ]) {
       await page.goto(route)
       await expect(page.locator('h1').first()).toBeVisible()

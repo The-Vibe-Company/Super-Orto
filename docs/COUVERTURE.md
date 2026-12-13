@@ -28,6 +28,15 @@ Télécharger la [présentation autonome](https://super-orto-production.up.railw
 
 Le film de 32 secondes, les objets 3D et les captures commentées restent dans le fichier. La bande-annonce se télécharge séparément. Les dossiers de travail n’y sont jamais ajoutés. Seule l’ouverture volontaire de la démo en ligne demande un accès Internet.
 
+### Poser le cabinet sur son bureau
+
+1. Dans la [visite du cabinet](https://super-orto-production.up.railway.app/cabinet-3d), choisir « Sur mon bureau ». Faire pivoter la maquette au doigt, à la souris ou avec les flèches. « Mesures » masque et réaffiche les cotes. L’objet mesure initialement 36 × 27,1 × 11,2 cm.
+2. Choisir le [jour](https://super-orto-production.up.railway.app/miniature) ou le [soir](https://super-orto-production.up.railway.app/miniature?heure=soir). Le code QR et le lien reprennent cet éclairage. Sur ordinateur, toucher le code pour l’agrandir et le scanner avec un téléphone.
+3. Sur un téléphone compatible, toucher « Poser sur mon bureau » pour ouvrir [Aperçu rapide d’Apple](https://developer.apple.com/augmented-reality/quick-look/) ou [Scene Viewer de Google](https://developers.google.com/ar/develop/scene-viewer). Orienter la caméra vers une surface plane éclairée et suivre les indications de la visionneuse.
+4. Si la réalité augmentée est indisponible, utiliser la vue en 3D dans le navigateur ou télécharger le fichier USDZ ou GLB pour une visionneuse. Le chargement de la page ne demande pas l’accès à une caméra.
+
+La maquette représente le cabinet fictif Azur. Le code QR contient une adresse publique sans lien avec les dossiers. Les dimensions indiquées sont celles de la miniature à son échelle initiale, indépendamment du zoom choisi dans une visionneuse.
+
 ### Retrouver les outils de chaque pièce
 
 La [maquette publique](https://super-orto-production.up.railway.app/cabinet-3d) propose cinq parcours par pièce, soit vingt écrans. Dans la [visite commentée](https://super-orto-production.up.railway.app/fonctionnalites), « Essayer cet écran » ouvre le module choisi dans le cabinet temporaire. Si une session personnelle est déjà ouverte, la page propose de retrouver ce cabinet ou d’utiliser une fenêtre privée pour la démo.

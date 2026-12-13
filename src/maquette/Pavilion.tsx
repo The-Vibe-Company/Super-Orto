@@ -13,6 +13,7 @@ import {
   Moon,
   Rotate3D,
   RotateCcw,
+  Scan,
   Sun,
   X,
 } from 'lucide-react'
@@ -28,6 +29,7 @@ import {
   type RoomName,
 } from './places'
 import { position, start, type Controller, type Phase } from './stage'
+import { miniatureAddress } from './miniature'
 import '../styles/pavilion.css'
 
 export type Entry = { label: string; icon?: ReactNode } & ({ href: string } | { run: () => void })
@@ -308,6 +310,17 @@ export default function Pavilion({ choice, onChange, cabinet }: Props) {
               <span>Visite en images</span>
             ) : (
               <span>Préparation de la maquette…</span>
+            )}
+            {!cabinet && (
+              <Link
+                className="pv-model"
+                to={miniatureAddress(evening)}
+                state={{ landing: !standalone, room: place }}
+                aria-label="Poser la maquette sur mon bureau"
+              >
+                <Scan size={17} />
+                Sur mon bureau
+              </Link>
             )}
           </div>
         </div>

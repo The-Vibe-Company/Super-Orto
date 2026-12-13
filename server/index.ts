@@ -235,12 +235,37 @@ app.get('/cabinet-3d', async (_req, res) => {
     )
   res.set('Cache-Control', 'no-cache').type('html').send(pavilion)
 })
+let miniature: string | undefined
+app.get('/miniature', async (_req, res) => {
+  miniature ??= shareCard(
+    await readFile('dist/index.html', 'utf8'),
+    'Super Orto · Le cabinet en miniature',
+    'Posez le Cabinet Azur sur votre bureau en réalité augmentée. Parcourez les quatre pièces de jour ou au coucher du soleil.',
+  )
+    .replace(/(<meta property="og:image" content=")[^"]+/, '$1' + appUrl + '/pavillon/partage.jpg')
+    .replace(
+      /(<meta property="og:image:alt" content=")[^"]+/,
+      '$1La maquette du Cabinet Azur, large de 36 cm',
+    )
+  res.set('Cache-Control', 'no-cache').type('html').send(miniature)
+})
+// Scene Viewer may retrieve these four public objects independently of the website.
+app.get(/^\/maquette\/azur-(jour|soir)\.(glb|usdz)$/, (req, res) => {
+  const [light, format] = [req.params[0], req.params[1]]
+  res
+    .set({
+      'Content-Type': format === 'usdz' ? 'model/vnd.usdz+zip' : 'model/gltf-binary',
+      'Access-Control-Allow-Origin': '*',
+      'Cross-Origin-Resource-Policy': 'cross-origin',
+    })
+    .sendFile(resolve('dist/maquette/azur-' + light + '.' + format), { maxAge: '1h' })
+})
 let projection: string | undefined
 app.get('/presentation', async (_req, res) => {
   projection ??= shareCard(
     await readFile('dist/index.html', 'utf8'),
     'Super Orto · Une journée au cabinet Azur',
-    'Projetez le film, explorez le cabinet en 3D et découvrez seize écrans avec des patients fictifs. La présentation est aussi disponible hors ligne.',
+    'Projetez le film, explorez le cabinet en 3D et découvrez vingt écrans avec des patients fictifs. La présentation est aussi disponible hors ligne.',
   )
     .replace(/(<meta property="og:image" content=")[^"]+/, '$1' + appUrl + '/immersion/partage.jpg')
     .replace(

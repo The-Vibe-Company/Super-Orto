@@ -11,6 +11,12 @@ export default defineConfig({
       name: 'presentation-locale',
       apply: 'serve',
       configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          if (/^\/maquette\/azur-(jour|soir)\.usdz($|\?)/.test(req.url ?? '')) {
+            res.setHeader('Content-Type', 'model/vnd.usdz+zip')
+          }
+          next()
+        })
         // Build on demand in development. Production serves the file prepared in Docker.
         let building: Promise<Buffer> | undefined
         server.middlewares.use('/super-orto-presentation.html', async (_req, res, next) => {
