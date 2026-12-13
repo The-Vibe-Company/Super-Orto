@@ -146,6 +146,20 @@ function shareCard(document: string, title: string, description: string) {
       '$1' + description,
     )
 }
+let palette: string | undefined
+app.get('/couleurs', async (_req, res) => {
+  palette ??= shareCard(
+    await readFile('dist/index.html', 'utf8'),
+    'Super Orto · L’atelier des couleurs',
+    'Faites tourner le sourire en 3D, essayez seize couleurs d’élastiques et partagez votre palette. Une arcade fictive à explorer sans compte.',
+  )
+    .replace(/(<meta property="og:image" content=")[^"]+/, '$1' + appUrl + '/palette.jpg')
+    .replace(
+      /(<meta property="og:image:alt" content=")[^"]+/,
+      '$1Super Orto · Arcade illustrée en 3D avec des élastiques turquoise, bleus, violets et roses',
+    )
+  res.set('Cache-Control', 'no-cache').type('html').send(palette)
+})
 let pavilion: string | undefined
 app.get('/cabinet-3d', async (_req, res) => {
   pavilion ??= shareCard(
@@ -165,7 +179,7 @@ app.get('/presentation', async (_req, res) => {
   projection ??= shareCard(
     await readFile('dist/index.html', 'utf8'),
     'Super Orto · Une journée au cabinet Azur',
-    'Projetez le film, explorez le cabinet en 3D et découvrez treize écrans avec des patients fictifs. La présentation est aussi disponible hors ligne.',
+    'Projetez le film, explorez le cabinet en 3D et découvrez seize écrans avec des patients fictifs. La présentation est aussi disponible hors ligne.',
   )
     .replace(/(<meta property="og:image" content=")[^"]+/, '$1' + appUrl + '/immersion/partage.jpg')
     .replace(

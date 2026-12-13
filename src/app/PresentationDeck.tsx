@@ -38,6 +38,7 @@ import {
 import { ComparePhotos, type Picture } from '../components/ComparePhotos'
 import { Mark } from '../components/Brand'
 import { Explain } from './Explain'
+import { ColourButton } from '../components/ColourButton'
 import { ModelView } from '../components/ModelView'
 import '../styles/presentation.css'
 
@@ -198,7 +199,14 @@ function Content({
               </>
             )}
           </h2>
-          <p>{slide.src ? 'Modèle du dossier' : 'Exemple pédagogique · Arcade générique'}</p>
+          {slide.src ? (
+            <p>Modèle du dossier</p>
+          ) : (
+            <div className="screen-example-tools">
+              <p>Exemple pédagogique · Arcade générique</p>
+              {!overlay && <ColourButton />}
+            </div>
+          )}
           <ModelView embedded url={slide.src} overlay={overlay} onReady={modelReady} />
         </section>
       )

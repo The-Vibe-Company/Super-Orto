@@ -30,7 +30,9 @@ function transform(mesh: Solid, camera: OrthographicCamera, vertices: Float32Arr
   const p = new Matrix4().multiplyMatrices(camera.projectionMatrix, view).elements
   const n = new Matrix3().getNormalMatrix(view).elements
   const isGlass = material instanceof ShaderMaterial
-  const sheet = isGlass ? studio().glass : studio().enamel
+  // Decorative finishes can supply a disk of reflected studio lights at
+  // the same resolution as the reference enamel.
+  const sheet: Float32Array = isGlass ? studio().glass : (material.userData.lightDisk ?? studio().enamel)
   const color = isGlass ? null : material.color
   const emission = isGlass ? null : material.emissive
   const tinted = !isGlass && material.vertexColors && colors

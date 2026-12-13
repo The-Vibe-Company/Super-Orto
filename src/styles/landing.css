@@ -1624,15 +1624,22 @@
 .imaging-choose {
   container-type: inline-size;
 }
+.imaging-room > #attaches {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
 .imaging-choose .imaging-switch {
   flex-wrap: nowrap;
-  gap: 3px;
+  gap: 2px;
   max-width: 100%;
 }
 .imaging-choose .imaging-switch button {
-  padding: 12px clamp(11px, 3cqw, 19px);
+  padding: 12px clamp(8px, 2.4cqw, 14px);
   white-space: nowrap;
   min-height: 44px;
+  gap: 7px;
+  font-size: clamp(12.5px, 2.85cqw, 14px);
 }
 .imaging-choose .imaging-switch button svg {
   flex-shrink: 0;
@@ -1640,32 +1647,34 @@
 .imaging-choose .imaging-switch button:not([aria-pressed='true']):hover {
   background: #e8f4ff;
 }
-@container (max-width:460px) {
-  .imaging-choose .imaging-switch button {
-    gap: 6px;
-    padding: 12px 13px;
-    font-size: 13px;
-  }
+@container (max-width:533px) {
   .imaging-choose .imaging-switch button span span {
     display: none;
   }
 }
-@container (max-width:341px) {
+@container (max-width:406px) {
   .imaging-choose .imaging-switch {
     width: 100%;
   }
   .imaging-choose .imaging-switch button {
-    padding: 10px 5px;
     flex: auto;
-    min-height: 39px;
-    font-size: 12px;
+    padding-inline: 4px;
+    flex-direction: column;
+    gap: 4px;
+    padding-block: 8px;
   }
   .imaging-choose .imaging-switch button svg {
-    width: 16px;
+    width: 17px;
+    height: 17px;
+  }
+  .imaging-choose .imaging-switch,
+  .imaging-choose .imaging-switch button {
+    border-radius: 18px;
   }
 }
-@container (max-width:278px) {
-  .imaging-choose .imaging-switch button svg {
-    display: none;
+@container (max-width:294px) {
+  .imaging-choose .imaging-switch button {
+    font-size: 11.5px;
+    padding-inline: 2px;
   }
 }

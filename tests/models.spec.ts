@@ -47,6 +47,7 @@ test('Modèle 3D · choisir une dent, exporter le PNG, réimporter le STL et le 
     await page.locator('.doc-stl').click()
     await expect(page.locator('.model-chip')).toHaveText('Modèle STL', { timeout: 15000 })
     await expect(button(page, 'Aligneur 3D')).toHaveCount(0)
+    await expect(button(page, 'Atelier des couleurs')).toHaveCount(0)
     await button(page, 'Maillage').click()
     await expect(button(page, 'Maillage')).toHaveAttribute('aria-pressed', 'true')
     await button(page, 'Rotation').click()

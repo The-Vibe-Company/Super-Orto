@@ -11,6 +11,7 @@ import './styles/base.css'
 import { Landing } from './pages/Landing'
 import { queries } from './lib/api'
 
+const ColourPage = lazy(() => import('./pages/ColourPage'))
 const ConsultationDemo = lazy(() => import('./pages/ConsultationDemo'))
 const Questionnaire = lazy(() => import('./pages/Questionnaire'))
 const DisplayPage = lazy(() => import('./pages/DisplayPage'))
@@ -48,6 +49,7 @@ createRoot(document.getElementById('root')!).render(
                 <Route key={path} path={path} element={<AuthPage key={mode} mode={mode} />} />
               ))}
               <Route path="/fonctionnalites/:slug?" element={<GuidePage />} />
+              <Route path="/couleurs" element={<ColourPage />} />
               <Route path="/cabinet-3d" element={<PavilionPage />} />
               <Route path="/presentation" element={<ProjectionPage />} />
               <Route path="/film" element={<FilmPage />} />

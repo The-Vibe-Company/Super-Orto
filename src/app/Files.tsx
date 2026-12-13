@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Box, PencilLine, GalleryThumbnails, Search, LayoutGrid, List } from 'lucide-react'
 import { plain } from '../../shared/models'
 import { lazy, Suspense, useEffect } from 'react'
+import { ColourButton } from '../components/ColourButton'
 import { ModelView } from '../components/ModelView'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import {
@@ -700,21 +701,21 @@ export function Files({
           }}
           wide="large"
         >
-          {model === true && (
-            <button className="pair-switch" type="button" onClick={() => showExamplePair(!examplePair)}>
-              {examplePair ? (
-                <>
-                  <Box size={16} />
-                  Revenir à l’arcade
-                </>
-              ) : (
-                <>
+          {model === true &&
+            (examplePair ? (
+              <button className="pair-switch" type="button" onClick={() => showExamplePair(false)}>
+                <Box size={16} />
+                Revenir à l’arcade
+              </button>
+            ) : (
+              <div className="file-model-tools">
+                <button className="pair-switch" type="button" onClick={() => showExamplePair(true)}>
                   <SplitSquareHorizontal size={16} />
                   Comparer deux vues d’exemple
-                </>
-              )}
-            </button>
-          )}
+                </button>
+                <ColourButton />
+              </div>
+            ))}
           {model === true && examplePair ? (
             <Suspense fallback={<Working />}>
               <ModelPair />

@@ -1,0 +1,105 @@
+.colour-launch,
+.colour-pending {
+  font:
+    650 13px/1.35 'DM Sans Variable',
+    sans-serif;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 50px;
+  color: #193a89;
+  background: #e9f2ff;
+}
+.colour-launch > span {
+  display: inline-flex;
+}
+.colour-launch i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 -2px 3px #01083666,
+    0 1px 3px #05087840;
+  background: radial-gradient(circle at 30% 25%, #b4ffff, #05d0c6 32%, #076ec3 83%);
+}
+.colour-launch i + i {
+  margin-left: -3px;
+  background: radial-gradient(circle at 30% 25%, #cde8ff, #4776ff 32%, #0b30dc 83%);
+}
+.colour-launch i:last-child {
+  background: radial-gradient(circle at 30% 25%, #ffb9ff, #f065de 32%, #a229bc 83%);
+}
+.colour-launch:hover {
+  background: #dce7ff;
+}
+.screen-model .colour-launch {
+  color: white;
+  background: #ffffff1a;
+  border: 1px solid #fff4;
+}
+.screen-model .colour-launch:hover {
+  background: #ffffff33;
+}
+.screen-example-tools,
+.file-model-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 19px;
+}
+.screen-example-tools p {
+  color: #dae9ff;
+  font-size: 14px;
+}
+.file-model-tools {
+  justify-content: space-between;
+  margin: 0 0 12px;
+}
+.file-model-tools .pair-switch {
+  padding: 0;
+  min-height: 32px;
+}
+.colour-overlay {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  inset: 0;
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #f7fbff;
+  color-scheme: light;
+}
+.colour-overlay::backdrop {
+  background: #0b153e;
+}
+.colour-pending {
+  margin: 24px;
+}
+@media (max-width: 680px) {
+  .screen-example-tools p {
+    font-size: 12px;
+  }
+  .screen-example-tools .colour-launch {
+    min-height: 33px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 650px) {
+  .screen-example-tools p {
+    display: none;
+  }
+  .screen-example-tools .colour-launch {
+    min-height: 30px;
+    font-size: 12px;
+  }
+}

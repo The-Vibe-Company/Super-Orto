@@ -278,3 +278,17 @@ Les [créneaux disponibles](https://super-orto-production.up.railway.app/present
 Le [rendu 3D de secours](../src/model/canvas/renderer.ts) prend le relais quand WebGL 2 manque ou s’interrompt. La caméra, le zoom, le repère sélectionné et la position de l’aligneur sont conservés. Les deux modes utilisent les mêmes triangles. La [projection](../src/model/canvas/projection.ts) applique les matrices de Three.js aux sommets et normales. Le [dessin par pixels](../src/model/canvas/raster.ts) conserve la surface visible la plus proche et applique la couche translucide une seule fois. L’[éclairage](../src/model/canvas/lighting.ts) est simplifié et les reflets peuvent être différents. Pendant un mouvement, moins de pixels sont calculés. La vue s’affine dès que le mouvement s’arrête. Le calcul se fait dans le navigateur, sans service de rendu distant.
 
 La [vitrine](https://super-orto-production.up.railway.app/#imagerie), le [mode consultation](https://super-orto-production.up.railway.app/consultation), les vues du dossier et la comparaison de deux modèles partagent ce rendu. Le téléchargement d’un original reste indépendant de la vue. L’aligneur décoratif ne s’affiche toujours que sur l’arcade d’exemple. Les [tests du rendu](../tests/raster.spec.ts) couvrent le démarrage sans WebGL, son interruption en cours d’explication, la capture, la comparaison et la réouverture d’un fichier STL d’exemple.
+
+### L’atelier des couleurs
+
+L’[atelier 3D](https://super-orto-production.up.railway.app/couleurs) est aussi manipulable [sur la vitrine](https://super-orto-production.up.railway.app/#attaches). Le même outil est accessible depuis la démonstration générique des documents et de la présentation au fauteuil. On peut enregistrer une carte illustrée, copier le lien ou le rouvrir avec le QR code. La palette combine une matière et douze couleurs parmi seize. Aucun nom, image ou identifiant de dossier ne passe dans le lien ou dans le dessin. Le QR code est public et peut être retransmis.
+
+La [British Orthodontic Society](https://bos.org.uk/conventional/) décrit les attaches métalliques ou en céramique et les petits élastiques de couleur. L’illustration garde volontairement un socle bleu et une présentation stylisée. Elle ne prédit aucun résultat de traitement, ne constitue pas un plan de fabrication et ne modélise aucun patient.
+
+Les [volumes originaux des attaches, du fil et des anneaux](../src/attaches/assembly.ts) sont positionnés sur l’arcade fictive. Le mouvement de la [vue éclatée](../src/attaches/view.ts) permet d’observer les éléments sous différents angles. Le mode normal de la vue et le rendu de secours partagent [cinq champs d’éclairage](../src/attaches/light.ts). Ils sont calculés localement. Les ombres s’atténuent à mesure que les pièces s’éloignent. Une réduction des animations dans les paramètres système rend les transitions instantanées.
+
+La [carte PNG](../src/attaches/postcard.ts) de 1 440 × 1 920 pixels est composée dans le navigateur à partir de la seule scène fictive. L’[image de partage générique](../public/palette.jpg) se régénère avec le serveur de développement actif.
+
+```sh
+node scripts/palette.mjs
+```

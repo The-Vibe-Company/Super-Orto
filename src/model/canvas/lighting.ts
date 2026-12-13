@@ -1,6 +1,7 @@
 // Orthographic lighting for the canvas renderer. Store the two studio
 // environments on a disk of view normals, independently of any geometry.
-const size = 160
+export const diskSize = 160
+const size = diskSize
 const values = size * size * 4
 type Studio = { enamel: Float32Array; glass: Float32Array }
 let lamps: Studio | undefined

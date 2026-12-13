@@ -16,7 +16,7 @@ Super Orto est une application web en français pour essayer la gestion d’un c
 
 Pour essayer les commandes du cabinet, choisir une visite de quatre gestes [à l’accueil](https://super-orto-production.up.railway.app/demo?visite=accueil), [au fauteuil](https://super-orto-production.up.railway.app/demo?visite=soins) ou [avant de partir](https://super-orto-production.up.railway.app/demo?visite=gestion). Un repère peut guider chaque geste. Le récapitulatif permet de reprendre les étapes passées.
 
-Pour présenter Super Orto sans compte, la [visite commentée](https://super-orto-production.up.railway.app/fonctionnalites), le [film](https://super-orto-production.up.railway.app/film), l’[immersion 3D](https://super-orto-production.up.railway.app/immersion) et la [consultation fictive](https://super-orto-production.up.railway.app/consultation) sont publics. La présentation propose un fichier HTML autonome avec le film, la maquette 3D et les écrans commentés. Les liens vers l’application nécessitent une connexion.
+Pour présenter Super Orto sans compte, la [visite commentée](https://super-orto-production.up.railway.app/fonctionnalites), le [film](https://super-orto-production.up.railway.app/film), l’[immersion 3D](https://super-orto-production.up.railway.app/immersion), l’[atelier des couleurs](https://super-orto-production.up.railway.app/couleurs) et la [consultation fictive](https://super-orto-production.up.railway.app/consultation) sont publics. La présentation propose un fichier HTML autonome avec le film, la maquette 3D et les écrans commentés. Les liens vers l’application nécessitent une connexion.
 
 ## Développement
 

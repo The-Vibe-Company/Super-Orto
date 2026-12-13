@@ -495,6 +495,22 @@ const book: Guide[] = [
     story: 'imagerie',
   },
   {
+    id: 'couleurs',
+    title: 'Choisir la couleur des élastiques',
+    area: 'Photos et 3D',
+    tags: 'atelier couleurs bagues élastiques ligatures attaches métal céramique palette QR code',
+    access: 'clinical',
+    steps: [
+      'Ouvrez « Démo 3D » dans les documents, puis « Atelier des couleurs ». Vous pouvez aussi le lancer depuis l’arcade générique de la présentation au fauteuil.',
+      'Essayez le métal ou la céramique. Touchez une dent puis une couleur, ou choisissez « Un sur deux » pour alterner deux séries. La vue éclatée montre les pièces séparément.',
+      'Dans « Garder ma palette », scannez le QR code, copiez le lien ou téléchargez la carte illustrée.',
+    ],
+    tip: 'La palette contient la matière et douze choix de couleur sur une arcade fictive. Elle ne modifie aucun dossier. Les teintes et la disponibilité sont à vérifier au cabinet.',
+    to: '/app/patients/:id?onglet=documents&vue=3d',
+    cta: 'Ouvrir la démo 3D',
+    story: 'imagerie',
+  },
+  {
     id: 'aligneur',
     title: 'Faire glisser un aligneur sur l’arcade',
     area: 'Photos et 3D',

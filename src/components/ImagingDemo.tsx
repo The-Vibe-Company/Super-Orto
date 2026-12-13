@@ -1,12 +1,14 @@
 import { lazy, Suspense, useState, useEffect } from 'react'
 import { useNear } from '../lib/useNear'
 import { Link } from 'react-router-dom'
-import { Box, Images, CirclePlay, ArrowUpRight, ScanLine } from 'lucide-react'
+import { Box, Images, Palette, CirclePlay, ArrowUpRight, ScanLine } from 'lucide-react'
+import type { Style } from '../attaches/palette'
 import { ModelView } from './ModelView'
 import { ComparePhotos } from './ComparePhotos'
 import bare from '../../server/assets/modele.webp'
 import fitted from '../../server/assets/modele-aligneur.webp'
 
+const Colours = lazy(() => import('../attaches/Studio'))
 const Playground = lazy(() => import('../odontogram/Playground'))
 const options = [
   {
@@ -33,16 +35,26 @@ const options = [
     detail:
       'Déplacez la séparation pour voir le modèle avec et sans aligneur, puis affichez les deux photos côte à côte.',
   },
+  {
+    id: 'colours',
+    label: 'Couleurs',
+    short: 'Couleurs',
+    icon: Palette,
+    detail:
+      'Choisissez les couleurs des élastiques avec le patient. Dans l’atelier, il peut emporter sa palette en scannant un QR code.',
+  },
 ] as const
-const initial = () => (location.hash === '#schema-3d' ? options[1] : options[0])
+const initial = () =>
+  location.hash === '#attaches' ? options[3] : location.hash === '#schema-3d' ? options[1] : options[0]
 
 export function ImagingDemo() {
   const [section, approaching] = useNear<HTMLElement>(380)
   const [choice, select] = useState<(typeof options)[number]>(initial)
+  const [palette, setPalette] = useState<Style>()
   const [visited, remember] = useState(false)
   useEffect(() => {
     function focus() {
-      if (['#imagerie', '#schema-3d'].includes(location.hash)) select(initial())
+      if (['#imagerie', '#schema-3d', '#attaches'].includes(location.hash)) select(initial())
     }
     window.addEventListener('hashchange', focus)
     return () => window.removeEventListener('hashchange', focus)
@@ -53,6 +65,7 @@ export function ImagingDemo() {
   }, [approaching, schema])
   return (
     <div className="imaging-room" id="schema-3d">
+      <span id="attaches" aria-hidden="true" />
       <section
         className="imaging-demo land-width"
         id="imagerie"
@@ -104,6 +117,10 @@ export function ImagingDemo() {
             />
           ) : !approaching ? (
             <div className="model-scene" />
+          ) : choice.id === 'colours' ? (
+            <Suspense fallback={<div className="model-scene" />}>
+              <Colours preview initial={palette} onChange={setPalette} />
+            </Suspense>
           ) : schema ? null : (
             <ModelView embedded withTray />
           )}

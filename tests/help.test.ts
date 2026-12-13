@@ -32,6 +32,7 @@ test('Les mots des guides sont recherchés localement, avec ou sans accents et d
     ['plan fauteuils', 'plan'],
     ['comparer stl', 'comparaison-stl'],
     ['placer aligneur', 'aligneur'],
+    ['couleur élastiques', 'couleurs'],
     ['comment entrer un reglement', 'reglements'],
     ['afficher la salle d’attente', 'accueil'],
     ['Je veux présenter le suivi', 'presentation'],
