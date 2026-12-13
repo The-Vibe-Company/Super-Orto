@@ -72,6 +72,7 @@ import '../styles/practice.css'
 import '../styles/planning.css'
 import '../styles/studio.css'
 import '../styles/dashboard.css'
+import '../styles/patient-studio.css'
 
 const navigation = [
   { group: 'Au quotidien', icon: LayoutDashboard, label: 'Aujourd’hui', to: '/app/aujourdhui' },

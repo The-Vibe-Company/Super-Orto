@@ -1,3 +1,6 @@
+import { useVisits, useNow } from './usePlanning'
+import { isSkipped, isUpcoming, timeText, recalls, type Visit } from '../../shared/planning'
+import { CalendarCheck, CalendarX2, PhoneCall } from 'lucide-react'
 import { CareQueue } from './Treatment'
 import type { CareTask } from '../../shared/treatment'
 import { useResource } from './context'
@@ -24,7 +27,7 @@ import {
   stagesKeys,
   type Profile,
 } from '../../shared/models'
-import { age, formatDay, today } from '../../shared/dates'
+import { age, formatDay, today, dateLabel } from '../../shared/dates'
 import { Avatar, Empty } from '../components/Controls'
 import { useWorkspace } from './context'
 
@@ -50,7 +53,58 @@ export function Patients() {
     [filter, setFilter] = useState(''),
     [order, setOrder] = useState<'az' | 'recent'>('recent')
   const rows = patients.filter((p) => !!p.archivedAt === archived)
-  const results = rows.filter((p) => (!filter || p.stage === filter) && matchesPatient(p, search))
+  const { visits, isPending: loading, error: planningError } = useVisits()
+  const stamp = useNow(),
+    day = stamp.toISODate()!,
+    minute = stamp.hour * 60 + stamp.minute
+  const next = new Map<string, Visit>(),
+    currentDay = new Map<string, Visit>()
+  for (const v of visits) {
+    if (!v.patientId || isSkipped(v)) continue
+    if (v.day === day && !currentDay.has(v.patientId)) currentDay.set(v.patientId, v)
+    if (!next.has(v.patientId) && isUpcoming(v, day, minute)) next.set(v.patientId, v)
+  }
+  const callback = new Map(recalls(rows, visits, day, minute).map((r) => [r.patient.id, r.reason]))
+  const groups = [
+    {
+      key: 'jour',
+      title: 'Patients du jour',
+      icon: CalendarCheck,
+      match: (id: string) => currentDay.has(id),
+    },
+    {
+      key: 'sans-rdv',
+      title: 'Sans prochain RDV',
+      icon: CalendarX2,
+      match: (id: string) => !next.has(id),
+    },
+    { key: 'rappel', title: 'À rappeler', icon: PhoneCall, match: (id: string) => callback.has(id) },
+  ]
+  const group = !archived && !care ? groups.find((g) => g.key === params.get('groupe')) : undefined
+  const results = rows.filter(
+    (p) => (!group || group.match(p.id)) && (!filter || p.stage === filter) && matchesPatient(p, search),
+  )
+  if (order === 'recent' && group?.key === 'jour')
+    results.sort((a, b) => currentDay.get(a.id)!.minute - currentDay.get(b.id)!.minute)
+  function appointment(id: string) {
+    const v = (group?.key === 'jour' ? currentDay : next).get(id)
+    return (
+      <div className="pt-next">
+        {loading || planningError ? (
+          '—'
+        ) : v ? (
+          <>
+            <b>
+              {dateLabel(v.day)} · {timeText(v.minute)}
+            </b>
+            <small>{v.kind}</small>
+          </>
+        ) : (
+          <span className={callback.has(id) ? 'call' : ''}>{callback.get(id) ?? 'Aucun prévu'}</span>
+        )}
+      </div>
+    )
+  }
   if (order === 'az')
     results.sort(
       (a, b) =>
@@ -91,7 +145,8 @@ export function Patients() {
           {add}
         </div>
       </div>
-      <div className="panel patient-list">
+      <ErrorBox error={planningError} />
+      <div className={'panel patient-list' + (archived ? '' : ' has-dates')}>
         <div className="tab-row">
           <button aria-pressed={!archived && !care} onClick={() => select(false)}>
             En suivi <span>{count}</span>
@@ -162,8 +217,33 @@ export function Patients() {
                   }}
                 >
                   <ArrowUpDown size={16} />
-                  {order === 'az' ? 'Nom A–Z' : 'Récents'}
+                  {order === 'az' ? 'Nom A–Z' : group?.key === 'jour' ? 'Horaire' : 'Récents'}
                 </button>
+              </div>
+            )}
+            {!archived && rows.length > 0 && (
+              <div className="patient-groups">
+                {groups.map((g) => (
+                  <button
+                    type="button"
+                    disabled={loading || !!planningError}
+                    key={g.key}
+                    aria-pressed={group === g}
+                    onClick={() => {
+                      setParams(group === g ? {} : { groupe: g.key })
+                      setPage(0)
+                    }}
+                  >
+                    <g.icon size={14} />
+                    {g.title}
+                    <b>{loading || planningError ? '–' : rows.filter((p) => g.match(p.id)).length}</b>
+                  </button>
+                ))}
+                {!!group && (
+                  <button type="button" className="link" onClick={() => select(false)}>
+                    Tout afficher
+                  </button>
+                )}
               </div>
             )}
             {!results.length ? (
@@ -209,6 +289,11 @@ export function Patients() {
                   <span>Contact</span>
                   <span>Suivi</span>
                   <span>Appareillage</span>
+                  {!archived && (
+                    <span className="pt-next">
+                      {group?.key === 'jour' ? 'Séance du jour' : 'Prochain rendez-vous'}
+                    </span>
+                  )}
                 </div>
                 {results.slice(current * pageSize, (current + 1) * pageSize).map((p) => (
                   <Link className="pt-row" key={p.id} to={'/app/patients/' + p.id}>
@@ -234,6 +319,7 @@ export function Patients() {
                       <Stage stage={p.stage} />
                     </div>
                     <div className="pt-device">{p.appliance}</div>
+                    {!archived && appointment(p.id)}
                     <ChevronRight className="pt-arrow" size={17} />
                   </Link>
                 ))}

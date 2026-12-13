@@ -1,0 +1,758 @@
+.patient-day,
+.patient-day > div,
+.patient-day > div > *,
+.daily-people a {
+  display: flex;
+  align-items: center;
+}
+.patient-day {
+  justify-content: space-between;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.patient-day .back {
+  margin: 0;
+  color: #526682;
+  font-size: 13px;
+  font-weight: 580;
+}
+.patient-day .back:hover {
+  color: var(--blue);
+}
+.patient-day > div {
+  border: 1px solid #e4e9f2;
+  border-radius: 22px;
+  background: #fff;
+  padding: 3px;
+  box-shadow: var(--shadow);
+  color: #435879;
+}
+.patient-day > div > * {
+  border-radius: 24px;
+  min-width: 30px;
+  justify-content: center;
+  min-height: 28px;
+}
+.patient-day > div > *:not(:disabled):hover {
+  background: #edf4ff;
+  color: #1158ed;
+}
+.patient-day .day-patients {
+  font-size: 13px;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  gap: 7px;
+  padding: 0 10px;
+}
+.day-patients b {
+  color: #1754d0;
+  font-weight: 675;
+}
+.daily-people {
+  margin-top: 13px;
+}
+.daily-people a {
+  border-bottom: 1px solid var(--line);
+  padding: 13px 10px;
+  gap: 14px;
+  font-size: 14px;
+}
+.daily-people a:last-child {
+  border-bottom: none;
+}
+.daily-people .person {
+  flex: 1;
+}
+.daily-people a[aria-current='page'] {
+  background: #eef5ff;
+}
+.daily-people a:hover {
+  background: #f6f9ff;
+}
+.daily-people time {
+  font-weight: 655;
+  letter-spacing: -0.015em;
+}
+.studio .patient-header {
+  margin: 21px 0 23px;
+}
+.studio .patient-header .person {
+  gap: 19px;
+}
+.studio .patient-header .avatar {
+  box-shadow:
+    0 0 0 4px #fff,
+    0 5px 12px #2037661a;
+  margin-left: 4px;
+}
+.studio .patient-header h1 {
+  font-size: clamp(28px, 2.38vw, 38px);
+  letter-spacing: -0.06em;
+  line-height: 1.13;
+}
+.studio .patient-header p {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px 11px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #516581;
+}
+.studio .patient-header p > span {
+  display: flex;
+  align-items: center;
+}
+.studio .patient-header p > span:first-child {
+  background: #e5edfc;
+  color: #345685;
+  letter-spacing: 0.02em;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 620;
+  padding: 3px 7px;
+}
+.studio .patient-header p > span:nth-child(3)::before {
+  content: '';
+  margin-right: 11px;
+  width: 3px;
+  height: 3px;
+  background: #869ab8;
+  border-radius: 50%;
+}
+.studio .patient-header .btn {
+  border-radius: 100px;
+  min-height: 40px;
+  font-size: 13.5px;
+}
+.studio .patient-sections {
+  position: relative;
+  border: none;
+  background: white;
+  border-radius: 17px;
+  box-shadow: var(--shadow);
+  padding: 6px;
+  margin-bottom: 19px;
+  gap: 8px;
+  border: 1px solid #e5ebf5;
+}
+.studio .patient-sections .detail-tabs {
+  gap: 2px;
+  scrollbar-width: none;
+  scroll-padding-inline: 6px;
+  padding: 0;
+}
+.studio .patient-sections button {
+  padding: 10px 13px;
+  border-radius: 12px;
+  gap: 7px;
+  font-size: 13.5px;
+  border: none;
+  color: #526681;
+}
+.studio .patient-sections .detail-tabs button svg {
+  color: #6b82a6;
+}
+.studio .patient-sections .detail-tabs button:hover {
+  color: #0e336c;
+  background: #f3f6fb;
+}
+.studio .patient-sections .detail-tabs button[aria-pressed='true'] {
+  color: #1054df;
+  background: #e8f1ff;
+}
+.studio .patient-sections .detail-tabs button[aria-pressed='true'] svg {
+  color: currentColor;
+}
+.studio .patient-sections button.icon-btn {
+  background: var(--surface);
+  width: 38px;
+  box-shadow: -10px 0 10px 5px white;
+}
+.studio .patient-sections button.icon-btn:hover {
+  color: #1258f1;
+  background: #eef5ff;
+}
+.studio .detail-alert {
+  margin: 14px 0;
+}
+.studio .patient-layout {
+  grid-template-columns: minmax(0, 1.58fr) minmax(295px, 1fr);
+}
+.studio .patient-layout .panel.pad {
+  padding: clamp(20px, 1.85vw, 29px);
+}
+.studio .patient-layout .panel h2 {
+  font-size: 19px;
+}
+.studio .patient-layout .section-title {
+  margin-bottom: 17px;
+}
+.studio .patient-layout .panel h2 svg {
+  color: #2c68d7;
+}
+.care-plan {
+  container: care / inline-size;
+}
+.care-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  justify-content: center;
+  border-radius: 17px;
+  background: linear-gradient(110deg, #f3f7fd, #e1f1ff);
+  padding: 23px 24px;
+  position: relative;
+  isolation: isolate;
+  min-height: 130px;
+  overflow: hidden;
+}
+.care-visual.aligners {
+  background: #eaf6ff url('/panorama.webp') center 53% / cover;
+}
+.care-visual.brackets {
+  background: #eaf6ff url('/attaches.webp') center 53% / cover;
+}
+.care-visual.aligners::before,
+.care-visual.brackets::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(103deg, #eef8ff 1%, #eef8ffb8 33%, #ecf6ff33 48%, transparent 65%);
+}
+.care-visual.general::before {
+  content: '';
+  position: absolute;
+  width: 135px;
+  height: 135px;
+  border-radius: 100%;
+  border: 28px solid #c6e0ff88;
+  z-index: -1;
+  right: -20px;
+  bottom: -80px;
+  box-shadow:
+    0 0 0 20px #ecf5ff,
+    0 0 0 52px #d4e9ff;
+}
+.care-visual .care-stage {
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+}
+.care-visual .care-stage .badge {
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px #ffffff90;
+}
+.care-visual .care-stage strong {
+  font: 740 clamp(22px, 4.4cqw, 30px)/1.1 var(--display);
+  letter-spacing: -0.055em;
+  color: #0c2850;
+}
+.care-visual .steps {
+  margin: 0;
+  width: 46%;
+  min-width: 172px;
+  max-width: 320px;
+}
+.care-visual .steps > div {
+  color: #234065;
+  font-size: 13.5px;
+}
+.care-visual .steps > div span {
+  color: #124fc5;
+  font-weight: 670;
+  font-variant-numeric: tabular-nums;
+}
+.care-visual .steps progress {
+  margin-top: 8px;
+  height: 7px;
+  background: #cadaef;
+}
+.care-visual .steps progress::-webkit-progress-bar {
+  background: #cfdef2;
+}
+.care-visual .steps progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #4c93ff, #1255ed);
+}
+.care-visual > small {
+  position: absolute;
+  bottom: 8px;
+  right: 9px;
+  font-size: 10px;
+  font-weight: 560;
+  letter-spacing: 0;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #ffffffcf;
+  color: #476080;
+}
+.studio .care-plan .treatment-data {
+  gap: 10px 17px;
+}
+.studio .care-plan .treatment-data .datum {
+  flex: none;
+  padding-right: 25px;
+  margin-top: 20px;
+}
+.studio .treatment-data dd {
+  color: #162e50;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+.studio .care-open {
+  border: 0;
+  margin-top: 22px;
+  padding: 0;
+  font-size: 13px;
+  letter-spacing: -0.015em;
+}
+.studio .care-open:hover {
+  text-decoration: underline;
+}
+.studio .patient-layout .appointment-list button {
+  border-radius: 15px;
+  background: #f6f9fd;
+  padding: 15px 13px;
+  gap: 12px;
+}
+.studio .patient-layout .appointment-list button:hover {
+  background: #ecf3ff;
+}
+.studio .patient-layout .appointment-list small {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.studio .patient-layout .date-box {
+  background: white;
+  color: #1b58ce;
+  box-shadow: 0 2px 9px #0e357515;
+}
+.studio .info-card .datum dt {
+  font-size: 12px;
+  color: #647794;
+}
+.studio .info-card .datum dd {
+  font-size: 14px;
+  color: #172d4c;
+  font-weight: 510;
+}
+.studio .info-card .datum svg {
+  color: #4876ba;
+}
+.studio .notes article {
+  border-left: 2px solid #dce8fc;
+  padding: 0 4px 0 15px;
+}
+.studio .notes article + article {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 23px;
+}
+.studio .notes article p {
+  color: #455a75;
+}
+.studio .note-meta .badge {
+  color: #4665ac;
+  background: #edf3ff;
+}
+.studio .notes article h3 {
+  margin-top: 12px;
+}
+@container care (max-width:475px) {
+  .care-visual {
+    padding: 17px;
+    gap: 15px;
+    min-height: 115px;
+  }
+  .care-visual .steps {
+    min-width: 155px;
+  }
+  .care-visual .steps > div {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .care-visual .care-stage strong {
+    font-size: 21px;
+  }
+  .care-visual .care-stage {
+    gap: 9px;
+  }
+  .care-visual .care-stage .badge {
+    font-size: 11px;
+  }
+  .studio .care-plan .treatment-data .datum {
+    margin-top: 15px;
+    padding-right: 6px;
+  }
+  .studio .care-plan .treatment-data {
+    gap: 0 15px;
+  }
+}
+@container care (max-width:345px) {
+  .care-visual.aligners,
+  .care-visual.brackets {
+    background-position: 45% center;
+  }
+  .care-visual {
+    padding: 14px;
+    gap: 14px;
+    border-radius: 14px;
+  }
+  .care-visual.aligners::before,
+  .care-visual.brackets::before {
+    background: linear-gradient(100deg, #eaf5ff 1%, #e7f2ffdc 44%, transparent 76%);
+  }
+  .care-visual .care-stage strong {
+    font-size: 20px;
+  }
+  .care-visual .steps > div {
+    font-size: 11.8px;
+  }
+  .care-visual .steps {
+    min-width: 150px;
+  }
+  .care-visual > small {
+    font-size: 9px;
+    bottom: 6px;
+    right: 6px;
+  }
+}
+@media (min-width: 1031px) and (max-width: 1200px) {
+  .studio .patient-header .button-row {
+    gap: 6px;
+  }
+  .studio .patient-header .button-row .btn {
+    font-size: 13px;
+    padding: 0 12px;
+  }
+  .studio .patient-header h1 {
+    font-size: 29px;
+  }
+  .studio .patient-header .avatar {
+    max-width: 53px;
+    max-height: 53px;
+  }
+}
+@media (max-width: 1030px) {
+  .studio .patient-header {
+    gap: 16px;
+  }
+  .studio .patient-header .person {
+    gap: 15px;
+  }
+  .studio .patient-header .avatar {
+    max-width: 53px;
+    max-height: 53px;
+  }
+  .studio .patient-layout {
+    grid-template-columns: minmax(0, 1.44fr) minmax(235px, 1fr);
+    gap: 15px;
+  }
+  .studio .patient-layout .panel.pad {
+    padding: 17px;
+  }
+  .studio .patient-layout .panel h2 {
+    font-size: 17px;
+  }
+  .studio .patient-layout .section-title {
+    flex-wrap: wrap;
+    gap: 11px;
+  }
+  .patient-layout .appointment-list small {
+    white-space: normal;
+  }
+  .patient-layout .appointment-list button > svg {
+    display: none;
+  }
+  .studio .patient-layout .appointment-list button {
+    padding: 11px;
+    gap: 8px;
+  }
+}
+@media (max-width: 680px) {
+  .studio .patient-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio .patient-header {
+    margin: 19px 0 14px;
+    gap: 17px;
+  }
+  .studio .patient-header h1 {
+    font-size: 26px;
+  }
+  .studio .patient-header p {
+    font-size: 12px;
+    gap: 6px;
+    margin-top: 5px;
+  }
+  .studio .patient-header .avatar {
+    margin-left: 3px;
+    max-width: 49px;
+    max-height: 49px;
+  }
+  .studio .patient-header .button-row {
+    gap: 7px;
+  }
+  .studio .patient-header .button-row .btn {
+    font-size: 12.5px;
+    min-height: 36px;
+    padding: 0 11px;
+    gap: 5px;
+  }
+  .studio .patient-sections {
+    border-radius: 14px;
+    margin-bottom: 14px;
+    padding: 5px;
+    gap: 4px;
+  }
+  .studio .patient-sections button {
+    padding: 9px 10px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+  .studio .patient-sections .detail-tabs button svg {
+    display: none;
+  }
+  .studio .patient-sections button.icon-btn {
+    height: 34px;
+    width: 34px;
+    box-shadow: -6px 0 5px white;
+  }
+  .patient-day .day-patients {
+    font-size: 12px;
+    padding: 0 6px;
+    gap: 5px;
+  }
+  .patient-day .back {
+    font-size: 12px;
+  }
+  .daily-people a {
+    padding: 12px 0;
+    gap: 9px;
+    font-size: 12px;
+  }
+  .daily-people .person b {
+    font-size: 13px;
+  }
+  .daily-people .person small {
+    white-space: normal;
+    font-size: 11px;
+  }
+  .daily-people .badge {
+    font-size: 10.5px;
+    padding: 5px 6px;
+  }
+}
+@media (max-width: 430px) {
+  .studio .patient-header .button-row .file-edit span {
+    display: none;
+  }
+  .studio .patient-header .button-row .file-edit {
+    padding: 0;
+    width: 36px;
+  }
+  .studio .patient-header p > span:nth-child(3) {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .studio .patient-header .button-row .btn {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .studio .patient-header .button-row .btn:not(.file-edit) svg {
+    display: none;
+  }
+  .studio .patient-header .person {
+    gap: 12px;
+  }
+  .studio .patient-header h1 {
+    font-size: 24px;
+  }
+  .patient-day .day-patients span {
+    display: none;
+  }
+  .daily-people .avatar {
+    display: none;
+  }
+}
+@container care (min-width:500px) {
+  .care-visual.aligners,
+  .care-visual.brackets {
+    background-size: auto 131%;
+    background-position: right 52%;
+    background-repeat: no-repeat;
+  }
+  .care-visual.aligners::before,
+  .care-visual.brackets::before {
+    background: linear-gradient(90deg, #eff7ff 23%, #edf7ffda 39%, #ecf6ff33 60%, transparent 73%);
+  }
+}
+@container care (min-width:735px) {
+  .care-visual.aligners,
+  .care-visual.brackets {
+    min-height: 189px;
+  }
+}
+.studio .patient-sections .icon-btn span {
+  display: none;
+}
+@media (min-width: 1180px) {
+  .studio .patient-sections button.icon-btn {
+    width: auto;
+    padding-inline: 14px;
+    gap: 7px;
+    box-shadow: -10px 0 11px 6px white;
+    color: #1c54bc;
+  }
+  .studio .patient-sections .icon-btn span {
+    display: block;
+    font-size: 13px;
+    font-weight: 625;
+  }
+}
+.patient-groups,
+.patient-groups button,
+.pt-next .call {
+  display: flex;
+  align-items: center;
+}
+.patient-groups {
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 22px 18px;
+}
+.patient-groups button {
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  padding: 6px 11px;
+  min-height: 33px;
+  border-radius: 20px;
+  background: #f3f6fb;
+  color: #485e7a;
+}
+.patient-groups button:hover {
+  background: #e8f1ff;
+  color: #184fbd;
+}
+.patient-groups button b {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #2056bc;
+  background: #fff;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.patient-groups button[aria-pressed='true'] {
+  color: white;
+  background: #143666;
+}
+.patient-groups .link {
+  color: var(--blue);
+  background: transparent;
+}
+.patient-list .pt-next b,
+.patient-list .pt-next > span {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 580;
+  line-height: 1.5;
+}
+.patient-list .pt-next > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.patient-list .pt-next > span.call {
+  color: #995119;
+}
+.studio .patient-list .badge {
+  border-radius: 20px;
+}
+.studio .patient-list .person {
+  gap: 12px;
+}
+.studio .patient-list .pt-head {
+  font-size: 12.5px;
+  background: #f7f9fc;
+}
+@media (min-width: 1181px) {
+  .studio .has-dates .pt-row {
+    grid-template-columns: minmax(166px, 1.31fr) minmax(80px, 0.7fr) minmax(114px, 1.03fr) minmax(
+        121px,
+        0.89fr
+      ) minmax(91px, 0.9fr) minmax(132px, 1.05fr) 16px;
+    gap: 12px;
+  }
+}
+@media (max-width: 1180px) and (min-width: 1031px) {
+  .studio .has-dates .pt-row {
+    grid-template-columns: minmax(162px, 1.3fr) minmax(85px, 0.75fr) minmax(111px, 1fr) minmax(
+        120px,
+        1fr
+      ) minmax(119px, 1fr) 15px;
+  }
+}
+@media (max-width: 1030px) and (min-width: 681px) {
+  .studio .has-dates .pt-row {
+    grid-template-columns: minmax(160px, 1.35fr) minmax(100px, 0.95fr) minmax(118px, 1fr) minmax(
+        111px,
+        1fr
+      ) 15px;
+    gap: 9px;
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 680px) {
+  .studio .has-dates .pt-row:not(.pt-head) {
+    gap: 4px 7px;
+  }
+  .studio .has-dates .pt-next {
+    grid-column: 1/-1;
+    margin-left: 49px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .patient-list .pt-next b,
+  .patient-list .pt-next small {
+    font-size: 11.8px;
+    line-height: 1.3;
+    margin: 0;
+  }
+  .patient-list .pt-next small:before {
+    content: '·';
+    margin-right: 7px;
+  }
+  .patient-groups {
+    padding: 10px 12px;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: thin;
+  }
+  .patient-groups button {
+    font-size: 12px;
+    white-space: nowrap;
+    min-height: 35px;
+  }
+  .studio .patient-list .person {
+    gap: 10px;
+  }
+}
+.studio .has-dates .pt-next > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.studio .has-dates .pt-next b {
+  color: #264c89;
+}
+.studio .has-dates .pt-next small {
+  font-weight: 500;
+}

@@ -66,7 +66,8 @@ export function VisitForm({ draft, onClose, onSaved, requestId, task }: VisitFor
     const kind = draft.kind ?? edit?.kind ?? 'Consultation'
     const base: Slot = {
       patientId: draft.patientId ?? edit?.patientId ?? null,
-      practitionerId: draft.practitionerId ?? edit?.practitionerId ?? null,
+      practitionerId:
+        draft.practitionerId === undefined ? (edit?.practitionerId ?? null) : draft.practitionerId,
       kind,
       minute: draft.minute ?? edit?.minute ?? settings.open * 60,
       day: draft.day ?? edit?.day ?? today(),

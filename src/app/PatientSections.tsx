@@ -66,8 +66,9 @@ export function PatientSections({
   return (
     <div className="patient-sections">
       <div ref={strip} className="tab-row detail-tabs">
-        {list.map(({ id, title }) => (
+        {list.map(({ id, title, icon: Icon }) => (
           <button key={id} aria-pressed={tab === id} onClick={() => change(id)}>
+            <Icon size={16} />
             {title}
           </button>
         ))}
@@ -78,7 +79,8 @@ export function PatientSections({
         title="Toutes les rubriques"
         aria-label="Toutes les rubriques du dossier"
       >
-        <LayoutGrid size={18} />
+        <LayoutGrid size={17} />
+        <span>Rubriques</span>
       </button>
       {open && (
         <Modal title="Rubriques du dossier" icon={LayoutGrid} onClose={() => setOpen(false)} wide>

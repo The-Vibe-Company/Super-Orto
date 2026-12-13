@@ -1,3 +1,4 @@
+import { PatientDay } from './PatientDay'
 import { Letters } from './Letters'
 import { Treatment } from './Treatment'
 import { PatientSections, availableSections } from './PatientSections'
@@ -287,6 +288,9 @@ function Notes({ notes, onAdd }: { notes: Note[]; onAdd?: () => void }) {
 
 export function PatientPage() {
   const { id } = useParams()
+  return <PatientRecord key={id} id={id!} />
+}
+function PatientRecord({ id }: { id: string }) {
   const path = '/patients/' + id
   const { data, error, isPending } = useResource<Dossier>(path)
   const { clinic } = useWorkspace()
@@ -320,19 +324,20 @@ export function PatientPage() {
   }
   return (
     <>
-      <Link className="back" to={'/app/patients' + (archived ? '?vue=archives' : '')}>
-        <ArrowLeft size={15} />
-        Patients
-      </Link>
+      <PatientDay patient={p} tab={tab} />
       <header className="page-title patient-header">
         <div className="person">
           <Avatar name={patientName(p)} size={62} portrait={p.portrait} color={p.number} />
           <div>
             <h1>{patientName(p)}</h1>
             <p>
-              {reference(p.number)}
-              {p.birthDate && ' · ' + formatDay(p.birthDate) + ' · ' + age(p.birthDate)}
-              {p.isExample ? ' · Exemple' : ''}
+              <span>{reference(p.number)}</span>
+              {p.birthDate && (
+                <span>
+                  {formatDay(p.birthDate)} · {age(p.birthDate)}
+                </span>
+              )}
+              {p.isExample && <span>Exemple</span>}
             </p>
           </div>
         </div>
@@ -354,9 +359,14 @@ export function PatientPage() {
             </>
           ) : (
             <>
-              <button className="btn light" onClick={() => setDialog('edit')}>
+              <button
+                className="btn light file-edit"
+                aria-label="Modifier"
+                title="Modifier"
+                onClick={() => setDialog('edit')}
+              >
                 <PencilLine size={16} />
-                Modifier
+                <span>Modifier</span>
               </button>
               {clinic.role !== 'assistant' && (
                 <button className="btn light" onClick={() => setDialog('session')}>
@@ -366,7 +376,7 @@ export function PatientPage() {
               )}
               <button className="btn" onClick={() => setDialog('note')}>
                 <Plus size={17} />
-                Nouvelle note
+                <span>Nouvelle note</span>
               </button>
             </>
           )}
@@ -402,21 +412,35 @@ export function PatientPage() {
                   </button>
                 )}
               </div>
-              <div className="care-stage">
-                <Stage stage={p.stage} />
-                <strong>{p.appliance}</strong>
-              </div>
-              {p.total > 0 && (
-                <div className="steps">
-                  <div>
-                    <b>
-                      {p.appliance === 'Aligneurs' ? 'Aligneur' : 'Étape'} {p.step} sur {p.total}
-                    </b>
-                    <span>{Math.round((p.step * 100) / p.total)} %</span>
-                  </div>
-                  <progress aria-label="Progression du traitement" max={p.total} value={p.step} />
+              <div
+                className={
+                  'care-visual ' +
+                  (p.appliance === 'Aligneurs'
+                    ? 'aligners'
+                    : p.appliance === 'Multi-attaches'
+                      ? 'brackets'
+                      : 'general')
+                }
+              >
+                <div className="care-stage">
+                  <Stage stage={p.stage} />
+                  <strong>{p.appliance === 'À définir' ? 'Appareil à définir' : p.appliance}</strong>
                 </div>
-              )}
+                {p.total > 0 && (
+                  <div className="steps">
+                    <div>
+                      <b>
+                        {p.appliance === 'Aligneurs' ? 'Aligneur' : 'Étape'} {p.step} sur {p.total}
+                      </b>
+                      <span>{Math.round((p.step * 100) / p.total)} %</span>
+                    </div>
+                    <progress aria-label="Progression du traitement" max={p.total} value={p.step} />
+                  </div>
+                )}
+                {(p.appliance === 'Aligneurs' || p.appliance === 'Multi-attaches') && (
+                  <small>Illustration</small>
+                )}
+              </div>
               <dl className="treatment-data">
                 <Data name="Début">{p.startDate && formatDay(p.startDate)}</Data>
                 <Data name="Fin prévue">{p.endDate && formatDay(p.endDate)}</Data>

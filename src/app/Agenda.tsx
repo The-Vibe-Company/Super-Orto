@@ -1,3 +1,5 @@
+import { useAgendaOptions, DayGrouping } from './AgendaOptions'
+import '../styles/planner.css'
 import { CancellationMatch } from './Offers'
 import { useState, useEffect, type DragEvent } from 'react'
 import {
@@ -17,16 +19,9 @@ import {
 } from 'lucide-react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { at, capitalize, formatDay, today } from '../../shared/dates'
-import {
-  isSkipped,
-  timeText,
-  visitKinds,
-  type EventDraft,
-  type Visit,
-  states,
-} from '../../shared/planning'
-import { patientName } from '../../shared/models'
-import { Empty, ErrorBox, Working } from '../components/Controls'
+import { isSkipped, timeText, type EventDraft, type Visit, states } from '../../shared/planning'
+import { patientName, reference } from '../../shared/models'
+import { Avatar, Empty, ErrorBox, Working } from '../components/Controls'
 import { useWorkspace } from './context'
 import { useNow, useVisits } from './usePlanning'
 import { VisitBadge, VisitForm, VisitDetails } from './Visits'
@@ -34,8 +29,7 @@ import { CalendarExport, Closures, MonthCalendar } from './CalendarTools'
 
 const modes = { day: 'jour', week: 'semaine', month: 'mois', list: 'liste' } as const
 type View = keyof typeof modes
-const px = 1.76
-type Column = { day: string; chair?: number; visits: Visit[] }
+type Column = { day: string; chair?: number; provider?: string | null; label?: string; visits: Visit[] }
 // Give simultaneous visits separate lanes, but let disjoint appointments use the entire column.
 function layout(items: Visit[]) {
   type EventPosition = { v: Visit; lane: number; size: number }
@@ -78,8 +72,14 @@ export function Agenda() {
   const [drag, setDrag] = useState<Visit>(),
     [target, setTarget] = useState('')
   const { settings } = clinic
-  function go(newDay: string, mode: View = view) {
-    if (newDay >= '1900-01-01' && newDay <= '2100-12-31') setParams({ date: newDay, vue: modes[mode] })
+  const team = view === 'day' && params.get('par') === 'praticien'
+  function go(newDay: string, mode: View = view, byPerson = team) {
+    if (newDay >= '1900-01-01' && newDay <= '2100-12-31')
+      setParams({
+        date: newDay,
+        vue: modes[mode],
+        ...(mode === 'day' && byPerson ? { par: 'praticien' } : {}),
+      })
   }
   function step(n: number) {
     go(date.plus(view === 'month' ? { months: n } : { days: n * (view === 'day' ? 1 : 7) }).toISODate()!)
@@ -97,6 +97,10 @@ export function Agenda() {
           e.target.closest('input, textarea, select, [role=combobox], [contenteditable=true]'))
       )
         return
+      if (e.key === 'Escape' && options.wide) {
+        options.expand(false)
+        return
+      }
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault()
         step(e.key === 'ArrowRight' ? 1 : -1)
@@ -134,8 +138,30 @@ export function Agenda() {
     { length: Math.max(settings.chairs, ...shown.map((v) => v.chair)) },
     (_, i) => i + 1,
   )
-  const columns: Column[] =
-    view === 'day'
+  const options = useAgendaOptions(chairs)
+  const { px } = options
+  const practitioners = clinic.members.filter((m) => m.role !== 'assistant')
+  const known = new Set(practitioners.map((p) => p.id))
+  const teamColumns: Column[] = team
+    ? practitioners
+        .filter((m) => !who || who === m.id)
+        .map((m) => ({
+          day,
+          provider: m.id,
+          label: m.name,
+          visits: shown.filter((v) => v.practitionerId === m.id),
+        }))
+    : []
+  if (team && (!who || shown.some((v) => !v.practitionerId)))
+    teamColumns.push({
+      day,
+      provider: null,
+      label: 'Sans praticien',
+      visits: shown.filter((v) => !v.practitionerId || !known.has(v.practitionerId)),
+    })
+  const columns: Column[] = team
+    ? teamColumns
+    : view === 'day'
       ? chairs
           .filter((n) => !chair || chair === n)
           .map((n) => ({ day, chair: n, visits: shown.filter((v) => v.chair === n) }))
@@ -146,29 +172,39 @@ export function Agenda() {
           )
           .map((d) => ({ day: d, visits: shown.filter((v) => v.day === d) }))
   const patient = (v: Visit) => v.patientId && people.get(v.patientId)
-  const title = (v: Visit) => {
+  const title = (v: Visit, mask = options.mask) => {
     const p = patient(v)
+    if (mask) return p ? reference(p.number) : v.patientId ? 'Rendez-vous' : 'Plage bloquée'
     return p ? patientName(p) : v.remark || v.kind
   }
+  function portrait(v: Visit, size = 32) {
+    const p = patient(v)
+    return !options.mask && p ? (
+      <Avatar name={patientName(p)} color={p.number} portrait={p.portrait} size={size} />
+    ) : null
+  }
   function open(c: Column, minute: number, drop = false) {
+    const dayVisits = visits.filter(
+      (v) => v.day === c.day && !isSkipped(v) && (!drop || drag?.id !== v.id),
+    )
+    const available = (n: number) =>
+      !dayVisits.some(
+        (v) =>
+          v.chair === n &&
+          minute < v.minute + v.length &&
+          v.minute < minute + (drop && drag ? drag.length : 30),
+      )
     const num =
       c.chair ||
       chair ||
-      (drop && drag
-        ? drag.chair
-        : chairs.find(
-            (n) =>
-              !c.visits.some(
-                (v) => v.chair === n && minute < v.minute + v.length && v.minute < minute + 30,
-              ),
-          )) ||
+      (drop && drag && available(drag.chair) ? drag.chair : chairs.find(available)) ||
       1
     setDraft({
       day: c.day,
       minute,
       chair: num,
       visit: drop ? drag : undefined,
-      practitionerId: drop ? drag?.practitionerId : who || null,
+      practitionerId: c.provider !== undefined ? c.provider : drop ? drag?.practitionerId : who || null,
     })
     setDrag(undefined)
     setTarget('')
@@ -191,13 +227,13 @@ export function Agenda() {
   const add = () => setDraft({ day, chair: chair || 1, practitionerId: who || null })
   return (
     <>
-      <header className="page-title">
+      <header className="page-title agenda-header">
         <div>
           <h1>Agenda</h1>
           <p>
             {shown.filter((v) => v.patientId).length} rendez-vous{' '}
             {view === 'day' ? 'sur la journée' : view === 'month' ? 'sur le mois' : 'sur la semaine'} ·
-            Heure de Paris
+            Heure de Paris{options.wide ? ' · Patients fictifs uniquement' : ''}
           </p>
         </div>
         <div className="button-row">
@@ -223,7 +259,12 @@ export function Agenda() {
         </div>
       </header>
       <CancellationMatch />
-      <div className="agenda panel">
+      <div
+        className={'agenda panel' + (options.wide ? ' agenda-wide' : '')}
+        data-mode={view}
+        data-density={options.zoom}
+      >
+        {options.dialog}
         <div className="agenda-top">
           <div className="agenda-date">
             <div className="button-row">
@@ -300,7 +341,9 @@ export function Agenda() {
                 </option>
               ))}
           </select>
+          {view === 'day' && <DayGrouping team={team} change={(value) => go(day, 'day', value)} />}
           <div className="calendar-utilities">
+            {options.buttons}
             <button type="button" className="btn sm light" onClick={() => setTool('closures')}>
               <CalendarOff size={15} />
               Fermetures
@@ -350,7 +393,8 @@ export function Agenda() {
                       .map((v) => (
                         <button key={v.id} onClick={() => select(v)}>
                           <time>{timeText(v.minute)}</time>
-                          <span>
+                          {portrait(v, 36)}
+                          <span className="list-person">
                             <b>{title(v)}</b>
                             <small>
                               {v.kind} · {v.length} min · Fauteuil {v.chair}
@@ -383,8 +427,16 @@ export function Agenda() {
                 </div>
                 {columns.map((c, i) => (
                   <div className={'cal-head' + (c.day === today() ? ' current' : '')} key={i}>
-                    {c.chair ? (
-                      <span>Fauteuil {c.chair}</span>
+                    {c.chair || c.provider !== undefined ? (
+                      <div className="column-name">
+                        {c.chair ? (
+                          <i className="glass-icon glass-2" />
+                        ) : (
+                          c.provider && <Avatar size={27} name={c.label!} color={i + 1} />
+                        )}
+                        <span title={c.label}>{c.chair ? 'Fauteuil ' + c.chair : c.label}</span>
+                        <small>{c.visits.filter((v) => v.patientId).length}</small>
+                      </div>
                     ) : (
                       <button
                         aria-label={'Voir la journée du ' + formatDay(c.day)}
@@ -427,7 +479,7 @@ export function Agenda() {
                             formatDay(c.day) +
                             ' à ' +
                             timeText(m) +
-                            (c.chair ? ' au fauteuil ' + c.chair : '')
+                            (c.chair ? ' au fauteuil ' + c.chair : c.label ? ' · ' + c.label : '')
                           }
                           onDragOver={(e) => over(e, code)}
                           onDrop={(e) => {
@@ -444,15 +496,31 @@ export function Agenda() {
                     })}
                     {layout(c.visits).map(({ v, lane, size }) => {
                       const movable = ['scheduled', 'confirmed'].includes(v.status)
+                      const height = v.length * px - 3
+                      const hasPicture =
+                        size === 1 && view === 'day' && height >= 43 && !!patient(v) && !options.mask
                       return (
                         <button
                           key={v.id}
                           type="button"
                           className={
                             'cal-event ' +
-                            visitKinds[v.kind].color +
+                            options.tint(v) +
                             (v.status === 'done' ? ' finished' : '') +
-                            (v.length < 30 ? ' short' : '')
+                            (height < 43 ? ' short' : '') +
+                            (height < 28 ? ' tiny' : '') +
+                            (hasPicture ? ' pictured' : '')
+                          }
+                          aria-label={
+                            timeText(v.minute) +
+                            ' · ' +
+                            title(v) +
+                            ' · ' +
+                            v.kind +
+                            ' · Fauteuil ' +
+                            v.chair +
+                            ' · ' +
+                            states[v.status]
                           }
                           draggable={movable}
                           onClick={() => select(v)}
@@ -468,11 +536,12 @@ export function Agenda() {
                           }}
                           style={{
                             top: (v.minute - hours.start * 60) * px + 1.5,
-                            height: v.length * px - 3,
+                            height: Math.max(10, height),
                             left: 'calc(' + (lane * 100) / size + '% + 3px)',
                             width: 'calc(' + 100 / size + '% - 6px)',
                           }}
                         >
+                          {hasPicture && portrait(v, height >= 55 ? 34 : 29)}
                           <b>
                             {v.status === 'done' ? (
                               <Check size={13} />
@@ -481,17 +550,21 @@ export function Agenda() {
                             ) : v.status === 'seated' ? (
                               <UserRound size={12} />
                             ) : null}
-                            {v.length < 30 && <time>{timeText(v.minute)}</time>}
+                            {height < 43 && <time>{timeText(v.minute)}</time>}
                             {title(v)}
                           </b>
-                          {v.length >= 30 && (
+                          {height >= 43 && (
                             <span>
                               {timeText(v.minute)} · {v.kind}
                             </span>
                           )}
-                          {v.length >= 45 && (
+                          {height >= 68 && (
                             <small>
-                              F{v.chair} · {states[v.status]}
+                              {view === 'day' && !team
+                                ? clinic.members.find((m) => m.id === v.practitionerId)?.name ||
+                                  'Sans praticien'
+                                : 'F' + v.chair}{' '}
+                              · {states[v.status]}
                             </small>
                           )}
                         </button>
@@ -519,7 +592,7 @@ export function Agenda() {
       {tool === 'export' && (
         <CalendarExport
           range={shown}
-          title={title}
+          title={(v) => title(v, false)}
           heading={heading}
           filter={
             (chair ? 'Fauteuil ' + chair : 'Tous les fauteuils') +
