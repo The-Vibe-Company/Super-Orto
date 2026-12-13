@@ -58,6 +58,7 @@ for (const width of [1440, 390]) {
         patient + '?onglet=schema&vue=3d',
         patient + '?onglet=documents',
         patient + '?onglet=notes',
+        patient + '?onglet=historique',
         'taches',
         'taches?vue=reminders',
         'familles',
@@ -85,6 +86,10 @@ for (const width of [1440, 390]) {
         await page.goto('/app/' + path)
         await expect(page.locator('main h1').first()).toBeVisible()
         await inspect(page, path.replace(patient, 'dossier'))
+        if (path.endsWith('onglet=historique')) {
+          await button(page, 'Synthèse PDF').click()
+          await inspect(page, 'Synthèse du dossier')
+        }
         if (path.endsWith('onglet=motifs')) {
           await button(page, 'Nouveau motif').click()
           await inspect(page, 'Création d’un motif de rendez-vous')

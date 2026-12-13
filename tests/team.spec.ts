@@ -172,6 +172,23 @@ test('Deux adresses confirmées, invitation, droits et retrait', async ({ baseUR
     ).toBe(403)
     expect((await guest.api.get(root + '/care')).status()).toBe(403)
     expect((await guest.api.get(dossier + '/care')).status()).toBe(403)
+    expect(
+      (
+        await api.post(dossier + '/chart', {
+          data: {
+            version: 0,
+            marking: 'bracket',
+            teeth: [11],
+            detail: 'Information réservée au praticien',
+          },
+        })
+      ).status(),
+    ).toBe(201)
+    const fullHistory: { source: string }[] = await (await api.get(dossier + '/history')).json()
+    expect(fullHistory.some((e) => e.source === 'chart')).toBe(true)
+    expect(JSON.stringify(fullHistory)).not.toContain('Information réservée')
+    const limitedHistory: { source: string }[] = await (await guest.api.get(dossier + '/history')).json()
+    expect(limitedHistory.map((e) => e.source)).toEqual(['visit'])
     const bills = root + '/quotes/' + person.id + '/bills'
     expect((await guest.api.post(bills, { data: {} })).status()).toBe(403)
     expect((await guest.api.post(bills + '/' + person.id + '/credits', { data: {} })).status()).toBe(403)

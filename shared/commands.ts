@@ -43,7 +43,7 @@ const sections: [RegExp, string][] = [
   [/\b(devis|finances?|echeances?|factures?|paiements?|reglements?|solde)\b/, 'finances'],
   [/\b(familles?|parents?|questionnaires?)\b/, 'famille'],
   [/\b(labo|laboratoire)\b/, 'laboratoire'],
-  [/\b(historique|histoire)\b/, 'historique'],
+  [/\b(historique|histoire|chronologie|fil du dossier)\b/, 'historique'],
   [/\b(taches?|rappels?)\b/, 'taches'],
   [/\b(fiche|dossier|coordonnees|telephone|adresse)\b/, 'dossier'],
 ]

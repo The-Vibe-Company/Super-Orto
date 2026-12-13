@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
 import { Box, PencilLine, GalleryThumbnails, Search, LayoutGrid, List } from 'lucide-react'
 import { plain } from '../../shared/models'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { ModelView } from '../components/ModelView'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import {
@@ -368,7 +368,7 @@ export function Files({
   const { url, clinic, identity } = useWorkspace()
   const storageLimit = cabinetLimit(identity.user.demoUntil)
   const base = url + path
-  const { data, error, isPending } = useResource<FileLibrary>(path)
+  const { data, error, isPending, isFetching } = useResource<FileLibrary>(path)
   const write = useWrite()
   const [dialog, setDialog] = useState<'new' | 'compare' | 'sheet' | 'pair' | ''>('')
   const [examplePair, showExamplePair] = useState(false)
@@ -396,6 +396,41 @@ export function Files({
       ) ?? [],
     [data, filter, search],
   )
+  const [pdfId, showPdf] = useState<string>()
+  const pdf = data?.files.find((f) => f.id === pdfId)
+  const [rev, startAt] = useState<number>()
+  useEffect(() => {
+    const id = params.get('piece')
+    if (!id || !data || error || isFetching) return
+    const file = data.files.find((f) => f.id === id)
+    const revision = Number(params.get('annotation'))
+    const next = new URLSearchParams(params)
+    next.delete('piece')
+    next.delete('annotation')
+    setParams(next, { replace: true })
+    if (!file) {
+      toast.error('Ce document est indisponible.')
+      return
+    }
+    if (
+      params.has('annotation') &&
+      (!isPicture(file) ||
+        !Number.isInteger(revision) ||
+        revision < 1 ||
+        revision > (file.revision ?? 0) ||
+        clinic.role === 'assistant')
+    ) {
+      toast.error('Cette annotation est indisponible.')
+      return
+    }
+    if (isPicture(file)) {
+      if (revision) {
+        startAt(revision)
+        setAnnotate(file)
+      } else setView(file)
+    } else if (file.mime === 'model/stl' && clinic.role !== 'assistant') showModel(file)
+    else if (file.mime === 'application/pdf') showPdf(file.id)
+  }, [params, setParams, data, error, isFetching, clinic.role])
   const photos = visible.filter(isPicture)
   const models = visible.filter((f) => f.mime === 'model/stl')
   const chosen = photos.filter((f) => selection.includes(f.id)).reverse()
@@ -707,6 +742,42 @@ export function Files({
           </Suspense>
         </Modal>
       )}
+      {pdfId && (
+        <Modal
+          title="Document PDF"
+          icon={FileText}
+          onClose={() => showPdf(undefined)}
+          footer={
+            <>
+              <button className="btn light" type="button" onClick={() => showPdf(undefined)}>
+                Fermer
+              </button>
+              {pdf && (
+                <a className="btn" href={fileUrl(base, pdf, 'original')} download>
+                  <Download size={15} />
+                  Télécharger l’original
+                </a>
+              )}
+            </>
+          }
+        >
+          {pdf ? (
+            <div className="stack">
+              <h3 style={{ overflowWrap: 'anywhere' }}>{pdf.title}</h3>
+              <p className="hint">
+                {pdf.category} · {formatDay(pdf.date)} · {sizeLabel(pdf.size)}
+              </p>
+              {pdf.author && (
+                <p className="hint">
+                  Ajouté par {pdf.author} le {formatDay(pdf.createdAt)}.
+                </p>
+              )}
+            </div>
+          ) : (
+            <ErrorBox error="Ce document est indisponible." />
+          )}
+        </Modal>
+      )}
       {view && (
         <Viewer
           initial={view}
@@ -727,10 +798,14 @@ export function Files({
         <Suspense fallback={<Working />}>
           <PhotoDesk
             file={annotate}
+            startVersion={rev}
             path={path}
             patientId={patientId}
             archived={archived}
-            onClose={() => setAnnotate(undefined)}
+            onClose={() => {
+              setAnnotate(undefined)
+              startAt(undefined)
+            }}
           />
         </Suspense>
       )}

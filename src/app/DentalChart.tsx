@@ -1,4 +1,5 @@
-import { useMemo, useState, useRef, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { useMemo, useEffect, useState, useRef, type FormEvent } from 'react'
 import { Box, Check, ChevronRight, History, MousePointerClick, ScanLine, X } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -19,7 +20,13 @@ import { Plan } from '../odontogram/Plan'
 type Reading = { index: number; temporary: boolean; selected: number[] }
 export function DentalChart({ patientId, archived }: { patientId: string; archived: boolean }) {
   const path = '/patients/' + patientId + '/chart'
-  const { data: entries = [], isPending, error: network, refetch } = useResource<ChartEntry[]>(path)
+  const {
+    data: entries = [],
+    isPending,
+    isFetching,
+    error: network,
+    refetch,
+  } = useResource<ChartEntry[]>(path)
   const [young, setTemporary] = useState(false)
   const [view, setView] = useSectionView(['plan', '3d'])
   const [draft, select] = useState<number[]>([])
@@ -53,6 +60,17 @@ export function DentalChart({ patientId, archived }: { patientId: string; archiv
           ?.focus({ preventScroll: true })
       })
   }
+  const [params, changeParams] = useSearchParams()
+  useEffect(() => {
+    const requested = params.get('version')
+    if (!requested || isPending || isFetching || network) return
+    const match = entries.find((e) => String(e.version) === requested)
+    const next = new URLSearchParams(params)
+    next.delete('version')
+    changeParams(next, { replace: true })
+    if (match) read(match.version, match)
+    else toast.error('Cette version du schéma est indisponible.')
+  }, [params, changeParams, entries, isPending, isFetching, network])
   function exit() {
     review(null)
     viewRef.current?.querySelector<HTMLButtonElement>('.chart-back')?.focus({ preventScroll: true })

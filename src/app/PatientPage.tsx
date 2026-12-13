@@ -1,3 +1,4 @@
+import type { Journey } from './Timeline'
 import {
   Letters,
   Treatment,
@@ -8,15 +9,15 @@ import {
   Finance,
   Files,
   DentalChart,
+  Timeline,
 } from './screens'
-import { Log } from './ActivityLog'
 import { PatientCalls } from './Calls'
 import { PatientArchive } from './DataArchive'
 import { VoiceField } from '../components/Dictation'
 import { PatientDay } from './PatientDay'
 import { PatientSections, availableSections } from './PatientSections'
 import { ReportButton } from './Reports'
-import { useState, lazy, Suspense, type FormEvent, type ReactNode } from 'react'
+import { useState, useRef, lazy, Suspense, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   Archive,
@@ -27,6 +28,7 @@ import {
   ClipboardPenLine,
   ContactRound,
   FilePenLine,
+  History,
   Mail,
   NotebookPen,
   PencilLine,
@@ -262,6 +264,7 @@ export function PatientPage() {
 }
 function PatientRecord({ id }: { id: string }) {
   const path = '/patients/' + id
+  const history = useRef<Journey | undefined>(undefined)
   const { data, error, isPending } = useResource<Dossier>(path)
   const { clinic } = useWorkspace()
   const navigate = useNavigate()
@@ -381,6 +384,16 @@ function PatientRecord({ id }: { id: string }) {
         tab={tab}
         change={(key) => setParams({ onglet: key }, { replace: true })}
       />
+      {tab !== 'historique' && history.current?.position && (
+        <button
+          className="trace-return link inline-icon"
+          type="button"
+          onClick={() => setParams({ onglet: 'historique' }, { replace: true })}
+        >
+          <ArrowLeft size={15} />
+          Retour à la chronologie
+        </button>
+      )}
       {tab === 'dossier' && (
         <div className="patient-layout">
           <div className="stack">
@@ -445,6 +458,14 @@ function PatientRecord({ id }: { id: string }) {
           </div>
           <aside className="stack">
             <PatientVisits patient={p} compact />
+            <button
+              type="button"
+              className="btn light"
+              onClick={() => setParams({ onglet: 'historique' })}
+            >
+              <History size={16} />
+              Voir la chronologie
+            </button>
             <ContactInfo p={p} />
             {!archived && clinic.role !== 'assistant' && (
               <button className="btn plain" onClick={() => setDialog('archive')}>
@@ -479,18 +500,18 @@ function PatientRecord({ id }: { id: string }) {
         )}
         {tab === 'accords' && <CoveragePanel key={p.id} patient={p} />}
         {tab === 'finances' && <Finance key={p.id} patient={p} />}
+        {tab === 'historique' && (
+          <Timeline
+            memory={history}
+            patient={p}
+            notes={notes}
+            activity={activity}
+            archive={clinic.role === 'owner' ? <PatientArchive patient={p} /> : null}
+          />
+        )}
       </Suspense>
       {tab === 'taches' && <PatientTasks id={p.id} archived={archived} />}
       {tab === 'notes' && <Notes notes={notes} onAdd={archived ? undefined : () => setDialog('note')} />}
-      {tab === 'historique' && (
-        <section className="panel pad">
-          <div className="section-title">
-            <h2>Historique du dossier</h2>
-            {clinic.role === 'owner' && <PatientArchive patient={p} />}
-          </div>
-          <Log items={activity} />
-        </section>
-      )}
       {(dialog === 'edit' || dialog === 'treatment') && (
         <PatientForm patient={p} initial={dialog === 'edit' ? 0 : 2} onClose={close} onSaved={close} />
       )}

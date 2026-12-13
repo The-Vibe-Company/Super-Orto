@@ -54,6 +54,7 @@ const directions: Record<string, Point> = {
   ArrowDown: [0, 1],
 }
 type DeskProps = {
+  startVersion?: number
   path: string
   patientId: string
   file: FileInfo
@@ -64,7 +65,7 @@ const pointCount = (marks: Mark[]) => marks.reduce((total, m) => total + m.point
 const caption = (file: FileInfo) => formatDay(file.date) + ' · ' + file.title
 
 export default function PhotoDesk(props: DeskProps) {
-  const [revision, pick] = useState<number>()
+  const [revision, pick] = useState<number | undefined>(props.startVersion)
   const [prompt, ask] = useState<'close' | number>()
   const guard = useRef({ dirty: false, locked: false })
   const path = props.path + '/' + props.file.id + '/annotations'

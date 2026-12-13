@@ -38,6 +38,7 @@ import { callsRouter } from './routes/calls.ts'
 import { briefingRouter } from './routes/briefing.ts'
 import { planningRouter } from './routes/planning.ts'
 import { patientsRouter } from './routes/patients.ts'
+import { timelineRouter } from './routes/timeline.ts'
 import { resolve } from 'node:path'
 import { readFile } from 'node:fs/promises'
 
@@ -104,6 +105,7 @@ app.use(
   familyRouter,
   offersRouter,
   patientsRouter,
+  timelineRouter,
   planningRouter,
   briefingRouter,
   callsRouter,

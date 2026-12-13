@@ -25,6 +25,14 @@ Le responsable ouvre [Paramètres → Motifs](https://super-orto-production.up.r
 
 Pour essayer le raccourci, créer « Suivi numérique » avec une durée de 35 minutes. Saisir « RDV suivi numérique Louise mardi à 14 h » dans Ctrl K ou ⌘ K. Ajouter « 45 min » pour ajuster uniquement cette séance. Une modification ultérieure du motif ne déplace aucun rendez-vous. La première visite publique a sa propre configuration.
 
+### Relire un dossier et préparer une transmission
+
+Dans le [dossier de démonstration](https://super-orto-production.up.railway.app/demo?module=dossier), cliquer sur « Voir la chronologie ». On peut aussi saisir « Chronologie Louise » dans Ctrl K ou ⌘ K. Le graphique regroupe les événements par période. Cliquer sur une barre pour choisir la période puis sur une rubrique pour réduire la sélection. La recherche porte également sur le texte des notes accessibles. Les rendez-vous à venir dès demain ont une vue séparée. « Tout » inclut toutes les dates.
+
+Les dates affichées sont celles des événements, y compris les dates des notes importées et les échéances des travaux de laboratoire. Les états sont ceux du jour de consultation. Le journal des actions présente les 100 dernières saisies. Une annotation ou une modification du schéma permet de rouvrir la version correspondante. Le bouton de retour replace le curseur dans la chronologie tant que le même dossier reste ouvert. Les accès dépendent du rôle.
+
+La synthèse PDF reprend uniquement les événements choisis dans la sélection filtrée. Le numéro du dossier figure en en-tête. L’identité et le texte intégral des notes sont facultatifs. Vérifier les titres, montants et auteurs qui pourraient aussi identifier une personne. Les pièces ne sont pas jointes. Si un événement sélectionné a changé ou a disparu pendant la préparation, rouvrir la synthèse.
+
 ### Répéter une migration
 
 1. Ouvrir [Reprise](https://super-orto-production.up.railway.app/app/reprise) comme responsable d’un cabinet de test. Utiliser les modèles fictifs proposés, jamais un export réel de dossiers.

@@ -31,3 +31,5 @@ export const PatientStockHistory = lazy(() =>
 )
 export const Files = lazy(() => import('./Files').then((m) => ({ default: m.Files })))
 export const DentalChart = lazy(() => import('./DentalChart').then((m) => ({ default: m.DentalChart })))
+
+export const Timeline = lazy(() => import('./Timeline'))

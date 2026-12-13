@@ -341,6 +341,21 @@ const book: Guide[] = [
     story: 'accueil',
   },
   {
+    id: 'chronologie',
+    title: 'Relire la chronologie d’un dossier',
+    area: 'Dossiers et soins',
+    tags: 'chronologie historique frise dates journal du dossier transmission historique aligneurs repères suivi sélectionner événements synthèse PDF',
+    steps: [
+      'Ouvrez Historique dans un dossier ou utilisez Ctrl K avec « Chronologie Louise ». Le journal retrace les actions de l’équipe, la chronologie utilise la date de chaque élément.',
+      'Touchez une période ou choisissez une rubrique. La recherche porte aussi sur le contenu des notes auxquelles vous avez accès. Ouvrez un événement pour retrouver sa source.',
+      'Avec « Synthèse PDF », choisissez les lignes à imprimer. Lisez la sélection et décidez si le nom du patient et le texte des notes doivent figurer dans le document.',
+    ],
+    tip: 'Les dates importées peuvent être antérieures à l’ouverture du dossier. Les statuts affichés sont les statuts actuels. L’archive complète se télécharge séparément avec un compte responsable.',
+    to: '/app/patients/:id?onglet=historique',
+    cta: 'Voir la chronologie',
+    story: 'dossier',
+  },
+  {
     id: 'schema',
     title: 'Renseigner le schéma dentaire',
     area: 'Dossiers et soins',
@@ -1223,7 +1238,7 @@ export function currentGuide(list: Guide[], path: string, params: URLSearchParam
       taches: 'taches',
       laboratoire: 'laboratoire',
       accords: 'accords',
-      historique: 'dossier',
+      historique: 'chronologie',
     }
     const id = Object.hasOwn(patientAreas, section ?? '') ? patientAreas[section!] : undefined
     if (id) return byId(id) ?? byId('dossier')!
